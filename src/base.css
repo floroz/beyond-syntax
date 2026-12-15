@@ -520,31 +520,141 @@ dialog .actions {
 .index-grid a svg {
   margin-left: auto;
 }
+.index-excerpt h2 {
+  font-size: clamp(42px, 4.7vw, 68px);
+  margin: 20px 0;
+}
+.index-excerpt .text-link {
+  margin-top: 20px;
+}
 .lab-first {
-  display: grid;
-  grid-template-columns: 0.75fr 1fr;
-  gap: 6%;
-  padding: 55px;
-  align-items: center;
-  background: #232675;
+  --night: #22255e;
+  padding: clamp(24px, 3.5vw, 48px);
+  background: var(--night);
   color: white;
-  margin-block: 50px;
+  margin-block: 48px;
   border-radius: 20px;
 }
-.lab-first .lab {
-  color: var(--ink);
-}
 .lab-first h1 {
-  margin: 28px 0;
+  font-size: clamp(44px, 5.5vw, 76px);
+  margin: 22px 0 10px;
 }
 .lab-first em,
-.lab-first .eyebrow:not(.lab *),
-.lab-first > div:first-child .text-link {
+.lab-first header .eyebrow {
   color: #ffdc76;
 }
 .lab-first p {
-  color: #efefff;
-  margin: 18px 0;
+  color: #ececfa;
+  max-width: 730px;
+  font-size: 19px;
+}
+.lab-first .lab {
+  margin-top: 32px;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  align-items: center;
+  gap: 4%;
+}
+.lab-first .lab h2,
+.lab-first .lab-head {
+  display: none;
+}
+.lab-first .dotted {
+  display: grid;
+  align-items: center;
+  border: 0;
+  border-radius: 14px;
+  min-height: 320px;
+}
+.lab-first .network {
+  max-height: 380px;
+  padding: 4px 2%;
+}
+.lab-first .lab-pad {
+  padding: 0;
+}
+.lab-first .control-label {
+  font-size: 19px;
+}
+.lab-first .routes {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.lab-first .routes button {
+  flex-direction: row;
+  justify-content: start;
+  padding: 14px 20px;
+  gap: 14px;
+  background: #363976;
+  color: white;
+  border: 1px solid #6f71a2;
+  font-size: 16px;
+}
+.lab-first .routes button:hover,
+.lab-first .routes button[aria-pressed='true'] {
+  background: #ffe5a0;
+  color: var(--night);
+}
+.lab-first .routes button svg {
+  color: inherit;
+  width: 19px;
+  height: 19px;
+}
+.lab-first .sample-link a {
+  color: #ffdc76;
+  font-size: 16px;
+}
+.lab-first .transport .button {
+  color: white;
+  background: #393edd;
+}
+.lab-first .read-result.visible {
+  background: #e8eaff;
+}
+@media (max-width: 900px) {
+  .lab-first {
+    max-width: 675px;
+    margin: 30px auto;
+  }
+  .lab-first .lab {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+  .lab-first .dotted {
+    min-height: 0;
+  }
+  .lab-first .routes {
+    display: grid;
+    grid-template-columns: auto auto auto;
+  }
+  .lab-first .routes button {
+    padding: 10px;
+    font-size: 14px;
+    gap: 6px;
+    justify-content: center;
+  }
+}
+@media (max-width: 620px) {
+  .lab-first .routes {
+    grid-template-columns: 1fr;
+  }
+  .lab-first .routes button {
+    justify-content: start;
+    gap: 14px;
+    padding: 12px 15px;
+  }
+  .lab-first p {
+    font-size: 16px;
+  }
+  .lab-first .control-label {
+    font-size: 16px;
+  }
 }
 @media (max-width: 1100px) {
   .wrap {
@@ -567,14 +677,9 @@ dialog .actions {
   .book h3 {
     font-size: 25px;
   }
-  .lab-first {
-    padding: 30px;
-    gap: 4%;
-  }
 }
 @media (max-width: 900px) {
-  .hero,
-  .lab-first {
+  .hero {
     grid-template-columns: 1fr;
     gap: 40px;
     max-width: 620px;
@@ -720,8 +825,8 @@ dialog .actions {
     margin-block: 20px;
     padding: 26px 12px;
   }
-  .lab-first > div:first-child {
-    padding: 0 10px;
+  .lab-first header {
+    padding: 0 6px;
   }
   .index-grid section {
     padding: 20px;

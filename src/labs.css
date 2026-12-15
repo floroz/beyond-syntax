@@ -398,3 +398,17 @@ output {
     flex-wrap: wrap;
   }
 }
+@media (max-width: 370px) {
+  .lab {
+    --pad: 13px;
+  }
+  .sample .lab-head .mono {
+    font-size: 9px;
+  }
+  .routes button {
+    font-size: 12px;
+  }
+  .lab-head {
+    gap: 7px;
+  }
+}

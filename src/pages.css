@@ -334,7 +334,11 @@ details[open] summary svg {
   position: relative;
 }
 .crumbs {
-  padding: 25px 0 28px;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
   gap: 8px;
   font-size: 14px;
   font-weight: 550;
@@ -378,7 +382,7 @@ details[open] summary svg {
   grid-template-columns: 1fr 1.08fr;
   grid-template-rows: auto 1fr;
   gap: 0 6%;
-  padding: 20px 0 50px;
+  padding: 40px 0 50px;
 }
 .opening h1 {
   font-size: clamp(44px, 4.23vw, 62px);
@@ -416,8 +420,7 @@ details[open] summary svg {
 }
 .sticky-lab {
   position: sticky;
-  top: 24px;
-  scroll-margin-top: 24px;
+  top: 84px;
 }
 .lab-caption {
   justify-content: space-between;
@@ -524,15 +527,68 @@ details[open] summary svg {
   font-weight: 600;
 }
 .chapter-nav {
-  border-top: 1px solid var(--line);
-  gap: 24px;
+  gap: clamp(14px, 1.8vw, 26px);
+  margin-left: auto;
   color: var(--muted);
   font-size: 14px;
-  padding: 20px 0;
+}
+.chapter-nav a {
+  padding: 20px 0 18px;
+  border-bottom: 2px solid transparent;
 }
 .chapter-nav a:hover,
 .chapter-nav a[aria-current] {
   color: var(--primary);
+}
+.chapter-nav a[aria-current] {
+  border-color: currentColor;
+}
+.reader [id],
+.reader :is(button, input, textarea) {
+  scroll-margin-top: 96px;
+}
+.reader-tools input {
+  max-width: 130px;
+  font-size: 12px;
+  padding: 3px;
+}
+@media (max-width: 1140px) {
+  .crumbs > a span {
+    max-width: 175px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chapter-nav {
+    font-size: 13px;
+  }
+}
+@media (max-width: 900px) {
+  .crumbs {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-top: 13px;
+  }
+  .chapter-nav {
+    order: 1;
+    flex-basis: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+  }
+  .chapter-nav a {
+    padding: 12px 0 10px;
+  }
+  .reading-grid {
+    padding-top: 30px;
+  }
+}
+@media (max-width: 470px) {
+  .reader-tools input {
+    max-width: 88px;
+  }
+  .reader-tools:has(input) {
+    gap: 4px;
+  }
 }
 @media (max-width: 1050px) {
   .map-head {
@@ -633,8 +689,7 @@ details[open] summary svg {
 }
 @media (max-width: 620px) {
   .crumbs {
-    padding: 18px 0;
-    gap: 3px;
+    column-gap: 3px;
     font-size: 13px;
   }
   .crumbs > a span {
@@ -651,7 +706,7 @@ details[open] summary svg {
     width: 14px;
   }
   .reading-grid {
-    padding: 12px 0 36px;
+    padding: 25px 0 36px;
   }
   .opening h1 {
     margin: 18px 0;
@@ -707,9 +762,8 @@ details[open] summary svg {
     gap: 22px;
   }
   .chapter-nav {
-    gap: 14px;
+    gap: 6px;
     font-size: 12px;
-    flex-wrap: wrap;
   }
   .map-head {
     padding-top: 35px;
@@ -804,7 +858,7 @@ details[open] summary svg {
 }
 @media (max-height: 700px) and (min-width: 901px) {
   .sticky-lab {
-    top: 8px;
+    top: 72px;
   }
   .sticky-lab .dotted svg {
     max-height: 208px;
@@ -861,5 +915,38 @@ dialog:has(.comparison) {
     font-size: 12px;
     padding: 10px 4px;
     line-height: 1.4;
+  }
+}
+
+@media (min-width: 901px) and (max-height: 790px) {
+  .sticky-lab .dotted svg {
+    max-height: clamp(170px, calc(100vh - 505px), 285px);
+  }
+  .sticky-lab .lab-head {
+    padding-block: 7px;
+  }
+  .sticky-lab .lab-pad {
+    padding-block: 14px;
+  }
+}
+@media (max-height: 630px) {
+  .sticky-lab {
+    position: static;
+  }
+}
+@media (max-height: 470px) {
+  .crumbs {
+    position: static;
+  }
+  .reader [id] {
+    scroll-margin-top: 12px;
+  }
+}
+@media (max-width: 360px) {
+  .reader-tools {
+    gap: 7px;
+  }
+  .chapter-nav {
+    font-size: 11.5px;
   }
 }

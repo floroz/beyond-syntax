@@ -98,7 +98,7 @@ function IndexFirst(props: Props) {
       <div className="index-first">
         <div className="eyebrow">
           <span className="slashes" />
-          The field notes
+          04 essays / 02 disciplines
         </div>
         <h1>
           Which decision would
@@ -125,8 +125,20 @@ function IndexFirst(props: Props) {
           ))}
         </div>
       </div>
-      <div className="hero">
-        <Intro {...props} />
+      <div className="hero index-excerpt">
+        <div className="intro">
+          <div className="eyebrow">An excerpt from 05.08</div>
+          <h2>
+            Try a decision <em>first.</em>
+          </h2>
+          <p>
+            Choose where to send a request. You can replay it and compare routes before opening the
+            full essay.
+          </p>
+          <a className="text-link" href="/map">
+            View learning map <ArrowRight />
+          </a>
+        </div>
         <Sample {...props} />
       </div>
     </>
@@ -136,19 +148,19 @@ function LabFirst(props: Props) {
   return (
     <>
       <div className="lab-first">
-        <div>
-          <div className="eyebrow">Beyond Syntax / Interactive essays</div>
+        <header>
+          <div className="eyebrow">
+            <span className="slashes" />
+            Interactive essay / 05.08
+          </div>
           <h1>
-            Try the next <em>read.</em>
+            You hit save. <em>What comes back?</em>
           </h1>
           <p>
-            You’re looking at two copies of the same address. One is closer. Only one has your
-            update. Pick a route to see what your browser gets back.
+            8 Maple St is now on the primary. The replica down the road still has 2 Pine St. Your
+            browser just sent a refresh.
           </p>
-          <a className="text-link" href="/map">
-            Explore all lessons <ArrowRight />
-          </a>
-        </div>
+        </header>
         <Sample {...props} />
       </div>
       <Shelf />

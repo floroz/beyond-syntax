@@ -204,3 +204,22 @@ test('review directions have stable URLs, arrow navigation and usable entry poin
   await page.getByText('Explore the curriculum').click()
   await expect(page).toHaveURL(/map$/)
 })
+test('the chapter links leave controls visible on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 720 })
+  await guest(page, '05.08')
+  const chapter = page.getByRole('navigation', { name: 'Essay sections' })
+  for (const [name, id] of [
+    ['Experiment', 'decision'],
+    ['Trade-off', 'trade-off'],
+    ['New case', 'practice'],
+    ['Takeaway', 'end'],
+  ]) {
+    await chapter.getByRole('link', { name }).click()
+    await expect(page).toHaveURL(new RegExp('#' + id + '$'))
+    await expect(page.locator('#' + id)).toBeInViewport()
+    const bar = await chapter.boundingBox()
+    const block = await page.locator('#' + id).boundingBox()
+    expect(block!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height - 1)
+    expect(block!.y).toBeLessThan(720)
+  }
+})

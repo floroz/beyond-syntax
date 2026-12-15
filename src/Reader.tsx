@@ -208,7 +208,7 @@ function End({ entry, id, record, enabled }: ReaderProps) {
 const anchors = [
   ['decision', 'Experiment'],
   ['trade-off', 'Trade-off'],
-  ['practice', 'A different case'],
+  ['practice', 'New case'],
   ['end', 'Takeaway'],
 ] as const
 
@@ -243,11 +243,23 @@ export function Reader(props: ReaderProps) {
   return (
     <article className="reader">
       <div className="crumbs">
-        <a href={'/map#section-' + lesson.section}>
+        <a
+          aria-label={
+            lesson.section + ' ' + sections[lesson.section].title + ' on the learning map'
+          }
+          href={'/map#section-' + lesson.section}
+        >
           {lesson.section} <span>{sections[lesson.section].title}</span>
         </a>
         <ChevronRight />
         <span className="mono">{id}</span>
+        <nav className="chapter-nav" aria-label="Essay sections">
+          {anchors.map(([key, label]) => (
+            <a key={key} href={'#' + key} aria-current={active === key ? 'location' : undefined}>
+              {label}
+            </a>
+          ))}
+        </nav>
         <div className="reader-tools">
           <CopyAction text={url} label="Copy link" />
           <button onClick={() => setReport(true)}>
@@ -288,13 +300,6 @@ export function Reader(props: ReaderProps) {
       </div>
       <Reflection {...props} />
       <End {...props} />
-      <nav className="chapter-nav" aria-label="Essay sections">
-        {anchors.map(([key, label]) => (
-          <a key={key} href={'#' + key} aria-current={active === key ? 'location' : undefined}>
-            {label}
-          </a>
-        ))}
-      </nav>
       {report && <BugReport url={url} id={id} close={() => setReport(false)} />}
     </article>
   )
