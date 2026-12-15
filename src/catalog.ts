@@ -108,7 +108,7 @@ export const lessonTitle = (id: Id) => `Lesson ${lessonNumber(id)} · ${lessons[
 export const homeTitle = [
   'Learn the software',
   'engineering principles',
-  'that stand the test of time',
+  'that matter in the age of AI',
 ] as const
 
 export const disciplineMinutes = (id: Section) =>
