@@ -10,14 +10,18 @@
     sans-serif;
   letter-spacing: -0.035em;
 }
+.landing-intro > div {
+  container-type: inline-size;
+}
 .landing h1 {
-  font-size: clamp(36px, 4.25vw, 54px);
+  font-size: clamp(1.5rem, 8.3cqi, 3rem);
   line-height: 1.08;
   letter-spacing: -0.052em;
   margin-bottom: 24px;
 }
 .landing h1 > span {
   display: block;
+  width: fit-content;
 }
 .ink-mark {
   color: var(--primary);
@@ -26,11 +30,11 @@
 .ink-mark::after {
   content: '';
   position: absolute;
-  inset: auto -12% 0 -7%;
-  height: 0.1em;
+  inset: auto 1% -0.15em 49%;
+  height: 0.12em;
   background: #ffce47;
-  transform: rotate(-5deg);
-  border-radius: 80% 10% 70% 15%;
+  transform: rotate(-1deg);
+  border-radius: 100% 30% 90% 40%;
 }
 .landing p {
   max-width: 73ch;
@@ -206,7 +210,7 @@
   .landing-intro {
     display: flex;
     flex-direction: column-reverse;
-    align-items: start;
+    align-items: stretch;
     gap: 20px;
     padding-block: 22px 30px;
   }
@@ -215,8 +219,8 @@
     align-self: center;
   }
   .landing h1 {
-    font-size: clamp(27px, 8.15vw, 41px);
-    margin-bottom: 16px;
+    font-size: clamp(1.5rem, 8.3cqi, 2.5rem);
+    margin-bottom: 20px;
   }
   .landing-intro p {
     max-width: none;

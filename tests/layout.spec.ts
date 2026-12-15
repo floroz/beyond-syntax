@@ -24,6 +24,17 @@ for (const width of [320, 375, 768, 1024, 1280, 1440]) {
       if (path === '/lesson/01.01') await page.getByText('Skip for now').click()
       await expect(page.locator('h1').first()).toBeVisible()
       await page.evaluate(() => document.fonts.ready)
+      if (path === '/') {
+        const lines = await page
+          .locator('h1')
+          .evaluate((heading) =>
+            Math.round(
+              heading.getBoundingClientRect().height /
+                parseFloat(getComputedStyle(heading).lineHeight),
+            ),
+          )
+        expect.soft(lines, 'Homepage headline at ' + width).toBe(3)
+      }
       const run = page
         .getByRole('button', {
           name: /^(Run payroll|Run 20 days|Read from the replica|Trace calls)$/,

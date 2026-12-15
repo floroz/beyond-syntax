@@ -21,7 +21,7 @@ test('the homepage distinguishes published disciplines from the planned curricul
 }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Software engineering in the age of AI',
+    'Learn the software engineering principles that stand the test of time.',
   )
   await page.getByRole('link', { name: 'Explore the curriculum' }).click()
   const curriculum = page.getByRole('region', { name: 'What you’ll learn' })

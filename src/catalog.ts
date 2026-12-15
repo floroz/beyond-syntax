@@ -105,7 +105,11 @@ export const lessons: Record<
 export const lessonNumber = (id: Id) => Number(id.split('.')[1])
 export const lessonTitle = (id: Id) => `Lesson ${lessonNumber(id)} · ${lessons[id].title}`
 
-export const homeTitle = ['Software engineering', 'in the age of', 'AI'] as const
+export const homeTitle = [
+  'Learn the software',
+  'engineering principles',
+  'that stand the test of time',
+] as const
 
 export const disciplineMinutes = (id: Section) =>
   sections[id].lessons.reduce((total, lesson) => total + lessons[lesson].minutes, 0)

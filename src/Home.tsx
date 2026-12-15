@@ -85,14 +85,12 @@ function Landing(props: Props) {
       <header className="landing-intro">
         <div>
           <h1>
-            {homeTitle[0]}{' '}
-            <span>
-              {homeTitle[1]} <span className="ink-mark">{homeTitle[2]}</span>
-            </span>
+            {homeTitle[0]} <span>{homeTitle[1]}</span>{' '}
+            <span className="ink-mark">{homeTitle[2]}.</span>
           </h1>
           <p>
-            Learn the principles behind the code you write and the changes AI suggests. In each
-            short lesson, you’ll make a decision, see what happens and explore why.
+            AI is changing how we write software. The principles that help us understand problems,
+            design systems and evaluate trade-offs remain essential.
           </p>
           <div className="landing-links">
             {current ? (
