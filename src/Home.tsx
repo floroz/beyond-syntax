@@ -98,13 +98,15 @@ function Landing(props: Props) {
                 Resume lesson {lessonNumber(current)} · {lessons[current].title} <ArrowRight />
               </a>
             ) : (
-              <a className="button" href="#curriculum">
-                Explore the curriculum <ArrowDown />
-              </a>
+              <>
+                <a className="button" href="#curriculum">
+                  Explore the curriculum <ArrowDown />
+                </a>
+                <a className="text-link" href="#example">
+                  <Play /> Try an example
+                </a>
+              </>
             )}
-            <a className="text-link" href="#example">
-              <Play /> Try an example
-            </a>
           </div>
         </div>
         <img src="/handbook.svg" width="480" height="340" alt="" />

@@ -56,6 +56,8 @@ test('returning to the homepage on a phone offers the saved lesson and step', as
   await page.getByRole('banner').getByRole('link', { name: 'Beyond Syntax' }).click()
   const resume = page.getByRole('link', { name: 'Resume lesson 1 · Requirements elicitation' })
   await expect(resume).toBeInViewport()
+  await expect(page.getByRole('link', { name: 'Try an example' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Explore the curriculum' })).toHaveCount(0)
   await resume.click()
   await expect(page).toHaveURL(/01\.01\?view=guided#decision$/)
 })
@@ -81,6 +83,10 @@ test('try before entering a name, continue into the lesson, then refresh', async
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await map(page)
   await expect(page.getByText('1 of 2 complete')).toHaveCount(1)
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: /Resume lesson/ })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Explore the curriculum' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Try an example' })).toBeVisible()
 })
 test('keyboard can skip the name and inspect the editable report without sending', async ({
   page,
