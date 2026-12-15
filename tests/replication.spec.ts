@@ -86,7 +86,7 @@ for (const width of [320, 375, 1348]) {
       const mobile = width < 1071
       const menu = nav.getByRole('button')
       if (mobile) {
-        await expect(page.locator('.mobile-duration time')).toHaveText('7 min')
+        await expect(page.locator('.article-duration time')).toHaveText('7 min')
         await menu.click()
       }
       await expect(nav.locator('time')).toHaveCount(1)
@@ -115,6 +115,45 @@ for (const width of [320, 375, 1348]) {
     },
   )
 }
+test('collapsing the desktop outline gives space to the article and keeps the current heading in view', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await enter(page)
+  const nav = page.getByRole('navigation', { name: 'In this lesson' })
+  const column = page.locator('.essay-column')
+  const heading = page.locator('#pause')
+  await nav.getByRole('link', { name: '3.2 Testing a fixed pause' }).click()
+  const top = () => heading.evaluate((el) => el.getBoundingClientRect().top)
+  const before = await top()
+  const width = await column.evaluate((el) => el.clientWidth)
+  const hide = action(page, 'Hide lesson outline')
+  const show = action(page, 'Show lesson outline')
+  await hide.focus()
+  await page.keyboard.press('Enter')
+  await expect(show).toBeFocused()
+  await expect(nav.getByRole('link')).toHaveCount(0)
+  await expect(column.locator('time')).toBeVisible()
+  expect(await column.evaluate((el) => el.clientWidth)).toBeGreaterThan(width)
+  expect(Math.abs((await top()) - before)).toBeLessThan(2)
+  await page.keyboard.press('Space')
+  await expect(hide).toBeFocused()
+  await expect(nav.locator('a[aria-current]')).toHaveAttribute('href', '#pause')
+  expect(Math.abs((await top()) - before)).toBeLessThan(2)
+  await hide.click()
+  await page.reload()
+  await expect(show).toBeVisible()
+  await page.setViewportSize({ width: 375, height: 720 })
+  await nav.getByRole('button').click()
+  await expect(nav.getByRole('link')).toHaveCount(outlineItems.length)
+  await page.keyboard.press('Escape')
+  await expect(nav.getByRole('button')).toHaveAttribute('aria-expanded', 'false')
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await show.click()
+  await page.reload()
+  await expect(hide).toBeVisible()
+})
+
 test('scrolling updates the subsection and the map resumes there after reload', async ({
   page,
 }) => {
