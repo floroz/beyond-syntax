@@ -23,8 +23,8 @@ Task names match file stems. Each pair can run concurrently. Local preservation 
 | 3 | lifetime, dependencies | — | saved |
 | 4 | conflicts, uncertain | AWS DynamoDB DNS publication | saved |
 | 5 | capacity, placement | SQLite | saved |
-| 6 | delegation, disclosure | | running |
-| 7 | checks, measurement | | pending |
+| 6 | delegation, disclosure | Zanzibar | saved |
+| 7 | checks, measurement | | running |
 | 8 | migration, recovery | | pending |
 | 9 | responsibility | | pending |
 
