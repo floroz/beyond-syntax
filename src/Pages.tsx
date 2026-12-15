@@ -14,6 +14,7 @@ import {
   ids,
   next,
   resume,
+  resumeLink,
   type Entry,
   type Id,
   type Profile,
@@ -21,7 +22,6 @@ import {
 } from './model'
 import { sections, lessons, future } from './catalog'
 import { Illustration } from './Illustrations'
-import { resumeLink } from './Home'
 import { essays } from './lessons/essays'
 
 function Status({ entry }: { entry?: Entry }) {
@@ -243,7 +243,10 @@ export function Recap({ section, profile }: { section: Section; profile: Profile
       </div>
       <div className="actions">
         {section === '01' && (
-          <a href="/lesson/05.08" className="button">
+          <a
+            href={profile.entries['01.03']?.guided ? '/lesson/05.08?view=guided' : '/lesson/05.08'}
+            className="button"
+          >
             Continue to 05.08 <ArrowRight />
           </a>
         )}

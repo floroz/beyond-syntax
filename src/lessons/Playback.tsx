@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState, useRef } from 'react'
+import { useImperativeHandle, type Ref, useEffect, useEffectEvent, useState, useRef } from 'react'
 import { ArrowRight, Pause, Play, RotateCcw, StepForward } from 'lucide-react'
 import {
   defaults,
@@ -10,7 +10,9 @@ import {
   type Settings,
 } from '../model'
 
+export type LabHandle = { run: (choice: Choice) => void }
 export interface LabProps {
+  ref?: Ref<LabHandle>
   saved?: Choice
   draft?: Draft
   onDraft: (draft: Draft) => void
@@ -18,7 +20,7 @@ export interface LabProps {
   sample?: boolean
 }
 export function usePlayback<K extends Id>(
-  { saved, draft, onResult, onDraft, sample }: LabProps,
+  { saved, draft, onResult, onDraft, sample, ref }: LabProps,
   id: K,
 ) {
   const steps = stepCounts[id]
@@ -57,6 +59,11 @@ export function usePlayback<K extends Id>(
     setStage(1)
     onDraft({ choice: next, stage: 1 })
   }
+  useImperativeHandle(ref, () => ({
+    run(next) {
+      if (validChoice(id, next)) play(next)
+    },
+  }))
   function advance() {
     if (stage + 1 === steps) setAuto(false)
     else onDraft({ choice, stage: stage + 1 })

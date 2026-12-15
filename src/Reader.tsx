@@ -7,6 +7,8 @@ import {
   ChevronRight,
   Copy,
   Lightbulb,
+  BookOpen,
+  PanelsTopLeft,
   Link2,
   Mail,
   RotateCcw,
@@ -16,6 +18,7 @@ import { complete, type Entry, type Id, type Anchor } from './model'
 import { essays } from './lessons/essays'
 import { Modal } from './Modal'
 import { Compare } from './Compare'
+import { Guide } from './Guide'
 
 function CopyAction({ text, label }: { text: string; label: string }) {
   const [state, setState] = useState<'ready' | 'copied' | 'manual'>('ready')
@@ -89,7 +92,8 @@ function BugReport({ id, url, close }: { id: Id; url: string; close: () => void 
   )
 }
 
-type ReaderProps = {
+export type ReaderProps = {
+  guidedStep?: Anchor
   id: Id
   entry?: Entry
   enabled: boolean
@@ -143,7 +147,7 @@ function Reflection({ id, entry, record, available }: ReaderProps) {
     </section>
   )
 }
-function End({ entry, id, record, enabled }: ReaderProps) {
+function End({ entry, id, record, enabled, guidedStep }: ReaderProps) {
   const ref = useRef<HTMLElement>(null)
   const section = lessons[id].section
   const list = sections[section].lessons
@@ -189,7 +193,7 @@ function End({ entry, id, record, enabled }: ReaderProps) {
               <a className="text-link" href={'/recap/' + section}>
                 Recap & credits
               </a>
-              <a href={'/lesson/' + after} className="button">
+              <a href={'/lesson/' + after + (guidedStep ? '?view=guided' : '')} className="button">
                 Next lesson · {after}
                 <ArrowRight />
               </a>
@@ -213,15 +217,16 @@ const anchors = [
 ] as const
 
 export function Reader(props: ReaderProps) {
-  const { id, entry, record, enabled } = props
+  const { id, entry, record, enabled, guidedStep } = props
   const [report, setReport] = useState(false)
   const lesson = lessons[id]
   const essay = essays[id]
   const { Lab } = essay
-  const url = location.origin + '/lesson/' + id
+  const path = '/lesson/' + id
+  const url = location.origin + path + (guidedStep ? '?view=guided#' + guidedStep : '')
   const [active, setActive] = useState<Anchor>('decision')
   useEffect(() => {
-    if (!enabled) return
+    if (!enabled || guidedStep) return
     let previous: Anchor | undefined
     function update() {
       let current: Anchor = 'decision'
@@ -239,7 +244,7 @@ export function Reader(props: ReaderProps) {
     update()
     window.addEventListener('scroll', update, { passive: true })
     return () => window.removeEventListener('scroll', update)
-  }, [enabled, record])
+  }, [enabled, record, guidedStep])
   return (
     <article className="reader">
       <div className="crumbs">
@@ -253,55 +258,90 @@ export function Reader(props: ReaderProps) {
         </a>
         <ChevronRight />
         <span className="mono">{id}</span>
-        <nav className="chapter-nav" aria-label="Essay sections">
-          {anchors.map(([key, label]) => (
-            <a key={key} href={'#' + key} aria-current={active === key ? 'location' : undefined}>
-              {label}
-            </a>
-          ))}
-        </nav>
+        {!guidedStep && (
+          <nav className="chapter-nav" aria-label="Essay sections">
+            {anchors.map(([key, label]) => (
+              <a key={key} href={'#' + key} aria-current={active === key ? 'location' : undefined}>
+                {label}
+              </a>
+            ))}
+          </nav>
+        )}
         <div className="reader-tools">
+          <a
+            className="switch-view"
+            href={
+              guidedStep
+                ? path + (guidedStep === 'situation' ? '' : '#' + guidedStep)
+                : path +
+                  '?view=guided' +
+                  (active === 'decision' && !entry?.draft && !entry?.outcome
+                    ? ''
+                    : '#' + (active === 'end' ? 'practice' : active))
+            }
+          >
+            {guidedStep ? (
+              <>
+                <BookOpen />
+                Full essay
+              </>
+            ) : (
+              <>
+                <PanelsTopLeft />
+                Guided view
+              </>
+            )}
+          </a>
           <CopyAction text={url} label="Copy link" />
           <button onClick={() => setReport(true)}>
             <Bug /> Report a bug
           </button>
         </div>
       </div>
-      <div className="reading-grid">
-        <div className="opening">
-          <div className="eyebrow">
-            <span className="slashes" />
-            {lesson.title}
-          </div>
-          <h1>{lesson.question}</h1>
-          <div className="prose">{essay.opening}</div>
-          <div className="invitation">
-            <Lightbulb />
-            {essay.invitation}
-          </div>
-        </div>
-        <div className="lab-slot" id="decision" tabIndex={-1}>
-          <div className="sticky-lab">
-            <Lab
-              saved={entry?.outcome}
-              draft={entry?.draft}
-              onDraft={(draft) => record({ draft, anchor: 'decision' })}
-              onResult={(outcome) => record({ outcome, anchor: 'decision' })}
-            />
-            <div className="lab-caption">
-              <Compare id={id} entry={entry} />
-              <a href="#practice">
-                Try a different case <ArrowUpRight />
-              </a>
+      {guidedStep ? (
+        <Guide {...props} step={guidedStep}>
+          <Reflection {...props} />
+          <End {...props} />
+        </Guide>
+      ) : (
+        <>
+          <div className="reading-grid">
+            <div className="opening">
+              <div className="eyebrow">
+                <span className="slashes" />
+                {lesson.title}
+              </div>
+              <h1>{lesson.question}</h1>
+              <div className="prose">{essay.opening}</div>
+              <div className="invitation">
+                <Lightbulb />
+                {essay.invitation}
+              </div>
+            </div>
+            <div className="lab-slot" id="decision" tabIndex={-1}>
+              <div className="sticky-lab">
+                <Lab
+                  saved={entry?.outcome}
+                  draft={entry?.draft}
+                  onDraft={(draft) => record({ draft, anchor: 'decision' })}
+                  onResult={(outcome) => record({ outcome, anchor: 'decision' })}
+                />
+                <div className="lab-caption">
+                  <Compare id={id} entry={entry} />
+                  <a href="#practice">
+                    Try a different case <ArrowUpRight />
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div className="prose trade" id="trade-off" tabIndex={-1}>
+              {essay.trade}
             </div>
           </div>
-        </div>
-        <div className="prose trade" id="trade-off" tabIndex={-1}>
-          {essay.trade}
-        </div>
-      </div>
-      <Reflection {...props} />
-      <End {...props} />
+          <Reflection {...props} />
+          <End {...props} />
+        </>
+      )}
       {report && <BugReport url={url} id={id} close={() => setReport(false)} />}
     </article>
   )

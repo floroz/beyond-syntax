@@ -51,3 +51,30 @@ for (const width of [320, 375, 768, 1024, 1280, 1440]) {
     expect(errors).toEqual([])
   })
 }
+
+for (const width of [320, 768, 1024, 1440]) {
+  test('guided layouts at ' + width, async ({ page }, info) => {
+    await page.setViewportSize({ width, height: width < 550 ? 640 : 900 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/lesson/01.03?view=guided')
+    await page.getByText('Skip for now').click()
+    for (const step of ['situation', 'decision', 'trade-off', 'practice']) {
+      const link = page
+        .getByRole('navigation', { name: 'Guided lesson' })
+        .locator('[href="#' + step + '"]')
+      await link.click()
+      await expect(link).toHaveAttribute('aria-current', 'step')
+      if (step === 'decision') {
+        await page.getByText('Also prevent 20 returns a day').click()
+        for (let i = 0; i < 4; i++) await page.getByText('Next step').click()
+        await expect(page.getByText('Outcome seen')).toBeVisible()
+      }
+      await page.evaluate(() => document.fonts.ready)
+      expect
+        .soft(await page.evaluate(() => document.documentElement.scrollWidth), step)
+        .toBeLessThanOrEqual(width)
+      if (process.env.CAPTURE)
+        await page.screenshot({ fullPage: true, path: info.outputPath(step + '.png') })
+    }
+  })
+}

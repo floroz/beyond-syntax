@@ -29,6 +29,9 @@ test('accessibility of the entry points, essays, dialogs and credits', async ({ 
     '/lesson/01.03',
     '/lesson/05.08',
     '/lesson/05.11',
+    ...['situation', 'decision', 'trade-off', 'practice'].map(
+      (step) => '/lesson/05.08?view=guided#' + step,
+    ),
     '/recap/01',
     '/recap/05',
   ]) {

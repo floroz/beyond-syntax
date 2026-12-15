@@ -10,11 +10,12 @@ export type Settings = {
   '05.11': [gateway: number, service: number, worker: number]
 }
 export type Choice = Settings[Id]
-export const anchors = ['decision', 'trade-off', 'practice', 'end'] as const
+export const anchors = ['situation', 'decision', 'trade-off', 'practice', 'end'] as const
 export type Anchor = (typeof anchors)[number]
 export type Draft = { choice: Choice; stage: number }
 export const stepCounts: Record<Id, number> = { '01.01': 3, '01.03': 5, '05.08': 3, '05.11': 3 }
 export interface Entry {
+  guided?: boolean
   draft?: Draft
   outcome?: Choice
   previous?: Choice[]
@@ -114,6 +115,7 @@ export function decode(raw: string | null): Profile {
     if (!record || typeof record !== 'object') continue
     clean.entries[id] = {
       end: record.end === true,
+      guided: record.guided === true,
       draft: readDraft(id, record.draft),
       previous: Array.isArray(record.previous)
         ? record.previous.filter((v: unknown) => validChoice(id, v)).slice(0, 4)
@@ -160,4 +162,14 @@ export function readModel(route: number, slow: number) {
   const time = dispatch + (route === 1 ? 120 : 12)
   const version = route === 1 || dispatch >= replay ? 42 : 41
   return { replay, dispatch, time, version, address: version === 42 ? '8 Maple St' : '2 Pine St' }
+}
+
+export function resumeLink(profile: Profile, id: Id) {
+  const entry = profile.entries[id]
+  const path = '/lesson/' + id + (entry?.guided ? '?view=guided' : '')
+  if (!entry || complete(entry)) return path
+  if (entry.draft && entry.anchor === 'decision') return path + '#decision'
+  if ((entry.note?.trim() || entry.revealed) && !entry.outcome) return path + '#practice'
+  if (entry.end && !entry.outcome) return path + '#decision'
+  return entry.anchor ? path + '#' + entry.anchor : path
 }

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { sections, lessons } from './catalog'
 import { Illustration } from './Illustrations'
 import { Replication } from './lessons/Replication'
-import { ids, resume, type Choice, type Draft, type Profile, type Section } from './model'
+import { resume, resumeLink, type Choice, type Draft, type Profile, type Section } from './model'
 
 type Props = {
   profile: Profile
@@ -58,19 +58,6 @@ function Intro({ profile }: Props) {
       </div>
     </div>
   )
-}
-export function resumeLink(profile: Profile, id: (typeof ids)[number]) {
-  const e = profile.entries[id]
-  const draft = e?.note?.trim() || e?.revealed
-  const anchor =
-    e?.draft && e.anchor === 'decision'
-      ? 'decision'
-      : draft && !e?.outcome
-        ? 'practice'
-        : e?.end && !e.outcome
-          ? 'decision'
-          : e?.anchor
-  return '/lesson/' + id + (anchor ? '#' + anchor : '')
 }
 function Shelf() {
   return (

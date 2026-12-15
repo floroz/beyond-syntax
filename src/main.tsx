@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { ArrowRight, Map as MapIcon, UserRound } from 'lucide-react'
 import { Home } from './Home'
 import { changeProfile, useProfile } from './profile'
-import { isId, updateEntry, type Entry } from './model'
+import { anchors, isId, updateEntry, type Entry } from './model'
 import { lessons, sections } from './catalog'
 import { LearningMap, Recap } from './Pages'
 import { Reader } from './Reader'
@@ -12,6 +12,7 @@ import '@fontsource/ibm-plex-mono/latin-500.css'
 import './base.css'
 import './labs.css'
 import './pages.css'
+import './guide.css'
 
 function updateLocation() {
   window.dispatchEvent(new Event('route'))
@@ -119,6 +120,10 @@ function App() {
   const [, page, slug = ''] = path.split('/')
   const lesson = path === '/lesson/' + slug && isId(slug) ? slug : null
   const recap = path === '/recap/' + slug && (slug === '01' || slug === '05') ? slug : null
+  const guidedStep =
+    lesson && url.searchParams.get('view') === 'guided'
+      ? (anchors.find((key) => key === url.hash.slice(1)) ?? 'situation')
+      : undefined
   const first = Boolean(lesson && profile.name === undefined)
   const home = path === '/' || (import.meta.env.DEV && path === '/prototype')
   const record = useCallback(
@@ -128,8 +133,9 @@ function App() {
     [lesson],
   )
   useLayoutEffect(() => {
-    if (lesson && !first) record({})
-  }, [lesson, first, record])
+    if (lesson && !first)
+      record(guidedStep ? { guided: true, anchor: guidedStep } : { guided: false })
+  }, [lesson, first, record, guidedStep])
   useLayoutEffect(() => {
     const title = lesson
       ? lessons[lesson].title
@@ -142,18 +148,21 @@ function App() {
             : 'Page missing'
     document.title = title + ' · Beyond Syntax'
     if (!first) {
-      const target = document.getElementById(url.hash.slice(1) || 'main')
+      const target = document.getElementById(
+        guidedStep ? 'guided-content' : url.hash.slice(1) || 'main',
+      )
       target?.focus({ preventScroll: true })
-      scrollToFragment()
+      if (guidedStep) window.scrollTo(0, 0)
+      else scrollToFragment()
     }
-  }, [url, first, lesson, recap, page, home])
+  }, [url, first, lesson, recap, page, home, guidedStep])
   function save(name: string) {
     setEditing(false)
     changeProfile((old) => ({ ...old, name }))
   }
   return (
     <>
-      <a className="skip" href="#main">
+      <a className="skip" href={guidedStep ? '#' + guidedStep : '#main'}>
         Skip to content
       </a>
       <header className="site-head">
@@ -193,6 +202,7 @@ function App() {
         ) : lesson ? (
           <Reader
             key={lesson}
+            guidedStep={guidedStep}
             id={lesson}
             entry={
               lesson === '05.08' && (profile.sample || profile.sampleDraft)

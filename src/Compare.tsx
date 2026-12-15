@@ -13,7 +13,7 @@ import {
 import { Modal } from './Modal'
 import { lessons } from './catalog'
 
-const comparisons: Record<Id, { headings: string[]; row: (choice: Choice) => string[] }> = {
+export const comparisons: Record<Id, { headings: string[]; row: (choice: Choice) => string[] }> = {
   '01.01': {
     headings: ['Interval', 'Approval A', 'Bank receipt A', 'Locked'],
     row: ([interval, approved]) => {
