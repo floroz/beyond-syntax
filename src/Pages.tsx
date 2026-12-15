@@ -20,7 +20,7 @@ import {
   type Profile,
   type Section,
 } from './model'
-import { sections, lessons, future } from './catalog'
+import { sections, lessons, future, lessonNumber, lessonTitle } from './catalog'
 import { Illustration } from './Illustrations'
 import { essays } from './lessons/essays'
 
@@ -40,7 +40,7 @@ function LessonRow({ id, profile }: { id: Id; profile: Profile }) {
   return (
     <a className="lesson-row" href={'/lesson/' + id}>
       <Status entry={entry} />
-      <span className="mono">{id}</span>
+      <span className="mono">Lesson {lessonNumber(id)}</span>
       <div>
         <h3>{lessons[id].title}</h3>
         <p>{lessons[id].question}</p>
@@ -133,7 +133,9 @@ export function LearningMap({ profile, edit }: { profile: Profile; edit: () => v
             </div>
             <h3>{start ? lessons[start].title : 'Revisit a decision'}</h3>
             <a className="text-link" href={start ? resumeLink(profile, start) : '/recap/05'}>
-              {current ? 'Resume' : start ? 'Start lesson' : 'Review recap'} {start}
+              {start
+                ? `${current ? 'Resume' : 'Start'} lesson ${lessonNumber(start)}`
+                : 'Review recap'}
               <ArrowRight />
             </a>
           </div>
@@ -200,7 +202,7 @@ export function Recap({ section, profile }: { section: Section; profile: Profile
           <div key={id}>
             <div className="eyebrow">
               <Status entry={profile.entries[id]} />
-              {id} · {lessons[id].title}
+              {lessonTitle(id)}
             </div>
             <p>{essays[id].takeaway}</p>
             {profile.entries[id]?.note?.trim() && (
@@ -247,7 +249,7 @@ export function Recap({ section, profile }: { section: Section; profile: Profile
             href={profile.entries['01.03']?.guided ? '/lesson/05.08?view=guided' : '/lesson/05.08'}
             className="button"
           >
-            Continue to 05.08 <ArrowRight />
+            Continue to {lessonTitle('05.08')} <ArrowRight />
           </a>
         )}
         <a className={section === '01' ? 'text-link' : 'button'} href="/map">

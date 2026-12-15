@@ -161,12 +161,6 @@
   .reader-tools {
     gap: 13px;
   }
-  .crumbs > a span {
-    max-width: 130px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
 }
 @media (max-width: 900px) {
   .situation,
@@ -191,9 +185,6 @@
   .crumbs:not(:has(.chapter-nav)) {
     padding-top: 0;
   }
-  .crumbs > a span {
-    max-width: 130px;
-  }
 }
 @media (max-width: 720px) {
   .reader-tools {
@@ -206,9 +197,6 @@
   .switch-view {
     font-size: 12px;
     min-height: 30px;
-  }
-  .crumbs > a span {
-    display: none;
   }
   .guide nav {
     gap: 8px;

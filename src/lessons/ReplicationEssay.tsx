@@ -1,15 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import {
-  Bug,
-  ChevronDown,
-  ChevronRight,
-  Clock3,
-  List,
-  Mail,
-  PanelLeftClose,
-  PanelLeftOpen,
-} from 'lucide-react'
+import { Bug, ChevronDown, Clock3, List, Mail, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { Modal } from '../Modal'
+import { LessonBreadcrumb } from '../LessonBreadcrumb'
+import { lessonTitle } from '../catalog'
 import type { ReaderProps } from '../Reader'
 import { chapters, topics, type Topic } from './replicationOutline'
 import { WriteJourney } from './WriteJourney'
@@ -53,7 +46,7 @@ function Outline({ enabled, record }: Pick<ReaderProps, 'enabled' | 'record'>) {
   const toggleLabel = collapsed ? 'Show lesson navigation' : 'Hide lesson navigation'
   function toggleOutline() {
     // When the column changes width, keep the current paragraph or diagram in place.
-    const blocks = document.querySelectorAll('.essay-column section > *')
+    const blocks = document.querySelectorAll('.essay-column > :is(header, section) > *')
     const block = Array.from(blocks).find((element) => element.getBoundingClientRect().bottom > 64)
     if (block && window.scrollY > 0)
       position.current = { block, top: block.getBoundingClientRect().top }
@@ -225,7 +218,7 @@ function Report({ close }: { close: () => void }) {
   ].join('\n')
   return (
     <Modal title="Report a bug" close={close}>
-      <div className="mono">05.08 · Replication lag</div>
+      <div className="mono">{lessonTitle('05.08')}</div>
       <h2>Report a bug</h2>
       <p>You can review the report in your email app before sending it.</p>
       {fields.map((label, i) => (
@@ -286,14 +279,7 @@ export function ReplicationEssay({
   return (
     <article className="replication-essay">
       <div className="essay-utilities">
-        <a
-          href="/map#section-05"
-          aria-label="05 Architecture and distributed systems on the learning map"
-        >
-          05 <span>Architecture and distributed systems</span>
-        </a>
-        <ChevronRight />
-        <span className="mono">05.08</span>
+        <LessonBreadcrumb id="05.08" />
         <div>
           {share}
           <button onClick={() => setReport(true)}>
@@ -305,13 +291,13 @@ export function ReplicationEssay({
       <div className="essay-layout">
         <Outline enabled={enabled} record={record} />
         <div className="essay-column">
-          <section id="situation" tabIndex={-1}>
+          <header>
             <h1>Replication lag</h1>
             <div className="article-duration">
               <Clock3 /> About <LessonDuration /> including experiments
             </div>
             <aside className="previous-lesson" aria-labelledby="previous-lesson-title">
-              <strong id="previous-lesson-title">From lesson 05.07 · Write skew</strong>
+              <strong id="previous-lesson-title">From lesson 7 · Write skew</strong>
               <p>
                 Two dispatchers each saw the other on duty, so both signed off. Serializable
                 transactions can prevent that outcome. Even when only one person signs off, a copy
@@ -329,6 +315,8 @@ export function ReplicationEssay({
               local read is safe, when to wait and when to send the request back to the machine that
               accepted the write.
             </p>
+          </header>
+          <section id="situation" tabIndex={-1}>
             <ReplicationHeading topic="situation" />
             <p>
               In a single-writer system, one database accepts writes. We call it the{' '}

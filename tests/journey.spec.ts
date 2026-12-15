@@ -28,7 +28,7 @@ test('try before entering a name, continue into the lesson, then refresh', async
   await map(page)
   await expect(page.getByText('Welcome back,')).toContainText('Alex')
   await expect(page.getByText('0 of 2 complete')).toHaveCount(2)
-  await page.getByText('Resume 05.08').click()
+  await page.getByText('Resume lesson 8').click()
   await finish(page)
   await page.reload()
   await expect(page.getByRole('dialog')).toHaveCount(0)
@@ -44,7 +44,7 @@ test('keyboard can skip the name and inspect the editable report without sending
   await page.keyboard.press('Enter')
   const field = page.getByRole('textbox', { name: 'Message' })
   await expect(field).toHaveValue(
-    /01.01.*\n.*lesson\/01.01[\s\S]+Steps to reproduce[\s\S]+Expected behavior[\s\S]+Actual behavior/,
+    /Lesson 1 · Requirements elicitation.*\n.*lesson\/01.01[\s\S]+Steps to reproduce[\s\S]+Expected behavior[\s\S]+Actual behavior/,
   )
   await field.fill('A & B #100%')
   const link = await page.getByText('Open email app').getAttribute('href')
@@ -63,14 +63,14 @@ test.describe('manual playback', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } })
   test('skipping, returning, replaying and crossing a discipline boundary', async ({ page }) => {
     await guest(page, '01.01')
-    await page.getByText('Next lesson · 01.03').click()
+    await page.getByText('Lesson 3 · Stocks and flows').click()
     await button(page, 'Run 20 days').click()
     await advance(page, 4)
     await expect(page.locator('.timeline')).toContainText('600 pending')
     await finish(page)
     await page.getByText('Discipline recap').click()
     await expect(page.getByText('Intellectual foundations')).toBeVisible()
-    await page.getByText('Continue to 05.08').click()
+    await page.getByText('Continue to Lesson 8').click()
     await expect(page).toHaveURL(/05.08$/)
     await map(page)
     await expect(page.getByText('1 of 2 complete')).toBeVisible()
@@ -86,7 +86,7 @@ test.describe('manual playback', () => {
     await expect(page.getByText(/7 minutes to spare/)).toBeVisible()
     await map(page)
     await expect(page.getByText('2 of 2 complete')).toHaveCount(1)
-    await expect(page.getByText('Resume 05.08')).toBeVisible()
+    await expect(page.getByText('Resume lesson 8')).toBeVisible()
   })
   test('a partial playback does not count, even after the end', async ({ page }) => {
     await guest(page, '05.11')
@@ -104,7 +104,7 @@ test.describe('manual playback', () => {
       .toBe(true)
     await map(page)
     await expect(page.getByText('0 of 2 complete')).toHaveCount(2)
-    await page.getByText('Resume 05.11').click()
+    await page.getByText('Resume lesson 11').click()
     await expect(page.getByText(/9 calls to the worker/)).toBeVisible()
     await button(page, 'Next step').focus()
     await page.keyboard.press('Enter')
@@ -135,8 +135,11 @@ test.describe('manual playback', () => {
     await button(page, 'Compare reasoning').click()
     await map(page)
     await page.reload()
-    await expect(page.getByText('Resume 01.03')).toHaveAttribute('href', '/lesson/01.03#practice')
-    await page.getByText('Resume 01.03').click()
+    await expect(page.getByText('Resume lesson 3')).toHaveAttribute(
+      'href',
+      '/lesson/01.03#practice',
+    )
+    await page.getByText('Resume lesson 3').click()
     await expect(page.locator('#note')).toBeInViewport()
     await expect(page.locator('#note')).toHaveValue('300 GB divided by 10 GB/day')
     await expect(page.locator('#reasoning')).toContainText('30 more days')
@@ -272,7 +275,7 @@ test('all four lessons count exactly once in reverse order and browser data loss
   await page.evaluate(() => localStorage.removeItem('beyond-syntax.prototype.v1'))
   await page.reload()
   await expect(page.locator('.progress-meter')).toHaveText('0/4')
-  await page.getByText('Start lesson 01.01').click()
+  await page.getByText('Start lesson 1').click()
   await expect(page.getByRole('dialog')).toBeVisible()
 })
 
@@ -286,7 +289,7 @@ test('guided setup, map and essay still share a note in the other lessons', asyn
   await page.getByText('Explain the trade-off').click()
   await expect(page.locator('aside dl')).toContainText('15:53')
   await map(page)
-  await page.getByText('Resume 01.01').click()
+  await page.getByText('Resume lesson 1').click()
   await expect(page).toHaveURL(/01.01\?view=guided#trade-off$/)
   await page.getByText('Try a new case').click()
   const note = 'Find out when key pickup starts.'
@@ -296,7 +299,7 @@ test('guided setup, map and essay still share a note in the other lessons', asyn
   await expect(page.locator('#note')).toHaveValue(note)
   await page.getByText('Guided view').click()
   await expect(page.locator('#note')).toHaveValue(note)
-  await page.getByText('Next lesson · 01.03').click()
+  await page.getByText('Lesson 3 · Stocks and flows').click()
   await expect(page).toHaveURL(/01.03\?view=guided$/)
 })
 
@@ -352,7 +355,7 @@ test('sharing a guided step and drafting a report leave the learner’s note pri
   )
   await guest(page, '01.03?view=guided#practice')
   await page.locator('#note').fill('My private note about another shipment')
-  await button(page, 'Copy link').click()
+  await button(page, 'Copy lesson link').click()
   const link = page.getByLabel('Lesson link')
   await expect(link).toHaveValue(page.url())
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
@@ -361,11 +364,47 @@ test('sharing a guided step and drafting a report leave the learner’s note pri
     true,
   )
   const body = page.getByRole('textbox', { name: 'Message' })
-  await expect(body).toHaveValue(/01\.03 · Stocks and flows\n.*01\.03\?view=guided#practice/)
+  await expect(body).toHaveValue(/Lesson 3 · Stocks and flows\n.*01\.03\?view=guided#practice/)
   await expect(body).not.toHaveValue(/private note/)
   await button(page, 'Copy draft').click()
   await expect(page.getByText('Select and copy the draft above.')).toBeVisible()
   await page.keyboard.press('Escape')
   await page.getByRole('navigation', { name: 'Guided lesson' }).getByText('Experiment').click()
   await expect(link).toHaveValue(page.url())
+})
+
+test('lesson numbers are local to the discipline while links keep their curriculum IDs', async ({
+  page,
+}) => {
+  await guest(page, '05.08')
+  const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' })
+  for (const [id, label, section] of [
+    ['01.01', 'Lesson 1 · Requirements elicitation', '01'],
+    ['01.03', 'Lesson 3 · Stocks and flows', '01'],
+    ['05.08', 'Lesson 8 · Replication lag', '05'],
+    ['05.11', 'Lesson 11 · Retry amplification', '05'],
+  ] as const) {
+    await page.goto('/lesson/' + id)
+    const current = breadcrumb.locator('[aria-current="page"]')
+    await expect(current).toHaveText(label)
+    await expect(breadcrumb.getByRole('link')).toHaveAttribute('href', '/map#section-' + section)
+    for (const width of [1440, 1024, 375, 320]) {
+      await page.setViewportSize({ width, height: 800 })
+      await expect(current).toBeInViewport()
+      expect(await breadcrumb.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+    }
+  }
+  await breadcrumb.getByRole('link').click()
+  await expect(page).toHaveURL(/map#section-05$/)
+  await expect(page.locator('.lesson-row > .mono')).toHaveText([
+    'Lesson 1',
+    'Lesson 3',
+    'Lesson 8',
+    'Lesson 11',
+  ])
+  for (const path of ['/', '/map', '/recap/01', '/recap/05']) {
+    await page.goto(path)
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+    expect(await page.locator('body').innerText()).not.toMatch(/\b0[15]\.\d{2}\b/)
+  }
 })

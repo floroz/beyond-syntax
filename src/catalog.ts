@@ -93,6 +93,10 @@ export const lessons: Record<Id, { title: string; question: string; section: Sec
     section: '05',
   },
 }
+// Routes and progress use stable curriculum IDs. Readers count lessons within a discipline.
+export const lessonNumber = (id: Id) => Number(id.split('.')[1])
+export const lessonTitle = (id: Id) => `Lesson ${lessonNumber(id)} · ${lessons[id].title}`
+
 export const future = [
   ['02', 'Computational thinking'],
   ['03', 'Software design'],

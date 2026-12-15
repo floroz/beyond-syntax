@@ -4,7 +4,6 @@ import {
   ArrowUpRight,
   Bug,
   Check,
-  ChevronRight,
   Copy,
   Lightbulb,
   BookOpen,
@@ -13,7 +12,8 @@ import {
   Mail,
   RotateCcw,
 } from 'lucide-react'
-import { lessons, sections } from './catalog'
+import { lessonTitle, lessons, sections } from './catalog'
+import { LessonBreadcrumb } from './LessonBreadcrumb'
 import { complete, type Entry, type Id, type Anchor } from './model'
 import { essays } from './lessons/essays'
 import { Modal } from './Modal'
@@ -21,8 +21,8 @@ import { Compare } from './Compare'
 import { Guide } from './Guide'
 import { ReplicationEssay, ReplicationHeading } from './lessons/ReplicationEssay'
 
-function CopyAction({ text, action }: { text: string; action: 'lesson' | 'link' | 'draft' }) {
-  const label = { lesson: 'Copy lesson link', link: 'Copy link', draft: 'Copy draft' }[action]
+function CopyAction({ text, action }: { text: string; action: 'lesson' | 'draft' }) {
+  const label = action === 'lesson' ? 'Copy lesson link' : 'Copy draft'
   const [state, setState] = useState<'ready' | 'copied' | 'manual'>('ready')
   const ref = useRef<HTMLInputElement>(null)
   useEffect(() => {
@@ -71,11 +71,11 @@ function BugReport({ id, url, close }: { id: Id; url: string; close: () => void 
   const to = 'danieletortora.contact@gmail.com'
   const subject = `Beyond Syntax · ${id} ${lessons[id].title}`
   const [body, setBody] = useState(
-    `Lesson ${id} · ${lessons[id].title}\n${url}\n\nSteps to reproduce\n1. \n\nExpected behavior\n\n\nActual behavior\n`,
+    `${lessonTitle(id)}\n${url}\n\nSteps to reproduce\n1. \n\nExpected behavior\n\n\nActual behavior\n`,
   )
   return (
     <Modal title="Report a bug" close={close}>
-      <div className="eyebrow">Lesson {id}</div>
+      <div className="eyebrow">{lessonTitle(id)}</div>
       <h2>Report a bug</h2>
       <p>Review your draft before sending it to {to} in your email app.</p>
       <label htmlFor="draft">Message</label>
@@ -218,7 +218,7 @@ function End({ entry, id, record, enabled, guidedStep }: ReaderProps) {
                 </a>
               )}
               <a href={'/lesson/' + after + (guidedStep ? '?view=guided' : '')} className="button">
-                {id === '05.08' ? '05.11 · Retry amplification' : <>Next lesson · {after}</>}
+                {lessonTitle(after)}
                 <ArrowRight />
               </a>
             </>
@@ -285,16 +285,7 @@ function ClassicReader(props: ClassicProps) {
   return (
     <article className="reader">
       <div className="crumbs">
-        <a
-          aria-label={
-            lesson.section + ' ' + sections[lesson.section].title + ' on the learning map'
-          }
-          href={'/map#section-' + lesson.section}
-        >
-          {lesson.section} <span>{sections[lesson.section].title}</span>
-        </a>
-        <ChevronRight />
-        <span className="mono">{id}</span>
+        <LessonBreadcrumb id={id} />
         {!guidedStep && (
           <nav className="chapter-nav" aria-label="Essay sections">
             {anchors.map(([key, label]) => (
@@ -329,7 +320,7 @@ function ClassicReader(props: ClassicProps) {
               </>
             )}
           </a>
-          <CopyAction text={url} action="link" />
+          <CopyAction text={url} action="lesson" />
           <button onClick={() => setReport(true)}>
             <Bug /> Report a bug
           </button>

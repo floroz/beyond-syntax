@@ -4,7 +4,6 @@
   --indent: 330px;
 }
 .essay-utilities,
-.essay-utilities a,
 .essay-utilities div,
 .essay-utilities button,
 .read-actions,
@@ -22,10 +21,6 @@
   border-bottom: 1px solid var(--line);
   font-size: 14px;
   font-weight: 520;
-}
-.essay-utilities .mono {
-  color: var(--ink);
-  font-size: 13px;
 }
 .essay-utilities div {
   gap: 24px;
@@ -571,13 +566,17 @@
 @media (max-width: 720px) {
   .essay-utilities {
     font-size: 13px;
-    gap: 6px;
+    gap: 4px;
     min-height: 48px;
+    flex-wrap: wrap;
+    padding: 10px 0 4px;
   }
-  .essay-utilities a span {
-    display: none;
+  .essay-utilities .lesson-breadcrumb {
+    flex-basis: 100%;
   }
   .essay-utilities div {
+    width: 100%;
+    justify-content: space-between;
     gap: 15px;
   }
   .essay-utilities div:has(input) {

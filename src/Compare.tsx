@@ -13,7 +13,7 @@ import {
 import { readRoutes } from './inspect'
 import { RunExplorer } from './RunExplorer'
 import { Modal } from './Modal'
-import { lessons } from './catalog'
+import { lessonTitle } from './catalog'
 
 export const comparisons: Record<Id, { headings: string[]; row: (choice: Choice) => string[] }> = {
   '01.01': {
@@ -81,9 +81,7 @@ export function Compare({ id, entry }: { id: Id; entry?: Entry }) {
       </button>
       {open && (
         <Modal title="Compare runs" close={() => setOpen(false)}>
-          <div className="eyebrow">
-            {id} · {lessons[id].title}
-          </div>
+          <div className="eyebrow">{lessonTitle(id)}</div>
           <h2>Compare runs</h2>
           <p>Your last {runs.length} distinct setups, most recent first.</p>
           <div className="segmented run-mode" role="group" aria-label="Comparison view">

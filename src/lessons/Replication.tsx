@@ -1,6 +1,7 @@
 import { Clock3, Database, Server, Timer } from 'lucide-react'
 import { Network } from './Network'
 import { ContinueSample, Reset, Transport, usePlayback, type LabProps } from './Playback'
+import { lessonTitle } from '../catalog'
 import { defaults, readModel } from '../model'
 
 const routes = [
@@ -46,7 +47,7 @@ export function Replication(props: LabProps) {
           {sample ? 'Try a lesson' : 'Read routing'}
         </span>
         <span className="lab-divider" />
-        <span className="mono">{sample ? '05.08 · Replication lag' : 'Single writer'}</span>
+        <span className="mono">{sample ? lessonTitle('05.08') : 'Single writer'}</span>
         <Reset reset={() => p.select(initial)} disabled={!p.stage && !slow} />
       </div>
       {sample && (

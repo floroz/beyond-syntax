@@ -180,6 +180,7 @@
   color: var(--primary);
 }
 .lesson-row > .mono {
+  white-space: nowrap;
   font-size: 13px;
   color: var(--primary);
 }
@@ -344,22 +345,51 @@ details[open] summary svg {
   font-weight: 550;
   color: var(--muted);
 }
-.crumbs > a {
+.lesson-breadcrumb {
   display: flex;
-  gap: 8px;
+  flex: 1;
   align-items: center;
+  gap: 8px;
+  min-width: 0;
+  container: breadcrumb / inline-size;
 }
-.crumbs > a:hover,
+.lesson-breadcrumb a {
+  flex: none;
+  white-space: nowrap;
+}
+.lesson-breadcrumb a:hover,
 .crumbs button:hover,
 .lab-caption a:hover {
   color: var(--primary);
 }
-.crumbs > svg {
-  width: 14px;
+.lesson-breadcrumb svg {
+  width: 16px;
+  height: 16px;
 }
-.crumbs > .mono {
-  font-size: 13px;
+.lesson-breadcrumb [aria-current] {
+  font-weight: 610;
   color: var(--ink);
+  text-wrap: pretty;
+}
+.lesson-breadcrumb .short-name,
+.lesson-breadcrumb a svg {
+  display: none;
+}
+@container breadcrumb (max-width: 540px) {
+  .lesson-breadcrumb .discipline-name {
+    display: none;
+  }
+  .lesson-breadcrumb .short-name {
+    display: inline;
+  }
+}
+@container breadcrumb (max-width: 370px) {
+  .lesson-breadcrumb .short-name {
+    display: none;
+  }
+  .lesson-breadcrumb a svg {
+    display: block;
+  }
 }
 .reader-tools {
   margin-left: auto;
@@ -527,6 +557,7 @@ details[open] summary svg {
   font-weight: 600;
 }
 .chapter-nav {
+  white-space: nowrap;
   gap: clamp(14px, 1.8vw, 26px);
   margin-left: auto;
   color: var(--muted);
@@ -553,17 +584,11 @@ details[open] summary svg {
   padding: 3px;
 }
 @media (max-width: 1140px) {
-  .crumbs > a span {
-    max-width: 175px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
   .chapter-nav {
     font-size: 13px;
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 1200px) {
   .crumbs {
     flex-wrap: wrap;
     row-gap: 0;
@@ -578,6 +603,8 @@ details[open] summary svg {
   .chapter-nav a {
     padding: 12px 0 10px;
   }
+}
+@media (max-width: 900px) {
   .reading-grid {
     padding-top: 30px;
   }
@@ -669,12 +696,6 @@ details[open] summary svg {
   .recap-title .illustration {
     display: none;
   }
-  .crumbs > a span {
-    max-width: 260px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
   .end-nav {
     gap: 15px;
   }
@@ -687,13 +708,23 @@ details[open] summary svg {
     margin-top: 40px;
   }
 }
+@media (max-width: 740px) {
+  .crumbs .lesson-breadcrumb {
+    flex-basis: 100%;
+    margin: 8px 0 4px;
+  }
+  .crumbs .reader-tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .reader [id] {
+    scroll-margin-top: 130px;
+  }
+}
 @media (max-width: 620px) {
   .crumbs {
     column-gap: 3px;
     font-size: 13px;
-  }
-  .crumbs > a span {
-    display: none;
   }
   .reader-tools {
     gap: 14px;

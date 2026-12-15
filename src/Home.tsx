@@ -1,6 +1,6 @@
 import { ArrowRight, ArrowUpRight, ArrowLeft, ChevronLeft, ChevronRight, Play } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { sections, lessons } from './catalog'
+import { sections, lessons, lessonNumber } from './catalog'
 import { Illustration } from './Illustrations'
 import { Replication } from './lessons/Replication'
 import { resume, resumeLink, type Choice, type Draft, type Profile, type Section } from './model'
@@ -44,7 +44,7 @@ function Intro({ profile }: Props) {
         {current ? (
           <>
             <a className="button" href={resumeLink(profile, current)}>
-              <Play /> Resume {current}
+              <Play /> Resume lesson {lessonNumber(current)}
             </a>
             <a href="/map" className="text-link">
               Learning map <ArrowRight />
@@ -122,7 +122,7 @@ function IndexFirst(props: Props) {
               <h2>{sections[s].title}</h2>
               {sections[s].lessons.map((id) => (
                 <a key={id} href={'/lesson/' + id}>
-                  <span className="mono">{id}</span>
+                  <span className="mono">Lesson {lessonNumber(id)}</span>
                   {lessons[id].question}
                   <ArrowUpRight />
                 </a>
@@ -133,7 +133,7 @@ function IndexFirst(props: Props) {
       </div>
       <div className="hero index-excerpt">
         <div className="intro">
-          <div className="eyebrow">An excerpt from 05.08</div>
+          <div className="eyebrow">An excerpt from lesson {lessonNumber('05.08')}</div>
           <h2>
             Try a decision <em>first.</em>
           </h2>
@@ -157,7 +157,7 @@ function LabFirst(props: Props) {
         <header>
           <div className="eyebrow">
             <span className="slashes" />
-            Interactive essay / 05.08
+            Interactive essay / Lesson {lessonNumber('05.08')}
           </div>
           <h1>
             You hit save. <em>What comes back?</em>
