@@ -14,7 +14,7 @@ The cases, quantities, policies and checks are invented. The [research notebook]
 
 **Check.** Tomorrow 250 failures leave the window and 100 enter. Volume stays constant. Can we resume? With 2,050 failures we still need 50 more to leave without replacement.
 
-**Evidence.** [S1] [S2] [S22]
+**Evidence.** [S1] [S2] [S22] · [Notes](../../research/sources/06/README.md#0601--who-disappeared-from-the-denominator)
 
 ## 06.02 · Resource isolation and overload control
 
@@ -26,7 +26,7 @@ The cases, quantities, policies and checks are invented. The [research notebook]
 
 **Check.** Separate workers still share ten database connections. To reserve three for searches, cap competing use at seven. Check search latency under load.
 
-**Evidence.** [S3] [S4] [S5] [S16]
+**Evidence.** [S3] [S4] [S5] [S16] · [Notes](../../research/sources/06/README.md#0602--where-did-the-workers-go)
 
 ## 06.03 · Least privilege and separation of duties
 
@@ -38,7 +38,7 @@ The cases, quantities, policies and checks are invented. The [research notebook]
 
 **Check.** A deployment lists two reviewers but requires only one approval. Could the initiator sign off? Check whether self-review and administrator bypass are disabled before relying on that rule.
 
-**Evidence.** [S6] [S19] [S23]
+**Evidence.** [S6] [S19] [S23] · [Notes](../../research/sources/06/README.md#0603--who-can-cause-the-change)
 
 ## 06.04 · Artifact integrity in deployment pipelines
 
@@ -50,7 +50,7 @@ The cases, quantities, policies and checks are invented. The [research notebook]
 
 **Check.** Two x86 regions run `X` but only one fails to save orders. Compare their configured database endpoints and schema versions. Test a write in isolation before blaming the build.
 
-**Evidence.** [S7] [S20] [S24]
+**Evidence.** [S7] [S20] [S24] · [Notes](../../research/sources/06/README.md#0604--which-bytes-passed)
 
 ## 06.05 · Canary releases and sampling bias
 
@@ -62,7 +62,7 @@ The cases, quantities, policies and checks are invented. The [research notebook]
 
 **Check.** A new filter classifies every test request correctly but makes long requests unusually expensive. Before expanding, compare CPU time per request and latency against the old filter on identical inputs under comparable load.
 
-**Evidence.** [S2] [S8] [S18]
+**Evidence.** [S2] [S8] [S18] · [Notes](../../research/sources/06/README.md#0605--what-could-the-canary-possibly-detect)
 
 ## 06.06 · Observability and actionable alerting
 
@@ -74,7 +74,7 @@ The cases, quantities, policies and checks are invented. The [research notebook]
 
 **Check.** Two real searches fail while 998 synthetic checks pass. Pooling gives 0.2%. Keep probes separate and investigate whether they exercise the failing path.
 
-**Evidence.** [S9] [S10] [S16] [S18]
+**Evidence.** [S9] [S10] [S16] [S18] · [Notes](../../research/sources/06/README.md#0606--did-fast-errors-improve-the-median)
 
 ## 06.07 · Recovery objectives and restoration testing
 
@@ -86,7 +86,7 @@ The cases, quantities, policies and checks are invented. The [research notebook]
 
 **Check.** The missing segment turns up. Replay reaches 10:55 by noon, but a required index keeps searches offline until 13:15. The data gap meets the objective. Service returns sixteen minutes late.
 
-**Evidence.** [S11] [S12] [S17] [S21] [S25]
+**Evidence.** [S11] [S12] [S17] [S21] [S25] · [Notes](../../research/sources/06/README.md#0607--which-recovery-point-can-we-actually-reach)
 
 ## 06.08 · Software delivery performance measurement
 
@@ -98,7 +98,7 @@ The cases, quantities, policies and checks are invented. The [research notebook]
 
 **Check.** Only one of five deployments needs immediate intervention. It triggers three tickets. Count it once for a 20% change fail rate. For rework, count unplanned deployments responding to production incidents.
 
-**Evidence.** [S13] [S14] [S15] [S26]
+**Evidence.** [S13] [S14] [S15] [S26] · [Notes](../../research/sources/06/README.md#0608--which-deployments-broke-service-and-which-repaired-it)
 
 ## Sources
 

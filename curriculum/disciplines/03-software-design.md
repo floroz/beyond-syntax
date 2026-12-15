@@ -12,7 +12,7 @@ Where should a change stop propagating? Predict which callers a change should di
 
 **Check.** Two reports group warehouse statuses differently. Share the decoding of status codes. Keep each grouping with its report.
 
-**Evidence.** [S1] [S2] [S14]
+**Evidence.** [S1] [S2] [S14] · [Notes](../../research/sources/03/README.md#0301--a-parser-may-already-have-the-right-boundary)
 
 ## 03.02 · Functional cohesion
 
@@ -24,7 +24,7 @@ Where should a change stop propagating? Predict which callers a change should di
 
 **Check.** Two scanners now need identical escape handling. Would you share it? Yes, if one operation can consume a complete escape and return the character and next position without either caller managing a hidden flag.
 
-**Evidence.** [S3] [S4] [S15]
+**Evidence.** [S3] [S4] [S15] · [Notes](../../research/sources/03/README.md#0302--test-the-extraction-against-a-character-that-does-two-jobs)
 
 ## 03.03 · Knowledge duplication
 
@@ -36,7 +36,7 @@ Where should a change stop propagating? Predict which callers a change should di
 
 **Check.** Two exporters round to three decimals. Share the rounding policy when one specification governs both. Independent customer agreements can change separately even when the code matches today.
 
-**Evidence.** [S5] [S16]
+**Evidence.** [S5] [S16] · [Notes](../../research/sources/03/README.md#0303--one-bad-abstraction-and-one-missing-abstraction-can-coexist)
 
 ## 03.04 · Design by contract
 
@@ -48,7 +48,7 @@ Where should a change stop propagating? Predict which callers a change should di
 
 **Check.** A private helper runs while its caller holds an exclusive stock lock through the deduction. Can it require sufficient stock? Yes, if the caller checks under that lock and all writers respect it.
 
-**Evidence.** [S11] [S12] [S17]
+**Evidence.** [S11] [S12] [S17] · [Notes](../../research/sources/03/README.md#0304--a-precondition-has-to-be-in-the-callers-power)
 
 ## 03.05 · Interface specification
 
@@ -60,7 +60,7 @@ Where should a change stop propagating? Predict which callers a change should di
 
 **Check.** A header needs exactly five bytes. Choose a stronger contract such as Go’s `ReadFull`. Three bytes followed by end of file mean a truncated header.
 
-**Evidence.** [S3] [S5] [S18] [S19]
+**Evidence.** [S3] [S5] [S18] [S19] · [Notes](../../research/sources/03/README.md#0305--an-implementation-can-pass-its-own-tests-and-teach-the-wrong-contract)
 
 ## 03.06 · Strategy pattern
 
@@ -72,7 +72,7 @@ Where should a change stop propagating? Predict which callers a change should di
 
 **Check.** A customer weight now affects rank. Pass a weight table to the new strategy at setup if it still selects one job. A change to the weights alone needs only new data.
 
-**Evidence.** [S6] [S7] [S20]
+**Evidence.** [S6] [S7] [S20] · [Notes](../../research/sources/03/README.md#0306--the-outcome-set-matters-as-much-as-the-signature)
 
 ## 03.07 · Coupling and orthogonality
 
@@ -84,7 +84,7 @@ Where should a change stop propagating? Predict which callers a change should di
 
 **Check.** Should a published request API add a separate cancellation argument? Consider a second method that accepts cancellation explicitly. Go’s HTTP client kept its existing method by carrying cancellation on the request, whose lifetime fits the operation.
 
-**Evidence.** [S2] [S12] [S21]
+**Evidence.** [S2] [S12] [S21] · [Notes](../../research/sources/03/README.md#0307--count-the-facts-a-caller-must-manufacture)
 
 ## 03.08 · Legacy seams
 
@@ -96,7 +96,7 @@ Where should a change stop propagating? Predict which callers a change should di
 
 **Check.** A renewal job reads the clock twice. A fixed date hides a midnight crossing. Supply a clock that returns consecutive instants on opposite sides of midnight and check which date each decision uses.
 
-**Evidence.** [S8] [S9] [S13] [S22]
+**Evidence.** [S8] [S9] [S13] [S22] · [Notes](../../research/sources/03/README.md#0308--find-the-choice-that-is-already-available)
 
 ## 03.09 · Behavior-preserving refactoring
 
@@ -108,7 +108,7 @@ Where should a change stop propagating? Predict which callers a change should di
 
 **Check.** An export must reproduce historical bills exactly. Keep the old rule for that export. A new billing decision need not rewrite the past.
 
-**Evidence.** [S10] [S13] [S23]
+**Evidence.** [S10] [S13] [S23] · [Notes](../../research/sources/03/README.md#0309--a-counterexample-in-each-direction)
 
 ## Sources
 

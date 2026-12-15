@@ -12,7 +12,7 @@ When two components disagree, whose answer counts? Start with what a caller can 
 
 **Check.** A restore finishes in four minutes but loses yesterday’s records. What did the test miss? Set separate limits on downtime and lost history.
 
-**Evidence.** [S1] [S27]
+**Evidence.** [S1] [S27] · [Notes](../../research/sources/05/README.md#0501--what-did-the-shopper-receive)
 
 ## 05.02 · Bounded contexts
 
@@ -24,7 +24,7 @@ When two components disagree, whose answer counts? Start with what a caller can 
 
 **Check.** Sales requests three bundles. Can the warehouse ship three cartons? Only if the agreed conversion for this product is one carton per bundle.
 
-**Evidence.** [S2] [S3]
+**Evidence.** [S2] [S3] · [Notes](../../research/sources/05/README.md#0502--identity-and-authority)
 
 ## 05.03 · Dependency inversion
 
@@ -36,7 +36,7 @@ When two components disagree, whose answer counts? Start with what a caller can 
 
 **Check.** A scheduler needs one consistent time across a batch. Is an injectable clock enough? Two calls could straddle midnight. Read it once and pass that instant to every calculation.
 
-**Evidence.** [S4] [S28]
+**Evidence.** [S4] [S28] · [Notes](../../research/sources/05/README.md#0503--the-dependency-that-survived-the-interface)
 
 ## 05.04 · Transaction scripts and domain models
 
@@ -48,7 +48,7 @@ When two components disagree, whose answer counts? Start with what a caller can 
 
 **Check.** Five imports repeat a date parser. What state changes must stay together? None so far. Extract the parser.
 
-**Evidence.** [S5] [S29]
+**Evidence.** [S5] [S29] · [Notes](../../research/sources/05/README.md#0504--a-false-common-rule)
 
 ## 05.05 · Deployment boundaries and coupling
 
@@ -60,7 +60,7 @@ When two components disagree, whose answer counts? Start with what a caller can 
 
 **Check.** Two services deploy together because one reads the other’s private tables. What would let them release independently? Replace direct table access with a supported contract. Test both old and new consumers against every producer version they can encounter during rollout.
 
-**Evidence.** [S6] [S7] [S18] [S30]
+**Evidence.** [S6] [S7] [S18] [S30] · [Notes](../../research/sources/05/README.md#0505--the-remaining-shared-resource)
 
 ## 05.06 · Optimistic concurrency control
 
@@ -72,7 +72,7 @@ When two components disagree, whose answer counts? Start with what a caller can 
 
 **Check.** Thousands of independent increments hit one counter. Must each caller reload it? Apply each increment atomically to the current value. Repeated delivery of one increment still needs separate handling.
 
-**Evidence.** [S5] [S8] [S22]
+**Evidence.** [S5] [S8] [S22] · [Notes](../../research/sources/05/README.md#0506--the-point-of-comparison)
 
 ## 05.07 · Transaction isolation and write skew
 
@@ -84,7 +84,7 @@ When two components disagree, whose answer counts? Start with what a caller can 
 
 **Check.** Two people claim the same numbered seat. Can the database enforce this directly? Make the performance and seat IDs mandatory and their pair unique among current reservations.
 
-**Evidence.** [S8] [S21] [S31] [S32]
+**Evidence.** [S8] [S21] [S31] [S32] · [Notes](../../research/sources/05/README.md#0507--two-correct-row-updates)
 
 ## 05.08 · Replication lag and read-your-writes
 
@@ -98,7 +98,7 @@ Now suppose every replica already showed 8 when the request hit the cache. An ea
 
 **Check.** Approval 8 was revoked at 9. Does a minimum of 8 suffice? It still admits 8. To include revocations completed before a check begins, use a linearizable read, effective at one instant during the check. If approval must hold when acting, check and act atomically.
 
-**Evidence.** [S10] [S14] [S17] [S26] [S33] [S34] [S41]
+**Evidence.** [S10] [S14] [S17] [S26] [S33] [S34] [S41] · [Notes](../../research/sources/05/README.md#0508--ask-which-copy-answered)
 
 ## 05.09 · Partitioning, indexes and workload skew
 
@@ -110,7 +110,7 @@ Now suppose every replica already showed 8 when the request hit the cache. An ea
 
 **Check.** One device sends 3,500 readings per second. More device buckets? That device still maps to one. Splitting by event spreads its writes but forces even the latest-20 query to merge results.
 
-**Evidence.** [S9] [S11] [S35]
+**Evidence.** [S9] [S11] [S35] · [Notes](../../research/sources/05/README.md#0509--which-cost-changes)
 
 ## 05.10 · Partial failure and idempotency
 
@@ -122,7 +122,7 @@ Now suppose every replica already showed 8 when the request hit the cache. An ea
 
 **Check.** A customer wants two identical trips. Can a hash of the details identify retries? It would collapse both trips into one. Assign each intention a separate key.
 
-**Evidence.** [S12] [S13] [S36]
+**Evidence.** [S12] [S13] [S36] · [Notes](../../research/sources/05/README.md#0510--a-timeout-has-two-histories)
 
 ## 05.11 · Retry amplification and overload
 
@@ -134,7 +134,7 @@ Now suppose every replica already showed 8 when the request hit the cache. An ea
 
 **Check.** A batch gets a validation error for every attempt. Would a longer deadline help? The input must change. Isolate the invalid records.
 
-**Evidence.** [S12] [S23]
+**Evidence.** [S12] [S23] · [Notes](../../research/sources/05/README.md#0511--how-much-work-survives)
 
 ## 05.12 · Linearizability, quorums and availability
 
@@ -146,7 +146,7 @@ Now suppose every replica already showed 8 when the request hit the cache. An ea
 
 **Check.** Two disconnected depots each hold ten distinct numbered permits. Can both issue permits? Yes, if each issues its own only once. An exhausted depot must wait even if the other has spare permits.
 
-**Evidence.** [S14] [S24] [S25] [S37] [S38] [S41] · [What if the old owner resumes writing?](../../research/sources/05/README.md#when-the-old-owner-resumes)
+**Evidence.** [S14] [S24] [S25] [S37] [S38] [S41] · [What if the old owner resumes writing?](../../research/sources/05/README.md#when-the-old-owner-resumes) · [Notes](../../research/sources/05/README.md#0512--what-did-the-shared-replica-agree-to)
 
 ## 05.13 · Atomic publication and message delivery
 
@@ -160,7 +160,7 @@ A lost reply can lead to another send. Reuse the event ID. Fulfillment records t
 
 **Check.** A consumer sends an external email before recording success. Does its local transaction prevent duplicates? A crash can leave only the email sent. Use provider deduplication or accept repeats.
 
-**Evidence.** [S15] [S19] [S39]
+**Evidence.** [S15] [S19] [S39] · [Notes](../../research/sources/05/README.md#0513--two-local-commits-and-two-lost-replies)
 
 ## 05.14 · Sagas and compensating actions
 
@@ -174,7 +174,7 @@ Suppose the railway issues at 11:59 but its reply vanishes. At noon, resolve iss
 
 **Check.** A parcel already left the depot. Does restoring yesterday’s order row reverse shipment? Request interception or a return and track that outcome separately.
 
-**Evidence.** [S13] [S16] [S20] [S40]
+**Evidence.** [S13] [S16] [S20] [S40] · [Notes](../../research/sources/05/README.md#0514--recovery-has-its-own-failure-modes)
 
 ## Sources
 

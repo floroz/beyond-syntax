@@ -12,7 +12,7 @@ Follow a piece of work through a team. Who can advance it, whose attention does 
 
 **Check.** Forty tests remain on a port. Completed tests already keep the sole reviewer busy past the deadline. More testers? Free the reviewer from other duties or find another qualified reviewer.
 
-**Evidence.** [S1] [S2] [S14]
+**Evidence.** [S1] [S2] [S14] · [Notes](../../research/sources/07/README.md#0701--who-can-move-the-deadline)
 
 ## 07.02 · Attention and interruption costs
 
@@ -24,7 +24,7 @@ Follow a piece of work through a team. Who can advance it, whose attention does 
 
 **Check.** Every billing question still reaches the same specialist. Has the rotation helped her? Count her interruptions. Pair her with the responder on recurring questions and check which ones the next responder can answer alone.
 
-**Evidence.** [S4] [S5] [S15]
+**Evidence.** [S4] [S5] [S15] · [Notes](../../research/sources/07/README.md#0702--where-do-interruptions-land)
 
 ## 07.03 · Team boundaries and interdependence
 
@@ -36,7 +36,7 @@ Follow a piece of work through a team. Who can advance it, whose attention does 
 
 **Check.** A team repeatedly asks for help with a working tool. Watch one request. Coach them if they lack practice. If a new audit rule changes which rows they may copy, reopen that decision together.
 
-**Evidence.** [S6] [S16] [S17]
+**Evidence.** [S6] [S16] [S17] · [Notes](../../research/sources/07/README.md#0703--when-can-teams-work-independently)
 
 ## 07.04 · Decision rights and delegated authority
 
@@ -48,7 +48,7 @@ Follow a piece of work through a team. Who can advance it, whose attention does 
 
 **Check.** During rollout, orders stop reaching billing. Wait for the format owner? If the sender’s on-call engineer has authority to halt rollout, pause now. If several services must change together, have the incident commander coordinate those changes. Return routine decisions to teams after recovery.
 
-**Evidence.** [S7] [S8] [S9] [S18] [S19]
+**Evidence.** [S7] [S8] [S9] [S18] [S19] · [Notes](../../research/sources/07/README.md#0704--who-may-decide-when-the-situation-changes)
 
 ## 07.05 · Performance measurement and incentive effects
 
@@ -60,7 +60,7 @@ Follow a piece of work through a team. Who can advance it, whose attention does 
 
 **Check.** More support tickets close and more reopen. Did quality fall? Compare the fraction reopened within seven days for similar tickets with a full week of follow-up. Larger volume alone could raise both counts.
 
-**Evidence.** [S10] [S11] [S12] [S13] [S20]
+**Evidence.** [S10] [S11] [S12] [S13] [S20] · [Notes](../../research/sources/07/README.md#0705--what-did-the-target-change)
 
 ## Sources
 

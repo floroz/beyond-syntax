@@ -16,7 +16,7 @@ Number rows before splitting. Compare timestamps, breaking ties by larger origin
 
 **Check.** An audit needs every row tied for latest. What must workers send? All rows tied for latest per account in each chunk. For each account, combine ties at the greatest timestamp across chunks. Discard earlier candidates.
 
-**Evidence.** [S1] output predicates, [S3] counterexamples, [S9] row precedence and [S10] partial aggregation.
+**Evidence.** [S1] output predicates, [S3] counterexamples, [S9] row precedence and [S10] partial aggregation. · [Notes](../../research/sources/02/README.md#0201--which-information-may-disappear)
 
 ## 02.02 · Asymptotic growth
 
@@ -30,7 +30,7 @@ Merge-sort the IDs. Equal keys become neighbors, so one scan finds duplicates. H
 
 **Check.** Profiling attributes five of the six minutes to fixed startup and one to comparisons. Still replace it for this deadline? Five plus roughly four gives nine minutes. Verify at full size before rewriting.
 
-**Evidence.** [S1] operation counts, [S6] theorem 11.1, [S4] merge copies and [S11] measured sorting trade-offs.
+**Evidence.** [S1] operation counts, [S6] theorem 11.1, [S4] merge copies and [S11] measured sorting trade-offs. · [Notes](../../research/sources/02/README.md#0202--does-a-scaling-law-settle-a-deadline)
 
 ## 02.03 · Data representation
 
@@ -44,7 +44,7 @@ Sort once. For 4 through 8 in [2, 5, 8, 12], binary search halves the candidates
 
 **Check.** The map already serves exact lookups. Every interval now spans at most five consecutive integers. Build the array? Probe each possible key in order. Five lookups suffice even when none match.
 
-**Evidence.** [S6] theorem 5.1, [S7] bisection and [S12] map iteration.
+**Evidence.** [S6] theorem 5.1, [S7] bisection and [S12] map iteration. · [Notes](../../research/sources/02/README.md#0203--count-the-key-domain-as-well-as-the-results)
 
 ## 02.04 · Loop invariants
 
@@ -58,7 +58,7 @@ Keep everything until full. From then on keep exactly two, each at least as slow
 
 **Check.** Keep the five cheapest bids instead. Which end should the heap expose? The most expensive survivor. Replace it only with a cheaper bid.
 
-**Evidence.** [S1] induction, [S7] unconditional replacement and [S11] the guard in `nlargest`.
+**Evidence.** [S1] induction, [S7] unconditional replacement and [S11] the guard in `nlargest`. · [Notes](../../research/sources/02/README.md#0204--what-exactly-does-the-heap-guarantee)
 
 ## 02.05 · Topological ordering
 
@@ -72,7 +72,7 @@ If the queue empties early, every remaining task has a remaining prerequisite. F
 
 **Check.** Independent work is now allowed. X and Y require each other, R needs X, and D stands alone. What can run? D. Only X and Y form the cycle. R is blocked downstream.
 
-**Evidence.** [S4] assumes acyclic input, [S8] rejects incomplete orders, [S7] permits partial progress.
+**Evidence.** [S4] assumes acyclic input, [S8] rejects incomplete orders, [S7] permits partial progress. · [Notes](../../research/sources/02/README.md#0205--producing-an-order-and-validating-a-plan)
 
 ## 02.06 · Weighted shortest paths
 
@@ -86,7 +86,7 @@ Dijkstra’s algorithm repeatedly finalizes the smallest pending total and updat
 
 **Check.** Minimize approvals, one per step. Breadth-first search works. What if the direct step needs one approval and all three indirect steps are automatic? Weight each step by approvals. The longer route costs zero.
 
-**Evidence.** [S3] competing objectives, [S1] proof, [S13] stopping rule and [S14] queue implementation.
+**Evidence.** [S3] competing objectives, [S1] proof, [S13] stopping rule and [S14] queue implementation. · [Notes](../../research/sources/02/README.md#0206--discovery-is-too-early)
 
 ## 02.07 · Dynamic programming
 
@@ -100,7 +100,7 @@ Fill the table in increasing order. For zero through six records the answers are
 
 **Check.** Only one batch of three is allowed. Can we reuse F(3)? It takes one call if that batch remains and three otherwise. Mark the batch unavailable as soon as it is used. Six now needs three calls, for example 4 + 1 + 1.
 
-**Evidence.** [S1] dependency order, [S2] repeated work and [S4] cached optimization.
+**Evidence.** [S1] dependency order, [S2] repeated work and [S4] cached optimization. · [Notes](../../research/sources/02/README.md#0207--which-partial-answers-are-interchangeable)
 
 ## Sources
 

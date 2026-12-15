@@ -12,7 +12,7 @@ Name a plausible mistake that would pass your test. What would you have to chang
 
 **Check.** The JDK once computed a binary search midpoint as `(low + high) / 2`. Which boundary matters? With both indices at `2³⁰`, the sum overflows a signed 32-bit integer before division. The midpoint should still be `2³⁰`.
 
-**Evidence.** [S1] [S6] [S10]
+**Evidence.** [S1] [S6] [S10] · [Notes](../../research/sources/04/README.md#0401--spend-a-request-on-a-competing-rule)
 
 ## 04.02 · Test-driven development
 
@@ -24,7 +24,7 @@ Name a plausible mistake that would pass your test. What would you have to chang
 
 **Check.** For a concurrent retry, verify that both calls saw A absent on the faulty handler. After repair, pause the first before committing. Observe the retry waiting, then release the first. Expect two successes and one committed A. Bound the wait so a broken test cannot hang.
 
-**Evidence.** [S2] [S11] [S14]
+**Evidence.** [S2] [S11] [S14] · [Notes](../../research/sources/04/README.md#0402--test-whether-a-failure-distinguishes-two-versions)
 
 ## 04.03 · Characterization testing and seams
 
@@ -36,7 +36,7 @@ Name a plausible mistake that would pass your test. What would you have to chang
 
 **Check.** A spreadsheet importer reproduces Excel’s fictitious leap day in 1900. Should you correct it? Compare existing imports just before, on and after that date. Microsoft retained the anomaly for compatibility. Correcting calendar arithmetic could shift imported dates.
 
-**Evidence.** [S3] [S7] [S12]
+**Evidence.** [S3] [S7] [S12] · [Notes](../../research/sources/04/README.md#0403--learn-behavior-without-inventing-policy)
 
 ## 04.04 · Property-based testing
 
@@ -48,7 +48,7 @@ Name a plausible mistake that would pass your test. What would you have to chang
 
 **Check.** A merge sort crashes on a particular sequence of already sorted stretches. What should vary? Vary their lengths and put a drop between stretches so they stay distinct. Check for normal completion too. A constructed sequence exposed just such a defect in Java’s TimSort.
 
-**Evidence.** [S4] [S8] [S13]
+**Evidence.** [S4] [S8] [S13] · [Notes](../../research/sources/04/README.md#0404--challenge-both-the-assertion-and-the-generator)
 
 ## 04.05 · Test doubles and fidelity
 
@@ -62,7 +62,7 @@ Commit A. PostgreSQL rechecks B’s `WHERE seat_id = 7 AND owner IS NULL`. Expec
 
 **Check.** What if A rolls back? A must never receive confirmation. B should update one row and receive confirmation after commit. This catches a handler that announces success before commit.
 
-**Evidence.** [S5] [S9] [S14]
+**Evidence.** [S5] [S9] [S14] · [Notes](../../research/sources/04/README.md#0405--make-overlap-observable)
 
 ## Sources
 

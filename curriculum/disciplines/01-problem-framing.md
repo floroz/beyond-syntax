@@ -18,7 +18,7 @@ Test one extra 16:50 run first. It finishes at 16:58 but misses if a larger batc
 
 **Check.** Deliveries improved after rerouting, but demand fell too. To estimate the effect, randomly assign comparable depots with separate fleets to each policy. Compare late or missing deliveries among all orders due over the same period.
 
-**Evidence.** [S1] [S2] [S3] [S4]
+**Evidence.** [S1] [S2] [S3] [S4] · [Notes](../../research/sources/01/README.md#0101--a-schedule-is-a-hypothesis)
 
 ## 01.02 · Ambiguous terms and ownership
 
@@ -32,7 +32,7 @@ Propose a rule to the archive owner. A claim can leave the file once support con
 
 **Check.** A student completes coursework but owes fees. Can finance block graduation? Finance can confirm the debt. Ask the registrar whether the policy restricts graduation, issuing a transcript, both or neither.
 
-**Evidence.** [S1] [S5] [S6] [S7]
+**Evidence.** [S1] [S5] [S6] [S7] · [Notes](../../research/sources/01/README.md#0102--test-a-term-against-two-actions)
 
 ## 01.03 · Stocks and flows
 
@@ -46,7 +46,7 @@ Suppose better guidance cuts returns to five per day but leaves time for only 90
 
 **Check.** A notification queue drops from 500 to zero. Logs show 320 deliveries and 180 expirations, with no arrivals. Has service recovered? The count balances, but 180 notifications expired undelivered.
 
-**Evidence.** [S8] [S9]
+**Evidence.** [S8] [S9] · [Notes](../../research/sources/01/README.md#0103--count-the-right-exits)
 
 ## 01.04 · Testing a uniqueness assumption
 
@@ -60,7 +60,7 @@ Now an invoice from firm A says 418. Only one order matches, but the original si
 
 **Check.** Every shipment supposedly has exactly one parcel. Two scans could describe one parcel. Either two distinct parcels or a confirmed shipment with none would disprove the claim.
 
-**Evidence.** [S10] [S11] [S12]
+**Evidence.** [S10] [S11] [S12] · [Notes](../../research/sources/01/README.md#0104--a-collision-and-a-wrong-link-require-different-tests)
 
 ## 01.05 · Scope constraints
 
@@ -74,7 +74,7 @@ Trace independently recorded grants and revocations into the export to find omis
 
 **Check.** A release requires proof that one database can recover intact within an hour. A successful backup leaves both questions open. Time a restore and verify the data before extending the procedure to the fleet.
 
-**Evidence.** [S13] [S14] [S15]
+**Evidence.** [S13] [S14] [S15] · [Notes](../../research/sources/01/README.md#0105--negotiate-the-deliverable-before-sacrificing-evidence)
 
 ## Sources
 
