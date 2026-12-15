@@ -8,6 +8,6 @@ Interactive essays for practicing engineers. Learners make a decision, see what 
 
 ## Git history
 
-- Commit prototype work locally on `main` unless the user requests another branch. Keep each meaningful iteration as a separate commit so the project’s evolution is visible in `git log`.
+- Keep each meaningful iteration as a separate commit so the project’s evolution is visible in `git log`.
 - Use a Conventional Commits subject for every commit, such as `feat(reader): introduce replication lag before the first experiment`.
 - After a blank line, always include a descriptive body. Explain what prompted the change, why this approach was chosen and what it aims to accomplish. Include relevant feedback, trade-offs and observed results when available. A future reader should understand the decision without the chat transcript.
