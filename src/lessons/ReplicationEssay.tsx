@@ -50,11 +50,11 @@ function Outline({ enabled, record }: Pick<ReaderProps, 'enabled' | 'record'>) {
     }
   })
   const position = useRef<{ block: Element; top: number } | null>(null)
-  const toggleLabel = collapsed ? 'Show lesson outline' : 'Hide lesson outline'
+  const toggleLabel = collapsed ? 'Show lesson navigation' : 'Hide lesson navigation'
   function toggleOutline() {
     // When the column changes width, keep the current paragraph or diagram in place.
     const blocks = document.querySelectorAll('.essay-column section > *')
-    const block = Array.from(blocks).find((element) => element.getBoundingClientRect().bottom > 40)
+    const block = Array.from(blocks).find((element) => element.getBoundingClientRect().bottom > 64)
     if (block && window.scrollY > 0)
       position.current = { block, top: block.getBoundingClientRect().top }
     setCollapsed(!collapsed)
@@ -181,7 +181,7 @@ function Outline({ enabled, record }: Pick<ReaderProps, 'enabled' | 'record'>) {
       >
         {collapsed ? (
           <>
-            <PanelLeftOpen /> Outline
+            <PanelLeftOpen /> {toggleLabel}
           </>
         ) : (
           <PanelLeftClose />

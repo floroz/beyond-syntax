@@ -126,12 +126,19 @@ test('collapsing the desktop outline gives space to the article and keeps the cu
   await nav.getByRole('link', { name: '3.2 Testing a fixed pause' }).click()
   const top = () => heading.evaluate((el) => el.getBoundingClientRect().top)
   const before = await top()
+  const lesson = page.locator('.replication-essay')
+  const bounds = await lesson.boundingBox()
   const width = await column.evaluate((el) => el.clientWidth)
-  const hide = action(page, 'Hide lesson outline')
-  const show = action(page, 'Show lesson outline')
+  const hide = action(page, 'Hide lesson navigation')
+  const show = action(page, 'Show lesson navigation')
   await hide.focus()
   await page.keyboard.press('Enter')
   await expect(show).toBeFocused()
+  await expect(show).toHaveText('Show lesson navigation')
+  await expect(show).toBeInViewport()
+  await expect(show).toHaveAttribute('aria-expanded', 'false')
+  expect(await column.boundingBox()).toMatchObject({ x: bounds!.x, width: bounds!.width })
+  expect((await heading.boundingBox())!.y).toBeGreaterThan((await show.boundingBox())!.height)
   await expect(nav.getByRole('link')).toHaveCount(0)
   await expect(column.locator('time')).toBeVisible()
   expect(await column.evaluate((el) => el.clientWidth)).toBeGreaterThan(width)
@@ -182,6 +189,20 @@ test('a resumed timing run restores the unfinished step and an earlier read', as
   await action(page, 'Next step').click()
   await expect(action(page, 'Compare 2 runs')).toBeVisible()
 })
+test('Copy lesson link shares the entire essay even from a subsection', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 680 })
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+  )
+  await enter(page, '#markers')
+  const copy = action(page, 'Copy lesson link')
+  await expect(copy).toBeVisible()
+  await copy.click()
+  await expect(page.getByLabel('Lesson link')).toHaveValue(page.url().split('#')[0]!)
+  await expect(action(page, 'Report a bug')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+})
+
 test('a fixed lesson identity and three fields form the reviewed mailto message', async ({
   page,
 }) => {

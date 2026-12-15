@@ -21,7 +21,8 @@ import { Compare } from './Compare'
 import { Guide } from './Guide'
 import { ReplicationEssay, ReplicationHeading } from './lessons/ReplicationEssay'
 
-function CopyAction({ text, label }: { text: string; label: string }) {
+function CopyAction({ text, action }: { text: string; action: 'lesson' | 'link' | 'draft' }) {
+  const label = { lesson: 'Copy lesson link', link: 'Copy link', draft: 'Copy draft' }[action]
   const [state, setState] = useState<'ready' | 'copied' | 'manual'>('ready')
   const ref = useRef<HTMLInputElement>(null)
   useEffect(() => {
@@ -39,7 +40,7 @@ function CopyAction({ text, label }: { text: string; label: string }) {
     }
   }
   if (state === 'manual')
-    return label === 'Copy link' ? (
+    return action !== 'draft' ? (
       <input
         aria-label="Lesson link"
         readOnly
@@ -58,7 +59,7 @@ function CopyAction({ text, label }: { text: string; label: string }) {
         </>
       ) : (
         <>
-          {label === 'Copy link' ? <Link2 /> : <Copy />}
+          {action !== 'draft' ? <Link2 /> : <Copy />}
           {label}
         </>
       )}
@@ -87,7 +88,7 @@ function BugReport({ id, url, close }: { id: Id; url: string; close: () => void 
           <Mail />
           Open email app
         </a>
-        <CopyAction label="Copy draft" text={`To: ${to}\nSubject: ${subject}\n\n${body}`} />
+        <CopyAction action="draft" text={`To: ${to}\nSubject: ${subject}\n\n${body}`} />
       </div>
     </Modal>
   )
@@ -244,7 +245,7 @@ export function Reader(props: ReaderProps) {
     return (
       <ReplicationEssay
         {...props}
-        share={<CopyAction text={location.origin + '/lesson/05.08'} label="Copy link" />}
+        share={<CopyAction text={location.origin + '/lesson/05.08'} action="lesson" />}
       >
         <End {...props} />
       </ReplicationEssay>
@@ -328,7 +329,7 @@ function ClassicReader(props: ClassicProps) {
               </>
             )}
           </a>
-          <CopyAction text={url} label="Copy link" />
+          <CopyAction text={url} action="link" />
           <button onClick={() => setReport(true)}>
             <Bug /> Report a bug
           </button>

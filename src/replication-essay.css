@@ -101,17 +101,59 @@
   .outline-title {
     padding-left: 32px;
   }
-  .essay-layout:has(.outline-toggle[aria-expanded='false']) {
-    grid-template-columns: minmax(100px, 1fr) minmax(0, 740px) minmax(100px, 1fr);
-  }
-  .essay-outline:has(.outline-toggle[aria-expanded='false']) {
-    margin: 0;
-  }
-  .outline-toggle[aria-expanded='false'] + #essay-sections {
-    display: none;
-  }
-  .essay-layout:has(.outline-toggle[aria-expanded='false']) .article-duration {
-    display: flex;
+  /* With the sidebar closed, the toggle joins the lesson toolbar. */
+  .replication-essay:has(.outline-toggle[aria-expanded='false']) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+
+    .essay-layout {
+      display: contents;
+    }
+    .essay-utilities,
+    .essay-outline {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+      height: 62px;
+    }
+    .essay-outline {
+      display: flex;
+      align-items: center;
+      padding: 0 0 0 24px;
+      margin: 0;
+    }
+    .outline-toggle {
+      position: static;
+      padding: 9px 14px;
+      border: 1px solid #b6b9f4;
+      color: #3035be;
+      background: #ededff;
+      font-weight: 620;
+      border-radius: 8px;
+    }
+    .outline-toggle:hover {
+      background: #dfe0ff;
+      border-color: var(--primary);
+    }
+    #essay-sections {
+      display: none;
+    }
+    .essay-column {
+      grid-column: 1 / -1;
+      padding: 36px 0 50px;
+    }
+    .article-duration {
+      display: flex;
+    }
+    .essay-column :is(button, a) {
+      scroll-margin-top: 78px;
+    }
+    .read-example .network {
+      max-height: 360px;
+    }
   }
 }
 #essay-sections {
@@ -228,7 +270,7 @@
   color: #222431;
 }
 .essay-column :is(section, figure, h3) {
-  scroll-margin-top: 44px;
+  scroll-margin-top: 78px;
 }
 .essay-column section + section {
   margin: 45px 0 0;
