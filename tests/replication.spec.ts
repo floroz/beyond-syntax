@@ -63,25 +63,68 @@ test('scrolling to the conclusion stays open and skips neither participation rul
   await run(page, 'Read from the replica')
   await expect(page.getByText('Lesson complete')).toBeAttached()
 })
-for (const width of [375, 1348]) {
-  test('section navigation distinguishes the last two sections at ' + width, async ({ page }) => {
-    await page.setViewportSize({ width, height: width === 375 ? 750 : 950 })
-    await enter(page)
-    const nav = page.getByRole('navigation', { name: 'In this lesson' })
-    for (const [name, id] of [
-      ['Reading after a write', 'decision'],
-      ['Session guarantees', 'trade-off'],
-      ['A different reader', 'practice'],
-      ['Choosing a policy', 'end'],
-      ['A different reader', 'practice'],
-    ] as const) {
-      if (width === 375) await nav.getByRole('button').click()
-      await nav.getByRole('link', { name }).click()
-      await expect(nav.locator('a[aria-current]')).toHaveText(name)
-      await expect(page.locator('#' + id + ' h2').first()).toBeInViewport()
-    }
-  })
+const outlineItems = [
+  ['1', 'How replication works', 'situation', '2 min'],
+  ['1.1', 'Following a write', 'replay', '30 sec'],
+  ['1.2', 'Measuring lag', 'lag', '30 sec'],
+  ['2', 'Reading after a write', 'decision', '1 min'],
+  ['3', 'Session guarantees', 'trade-off', '2.5 min'],
+  ['3.1', 'Commit markers', 'markers', '30 sec'],
+  ['3.2', 'Testing a fixed pause', 'pause', '1 min'],
+  ['3.3', 'Limiting the wait', 'deadline', '30 sec'],
+  ['4', 'A different reader', 'practice', '1 min'],
+  ['5', 'Choosing a read policy', 'end', '30 sec'],
+] as const
+
+for (const width of [320, 375, 1348]) {
+  test(
+    'numbered outline matches the article and tracks each destination at ' + width,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: width === 320 ? 640 : width === 375 ? 750 : 950 })
+      await enter(page)
+      const nav = page.getByRole('navigation', { name: 'In this lesson' })
+      const mobile = width < 1071
+      const menu = nav.getByRole('button')
+      if (mobile) await menu.click()
+      await expect(nav.locator('.outline-title time')).toHaveText('7 min')
+      await expect(nav.locator('ol ol a')).toHaveCount(5)
+      await expect(nav.getByRole('link')).toHaveCount(outlineItems.length)
+      await expect(page.locator('.essay-column :is(h2,h3)')).toHaveText(
+        outlineItems.map(([number, name]) => number + ' ' + name),
+      )
+      for (const [number, name, id, duration] of [...outlineItems, outlineItems[8]]) {
+        if (mobile && (await menu.getAttribute('aria-expanded')) === 'false') await menu.click()
+        const link = nav.getByRole('link', {
+          name: [number, name, duration].join(' '),
+          exact: true,
+        })
+        await link.click()
+        await expect(nav.locator('a[aria-current]')).toHaveAttribute('href', '#' + id)
+        await expect(page.locator('#' + id)).toBeFocused()
+        if (mobile) await expect(menu).toHaveAttribute('aria-expanded', 'false')
+        const heading = page.getByRole('heading', { name: number + ' ' + name, exact: true })
+        await expect(heading).toBeInViewport()
+        expect(
+          await heading.evaluate((el) => el.getBoundingClientRect().top),
+        ).toBeGreaterThanOrEqual(mobile ? 46 : 0)
+      }
+    },
+  )
 }
+test('scrolling updates the subsection and the map resumes there after reload', async ({
+  page,
+}) => {
+  await enter(page, '#markers')
+  const current = page.locator('.essay-outline a[aria-current]')
+  await expect(current).toHaveAttribute('href', '#markers')
+  await page.locator('#pause').evaluate((el) => el.scrollIntoView())
+  await expect(current).toHaveAttribute('href', '#pause')
+  await page.goto('/map')
+  await page.getByText('Resume 05.08').click()
+  await expect(page).toHaveURL(/05\.08#pause$/)
+  await expect(current).toHaveAttribute('href', '#pause')
+  await expect(page.locator('#pause')).toBeInViewport()
+})
 test('a resumed timing run restores the unfinished step and an earlier read', async ({ page }) => {
   await enter(page)
   await run(page, 'Read from the replica')

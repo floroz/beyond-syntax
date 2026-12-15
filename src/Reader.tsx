@@ -19,7 +19,7 @@ import { essays } from './lessons/essays'
 import { Modal } from './Modal'
 import { Compare } from './Compare'
 import { Guide } from './Guide'
-import { ReplicationEssay } from './lessons/ReplicationEssay'
+import { ReplicationEssay, ReplicationHeading } from './lessons/ReplicationEssay'
 
 function CopyAction({ text, label }: { text: string; label: string }) {
   const [state, setState] = useState<'ready' | 'copied' | 'manual'>('ready')
@@ -175,7 +175,7 @@ function End({ entry, id, record, enabled, guidedStep }: ReaderProps) {
     <section id="end" tabIndex={-1} className="lesson-end">
       {id === '05.08' ? (
         <>
-          <h2>Choosing a read policy</h2>
+          <ReplicationHeading topic="end" />
           <p>
             Use a replica for reads that can tolerate older data. When someone needs to see their
             own edit, carry the commit marker and check that the replica has applied it. If waiting

@@ -1,48 +1,66 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Bug, ChevronDown, ChevronRight, List, Mail } from 'lucide-react'
+import { Bug, ChevronDown, ChevronRight, Clock3, List, Mail } from 'lucide-react'
 import { Modal } from '../Modal'
 import type { ReaderProps } from '../Reader'
-import type { Anchor } from '../model'
+import { chapters, lessonSeconds, topics, type Topic } from './replicationOutline'
 import { WriteJourney } from './WriteJourney'
 import { ReadExample } from './ReadExample'
 import { usePlayback } from './Playback'
 
-const chapters = [
-  ['situation', 'Replication lag'],
-  ['decision', 'Reading after a write'],
-  ['trade-off', 'Session guarantees'],
-  ['practice', 'A different reader'],
-  ['end', 'Choosing a policy'],
-] as const
+function Duration({ seconds }: { seconds: number }) {
+  return (
+    <time dateTime={`PT${seconds}S`}>
+      {seconds < 60 ? `${seconds} sec` : `${seconds / 60} min`}
+    </time>
+  )
+}
+
+export function ReplicationHeading({ topic }: { topic: Topic['id'] }) {
+  const item = topics.find(({ id }) => id === topic)!
+  const label = (
+    <>
+      <span className="heading-number">{item.number}</span> {item.title}
+    </>
+  )
+  return 'children' in item ? (
+    <h2>{label}</h2>
+  ) : (
+    <h3 id={item.id} tabIndex={-1}>
+      {label}
+    </h3>
+  )
+}
 
 function Outline({ enabled, record }: Pick<ReaderProps, 'enabled' | 'record'>) {
-  const [active, setActive] = useState<Anchor>('situation')
+  const [active, setActive] = useState<Topic>(chapters[0]!)
   const [open, setOpen] = useState(false)
   const nav = useRef<HTMLElement>(null)
   useEffect(() => {
     if (!enabled) return
-    const sections = chapters.map(([id]) => document.getElementById(id)!)
+    const sections = topics.map((topic) => ({ topic, element: document.getElementById(topic.id)! }))
     const descending = sections.slice().reverse()
-    let last: Anchor | undefined
+    let last: Topic | undefined
     function update() {
-      const selected = sections.find((element) => element.id === location.hash.slice(1))
+      const selected = sections.find(({ topic }) => topic.id === location.hash.slice(1))
       const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2
       // The last two anchors can have the same maximum scroll position.
       const selectedVisible =
         selected &&
-        selected.getBoundingClientRect().top >= 0 &&
-        selected.getBoundingClientRect().top < innerHeight
+        selected.element.getBoundingClientRect().top >= 0 &&
+        selected.element.getBoundingClientRect().top < innerHeight
       const section =
         atEnd && selectedVisible
           ? selected
           : atEnd
             ? sections.at(-1)
             : descending.find(
-                (el) => el.getBoundingClientRect().top <= Math.max(100, innerHeight * 0.23),
+                ({ element }) =>
+                  element.getBoundingClientRect().top <=
+                  Math.min(160, Math.max(100, innerHeight * 0.2)),
               )
-      const current = (section?.id as Anchor | undefined) ?? 'situation'
+      const current = section?.topic ?? chapters[0]!
       if (current === last) return
-      if (last || location.hash) record({ anchor: current })
+      if (last || location.hash) record({ anchor: current.id })
       setActive(current)
       last = current
     }
@@ -58,6 +76,29 @@ function Outline({ enabled, record }: Pick<ReaderProps, 'enabled' | 'record'>) {
       window.removeEventListener('popstate', update)
     }
   }, [enabled, record])
+  useEffect(() => {
+    const list = nav.current?.querySelector<HTMLElement>('#essay-sections')
+    const link = list?.querySelector('a[aria-current]')
+    if (!list || !link || !list.clientHeight) return
+    const box = list.getBoundingClientRect()
+    const row = link.getBoundingClientRect()
+    if (row.top < box.top) list.scrollTop += row.top - box.top
+    if (row.bottom > box.bottom) list.scrollTop += row.bottom - box.bottom
+  }, [active, open])
+
+  function link(item: Topic) {
+    return (
+      <a
+        href={'#' + item.id}
+        aria-current={active.id === item.id ? 'location' : undefined}
+        onClick={() => setOpen(false)}
+      >
+        <span className="topic-number">{item.number}</span>
+        <span>{item.title}</span>
+        <Duration seconds={item.seconds} />
+      </a>
+    )
+  }
   return (
     <nav
       className="essay-outline"
@@ -75,21 +116,35 @@ function Outline({ enabled, record }: Pick<ReaderProps, 'enabled' | 'record'>) {
     >
       <button aria-expanded={open} aria-controls="essay-sections" onClick={() => setOpen(!open)}>
         <List />
-        {chapters.find(([id]) => id === active)?.[1]}
+        <span>
+          {active.number} {active.title}
+        </span>
+        <Duration seconds={active.seconds} />
         <ChevronDown />
       </button>
       <div id="essay-sections" className={open ? 'expanded' : ''}>
-        <span>In this lesson</span>
-        {chapters.map(([id, name]) => (
-          <a
-            key={id}
-            href={'#' + id}
-            aria-current={active === id ? 'location' : undefined}
-            onClick={() => setOpen(false)}
-          >
-            {name}
-          </a>
-        ))}
+        <div className="outline-title">
+          <strong>In this lesson</strong>
+          <span>
+            <Clock3 />
+            <Duration seconds={lessonSeconds} />
+          </span>
+        </div>
+        <ol role="list">
+          {chapters.map((chapter) => (
+            <li key={chapter.id}>
+              {link(chapter)}
+              {chapter.children.length > 0 && (
+                <ol role="list">
+                  {chapter.children.map((child) => (
+                    <li key={child.id}>{link(child)}</li>
+                  ))}
+                </ol>
+              )}
+            </li>
+          ))}
+        </ol>
+        <p>Times include the experiments.</p>
       </div>
     </nav>
   )
@@ -159,8 +214,8 @@ export function ReplicationEssay({
     {
       saved: revisiting ? undefined : entry?.outcome,
       draft: entry?.draft,
-      onDraft: (draft) => record({ draft, anchor: draft.choice[0] < 2 ? 'decision' : 'trade-off' }),
-      onResult: (outcome) => record({ outcome, anchor: outcome[0] < 2 ? 'decision' : 'trade-off' }),
+      onDraft: (draft) => record({ draft, anchor: draft.choice[0] < 2 ? 'decision' : 'pause' }),
+      onResult: (outcome) => record({ outcome, anchor: outcome[0] < 2 ? 'decision' : 'pause' }),
     },
     '05.08',
   )
@@ -188,6 +243,9 @@ export function ReplicationEssay({
         <div className="essay-column">
           <section id="situation" tabIndex={-1}>
             <h1>Replication lag</h1>
+            <div className="mobile-duration">
+              <Clock3 /> About <Duration seconds={lessonSeconds} /> including experiments
+            </div>
             <p>
               A service with users on several continents can speed up reads by keeping a copy of its
               data near each group of users. Every write then has to travel to those copies. Until
@@ -199,7 +257,7 @@ export function ReplicationEssay({
               local read is safe, when to wait and when to send the request back to the machine that
               accepted the write.
             </p>
-            <h2>How a change reaches a replica</h2>
+            <ReplicationHeading topic="situation" />
             <p>
               In a single-writer system, one database accepts writes. We call it the{' '}
               <strong>primary</strong>. When it commits a transaction, it records the changes in an
@@ -212,11 +270,13 @@ export function ReplicationEssay({
               before a replica has applied it. The time from that commit until a new query on the
               replica can see the change is the <strong>replication lag</strong> for that update.
             </p>
+            <ReplicationHeading topic="replay" />
             <p>
               Follow one update from version 41 to version 42. Watch what a query can see on the
               replica between receiving the change and applying it.
             </p>
             <WriteJourney />
+            <ReplicationHeading topic="lag" />
             <p>
               Two delays contribute. A slow connection can hold up delivery. A busy replica can also
               receive changes faster than it applies them. In the second case, even an empty network
@@ -229,7 +289,7 @@ export function ReplicationEssay({
             </aside>
           </section>
           <section id="decision" tabIndex={-1}>
-            <h2>Reading after a write</h2>
+            <ReplicationHeading topic="decision" />
             <p>
               You change your shipping address from 2 Pine St to <strong>8 Maple St</strong>. The
               store confirms the save. You refresh the page to check the postcode.
@@ -256,7 +316,7 @@ export function ReplicationEssay({
             </p>
           </section>
           <section id="trade-off" tabIndex={-1}>
-            <h2>Read-your-writes consistency</h2>
+            <ReplicationHeading topic="trade-off" />
             <p>
               We can state a narrower rule. Once a session has successfully written a value, a later
               read of that record in the same session must see that write or a newer one. This is
@@ -267,7 +327,7 @@ export function ReplicationEssay({
               newer value still honors the rule. Returning the version from before your save would
               break it.
             </p>
-            <h3>Carrying the guarantee across requests</h3>
+            <ReplicationHeading topic="markers" />
             <ol>
               <li>
                 <strong>Remember the commit.</strong> When the save succeeds, return a marker
@@ -287,7 +347,7 @@ export function ReplicationEssay({
               This works because the example has one ordered stream of changes. In a partitioned
               system, the marker may only have meaning within the partition that accepted the write.
             </p>
-            <h3>Is a fixed pause enough?</h3>
+            <ReplicationHeading topic="pause" />
             <p>
               Suppose the application simply sleeps for 100 ms before reading. Compare that with
               waiting for v42. Start with the usual 80 ms of lag, then increase the lag to 360 ms.
@@ -299,7 +359,7 @@ export function ReplicationEssay({
               necessary change is visible. With 360 ms of lag, a 100 ms pause buys a slower answer
               that’s still stale. Waiting for the marker works, but the response takes 372 ms.
             </p>
-            <h3>Putting a limit on the wait</h3>
+            <ReplicationHeading topic="deadline" />
             <p>
               Suppose the refresh has a 200 ms deadline. A trip to the primary takes 120 ms, leaving
               at most 80 ms to wait locally if we want that fallback. In practice, reserve some of
@@ -313,7 +373,7 @@ export function ReplicationEssay({
             </p>
           </section>
           <section id="practice" tabIndex={-1}>
-            <h2>A different reader</h2>
+            <ReplicationHeading topic="practice" />
             <p>
               You approve a shipment at v42. A manager revokes the approval at v43. After the
               revocation completes, a colleague opens the record to decide whether to dispatch it.

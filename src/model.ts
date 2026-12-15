@@ -1,3 +1,5 @@
+import { topics, type Topic } from './lessons/replicationOutline.ts'
+
 export const ids = ['01.01', '01.03', '05.08', '05.11'] as const
 export type Id = (typeof ids)[number]
 export const isId = (id: string): id is Id => ids.some((key) => id === key)
@@ -22,7 +24,7 @@ export interface Entry {
   end?: boolean
   note?: string
   revealed?: boolean
-  anchor?: Anchor
+  anchor?: Anchor | Topic['id']
 }
 export type Profile = {
   name?: string
@@ -123,7 +125,12 @@ export function decode(raw: string | null): Profile {
       outcome: validChoice(id, record.outcome) ? record.outcome : undefined,
       note: typeof record.note === 'string' ? record.note.slice(0, 1200) : undefined,
       revealed: record.revealed === true,
-      anchor: anchors.includes(record.anchor) ? record.anchor : undefined,
+      anchor:
+        id === '05.08'
+          ? topics.find((topic) => topic.id === record.anchor)?.id
+          : anchors.includes(record.anchor)
+            ? record.anchor
+            : undefined,
     }
   }
   if (Array.isArray(data?.visits))
