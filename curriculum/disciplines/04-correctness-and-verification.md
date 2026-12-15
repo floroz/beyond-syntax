@@ -8,7 +8,7 @@ Name a plausible mistake that would pass your test. What would you have to chang
 
 **Decision.** A service accepts 1 through 500 records inclusive. A teammate suggests 0, 1, 2, 499, 500 and 501. Only the check for oversized batches changed.
 
-**Reasoning.** Rejecting oversized batches only when `count == 501` passes all six tests while accepting larger batches. Trade 499 for 502 to expose it. In isolated runs, take prefixes of one list of valid, distinct records. Expect size errors at 0, 501 and 502, and acceptance at 1, 2 and 500. Keep 500 because a strict upper bound would reject it. If batching also changes at 499, restore that case and drop 2. All four boundary values and their feasible neighbors take seven requests.
+**Reasoning.** Rejecting only sizes equal to 501 passes all six tests while accepting larger batches. Trade 2 for 502 to keep every probe near the changed limit. Use prefixes of one list of valid, distinct records in isolated runs. Expect the service itself to reject 0, 501 and 502 for size and accept 1, 499 and 500. Keeping 500 exposes a strict upper bound. Testing the four edges (0, 1, 500, 501) and every feasible neighbor would take seven requests.
 
 **Check.** The JDK once computed a binary search midpoint as `(low + high) / 2`. Which boundary matters? With both indices at `2³⁰`, the sum overflows a signed 32-bit integer before division. The midpoint should still be `2³⁰`.
 
@@ -20,11 +20,11 @@ Name a plausible mistake that would pass your test. What would you have to chang
 
 **Decision.** Each key should create one invoice. Identical retries must succeed, waiting if the first call is unfinished. Customers report duplicates. Should you reorganize storage first?
 
-**Reasoning.** Start with empty storage. Before editing, submit the same request twice in sequence with key A. Require success twice and one saved invoice for A. Verify the faulty handler saves two. A connection error tells you nothing about duplication. Make the smallest change that passes. Try key B with the same payload. Expect one invoice per key. A fix that drops every later request fails here. Replay A again. A handler remembering only the last key creates a third invoice. Expect two. Make each case pass in turn, then refactor.
+**Reasoning.** Before editing, submit A twice in sequence to empty storage. Require two successes and one invoice for A. Verify the faulty handler saves two. A connection error tells you nothing about duplication. Make the smallest change that passes. Try B with the same payload. A blanket ban on later requests fails here. Replay A. Remembering only the last key creates a third invoice. Require exactly one A and one B after each of those last two calls. Then refactor.
 
-**Check.** Could two calls both find A absent? Pause the first before its write. Launch the retry and resume the first without waiting. Require two successes and one saved invoice.
+**Check.** For a concurrent retry, verify that both calls saw A absent on the faulty handler. After repair, pause the first before committing. Observe the retry waiting, then release the first. Expect two successes and one committed A. Bound the wait so a broken test cannot hang.
 
-**Evidence.** [S2] [S11]
+**Evidence.** [S2] [S11] [S14]
 
 ## 04.03 · Characterization testing and seams
 
@@ -32,9 +32,9 @@ Name a plausible mistake that would pass your test. What would you have to chang
 
 **Decision.** You’re extracting an undocumented renewal calculation. On January 31, 2025 it returns February 28. A teammate proposes replacing it with a fixed 28-day interval.
 
-**Reasoning.** Adding a calendar month and clamping to the last available day gives the same answer. Use the replaceable clock as a seam, supplying a fixed date without editing the calculation. Run the old code on January 31, 2024 in the same time zone. Suppose it returns February 29. Adding 28 days gives February 28. Record both years’ observed results as tests before extraction. A mismatch flags a behavior change. Agreement across two dates still leaves the intended rule open. Check customer commitments before changing it.
+**Reasoning.** Adding a calendar month and stopping at month-end gives the same answer. Use the clock as a seam, a way to supply a date without editing the calculation. Hold the time zone fixed. Suppose January 31, 2024 returns February 29. Adding 28 days gives February 28. But always returning the next month’s last day still fits both observations. Try January 15. Record what happens before extraction and check that it stays the same. Ask which rule customers were promised before changing it.
 
-**Check.** A spreadsheet importer reproduces Excel’s fictitious leap day in 1900. Should you correct it? First compare serial dates from existing files. Microsoft retained the anomaly for compatibility. Correcting calendar arithmetic could shift imported dates.
+**Check.** A spreadsheet importer reproduces Excel’s fictitious leap day in 1900. Should you correct it? Compare existing imports just before, on and after that date. Microsoft retained the anomaly for compatibility. Correcting calendar arithmetic could shift imported dates.
 
 **Evidence.** [S3] [S7] [S12]
 
@@ -46,7 +46,7 @@ Name a plausible mistake that would pass your test. What would you have to chang
 
 **Reasoning.** Consider a sort that removes duplicates and restores length by repeating the minimum. It turns `[2, 2, 1]` into `[1, 1, 2]` and passes all three checks. Count each value before calling the sort in case it mutates the input. Require identical counts and nondecreasing order. Even that check passes if only the minimum repeats. Of the 27 triples over 1, 2 and 3, 21 have duplicates but only nine expose this bug. Measure how often the generator repeats a value above the minimum.
 
-**Check.** A merge sort crashes on a particular sequence of already sorted stretches. What should vary? Generate stretches of controlled lengths and require normal completion too. A constructed sequence exposed just such a defect in Java’s TimSort.
+**Check.** A merge sort crashes on a particular sequence of already sorted stretches. What should vary? Vary their lengths and put a drop between stretches so they stay distinct. Check for normal completion too. A constructed sequence exposed just such a defect in Java’s TimSort.
 
 **Evidence.** [S4] [S8] [S13]
 
@@ -56,7 +56,9 @@ Name a plausible mistake that would pass your test. What would you have to chang
 
 **Decision.** A fake repository runs reservations one at a time. Each worker reads the seat, then tries to claim it if free. Is starting PostgreSQL 18 worth the delay?
 
-**Reasoning.** Keep the fake for sold-out responses. For overlap, run the reservation code on two real connections at Read Committed. Let both read seat 7 as free. A updates it and pauses before commit. Start B’s update and verify A is blocking it with `pg_blocking_pids`. Commit A. PostgreSQL rechecks B’s `WHERE seat_id = 7 AND owner IS NULL` against the changed row. Expect zero rows updated by B, A as owner and only A confirmed. Drop the owner condition and B can overwrite A. Counting occupied seats still gives one.
+**Reasoning.** Keep the fake for sold-out responses. Test overlap with two connections at Read Committed. In separate transactions, A and B both read seat 7 as free. A claims it and pauses before commit. Start B’s update. Verify A appears in `pg_blocking_pids` for B. Observe confirmations outside both transactions. None should arrive yet.
+
+Commit A. PostgreSQL rechecks B’s `WHERE seat_id = 7 AND owner IS NULL`. Expect zero rows updated by B. Commit B and verify A owns the seat and only A got confirmation. Drop the owner condition and B can overwrite A. The occupied count stays one.
 
 **Check.** What if A rolls back? A must never receive confirmation. B should update one row and receive confirmation after commit. This catches a handler that announces success before commit.
 

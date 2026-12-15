@@ -14,7 +14,7 @@ Cases, quantities, calculations and checks are original teaching examples. [Rese
 
 Number rows before splitting. Compare timestamps, breaking ties by larger original row number. A row beaten inside its chunk cannot win globally. Compare local winners by the same rule, then sort the survivors by account ID. Even if Ana’s chunk finishes last, Bo wins.
 
-**Check.** An audit needs every row tied for latest. What must workers send? All rows tied for latest per account in each chunk. Otherwise we could lose Ana.
+**Check.** An audit needs every row tied for latest. What must workers send? All rows tied for latest per account in each chunk. For each account, combine ties at the greatest timestamp across chunks. Discard earlier candidates.
 
 **Evidence.** [S1] output predicates, [S3] counterexamples, [S9] row precedence and [S10] partial aggregation.
 
@@ -22,11 +22,11 @@ Number rows before splitting. Compare timestamps, breaking ties by larger origin
 
 **Will doubling the import break a fifteen-minute deadline?**
 
-**Decision.** A validator takes six minutes for 10,000 distinct, fixed-width IDs. It compares each ID with every earlier one. Should we replace it before accepting 20,000 distinct IDs?
+**Decision.** A duplicate check takes six minutes for 10,000 distinct, fixed-width IDs. It compares each ID with every earlier one. Should we replace it before accepting 20,000 distinct IDs?
 
 **Reasoning.** The comparison counts run from zero to n − 1. Their sum, n(n − 1)/2, grows from 49,995,000 to 199,990,000. At steady cost per comparison, that’s about 24 minutes if comparisons dominate.
 
-Merge-sort the IDs and scan adjacent pairs for duplicates. Halving gives about log₂ n levels, each merging at most n items. The O(n log n) bound cannot predict seconds spent allocating and copying. Time the entire alternative on a representative batch.
+Merge-sort the IDs. Equal keys become neighbors, so one scan finds duplicates. Halving gives about log₂ n levels, each merging at most n items. O(n log n) bounds how the work grows. It cannot predict seconds spent allocating and copying. Time the entire alternative on a representative batch.
 
 **Check.** Profiling attributes five of the six minutes to fixed startup and one to comparisons. Still replace it for this deadline? Five plus roughly four gives nine minutes. Verify at full size before rewriting.
 
@@ -36,11 +36,11 @@ Merge-sort the IDs and scan adjacent pairs for duplicates. Halving gives about l
 
 **Does an ordered range query always need a sorted index?**
 
-**Decision.** Each morning a service loads a million unique integer codes. Thousands of queries request ascending results from wide intervals with few matches. Keep a hash map or sort an array once?
+**Decision.** Each morning a service loads a million unique integer codes. Each day 10,000 queries each span 100,000 possible integers. Most return a handful in ascending order. Keep a hash map or sort an array once?
 
-**Reasoning.** A hash map finds one code in expected constant time with good dispersion and controlled load. Scanning the map visits unrelated entries and still leaves matches to sort.
+**Reasoning.** A well-distributed hash map with controlled load offers expected constant time per key. Probing in order still takes a billion lookups a day. Scanning the whole map costs even more visits.
 
-Sort once. In 2, 5, 8, 12, search for 4 through 8. Binary search halves the candidates until it finds the first code at least 4. Emit 5 and 8, then stop at 12. Among n entries, finding and returning k matches takes O(log n + k).
+Sort once. For 4 through 8 in [2, 5, 8, 12], binary search halves the candidates until it finds the first code at least 4 or reaches the end. Emit 5 and 8, stopping at 12. That costs O(log n + k) for k matches among n entries, about 20 search comparisons at a million entries plus output.
 
 **Check.** The map already serves exact lookups. Every interval now spans at most five consecutive integers. Build the array? Probe each possible key in order. Five lookups suffice even when none match.
 
@@ -54,7 +54,7 @@ Sort once. In 2, 5, 8, 12, search for 4 through 8. Binary search halves the cand
 
 **Reasoning.** Shrink the limit to two. With 80 and 90 ms retained, replacing 80 with 70 leaves a valid min-heap. It also loses a slower request.
 
-Keep everything until full. The invariant from then on is that every survivor took at least as long as every discarded request. A min-heap exposes the shortest survivor at its root. Reject 70 or a tie at 80. For 95, evict 80 and restore heap order. Every discarded request took at most 80 ms and both survivors at least 80 ms.
+Keep everything until full. From then on keep exactly two, each at least as slow as every reject. This invariant starts true because nothing has been discarded. The min-heap’s root gives the cutoff, 80. Rejecting 70 or a tie preserves the rule. For 95, evict 80 and restore heap order. Replacing the minimum with a larger value can never lower the cutoff, so all earlier rejects stay below or tied. This works for 100 too.
 
 **Check.** Keep the five cheapest bids instead. Which end should the heap expose? The most expensive survivor. Replace it only with a cheaper bid.
 
@@ -66,7 +66,7 @@ Keep everything until full. The invariant from then on is that every survivor to
 
 **Decision.** A runner must validate the entire plan before execution. Can it sort by initial prerequisite counts and start immediately?
 
-**Reasoning.** In A → B → C, B and C both start with one prerequisite. A tie could put C before B. Instead, list each task’s dependents. Queue tasks with zero remaining prerequisites. Append each dequeued task to the plan, decrement its dependents’ counts and queue any reaching zero. Each arrow needs at most one update.
+**Reasoning.** Draw arrows from prerequisites to dependents. In A → B → C, B and C each start with one prerequisite. A tie could put C before B. Instead, list each task’s dependents. Queue tasks with zero remaining prerequisites. Append each dequeued task to the plan, decrement its dependents’ counts and queue any reaching zero. Each arrow needs at most one update.
 
 If the queue empties early, every remaining task has a remaining prerequisite. Follow those links backward and a task must repeat. Reject the plan before execution.
 
@@ -78,11 +78,11 @@ If the queue empties early, every remaining task has a remaining prerequisite. F
 
 **When can a converter stop searching for a faster route?**
 
-**Decision.** Direct conversion takes nine seconds. Three steps through two intermediate formats take two seconds each. All routes preserve fidelity. Step times are fixed, additive and nonnegative.
+**Decision.** Direct conversion takes nine seconds. Three steps through two intermediate formats take two seconds each. All routes preserve the required information. Only the current format determines the next options. Times are fixed, additive and nonnegative.
 
 **Reasoning.** Breadth-first search minimizes steps, so it picks the direct route. The first known time to the destination is nine seconds.
 
-Dijkstra’s algorithm repeatedly finalizes the smallest pending total and updates routes through that format. Finalizing the intermediates at two and four lowers the destination to six. Stop when the destination itself comes out cheapest. Any faster route would already have a cheaper pending total at its first unfinalized format. The remaining steps cannot subtract time.
+Dijkstra’s algorithm repeatedly finalizes the smallest pending total and updates routes through that format. Finalizing the intermediates at two and four lowers the destination to six. Stop when the destination itself comes out cheapest. Suppose a faster route existed. Its first unfinished format would already have a cheaper pending total. We examined that step when we finalized its predecessor, and the remaining steps cannot subtract time.
 
 **Check.** Minimize approvals, one per step. Breadth-first search works. What if the direct step needs one approval and all three indirect steps are automatic? Weight each step by approvals. The longer route costs zero.
 
@@ -98,7 +98,7 @@ Dijkstra’s algorithm repeatedly finalizes the smallest pending total and updat
 
 Fill the table in increasing order. For zero through six records the answers are 0, 1, 2, 1, 1, 2, 2. F(4) and F(6) reuse F(3). Each entry takes at most three trials.
 
-**Check.** Only one batch of three is allowed. Can we reuse F(3)? It takes one call if that batch remains and three otherwise. Track availability too. Six now needs three calls.
+**Check.** Only one batch of three is allowed. Can we reuse F(3)? It takes one call if that batch remains and three otherwise. Mark the batch unavailable as soon as it is used. Six now needs three calls, for example 4 + 1 + 1.
 
 **Evidence.** [S1] dependency order, [S2] repeated work and [S4] cached optimization.
 
