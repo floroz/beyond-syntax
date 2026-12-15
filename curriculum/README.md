@@ -1,8 +1,10 @@
-# Curriculum · first editorial pass
+# Beyond Syntax · curriculum
 
-**53 decision briefs · seven disciplines · 19 briefs in the first release**
+**53 decisions across seven disciplines** · The proposed first release covers the 19 decisions in 01 and 05.
 
-Read down the table for the suggested order, or open any discipline independently. The briefs are compact arguments for an editor to develop into essays. Time estimates refer to the eventual learning experience, including practice.
+Begin with a failure you can describe. What should have happened, which rule would have prevented the failure, and how would you know the rule held? Each brief asks you to choose, trace the consequences and try again when one fact changes.
+
+Read down the table for the full sequence or start with a decision you face. Times are planning estimates including practice.
 
 | Discipline | Decision the reader should be able to defend | Briefs | Planned time |
 |---|---|---:|---:|
@@ -14,15 +16,22 @@ Read down the table for the suggested order, or open any discipline independentl
 | [06 · Production engineering](disciplines/06-production-engineering.md) | Decide when to release, pause, isolate or recover. | 8 | 95 min |
 | [07 · Engineering organizations](disciplines/07-engineering-organizations.md) | Choose who owns a decision and how coordination will work. | 5 | 50 min |
 
-## Follow one idea across disciplines
+## Where the answer changes
 
-- **Can we trust this word?** 01.02 asks who owns the meaning of “closed.” 05.02 asks how to translate between models. The first is a conversation about policy, the second is a design decision about identity.
-- **How do we change old software safely?** 03.08 locates a place to substitute behavior. 04.03 asks whether an observed result is a requirement. 03.09 separates structural changes from a behavior fix.
-- **Why did the queue grow?** 01.03 models accumulation. 05.11 shows how retries can multiply arrivals. 06.02 limits the blast radius of overload. 07.05 examines incentives that change what enters a queue.
-- **Is the release process improving?** 06.08 asks what a service's measurements support. 07.05 asks how a management target changes behavior.
+**Who disappeared from the count?** In [01.01](disciplines/01-problem-framing.md#0101--requirements-elicitation), delaying approvals can improve the success rate for items approved on time. In [06.01](disciplines/06-production-engineering.md#0601--service-level-objectives-and-error-budgets), a gateway rejects requests before they reach the application dashboard. In both cases, follow the people who were owed a result before calculating the rate.
 
-## Editorial status
+**When is the same calculation wrong?** In [03.09](disciplines/03-software-design.md#0309--behavior-preserving-refactoring), two fees of 0.005 must be added before rounding. In [06.05](disciplines/06-production-engineering.md#0605--canary-releases-and-sampling-bias), a different customer requires rounding each converted line first. Both versions can pass their own tests. Use [04.03](disciplines/04-correctness-and-verification.md#0403--characterization-testing-and-seams) to distinguish the result the old system produced from the result the agreement requires.
 
-The inventory is a starting hypothesis. Each source ID is local to one discipline. Scenarios and numerical inputs are teaching examples unless explicitly sourced. Consult the source notes before attributing an idea. A publisher description establishes subject coverage only. No full-text synthesis of all 31 books is claimed.
+**Will adding people finish the work sooner?** In [02.05](disciplines/02-computational-thinking.md#0205--topological-ordering), a valid order tells you what can start. In [07.01](disciplines/07-engineering-organizations.md#0701--task-divisibility-and-coordination-costs), work that can start may still wait for the same reviewer. Check which dependency sets the finish date before dividing tasks.
 
-The [review notes](../research/reviews/README.md) identify evidence limits and topics competing for space. The [research workflow](../research/orchestration.md) explains how to commission independent revisions. Keep the final essays and their interactive treatments separate from this collection.
+**Can a successful save still surprise the reader?** A revision check in [05.06](disciplines/05-architecture-and-distributed-systems.md#0506--optimistic-concurrency-control) stops one editor from overwriting another. It says nothing about the next read. In [05.08](disciplines/05-architecture-and-distributed-systems.md#0508--replication-lag-and-read-your-writes), compare what a replica has applied with what the cache returns. In [05.12](disciplines/05-architecture-and-distributed-systems.md#0512--linearizability-quorums-and-availability), change the promise from seeing your own edit to excluding every competing claim.
+
+**What happened to the work?** Count arrivals and departures in [01.03](disciplines/01-problem-framing.md#0103--stocks-and-flows). Retries in [05.11](disciplines/05-architecture-and-distributed-systems.md#0511--retry-amplification-and-overload) can create demand without another customer. A queue limit in [06.02](disciplines/06-production-engineering.md#0602--resource-isolation-and-overload-control) can move unfinished work out of sight. A target in [07.05](disciplines/07-engineering-organizations.md#0705--performance-measurement-and-incentive-effects) can change which work people choose to finish.
+
+## Put the decisions together
+
+Try the [three worked cases](cases.md). Can you release invoices after every row matches? Can a rule that only observes traffic interrupt service? When can a recovered database serve customers again? The cases combine decisions from all seven disciplines. They add no prerequisite lessons.
+
+## Evidence and scope
+
+The scenarios and figures are teaching examples unless a source is named. The [source library](../research/sources/README.md) records the passages consulted, alternative interpretations, derived results and access limits. Source labels such as S1 restart within each discipline. The [editorial review](../research/reviews/README.md) explains the sequence and what still needs testing. These are research briefs for future essays.

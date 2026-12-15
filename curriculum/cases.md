@@ -4,7 +4,7 @@ Each case starts where a useful check has already passed. Decide whether to proc
 
 ## All the invoices matched. Can we send them?
 
-**01.04 → 02.01 → 03.04 → 04.04** · Identity, acceptable output, contract, counterexample.
+**[01.04](disciplines/01-problem-framing.md#0104--testing-a-uniqueness-assumption) → [02.01](disciplines/02-computational-thinking.md#0201--problem-specification) → [03.04](disciplines/03-software-design.md#0304--design-by-contract) → [04.04](disciplines/04-correctness-and-verification.md#0404--property-based-testing)** · Identity, acceptable output, contract, counterexample.
 
 Two orders have references 417 and *missing*. Two invoices have references 417 and *missing*. The import joins on reference, finds one order per invoice and preserves the total amount. Each order key occurs once. Would you release both invoices?
 
@@ -16,7 +16,7 @@ Two orders have references 417 and *missing*. Two invoices have references 417 a
 
 ## The rule only observes traffic. Can it go everywhere?
 
-**02.02 → 03.05 → 04.05 → 06.05 → 07.04** · Cost, contract, test fidelity, rollout, authority.
+**[02.02](disciplines/02-computational-thinking.md#0202--asymptotic-growth) → [03.05](disciplines/03-software-design.md#0305--interface-specification) → [04.05](disciplines/04-correctness-and-verification.md#0405--test-doubles-and-fidelity) → [06.05](disciplines/06-production-engineering.md#0605--canary-releases-and-sampling-bias) → [07.04](disciplines/07-engineering-organizations.md#0704--decision-rights-and-delegated-authority)** · Cost, contract, test fidelity, rollout, authority.
 
 [Cloudflare’s July 2019 report](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/) describes a rule that passed functional tests and ran in simulation mode. It could not block a request by policy. Evaluating it still exhausted processors across the network.
 
@@ -26,7 +26,7 @@ Two orders have references 417 and *missing*. Two invoices have references 417 a
 
 ## The link is back. Can we switch back?
 
-**05.12 → 05.08 → 01.03 → 06.07** · Authority, visibility, backlog, recovery.
+**[05.12](disciplines/05-architecture-and-distributed-systems.md#0512--linearizability-quorums-and-availability) → [05.08](disciplines/05-architecture-and-distributed-systems.md#0508--replication-lag-and-read-your-writes) → [01.03](disciplines/01-problem-framing.md#0103--stocks-and-flows) → [06.07](disciplines/06-production-engineering.md#0607--recovery-objectives-and-restoration-testing)** · Authority, visibility, backlog, recovery.
 
 In [GitHub’s October 2018 incident](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/), connectivity returned after 43 seconds. A new database primary had been selected. Some earlier writes existed only in the east, and new writes accumulated in the west. Which copy should serve everyone?
 
