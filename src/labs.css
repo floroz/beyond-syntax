@@ -127,7 +127,15 @@
   color: currentColor;
 }
 .sample-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   margin-top: 20px;
+}
+.sample-link time {
+  font-size: 13px;
+  white-space: nowrap;
 }
 .sample-link a {
   font-size: 14px;

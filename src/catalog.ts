@@ -105,10 +105,43 @@ export const lessons: Record<
 export const lessonNumber = (id: Id) => Number(id.split('.')[1])
 export const lessonTitle = (id: Id) => `Lesson ${lessonNumber(id)} · ${lessons[id].title}`
 
-export const future = [
-  ['02', 'Computational thinking'],
-  ['03', 'Software design'],
-  ['04', 'Correctness and verification'],
-  ['06', 'Production engineering'],
-  ['07', 'Engineering organizations'],
-]
+export const homeTitle = 'Software engineering in the age of AI'
+
+// Keep planned subjects in the reading order without adding them to lesson progress.
+export const curriculum = [
+  {
+    id: '01',
+    ...sections['01'],
+    aim: 'Identify the problem behind a request and decide how to measure success.',
+  },
+  {
+    id: '02',
+    title: 'Computational thinking',
+    aim: 'Choose data structures and algorithms that fit the work your program needs to do.',
+  },
+  {
+    id: '03',
+    title: 'Software design',
+    aim: 'Organize code so a change in one part of a system stays local.',
+  },
+  {
+    id: '04',
+    title: 'Correctness and verification',
+    aim: 'Decide what to test and what evidence would reveal a defect.',
+  },
+  {
+    id: '05',
+    ...sections['05'],
+    aim: 'Trace what happens when machines disagree, slow down or fail.',
+  },
+  {
+    id: '06',
+    title: 'Production engineering',
+    aim: 'Recognize when a release is going wrong and decide how to recover.',
+  },
+  {
+    id: '07',
+    title: 'Engineering organizations',
+    aim: 'Understand how team structure and ownership shape the software people build.',
+  },
+] as const

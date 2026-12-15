@@ -14,7 +14,7 @@ test('accessibility of the entry points, essays, dialogs and credits', async ({ 
   await page.goto('/')
   await expect(page.getByText('Explore the curriculum')).toBeVisible()
   await scan(page, 'Landing')
-  await page.getByText('Explore the curriculum').click()
+  await page.getByRole('link', { name: 'View learning map' }).click()
   await expect(page.locator('.progress-meter')).toBeVisible()
   await scan(page, 'Map')
   await page.getByText('Start lesson 1').click()

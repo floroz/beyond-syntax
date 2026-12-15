@@ -16,8 +16,47 @@ async function guest(page: Page, id: string) {
   await expect(page.getByRole('dialog')).toHaveCount(0)
 }
 
+test('the homepage distinguishes published disciplines from the planned curriculum', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Software engineering in the age of AI',
+  )
+  await page.getByRole('link', { name: 'Explore the curriculum' }).click()
+  const curriculum = page.getByRole('region', { name: 'What you’ll learn' })
+  await expect(curriculum).toBeFocused()
+  await expect(curriculum.getByRole('listitem')).toHaveCount(7)
+  await expect(curriculum.getByText('In development')).toHaveCount(5)
+  await expect(curriculum.getByRole('link')).toHaveCount(2)
+  for (const [section, title] of [
+    ['01', 'Problem framing'],
+    ['05', 'Architecture and distributed systems'],
+  ] as const) {
+    await curriculum.getByRole('link', { name: new RegExp(title) }).click()
+    await expect(page).toHaveURL(new RegExp('/recap/' + section + '$'))
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
+    await page.goBack()
+    await expect(curriculum).toBeInViewport()
+  }
+})
+
+test('returning to the homepage on a phone offers the saved lesson and step', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await guest(page, '01.01?view=guided')
+  await page.getByText('Open experiment').click()
+  await page.getByRole('banner').getByRole('link', { name: 'Beyond Syntax' }).click()
+  const resume = page.getByRole('link', { name: 'Resume lesson 1 · Requirements elicitation' })
+  await expect(resume).toBeInViewport()
+  await resume.click()
+  await expect(page).toHaveURL(/01\.01\?view=guided#decision$/)
+})
+
 test('try before entering a name, continue into the lesson, then refresh', async ({ page }) => {
   await page.goto('/')
+  await page.getByRole('link', { name: 'Try an example' }).click()
+  await expect(page.getByRole('region', { name: 'How the lessons work' })).toBeFocused()
+  await expect(page.getByText('7 min', { exact: true })).toBeVisible()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await button(page, 'Nearest replica').click()
   await expect(page.getByText('2 Pine St · v41 in 12 ms')).toBeVisible()

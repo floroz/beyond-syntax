@@ -4,6 +4,12 @@
 
 This slice includes two lessons each from 01 and 05. The scenarios, timestamps and workloads are fictional. The recaps identify the sources behind the concepts. The full first release still needs the remaining lessons and review with practicing engineers.
 
+## Review the homepage
+
+The [homepage](http://127.0.0.1:5173/) introduces the subject through a database change an AI assistant might suggest. [What you’ll learn](http://127.0.0.1:5173/#curriculum) outlines all seven disciplines. The two available entries open their lesson tables. The others are previews.
+
+Use [Try an example](http://127.0.0.1:5173/#example) to compare the address and response time for two different reads. Continue into the lesson to see how the example carries over. Once you have an unfinished lesson, the homepage offers to resume it.
+
 ## Review the new 05.08 essay
 
 1. Open [Replication lag](http://127.0.0.1:5173/lesson/05.08) directly. The full lesson is scrollable. Only 05.08 uses this format. Its old guided links open the corresponding section of the essay.
@@ -24,7 +30,7 @@ This slice includes two lessons each from 01 and 05. The scenarios, timestamps a
 
 ## Creative decisions to review
 
-The [essay opening](http://127.0.0.1:5173/prototype?variant=A) puts the premise beside the experiment. The [index](http://127.0.0.1:5173/prototype?variant=B) leads with four questions. The [lab](http://127.0.0.1:5173/prototype?variant=C) drops the reader into the address change. Switch with the arrow keys or the floating controls in development. All three use the same local progress.
+The three earlier openings remain available for comparison. The [essay opening](http://127.0.0.1:5173/prototype?variant=A) puts the premise beside the experiment. The [index](http://127.0.0.1:5173/prototype?variant=B) leads with four questions. The [lab](http://127.0.0.1:5173/prototype?variant=C) drops the reader into the address change. Switch with the arrow keys or the floating controls in development. All three use the same local progress.
 
 - Which opening gets you to a meaningful choice fastest? Can you tell what you’ll learn before you choose?
 - Does the first diagram in 05.08 make the difference between receiving and applying a change clear? Is there enough context before each decision?

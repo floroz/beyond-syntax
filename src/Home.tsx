@@ -1,6 +1,14 @@
-import { ArrowRight, ArrowUpRight, ArrowLeft, ChevronLeft, ChevronRight, Play } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  Play,
+} from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { sections, lessons, lessonNumber } from './catalog'
+import { curriculum, homeTitle, sections, lessons, lessonNumber } from './catalog'
 import { Illustration } from './Illustrations'
 import { Replication } from './lessons/Replication'
 import { resume, resumeLink, type Choice, type Draft, type Profile, type Section } from './model'
@@ -21,6 +29,118 @@ function Sample({ profile, onSample, onDraft }: Props) {
     />
   )
 }
+function Curriculum() {
+  return (
+    <section id="curriculum" tabIndex={-1} aria-labelledby="curriculum-title">
+      <h2 id="curriculum-title">What you’ll learn</h2>
+      <p>Follow the disciplines in order or start with a topic you’re curious about.</p>
+      <ol className="subjects">
+        {curriculum.map((item) => {
+          const subject = (
+            <>
+              <span className="mono">{item.id}</span>
+              <span>
+                <strong>{item.title}</strong>
+                <span className="subject-aim">{item.aim}</span>
+              </span>
+            </>
+          )
+          return (
+            <li key={item.id}>
+              {'lessons' in item ? (
+                <a href={'/recap/' + item.id}>
+                  {subject}
+                  <span className="subject-state">
+                    {item.lessons.length} lessons <ArrowRight />
+                  </span>
+                </a>
+              ) : (
+                <div>
+                  {subject}
+                  <span className="subject-state">In development</span>
+                </div>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+    </section>
+  )
+}
+
+function Landing(props: Props) {
+  const { profile } = props
+  const current = resume(profile)
+  return (
+    <div className="landing">
+      <header className="landing-intro">
+        <div>
+          <h1>{homeTitle}</h1>
+          <p>
+            Beyond Syntax is a collection of short lessons on the principles of software
+            engineering. You’ll learn how systems behave and practice evaluating the code you write
+            and the changes AI suggests.
+          </p>
+          <p>
+            For example, an AI assistant might suggest reading from a nearby copy of a database to
+            speed up your app. Will people still see their changes right after saving?
+          </p>
+          <div className="landing-links">
+            {current ? (
+              <a className="text-link" href={resumeLink(profile, current)}>
+                Resume lesson {lessonNumber(current)} · {lessons[current].title} <ArrowRight />
+              </a>
+            ) : (
+              <a className="text-link" href="#curriculum">
+                Explore the curriculum <ArrowDown />
+              </a>
+            )}
+            <a className="text-link" href="#example">
+              Try an example <ArrowDown />
+            </a>
+          </div>
+        </div>
+        <img src="/handbook.svg" width="216" height="178" alt="" />
+      </header>
+      <Curriculum />
+      <section id="example" tabIndex={-1} aria-labelledby="example-title">
+        <h2 id="example-title">How the lessons work</h2>
+        <p>
+          Each lesson explains a principle, then puts it to work in a scenario. You can replay the
+          experiment and compare outcomes as often as you like. There’s no score.
+        </p>
+        <p>
+          In this example, the <strong>primary</strong> database accepts your changes. A nearby
+          copy, the <strong>replica</strong>, applies them a little later. That delay is called{' '}
+          <strong>replication lag</strong>.
+        </p>
+        <p>
+          You’ve just changed your address from <strong>2 Pine St</strong> to{' '}
+          <strong>8 Maple St</strong>. Choose where to read from when you refresh. Then try another
+          route and compare both the address and the response time.
+        </p>
+        <Sample {...props} />
+      </section>
+      <section className="landing-about">
+        <h2>About Beyond Syntax</h2>
+        <p>
+          These lessons are for people who know the basics of programming and want to understand why
+          a particular design works. You can follow the examples without knowing a specific language
+          or framework.
+        </p>
+        <p>
+          The scenarios are illustrative. Each discipline includes sources and further reading so
+          you can trace the ideas back to the original work.
+        </p>
+        <a className="text-link" href="/map">
+          View learning map <ArrowRight />
+        </a>
+      </section>
+    </div>
+  )
+}
+
+// Keep the original three openings available for side-by-side review in development.
 function Intro({ profile }: Props) {
   const current = resume(profile)
   return (
@@ -234,6 +354,6 @@ export function Home(props: Props) {
   return import.meta.env.DEV && location.pathname === '/prototype' ? (
     <Review {...props} />
   ) : (
-    <EssayFirst {...props} />
+    <Landing {...props} />
   )
 }

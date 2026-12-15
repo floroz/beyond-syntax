@@ -1,7 +1,7 @@
 import { Clock3, Database, Server, Timer } from 'lucide-react'
 import { Network } from './Network'
 import { ContinueSample, Reset, Transport, usePlayback, type LabProps } from './Playback'
-import { lessonTitle } from '../catalog'
+import { lessons, lessonTitle } from '../catalog'
 import { defaults, readModel } from '../model'
 
 const routes = [
@@ -50,12 +50,7 @@ export function Replication(props: LabProps) {
         <span className="mono">{sample ? lessonTitle('05.08') : 'Single writer'}</span>
         <Reset reset={() => p.select(initial)} disabled={!p.stage && !slow} />
       </div>
-      {sample && (
-        <h2>
-          You saved a new address. <br />
-          Why did the old one come back?
-        </h2>
-      )}
+      {sample && <h2>{lessons['05.08'].question}</h2>}
       <div className="dotted">
         <Network stage={p.stage} choice={p.choice} />
       </div>
@@ -109,6 +104,7 @@ export function Replication(props: LabProps) {
         {sample && (
           <div className="sample-link">
             <ContinueSample />
+            <time dateTime={`PT${lessons['05.08'].minutes}M`}>{lessons['05.08'].minutes} min</time>
           </div>
         )}
       </div>

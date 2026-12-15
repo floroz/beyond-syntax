@@ -22,7 +22,7 @@ import {
   type Profile,
   type Section,
 } from './model'
-import { sections, lessons, future, lessonNumber, lessonTitle } from './catalog'
+import { sections, lessons, curriculum, lessonNumber, lessonTitle } from './catalog'
 import { Illustration } from './Illustrations'
 import { essays } from './lessons/essays'
 
@@ -159,12 +159,14 @@ export function LearningMap({ profile, edit }: { profile: Profile; edit: () => v
             Five more disciplines in development <ChevronDown />
           </summary>
           <ul>
-            {future.map(([n, s]) => (
-              <li key={n}>
-                <span className="mono">{n}</span>
-                {s}
-              </li>
-            ))}
+            {curriculum
+              .filter((item) => !('lessons' in item))
+              .map(({ id, title }) => (
+                <li key={id}>
+                  <span className="mono">{id}</span>
+                  {title}
+                </li>
+              ))}
           </ul>
           <p>Only published lessons count toward progress.</p>
         </details>
