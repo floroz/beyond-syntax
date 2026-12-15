@@ -6,9 +6,9 @@ Follow a piece of work through a team. Who can advance it, whose attention does 
 
 **Will two volunteers save a late migration?**
 
-**Decision.** Hour eight is the latest safe start for rehearsal. A database snapshot arrives at hour six. The lead needs four hours for the cutover plan and six to write comparison scripts. Both can be prepared before the snapshot arrives.
+**Decision.** Rehearsal needs a plan, scripts and a snapshot by hour eight. The snapshot arrives at six. The lead needs four hours for the plan and six for comparison scripts. Both can start before the snapshot. Delegating the scripts adds an hour of briefing and an hour of review by the lead.
 
-**Reasoning.** Alone, the lead finishes at hour ten. Instead, spend the first hour briefing two volunteers familiar with the tools. They write the scripts together in five hours while the lead prepares the plan. The plan is ready at hour five, the scripts and snapshot at six. After an hour of review, rehearsal starts at seven. If the snapshot slips to hour nine, neither plan works. Seek another window before sacrificing rollback practice.
+**Reasoning.** Alone, the lead finishes at ten. After briefing, the lead writes the plan while one volunteer spends six hours scripting. Review ends at eight, costing 13 person-hours altogether. Two volunteers together need five hours for scripts. Review ends at seven, costing 18 person-hours. Choose two if one hour of margin reduces the risk of missing the window enough to justify five extra person-hours. If briefing takes three hours, even two volunteers finish too late.
 
 **Check.** Forty tests remain on a port. Completed tests already keep the sole reviewer busy past the deadline. More testers? Free the reviewer from other duties or find another qualified reviewer.
 
@@ -20,7 +20,7 @@ Follow a piece of work through a team. Who can advance it, whose attention does 
 
 **Decision.** Everyone watches chat so whoever knows the answer can reply. Routine questions need answers within an hour. Outages need immediate attention.
 
-**Reasoning.** One person answers, yet several may lose track of which write happened first and have to reconstruct the sequence. Rotate support duty and clear the responder’s project schedule. Send outage alerts directly to the responder with a backup for missed alerts. Let the others mute routine chat. Four simultaneous questions at 20 minutes each already exceed one responder’s hour. Bring in the backup before a reply is late. Compare missed deadlines, unfinished requests and uninterrupted investigation time on days with similar demand. Ask whether investigators still check chat.
+**Reasoning.** One person answers, yet several may lose track of which write happened first. Try a rotating responder free of project work. Reserve a backup for missed alerts and overflow. Let everyone else mute routine chat. Four simultaneous questions each taking 20 minutes to answer exceed one responder’s hour. Bring in the backup immediately. Compare missed deadlines, unfinished requests and uninterrupted investigation time on days with similar demand. Ask whether investigators still check chat and whether those checks disrupt their work.
 
 **Check.** Every billing question still reaches the same specialist. Has the rotation helped her? Count her interruptions. Pair her with the responder on recurring questions and check which ones the next responder can answer alone.
 
@@ -32,7 +32,7 @@ Follow a piece of work through a team. Who can advance it, whose attention does 
 
 **Decision.** Four of the last five requests were for copies of an approved dataset. The fifth concerned a January sale of $100 fully refunded in February. Both teams’ tests pass.
 
-**Reasoning.** Have each team calculate monthly totals independently. Reporting restates sales by month of purchase, giving zero in both months. Data counts net activity in each month, giving $100 in January and −$100 in February. Even a check of the combined total passes. Agree with the report owner on which question the report answers and keep the monthly results as a shared test. Automate routine copies if repeated handoffs justify maintaining the tool. Data owns provisioning failures. Reporting owns use of the copy.
+**Reasoning.** After the refund, ask each team to report both months. Reporting restates January sales, giving zero in both months. Data counts monthly net activity, giving $100 then −$100. The combined total hides the disagreement. Can January’s published figure change? Agree with the report owner and keep the monthly results as a shared test. Release independently while the contract holds. Revisit changes in meaning together. Automate routine copies only if repeated handoffs justify maintaining the tool.
 
 **Check.** A team repeatedly asks for help with a working tool. Watch one request. Coach them if they lack practice. If a new audit rule changes which rows they may copy, reopen that decision together.
 
@@ -44,9 +44,9 @@ Follow a piece of work through a team. Who can advance it, whose attention does 
 
 **Decision.** A director suggests adding an optional field to an order event by Friday. The sender and dashboard pass a trial. The staff engineer coordinating the change can call a meeting but cannot promise anyone’s time.
 
-**Reasoning.** Ask what depends on Friday and who can settle the format. Replay the event through billing, the other consumer. Its parser rejects unknown fields. The format owner can authorize teams to add fields locally once all consumers pass compatibility checks, reserving exceptions for review. Billing’s manager must still commit time for the parser change.
+**Reasoning.** Ask what depends on Friday. The format owner decides compatibility. Billing’s manager commits staff time. Replay the event through billing, the third team. Its parser rejects unknown fields. Arrange the parser change first. The format owner can delegate routine additions once every supported consumer passes compatibility checks, reserving exceptions for review.
 
-**Check.** During rollout, orders stop reaching billing. Wait for the format owner? If the sender’s on-call engineer has authority to halt rollout, pause now. If several services must change together, have the incident commander coordinate those changes. Return routine decisions to teams after recovery.
+**Check.** An older billing parser missed the trial and orders stop arriving. Wait for the format owner? If authorized, the sender’s on-call engineer should pause rollout now. Have the incident commander coordinate recovery across services and assign someone to reconcile missed orders. Return routine decisions to teams afterward.
 
 **Evidence.** [S7] [S8] [S9] [S18] [S19] · [Notes](../../research/sources/07/README.md#0704--who-may-decide-when-the-situation-changes)
 
@@ -54,9 +54,9 @@ Follow a piece of work through a team. Who can advance it, whose attention does 
 
 **Deployments doubled after a quota began. Should the director renew it?**
 
-**Decision.** Changes still take a week to reach production. Typically 20 requests enter review each week and 20 leave. This week the queue grew by eight.
+**Decision.** Each engineer gets credit toward a Friday deployment target for shipping, none for reviewing. Changes still take a week to reach production. Typically 20 requests enter review each week and 20 leave. This week the queue grew by eight.
 
-**Reasoning.** Two histories fit. Smaller releases generated 28 requests and reviewers cleared 20. Or 20 arrived and reviewers cleared 12. An engineer one deployment short earns credit for shipping an easy change and none for reviewing a difficult one. Check arrivals and completions, then sample comparable reviews around the cutoff. Ask what people postponed. Harder work could also explain fewer completions. Pause the quota, retain the count for diagnosis and watch whether difficult reviews still wait. Even a visible count can influence behavior.
+**Reasoning.** Smaller releases could generate 28 requests while reviewers clear 20. Or 20 arrive and reviewers clear 12. Did shipping displace reviews? Compare arrivals, staffing and the age of similarly difficult reviews across several Fridays. Include work still waiting. Ask what people postponed. Pause the reward, keep the count visible and check again. A reversal would strengthen the explanation without proving it.
 
 **Check.** More support tickets close and more reopen. Did quality fall? Compare the fraction reopened within seven days for similar tickets with a full week of follow-up. Larger volume alone could raise both counts.
 
