@@ -610,7 +610,8 @@ dialog .actions {
   width: 19px;
   height: 19px;
 }
-.lab-first .sample-link a {
+.lab-first .sample-link a,
+.lab-first .refresh-comparison .text-link {
   color: #ffdc76;
   font-size: 16px;
 }

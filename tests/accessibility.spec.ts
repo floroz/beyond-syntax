@@ -62,6 +62,18 @@ test('accessibility of a result, comparison and interactive timeline', async ({ 
   await scan(page, 'Interactive timeline')
 })
 
+test('the homepage comparison is accessible at both replica delays', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/#example')
+  await page.getByRole('button', { name: 'Wait for the replica' }).click()
+  for (let i = 0; i < 2; i++) await page.getByText('Next step').click()
+  await scan(page, 'Sample result')
+  await page.getByRole('button', { name: /What if the replica/ }).click()
+  await scan(page, 'Changed lag')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+})
+
 test('the discipline table stays accessible with an expanded takeaway on mobile', async ({
   page,
 }) => {

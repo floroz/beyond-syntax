@@ -8,7 +8,9 @@ This slice includes two lessons each from 01 and 05. The scenarios, timestamps a
 
 The [homepage](http://127.0.0.1:5173/) introduces the purpose of the lessons. [What you’ll learn](http://127.0.0.1:5173/#curriculum) shows a question from each available discipline and the estimated time for its lessons. Open a row to see its lesson table or expand the list of five disciplines in development.
 
-Use [Try an example](http://127.0.0.1:5173/#example) to compare the address and response time for two different reads. Continue into the lesson to see how the example carries over. Once you have an unfinished lesson, the homepage offers to resume it.
+Open [Try an example](http://127.0.0.1:5173/#example) and ask the replica immediately. Why does it show the old address even though the save succeeded? Then ask the primary or wait for the replica. Both show the saved address. Predict which will be faster if the replica takes 360 ms to catch up, then check the comparison.
+
+Continue into the lesson to see your original read. Changing the delay in the comparison leaves that read intact. Once you have an unfinished lesson, the homepage offers to resume it.
 
 ## Review the new 05.08 essay
 

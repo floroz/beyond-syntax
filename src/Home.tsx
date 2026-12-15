@@ -115,19 +115,17 @@ function Landing(props: Props) {
       <section id="example" tabIndex={-1} aria-labelledby="example-title">
         <h2 id="example-title">How the lessons work</h2>
         <p>
-          Each lesson explains a principle, then puts it to work in a scenario. You can replay the
-          experiment and compare outcomes as often as you like. There’s no score.
+          Each lesson explains a principle, then lets you test it. There’s no score. Try as many
+          times as you like.
         </p>
         <p>
-          Suppose you speed up a website by reading from a nearby copy of its database. The{' '}
-          <strong>primary</strong> database accepts your changes, but the copy, or{' '}
-          <strong>replica</strong>, applies them a little later. That delay is called{' '}
-          <strong>replication lag</strong>.
+          You change your shipping address from <strong>2 Pine St</strong> (version 41) to{' '}
+          <strong>8 Maple St</strong> (version 42). The main database, called the{' '}
+          <strong>primary</strong>, confirms the save. You refresh immediately.
         </p>
         <p>
-          You’ve just changed your address from <strong>2 Pine St</strong> to{' '}
-          <strong>8 Maple St</strong>. Choose where to read from when you refresh. Then try another
-          route and compare both the address and the response time.
+          A nearby copy, the <strong>replica</strong>, can answer quickly, but it takes another 80
+          milliseconds to apply the change. That delay is <strong>replication lag</strong>.
         </p>
         <Sample {...props} />
       </section>
