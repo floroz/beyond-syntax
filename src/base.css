@@ -243,14 +243,14 @@ p {
   padding-bottom: 4px;
 }
 .intro h1 {
-  font-size: clamp(56px, 6.22vw, 87px);
+  font-size: clamp(56px, 5.95vw, 83px);
   line-height: 0.99;
-  letter-spacing: -0.058em;
+  letter-spacing: -0.044em;
   margin: 28px 0 21px;
   font-weight: 480;
 }
 .intro h1 em {
-  letter-spacing: -0.055em;
+  letter-spacing: -0.04em;
 }
 .intro p,
 .index-first > p,
@@ -285,10 +285,10 @@ p {
 }
 .button:hover {
   background: #272ab9;
-  transform: translateY(-1px);
+  box-shadow: 0 3px 8px #2d2e8e24;
 }
 .button:active {
-  transform: translateY(1px);
+  background: #24269e;
 }
 .button.small {
   padding: 10px 16px;
@@ -341,7 +341,6 @@ p {
 .book:hover {
   border-color: #a6a7ef;
   box-shadow: 0 5px 16px #2c28720d;
-  transform: translateY(-3px);
 }
 .book .illustration {
   flex: 0 0 26%;
@@ -556,7 +555,7 @@ dialog .actions {
     grid-template-columns: 0.92fr 1.08fr;
   }
   .intro h1 {
-    font-size: 6.25vw;
+    font-size: 6vw;
   }
   .book {
     gap: 15px;
@@ -583,7 +582,7 @@ dialog .actions {
     padding-block: 54px;
   }
   .intro h1 {
-    font-size: clamp(52px, 10.6vw, 80px);
+    font-size: clamp(52px, 10.5vw, 78px);
   }
   .intro p {
     max-width: 520px;
@@ -644,7 +643,7 @@ dialog .actions {
     gap: 38px;
   }
   .intro h1 {
-    font-size: clamp(43px, 12.6vw, 69px);
+    font-size: clamp(41px, 12.7vw, 69px);
     margin: 20px 0 14px;
   }
   .intro p {

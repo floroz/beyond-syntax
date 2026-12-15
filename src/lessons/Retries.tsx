@@ -1,11 +1,12 @@
+import { RetryScene } from './Scenes'
 import { defaults, retries } from '../model'
 import { Reset, Timeline, Transport, usePlayback, type LabProps } from './Playback'
 
 const labels = ['Gateway', 'Service', 'Worker']
 function Tree({ counts, stage }: { counts: number[]; stage: number }) {
   const depth = stage
-  const x = (row: number) => [40, 153, 286, 428][row]
-  const y = (i: number, count: number) => 143 + (i - (count - 1) / 2) * Math.min(234 / count, 62)
+  const x = (row: number) => [58, 194, 332, 470][row]
+  const y = (i: number, count: number) => 154 + (i - (count - 1) / 2) * Math.min(210 / count, 62)
   const rows = [1, ...counts]
   return (
     <svg
@@ -47,16 +48,28 @@ function Tree({ counts, stage }: { counts: number[]; stage: number }) {
                 strokeWidth="1.3"
               />
             ))}
-          <text x={x(d)} y="284" textAnchor="middle" fontSize="14" fontWeight="600">
+          <text x={x(d)} y="284" textAnchor="middle" fontSize="16" fontWeight="600">
             {[...labels, 'Database'][d]}
           </text>
-          {depth >= d && (
-            <g className="arrival">
-              <text x={x(d) + 16} y={y(0, count) + 5} fontSize="17" fontWeight="720" fill="#232568">
-                ×{count}
-              </text>
-            </g>
-          )}
+          <g transform={`translate(${x(d)} 25)`}>
+            <rect
+              x="-29"
+              y="-16"
+              width="58"
+              height="32"
+              rx="9"
+              fill={depth < d ? '#e4e6f4' : d === 3 ? '#ffda65' : '#3e46d9'}
+            />
+            <text
+              textAnchor="middle"
+              y={6}
+              fontSize="18"
+              fontWeight="700"
+              fill={depth < d || d === 3 ? '#232568' : 'white'}
+            >
+              {depth < d ? '…' : '×' + count}
+            </text>
+          </g>
         </g>
       ))}
     </svg>
@@ -82,7 +95,7 @@ export function Retries(props: LabProps) {
         />
       </div>
       <div className="dotted">
-        <Tree counts={counts} stage={p.stage} />
+        {!p.stage ? <RetryScene limits={p.choice} /> : <Tree counts={counts} stage={p.stage} />}
       </div>
       <div className="lab-pad">
         <div className="control-label">Attempts per call, including the first</div>

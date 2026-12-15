@@ -84,7 +84,7 @@ export function Replication(props: LabProps) {
             </button>
           ))}
         </div>
-        <div role="status" className={`read-result ${p.stage ? 'visible' : ''}`}>
+        <div ref={p.resultRef} role="status" className={`read-result ${p.stage ? 'visible' : ''}`}>
           {p.done ? (
             <div>
               <strong>

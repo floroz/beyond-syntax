@@ -816,3 +816,50 @@ details[open] summary svg {
     padding-block: 15px;
   }
 }
+.compare {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--primary);
+  font-weight: 620;
+}
+.compare:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+dialog:has(.comparison) {
+  width: min(565px, 96%);
+}
+.comparison {
+  border-collapse: collapse;
+  font-size: 15px;
+  width: 100%;
+  margin: 24px 0 16px;
+}
+.comparison td,
+.comparison th {
+  text-align: left;
+  padding: 13px 10px;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.comparison th {
+  font-size: 13px;
+  font-weight: 600;
+}
+.comparison tbody tr:first-child {
+  background: var(--tint);
+  color: #33379b;
+  font-weight: 600;
+}
+@media (max-width: 520px) {
+  dialog:has(.comparison) .dialog-inner {
+    padding-inline: 15px;
+  }
+  .comparison td,
+  .comparison th {
+    font-size: 12px;
+    padding: 10px 4px;
+    line-height: 1.4;
+  }
+}

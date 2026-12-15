@@ -394,7 +394,7 @@ output {
     font-size: 13px;
     text-align: left;
   }
-  .lab-action:has(.transport) {
+  .lab-action:has(.transport .icon-btn) {
     flex-wrap: wrap;
   }
 }

@@ -7,6 +7,7 @@ export const anchors = ['decision', 'trade-off', 'practice', 'end'] as const
 export type Anchor = (typeof anchors)[number]
 export interface Entry {
   outcome?: Choice
+  previous?: Choice[]
   end?: boolean
   note?: string
   revealed?: boolean
@@ -25,17 +26,28 @@ export const resume = (profile: Profile) =>
 export const next = (profile: Profile) =>
   resume(profile) ?? ids.find((id) => !complete(profile.entries[id]))
 export function updateEntry(profile: Profile, id: Id, patch: Entry): Profile {
-  const entry =
-    profile.entries[id] || (id === '05.08' && profile.sample ? { outcome: profile.sample } : {})
+  const entry = profile.entries[id] ?? {}
+  const incomingSample = id === '05.08' ? profile.sample : undefined
+  const outcome = patch.outcome ?? incomingSample
+  const previous =
+    outcome && entry.outcome
+      ? [entry.outcome, ...(entry.previous ?? [])]
+          .filter((run) => run.join() !== outcome.join())
+          .slice(0, 4)
+      : entry.previous
   return {
     ...profile,
-    entries: { ...profile.entries, [id]: { ...entry, ...patch } },
+    sample: incomingSample ? undefined : profile.sample,
+    entries: {
+      ...profile.entries,
+      [id]: { ...entry, ...patch, outcome: outcome ?? entry.outcome, previous },
+    },
     visits: [id, ...profile.visits.filter((key) => key !== id)],
   }
 }
 
 export const defaults: Record<Id, Choice> = {
-  '01.01': [5],
+  '01.01': [5, 32],
   '01.03': [0, 1],
   '05.08': [0, 0],
   '05.11': [3, 3, 3],
@@ -49,7 +61,7 @@ function validChoice(id: Id, value: unknown): value is Choice {
     return false
   switch (id) {
     case '01.01':
-      return [5, 15, 60].includes(value[0])
+      return [5, 15, 60].includes(value[0]) && [32, 48].includes(value[1])
     case '01.03':
       return value[0] >= 0 && value[0] <= 30 && [0, 1].includes(value[1])
     case '05.08':
@@ -74,6 +86,9 @@ export function decode(raw: string | null): Profile {
     if (!record || typeof record !== 'object') continue
     clean.entries[id] = {
       end: record.end === true,
+      previous: Array.isArray(record.previous)
+        ? record.previous.filter((v: unknown) => validChoice(id, v)).slice(0, 4)
+        : undefined,
       outcome: validChoice(id, record.outcome) ? record.outcome : undefined,
       note: typeof record.note === 'string' ? record.note.slice(0, 1200) : undefined,
       revealed: record.revealed === true,
@@ -88,8 +103,11 @@ export function decode(raw: string | null): Profile {
 }
 
 // Minutes after 15:00. An approved item is eligible at the next scheduled import.
-export function payroll(interval: number) {
-  const rows = [32, 62].map((approved) => {
+export function clock(min: number) {
+  return `${15 + Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`
+}
+export function payroll(interval: number, approval = 32) {
+  const rows = [approval, 62].map((approved) => {
     const imported = Math.ceil(approved / interval) * interval
     const submitted = imported + 8
     return { approved, imported, submitted, onTime: submitted <= 60 }

@@ -71,3 +71,26 @@ test('recover from bad local records without inventing completion', () => {
   assert.equal(complete(p.entries['05.11']), false)
   assert.equal(next(p), '05.11')
 })
+test('moving an approval past 15:45 separates the two faster schedules', () => {
+  assert.equal(payroll(15, 48).rows[0].submitted, 68)
+  assert.equal(payroll(5, 48).rows[0].submitted, 58)
+})
+test('repeat runs keep at most four distinct prior comparisons', () => {
+  let p = emptyProfile()
+  for (const n of [0, 5, 10, 15, 20, 25, 20, 20]) p = updateEntry(p, '01.03', { outcome: [n, 1] })
+  const result = decode(JSON.stringify(p)).entries['01.03']
+  assert.deepEqual(result.previous, [
+    [25, 1],
+    [15, 1],
+    [10, 1],
+    [5, 1],
+  ])
+  assert.deepEqual(result.outcome, [20, 1])
+})
+test('a later sample carries into an existing lesson exactly once', () => {
+  const first = updateEntry(emptyProfile(), '05.08', { outcome: [1, 1] })
+  const second = updateEntry({ ...first, sample: [2, 0] }, '05.08', {})
+  assert.deepEqual(second.entries['05.08'].outcome, [2, 0])
+  assert.deepEqual(second.entries['05.08'].previous, [[1, 1]])
+  assert.equal(second.sample, undefined)
+})

@@ -38,7 +38,7 @@ export const essays: Record<Id, Essay> = {
       </>
     ),
     invitation:
-      'Pick an interval and run payroll. Which payment can you rescue? Try to save it with as little lock time as possible.',
+      'Pick an interval and run payroll. Which payment can you rescue? Move A’s approval to 15:48 and see if your choice still works.',
     trade: (
       <>
         <h2>Work backward from the bank</h2>

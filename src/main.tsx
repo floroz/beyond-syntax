@@ -192,8 +192,9 @@ function App() {
             key={lesson}
             id={lesson}
             entry={
-              profile.entries[lesson] ??
-              (lesson === '05.08' && profile.sample ? { outcome: profile.sample } : undefined)
+              lesson === '05.08' && profile.sample
+                ? { ...profile.entries[lesson], outcome: profile.sample }
+                : profile.entries[lesson]
             }
             enabled={!first}
             record={record}

@@ -1,3 +1,4 @@
+import { QueueScene } from './Scenes'
 import { backlog, defaults } from '../model'
 import { Reset, Timeline, Transport, usePlayback, type LabProps } from './Playback'
 const x = (day: number) => 60 + day * 20.8
@@ -80,7 +81,11 @@ export function Backlog(props: LabProps) {
         <Reset reset={() => p.select(initial)} disabled={!p.stage && clear === 1 && !avoided} />
       </div>
       <div className="dotted">
-        <QueueChart day={day} avoided={avoided} clear={p.stage ? clear : 0} />
+        {!p.stage ? (
+          <QueueScene avoided={avoided} clear={clear} />
+        ) : (
+          <QueueChart day={day} avoided={avoided} clear={p.stage ? clear : 0} />
+        )}
       </div>
       <div className="lab-pad">
         <div className="inline-control">

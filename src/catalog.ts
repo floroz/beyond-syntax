@@ -74,7 +74,7 @@ export const sections: Record<
 export const lessons: Record<Id, { title: string; question: string; section: Section }> = {
   '01.01': {
     title: 'Requirements elicitation',
-    question: 'Would more frequent imports save payroll?',
+    question: 'Would more frequent imports prevent late payments?',
     section: '01',
   },
   '01.03': {
@@ -89,7 +89,7 @@ export const lessons: Record<Id, { title: string; question: string; section: Sec
   },
   '05.11': {
     title: 'Retry amplification',
-    question: 'How did one request turn into 27 database calls?',
+    question: 'Why did a brief slowdown turn into an outage?',
     section: '05',
   },
 }

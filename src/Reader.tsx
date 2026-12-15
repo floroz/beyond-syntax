@@ -15,6 +15,7 @@ import { lessons, sections } from './catalog'
 import { complete, type Entry, type Id, type Anchor } from './model'
 import { essays } from './lessons/essays'
 import { Modal } from './Modal'
+import { Compare } from './Compare'
 
 function CopyAction({ text, label }: { text: string; label: string }) {
   const [state, setState] = useState<'ready' | 'copied' | 'manual'>('ready')
@@ -274,16 +275,7 @@ export function Reader(props: ReaderProps) {
               onResult={(outcome) => record({ outcome, anchor: 'decision' })}
             />
             <div className="lab-caption">
-              <span>
-                {entry?.outcome ? (
-                  <>
-                    <Check />
-                    Outcome seen
-                  </>
-                ) : (
-                  'Illustrative model'
-                )}
-              </span>
+              <Compare id={id} entry={entry} />
               <a href="#practice">
                 Try a different case <ArrowUpRight />
               </a>

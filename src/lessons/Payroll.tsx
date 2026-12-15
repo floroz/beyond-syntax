@@ -1,13 +1,19 @@
-import { defaults, payroll } from '../model'
+import { PayrollScene } from './Scenes'
+import { clock, defaults, payroll } from '../model'
 import { Reset, Timeline, Transport, usePlayback, type LabProps } from './Playback'
 
-function clock(min: number) {
-  return `${15 + Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`
-}
 const x = (t: number) => 45 + (t - 30) * 4.45
 
-function PayrollChart({ interval, stage }: { interval: number; stage: number }) {
-  const { rows } = payroll(interval)
+function PayrollChart({
+  interval,
+  approval,
+  stage,
+}: {
+  interval: number
+  approval: number
+  stage: number
+}) {
+  const { rows } = payroll(interval, approval)
   return (
     <svg
       viewBox="0 0 540 264"
@@ -49,12 +55,16 @@ function PayrollChart({ interval, stage }: { interval: number; stage: number }) 
               {i ? 'B' : 'A'}
             </text>
             <path d={`M45 ${y}H490`} stroke="#c3c4d2" strokeWidth="2" />
-            {stage >= 1 &&
-              Array.from({ length: Math.floor(130 / interval) }, (_, k) => (k + 1) * interval)
-                .filter((t) => t >= 30)
-                .map((t) => (
-                  <path key={t} d={`M${x(t)} ${y - 6}v12`} stroke="#85879b" strokeWidth="1.3" />
-                ))}
+            {Array.from({ length: Math.floor(130 / interval) }, (_, k) => (k + 1) * interval)
+              .filter((t) => t >= 30)
+              .map((t) => (
+                <path
+                  key={t}
+                  d={`M${x(t)} ${y - 6}v12`}
+                  stroke={stage ? '#85879b' : '#b9bace'}
+                  strokeWidth="1.3"
+                />
+              ))}
             {stage >= 2 && (
               <>
                 <path
@@ -72,7 +82,7 @@ function PayrollChart({ interval, stage }: { interval: number; stage: number }) 
                 <path d={`M${imported} ${y}H${submitted}`} stroke={color} strokeWidth="5" />
                 <circle cx={submitted} cy={y} r="7" stroke="white" fill={color} strokeWidth="2" />
                 <text
-                  x={submitted}
+                  x={i ? Math.max(submitted, x(60) + 68) : submitted}
                   textAnchor={r.submitted > 110 ? 'end' : 'middle'}
                   y={y + 28}
                   fill={color}
@@ -84,7 +94,12 @@ function PayrollChart({ interval, stage }: { interval: number; stage: number }) 
               </g>
             )}
             <circle cx={approved} cy={y} r="6" fill="#fffdf5" stroke="#202243" strokeWidth="2.5" />
-            <text x={approved - 4} y={y - 17} fontSize="14" fontWeight="560">
+            <text
+              x={i ? approved + 8 : Math.min(approved - 4, x(60) - 119)}
+              y={y - 17}
+              fontSize="14"
+              fontWeight="560"
+            >
               {clock(r.approved)} approved
             </text>
           </g>
@@ -96,11 +111,11 @@ function PayrollChart({ interval, stage }: { interval: number; stage: number }) 
 export function Payroll(props: LabProps) {
   const initial = defaults['01.01']
   const p = usePlayback(props, initial)
-  const interval = p.choice[0]
+  const [interval, approval] = p.choice
   const {
     rows: [a, b],
     locked,
-  } = payroll(interval)
+  } = payroll(interval, approval)
   return (
     <div className="lab">
       <div className="lab-head">
@@ -110,18 +125,35 @@ export function Payroll(props: LabProps) {
         </span>
         <span className="lab-divider" />
         <span className="mono">2 adjustments</span>
-        <Reset reset={() => p.select(initial)} disabled={!p.stage && interval === 5} />
+        <Reset
+          reset={() => p.select(initial)}
+          disabled={!p.stage && interval === 5 && approval === 32}
+        />
       </div>
       <div className="dotted">
-        <PayrollChart interval={interval} stage={p.stage} />
+        {!p.stage ? (
+          <PayrollScene interval={interval} approval={approval} />
+        ) : (
+          <PayrollChart interval={interval} approval={approval} stage={p.stage} />
+        )}
       </div>
       <div className="lab-pad">
         <div className="inline-control">
           <span>Import every</span>
           <div className="segmented">
             {[60, 15, 5].map((n) => (
-              <button key={n} aria-pressed={interval === n} onClick={() => p.select([n])}>
+              <button key={n} aria-pressed={interval === n} onClick={() => p.select([n, approval])}>
                 {n} min
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="inline-control">
+          <span>A approved at</span>
+          <div className="segmented">
+            {[32, 48].map((n) => (
+              <button key={n} onClick={() => p.select([interval, n])} aria-pressed={approval === n}>
+                {clock(n)}
               </button>
             ))}
           </div>

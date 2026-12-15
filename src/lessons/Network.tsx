@@ -228,6 +228,13 @@ export function Network({ choice, stage }: { choice: Choice; stage: number }) {
         <g
           className={primary ? 'go-primary' : 'go-replica'}
           key={stage}
+          transform={
+            stage === 2
+              ? 'translate(155 146)'
+              : primary
+                ? 'translate(262 77)'
+                : 'translate(400 185)'
+          }
           style={{ animationDirection: stage === 2 ? 'reverse' : 'normal' }}
         >
           <Packet x={0} y={0} />
