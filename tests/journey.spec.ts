@@ -1,0 +1,162 @@
+import { test, expect, type Page } from '@playwright/test'
+
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+const map = (page: Page) =>
+  page.getByRole('banner').getByRole('link', { name: 'Learning map' }).click()
+const finish = async (page: Page) => {
+  await page.locator('#end footer').scrollIntoViewIfNeeded()
+  await expect(page.getByText('Lesson complete', { exact: true })).toBeVisible()
+}
+const advance = async (page: Page, steps = 2) => {
+  for (let i = 0; i < steps; i++) await button(page, 'Next step').click()
+}
+async function guest(page: Page, id: string) {
+  await page.goto('/lesson/' + id)
+  await button(page, 'Skip for now').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+}
+
+test('try before entering a name, continue into the lesson, then refresh', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await button(page, 'Nearest replica').click()
+  await expect(page.getByText('2 Pine St · v41 in 12 ms')).toBeVisible()
+  await page.getByText('Continue this lesson').click()
+  await page.getByLabel('Display name').fill('Alex')
+  await button(page, 'Start lesson').click()
+  await expect(page.getByText('2 Pine St · v41 in 12 ms')).toBeVisible()
+  await map(page)
+  await expect(page.getByText('Welcome back,')).toContainText('Alex')
+  await expect(page.getByText('0 of 2 complete')).toHaveCount(2)
+  await page.getByText('Resume 05.08').click()
+  await finish(page)
+  await page.reload()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await map(page)
+  await expect(page.getByText('1 of 2 complete')).toHaveCount(1)
+})
+test('keyboard can skip the name and inspect the editable report without sending', async ({
+  page,
+}) => {
+  await page.goto('/lesson/01.01')
+  await page.keyboard.press('Escape')
+  await button(page, 'Report a bug').focus()
+  await page.keyboard.press('Enter')
+  const field = page.getByRole('textbox', { name: 'Message' })
+  await expect(field).toHaveValue(
+    /01.01.*\n.*lesson\/01.01[\s\S]+Steps to reproduce[\s\S]+Expected behavior[\s\S]+Actual behavior/,
+  )
+  await field.fill('A & B #100%')
+  const link = await page.getByText('Open email app').getAttribute('href')
+  expect(link).toMatch(/^mailto:danieletortora.contact@gmail.com\?/)
+  expect(new URL(link!).searchParams.get('body')).toEqual('A & B #100%')
+  await page.keyboard.press('Escape')
+  await expect(button(page, 'Report a bug')).toBeFocused()
+  await map(page)
+  await button(page, 'Add name').click()
+  await page.getByLabel('Display name').fill('Reese')
+  await button(page, 'Save changes').click()
+  await expect(page.getByText('Welcome back,')).toContainText('Reese')
+})
+
+test.describe('manual playback', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } })
+  test('skipping, returning, replaying and crossing a discipline boundary', async ({ page }) => {
+    await guest(page, '01.01')
+    await page.getByText('Next lesson · 01.03').click()
+    await button(page, 'Run 20 days').click()
+    await advance(page, 4)
+    await expect(page.locator('.timeline')).toContainText('600 pending')
+    await finish(page)
+    await page.getByText('Discipline recap').click()
+    await expect(page.getByText('Intellectual foundations')).toBeVisible()
+    await page.getByText('Continue to 05.08').click()
+    await expect(page).toHaveURL(/05.08$/)
+    await map(page)
+    await expect(page.getByText('1 of 2 complete')).toBeVisible()
+    await page.locator('[href="/lesson/01.01"]').first().click()
+    await button(page, '60 min').click()
+    await button(page, 'Run payroll').click()
+    await advance(page)
+    await expect(page.getByText('Both miss.', { exact: false })).toBeVisible()
+    await finish(page)
+    await button(page, '15 min').click()
+    await button(page, 'Run payroll').click()
+    await advance(page)
+    await expect(page.getByText(/7 minutes to spare/)).toBeVisible()
+    await map(page)
+    await expect(page.getByText('2 of 2 complete')).toHaveCount(1)
+    await expect(page.getByText('Resume 05.08')).toBeVisible()
+  })
+  test('a partial playback does not count, even after the end', async ({ page }) => {
+    await guest(page, '05.11')
+    await button(page, 'Trace calls').click()
+    await advance(page, 1)
+    await expect(page.getByText(/9 calls to the worker/)).toBeVisible()
+    await page.locator('#end footer').scrollIntoViewIfNeeded()
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            JSON.parse(localStorage.getItem('beyond-syntax.prototype.v1')!).entries['05.11'].end,
+        ),
+      )
+      .toBe(true)
+    await map(page)
+    await expect(page.getByText('0 of 2 complete')).toHaveCount(2)
+    await page.getByText('Resume 05.11').click()
+    await button(page, 'Trace calls').focus()
+    await page.keyboard.press('Enter')
+    await button(page, 'Next step').focus()
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('Enter')
+    await expect(page.getByText(/27 database calls at most/)).toBeVisible()
+    await expect(page.getByText('Lesson complete', { exact: true })).toBeAttached()
+    await button(page, 'Retry only at gateway').click()
+    await button(page, 'Trace calls').click()
+    await advance(page)
+    await expect(page.getByText(/3 database calls at most/)).toBeVisible()
+    await page.goto('/lesson/05.08')
+    await button(page, '360 ms').click()
+    await button(page, 'Sleep 100 ms').click()
+    await advance(page)
+    await expect(page.getByText('2 Pine St · v41 in 112 ms')).toBeVisible()
+    await button(page, 'Wait for replica').click()
+    await advance(page)
+    await expect(page.getByText('8 Maple St · v42 in 372 ms')).toBeVisible()
+    await finish(page)
+    await map(page)
+    await expect(page.getByText('2 of 2 complete')).toHaveCount(1)
+  })
+  test('resume restores notes, reasoning and the changed case', async ({ page }) => {
+    await guest(page, '01.03')
+    await page.getByText('Try a different case').click()
+    await page.locator('#note').fill('300 GB divided by 10 GB/day')
+    await button(page, 'Compare reasoning').click()
+    await map(page)
+    await page.reload()
+    await expect(page.getByText('Resume 01.03')).toHaveAttribute('href', '/lesson/01.03#practice')
+    await page.getByText('Resume 01.03').click()
+    await expect(page.locator('#note')).toBeInViewport()
+    await expect(page.locator('#note')).toHaveValue('300 GB divided by 10 GB/day')
+    await expect(page.locator('#reasoning')).toContainText('30 more days')
+  })
+  test('blocked storage keeps progress in this tab and warns on reload', async ({ page }) => {
+    await page.addInitScript(() =>
+      Object.defineProperty(window, 'localStorage', {
+        get: () => {
+          throw new DOMException('Denied', 'SecurityError')
+        },
+      }),
+    )
+    await guest(page, '01.01')
+    await expect(page.getByText('Browser storage unavailable.', { exact: false })).toBeVisible()
+    await button(page, 'Run payroll').click()
+    await advance(page)
+    await finish(page)
+    await map(page)
+    await expect(page.getByText('1 of 2 complete')).toBeVisible()
+    await page.reload()
+    await expect(page.getByText('0 of 2 complete')).toHaveCount(2)
+  })
+})

@@ -1,0 +1,221 @@
+import { ArrowRight, ArrowUpRight, ArrowLeft, ChevronLeft, ChevronRight, Play } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { sections, lessons } from './catalog'
+import { Illustration } from './Illustrations'
+import { Replication } from './lessons/Replication'
+import { ids, resume, type Choice, type Profile, type Section } from './model'
+
+type Props = { profile: Profile; onSample: (choice: Choice) => void }
+function Sample({ profile, onSample }: Props) {
+  return <Replication sample saved={profile.sample} onResult={onSample} />
+}
+function Intro({ profile }: Props) {
+  const current = resume(profile)
+  return (
+    <div className="intro">
+      <div className="eyebrow">
+        <span className="slashes" />
+        Interactive engineering essays
+      </div>
+      <h1>
+        Engineering
+        <br />
+        judgment takes
+        <br />
+        <em>practice.</em>
+      </h1>
+      <p>
+        AI can write the code. You still make the calls. Work through real engineering decisions and
+        see what each choice costs.
+      </p>
+      <div className="actions">
+        {current ? (
+          <>
+            <a className="button" href={resumeLink(profile, current)}>
+              <Play /> Resume {current}
+            </a>
+            <a href="/map" className="text-link">
+              Learning map <ArrowRight />
+            </a>
+          </>
+        ) : (
+          <a className="button" href="/map">
+            Explore the curriculum <ArrowRight />
+          </a>
+        )}
+      </div>
+    </div>
+  )
+}
+export function resumeLink(profile: Profile, id: (typeof ids)[number]) {
+  const e = profile.entries[id]
+  const draft = e?.note?.trim() || e?.revealed
+  const anchor = draft && !e?.outcome ? 'practice' : e?.end && !e.outcome ? 'decision' : e?.anchor
+  return '/lesson/' + id + (anchor ? '#' + anchor : '')
+}
+function Shelf() {
+  return (
+    <section className="shelf" id="curriculum">
+      <div className="section-rule">
+        <h2>In the curriculum</h2>
+        <a href="/map" className="text-link">
+          View learning map <ArrowUpRight />
+        </a>
+      </div>
+      <div className="books">
+        {(['01', '05'] as Section[]).map((section) => (
+          <a href={'/map#section-' + section} key={section} className="book">
+            <Illustration section={section} />
+            <div>
+              <span className="eyebrow">
+                Discipline {section} <span> / </span> 2 lessons
+              </span>
+              <h3>{sections[section].title}</h3>
+              <p>{sections[section].summary}</p>
+            </div>
+            <ArrowUpRight className="book-arrow" />
+          </a>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function EssayFirst(props: Props) {
+  return (
+    <>
+      <div className="hero">
+        <Intro {...props} />
+        <Sample {...props} />
+      </div>
+      <Shelf />
+    </>
+  )
+}
+function IndexFirst(props: Props) {
+  return (
+    <>
+      <div className="index-first">
+        <div className="eyebrow">
+          <span className="slashes" />
+          The field notes
+        </div>
+        <h1>
+          Which decision would
+          <br />
+          you like to <em>practice?</em>
+        </h1>
+        <p>
+          Four interactive essays for engineers who want to explain the decisions behind their code.
+        </p>
+        <div className="index-grid">
+          {(['01', '05'] as Section[]).map((s) => (
+            <section key={s}>
+              <Illustration section={s} />
+              <div className="eyebrow">Discipline {s}</div>
+              <h2>{sections[s].title}</h2>
+              {sections[s].lessons.map((id) => (
+                <a key={id} href={'/lesson/' + id}>
+                  <span className="mono">{id}</span>
+                  {lessons[id].question}
+                  <ArrowUpRight />
+                </a>
+              ))}
+            </section>
+          ))}
+        </div>
+      </div>
+      <div className="hero">
+        <Intro {...props} />
+        <Sample {...props} />
+      </div>
+    </>
+  )
+}
+function LabFirst(props: Props) {
+  return (
+    <>
+      <div className="lab-first">
+        <div>
+          <div className="eyebrow">Beyond Syntax / Interactive essays</div>
+          <h1>
+            Try the next <em>read.</em>
+          </h1>
+          <p>
+            You’re looking at two copies of the same address. One is closer. Only one has your
+            update. Pick a route to see what your browser gets back.
+          </p>
+          <a className="text-link" href="/map">
+            Explore all lessons <ArrowRight />
+          </a>
+        </div>
+        <Sample {...props} />
+      </div>
+      <Shelf />
+    </>
+  )
+}
+const variants = [
+  ['A', 'Essay', EssayFirst],
+  ['B', 'Index', IndexFirst],
+  ['C', 'Lab', LabFirst],
+] as const
+// Review three entry points at /prototype?variant=A, B or C in development.
+function Review(props: Props) {
+  const [index, setIndex] = useState(
+    Math.max(
+      0,
+      variants.findIndex(([key]) => key === new URLSearchParams(location.search).get('variant')),
+    ),
+  )
+  function cycle(n: number) {
+    const next = (index + n + variants.length) % variants.length
+    setIndex(next)
+    history.replaceState(null, '', '?variant=' + variants[next][0])
+    window.scrollTo(0, 0)
+  }
+  useEffect(() => {
+    function key(e: KeyboardEvent) {
+      if (
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.shiftKey ||
+        !(e.target instanceof HTMLElement) ||
+        e.target.closest('input,textarea,select,[contenteditable]')
+      )
+        return
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') cycle(e.key === 'ArrowRight' ? 1 : -1)
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  })
+  const [letter, name, Variant] = variants[index]
+  return (
+    <>
+      <Variant {...props} />
+      <div className="review">
+        <a href="/" aria-label="Leave review">
+          <ArrowLeft />
+        </a>
+        <button aria-label="Previous variant" onClick={() => cycle(-1)}>
+          <ChevronLeft />
+        </button>
+        <span>
+          {letter} · {name}
+        </span>
+        <button aria-label="Next variant" onClick={() => cycle(1)}>
+          <ChevronRight />
+        </button>
+      </div>
+    </>
+  )
+}
+
+export function Home(props: Props) {
+  return import.meta.env.DEV && location.pathname === '/prototype' ? (
+    <Review {...props} />
+  ) : (
+    <EssayFirst {...props} />
+  )
+}
