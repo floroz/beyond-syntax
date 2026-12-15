@@ -27,3 +27,11 @@ Ed Horsford, Government Digital Service, [What we learned from getting our autoc
 > Later we found out this was because Dragon uses a special way to input the text, and autocomplete wasn’t expecting this.
 
 The team observed dictated text appear and then disappear on continuation. Another tester's spoken selection command became literal input. The first explanation above does not identify a browser event or demonstrate the value received by a server. “What we did next” reports fixes and further testing without a paired comparison or accuracy rate. The evidence supports looking for a mismatch between visible text and the recorded choice, with the precise failure still to be measured in the implementation at hand.
+
+## What a successful repeat establishes
+
+GOV.UK Pay, [Take recurring payments](https://docs.payments.service.gov.uk/recurring_payments/), undated live documentation for the v1 payments interface, © Crown copyright, Open Government Licence v3.0 as indicated in the footer. Read the status and retry passages and “Use idempotency to avoid double-charging a user” on 15 December 2026. This selection starts partway through the paragraph after the key format. Its precondition is another recurring payment creation request with identical key **and** request body.
+
+> within 24 hours of your original request, you’ll get a `200` successful response. Our API returns details of the original payment.
+
+A repeated request under that condition retrieves a payment. Its processing can have a separate outcome. The same key with changed contents leads to a conflict response, while an invalid key is rejected as unprocessable. Neither response promises that an earlier valid request had no effect. The separate can_retry field on a known failed payment concerns making another attempt against the agreement. It cannot resolve a missing reply when the payment status itself is unknown. This passage leaves behavior beyond the stated window open and cannot extend another provider’s guarantee.
