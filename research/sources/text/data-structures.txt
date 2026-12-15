@@ -1,0 +1,54 @@
+Open Data Structures, §§5.1.2 and 11.1.1
+Pat Morin
+https://opendatastructures.org/newhtml/ods/latex2/hashing.html
+https://opendatastructures.org/newhtml/ods/latex2/sorting.html
+
+Selected passages retrieved 2026-12-15. Formatting and spacing adapted for plain text.
+Brackets with an ellipsis mark omitted passages. Links and images omitted.
+
+CC BY 2.5 Canada. https://creativecommons.org/licenses/by/2.5/ca/
+Source licence: https://opendatastructures.org/
+Mathematics retained as TeX.
+
+----------------------------------------------------------------
+
+5.1.2 Summary
+
+The following theorem summarizes the performance of a ChainedHashTable data structure:
+
+Theorem 5.1 A ChainedHashTable implements the USet interface. Ignoring the cost of calls to grow(), a ChainedHashTable supports the operations add(x), remove(x), and find(x) in \(O(1)\) expected time per operation.
+
+Furthermore, beginning with an empty ChainedHashTable, any sequence of \(m\) add(x) and remove(x) operations results in a total of \(O(m)\) time spent during all calls to grow().
+
+[…]
+
+11.1.1 Merge-Sort
+
+The merge-sort algorithm is a classic example of recursive divide and conquer: If the length of a is at most 1, then a is already sorted, so we do nothing. Otherwise, we split a into two halves, \(\texttt{a0}=\texttt{a[0]},\ldots,\texttt{a[n/2-1]}\) and \(\texttt{a1}=\texttt{a[n/2]},\ldots,\texttt{a[n-1]}\). We recursively sort a0 and a1, and then we merge (the now sorted) a0 and a1 to get our fully sorted array a:
+
+[…]
+
+Notice that the merge(a0,a1,a,c) algorithm performs at most \(\texttt{n}-1\) comparisons before running out of elements in one of a0 or a1.
+
+To understand the running-time of merge-sort, it is easiest to think of it in terms of its recursion tree. Suppose for now that n is a power of two, so that \(\texttt{n}=2^{\log \texttt{n}}\), and \(\log \texttt{n}\) is an integer. Refer to Figure 11.2. Merge-sort turns the problem of sorting n elements into two problems, each of sorting \(\texttt{n}/2\) elements. These two subproblem are then turned into two problems each, for a total of four subproblems, each of size \(\texttt{n}/4\). These four subproblems become eight subproblems, each of size \(\texttt{n}/8\), and so on. At the bottom of this process, \(\texttt{n}/2\) subproblems, each of size two, are converted into n problems, each of size one. For each subproblem of size \(\texttt{n}/2^{i}\), the time spent merging and copying data is \(O(\texttt{n}/2^i)\). Since there are \(2^i\) subproblems of size \(\texttt{n}/2^i\), the total time spent working on problems of size \(2^i\), not counting recursive calls, is \begin{equation*} 2^i\times O(\texttt{n}/2^i) = O(\texttt{n}) \enspace . \end{equation*} Therefore, the total amount of time taken by merge-sort is \begin{equation*} \sum_{i=0}^{\log \texttt{n}} O(\texttt{n}) = O(\texttt{n}\log \texttt{n}) \enspace . \end{equation*}
+
+[…]
+
+The proof of the following theorem is based on preceding analysis, but has to be a little more careful to deal with the cases where n is not a power of 2.
+
+Theorem 11.1 The mergeSort(a,c) algorithm runs in \(O(\texttt{n}\log \texttt{n})\) time and performs at most \(\texttt{n}\log \texttt{n}\) comparisons.
+
+Proof The proof is by induction on \(\texttt{n}\). The base case, in which \(\texttt{n}=1\), is trivial; when presented with an array of length 0 or 1 the algorithm simply returns without performing any comparisons.
+
+Merging two sorted lists of total length \(\texttt{n}\) requires at most \(\texttt{n}-1\) comparisons. Let \(C(\texttt{n})\) denote the maximum number of comparisons performed by mergeSort(a,c) on an array a of length n. If \(\texttt{n}\) is even, then we apply the inductive hypothesis to the two subproblems and obtain \begin{align*} C(\texttt{n}) &\le \texttt{n}-1 + 2C(\texttt{n}/2) \\
+&\le \texttt{n}-1 + 2((\texttt{n}/2)\log(\texttt{n}/2)) \\
+&= \texttt{n}-1 + \texttt{n}\log(\texttt{n}/2) \\
+&= \texttt{n}-1 + \texttt{n}\log \texttt{n}-\texttt{n} \\
+&< \texttt{n}\log \texttt{n} \enspace . \end{align*} The case where \(\texttt{n}\) is odd is slightly more complicated. For this case, we use two inequalities that are easy to verify: \begin{equation} \log(x+1) \le \log(x) + 1 \enspace , \end{equation} for all \(x\ge 1\) and \begin{equation} \log(x+1/2) + \log(x-1/2) \le 2\log(x) \enspace , \end{equation} for all \(x\ge 1/2\). Inequality Equation 11.1 comes from the fact that \(\log(x)+1 = \log(2x)\) while Equation 11.2 follows from the fact that \(\log\) is a concave function. With these tools in hand we have, for odd n, \begin{align*} C(\texttt{n}) &\le \texttt{n}-1 + C(\lceil \texttt{n}/2 \rceil) + C(\lfloor \texttt{n}/2 \rfloor) \\
+&\le \texttt{n}-1 + \lceil \texttt{n}/2 \rceil\log \lceil \texttt{n}/2 \rceil + \lfloor \texttt{n}/2 \rfloor\log \lfloor \texttt{n}/2 \rfloor \\
+&= \texttt{n}-1 + (\texttt{n}/2 + 1/2)\log (\texttt{n}/2+1/2) + (\texttt{n}/2 - 1/2) \log (\texttt{n}/2-1/2) \\
+&\le \texttt{n}-1 + \texttt{n}\log(\texttt{n}/2) + (1/2)(\log (\texttt{n}/2+1/2) - \log (\texttt{n}/2-1/2)) \\
+&\le \texttt{n}-1 + \texttt{n}\log(\texttt{n}/2) + 1/2 \\
+&< \texttt{n} + \texttt{n}\log(\texttt{n}/2) \\
+&= \texttt{n} + \texttt{n}(\log\texttt{n}-1) \\
+&= \texttt{n}\log\texttt{n} \enspace . \end{align*}

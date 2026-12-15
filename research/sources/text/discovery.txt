@@ -1,0 +1,55 @@
+How the discovery phase works
+GOV.UK Service Manual, Agile delivery community, updated 21 June 2021
+https://www.gov.uk/service-manual/agile-delivery/how-the-discovery-phase-works
+
+Selected passages retrieved 2026-12-15. Formatting and spacing adapted for plain text.
+Brackets with an ellipsis mark omitted passages. Links and images omitted.
+
+Contains public sector information licensed under the Open Government Licence v3.0.
+© Crown copyright. https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+
+----------------------------------------------------------------
+
+Define the problem
+
+At the start of your discovery, you might be presented with a pre-defined solution or told you’re building a specific thing.
+
+Before you start your research, you’ll need to interrogate that solution and reframe it as a problem to be solved. This will help you better understand what your team has been set up to achieve.
+
+Break down assumptions and ask lots of questions. Reframing the problem also includes agreeing what is not part of the problem.
+
+For example, a problem is not: “We need to build an interactive map to show people where our contact centres are”. It’s probably something like: “How can we make it easier for people to find their nearest contact centre if they need to book a face-to-face appointment?”
+
+So start by defining the problem you’re working on. The better you define it, the better the potential solutions you’ll end up with if you move on to the alpha phase.
+
+You should also consider quantifying the value of solving the problem you’ve been set up to address. During discovery, that means understanding how much the problem is currently costing.
+
+[…]
+
+Understanding constraints
+
+You’ll need to understand any constraints you’re likely to come up against if you were to move on to the alpha phase. This includes constraints due to things like:
+
+- legislation
+- contracts
+- legacy technology
+- existing processes and systems
+
+You’ll need to work out which of these constraints are hard constraints that you will not be able to do much about. For example, primary legislation is not something that can easily be changed. But if you were to move on to alpha, you’d need to find a way of delivering a service that still works for your users.
+
+Some constraints are soft constraints, though. For instance, if existing processes (whether in digital, call centre or paper-based teams) are preventing you from delivering the best version of your service, you’ll need to work to change those processes - do not just work around them.
+
+Understanding constraints is helpful for two main reasons. Firstly, it helps you work out whether it’s worth continuing to alpha. If there’s a hard constraint which means you are not able to improve on the solution that’s currently available, it might be worth stopping at the end of discovery.
+
+The second reason is that it can help you prioritise your risky assumptions if you do continue to alpha. For example, if a service will only be viable if you can change an existing process or structure, you’d want to focus on ways of doing that during your alpha.
+
+You could also look at related or similar services, to understand the constraints they face and how they dealt with them.
+
+[…]
+
+How you’ll measure success
+
+You need to consider how you’ll measure if you’ve been successful. That means you need to think about:
+
+- what data you’ll collect to measure service performance
+- what performance metrics you’ll use to understand if the service is working for users

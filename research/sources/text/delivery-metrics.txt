@@ -1,0 +1,74 @@
+DORA’s software delivery performance metrics and A history of DORA’s software delivery metrics
+Nathen Harvey, DORA, January 2026
+https://dora.dev/guides/dora-metrics/
+https://dora.dev/insights/dora-metrics-history/
+
+Selected passages retrieved 2026-12-15. Formatting and spacing adapted for plain text.
+Brackets with an ellipsis mark omitted passages. Links and images omitted.
+
+© Google LLC. CC BY 4.0. https://creativecommons.org/licenses/by/4.0/
+
+----------------------------------------------------------------
+
+DORA’s software delivery performance metrics
+
+Throughput and instability
+
+DORA’s software delivery performance metrics focus on a team’s ability to deliver software safely, quickly, and efficiently. They can be divided into metrics that show the throughput of software changes, and metrics that show instability of software changes.
+
+Throughput
+
+Throughput is a measure of how many changes can move through the system over a period of time. Higher throughput means that the system can move more changes through to the production environment. DORA uses three factors to measure software delivery throughput:
+
+- Change lead time: The amount of time it takes for a change to go from committed to version control to deployed in production.
+- Deployment frequency: The number of deployments over a given period or the time between deployments.
+- Failed deployment recovery time: The time it takes to recover from a deployment that fails and requires immediate intervention.
+
+Instability
+
+Instability is a measure of how well the software deployments go. When deployments go well, teams can confidently push more changes into production and users are less likely to experience issues with the application immediately following a deployment. DORA uses two factors to measure software delivery instability:
+
+- Change fail rate: The ratio of deployments that require immediate intervention following a deployment. Likely resulting in a rollback of the changes or a “hotfix” to quickly remediate any issues.
+- Deployment rework rate: The ratio of deployments that are unplanned but happen as a result of an incident in production.
+
+Taken together, these two factors for software delivery performance (throughput and instability) give teams a high-level understanding of their software delivery performance. Measuring these over time provides insight into how software delivery performance is changing. These factors can be used to measure any application or service, regardless of the technology stack, the complexity of the deployment processes, or its end users.
+
+[…]
+
+These metrics work for any type of technology your organization is delivering, but are best suited for measuring one application or service at a time. Whether you are building large language models, retail banking applications, mobile food ordering applications, or mainframe-based travel systems, these five metrics can help you assess the delivery performance of your application.
+
+Context matters. Apply the metrics in the context of the application or service your team is delivering. The context for your application, organization, and users will vary from other applications that your organization is delivering. While it may be tempting to blend metrics across multiple teams–or entire organizations–these differences in context mean that doing so can be problematic.
+
+[…]
+
+Common pitfalls
+
+There are some pitfalls to watch out for as your team adopts DORA’s software delivery metrics, including the following:
+
+- Setting metrics as a goal. Ignoring Goodhart’s law and making broad statements like, “Every application must deploy multiple times per day by year’s end,” increases the likelihood that teams will try to game the metrics.
+- Having one metric to rule them all. Attempting to measure complex systems with the idea that only one metric matters. Teams should identify multiple metrics, including some with a healthy amount of tension between them. Choose a measurement framework to fit your organizational goals.
+- Using industry as a shield against improving. For example, some teams in highly regulated industries might claim that compliance requirements prevent them from disrupting the status quo.
+- Making disparate comparisons. These metrics are meant to be applied at the application or service level. Comparing metrics between vastly different applications (for example, a mobile app and a mainframe system) can be misleading.
+- Having siloed ownership. Sharing all five metrics across development, operations, and release teams fosters collaboration and shared ownership of the delivery process. Isolating teams with specific metrics can lead to friction and finger-pointing.
+- Competing. The goal is to improve your team’s performance over time, not to compete against other teams or organizations. Use the metrics as a guide for identifying areas for growth and celebrating progress.
+- Focusing on measurement at the expense of improvement. The data your team needs to collect for the software delivery metrics is available in a number of different places today. Building integrations to multiple systems to get precise data about your software delivery performance might not be worth the initial investment. Instead, it might be better to start with having conversations, taking the DORA Quick Check, or using a source-available or commercial product that comes with pre-built integrations.
+
+What pitfalls have you encountered? Share your own cautionary tales with the DORA community by posting to the mailing list at https://dora.community.
+
+[…]
+
+A history of DORA’s software delivery metrics
+
+Refining definitions: Reliability and recovery (2021–2023)
+
+As the industry matured, so did the nuances of measurement. In 2021, DORA expanded the concept of “availability” to “reliability.” This shift acknowledged that availability is a specific focus of reliability engineering, but reliability broadly encompasses latency, performance, and scalability as well. The 2021 report inaccurately called the “reliability” metric the “fifth metric” when, in reality, “reliability” is more a measure of operational performance than a measure of software delivery performance.
+
+In 2023, DORA made a significant adjustment to the stability metrics. The metric historically known as “mean time to recover (MTTR)” or “time to restore service” was renamed and redefined as failed deployment recovery time.
+
+The reasoning was specific: previous definitions did not distinguish between a failure initiated by a software change and a failure caused by external factors, such as a data center outage. The new definition focused strictly on restoring service after a change to production caused an impairment, aligning it more statistically with the other delivery metrics. The appendix of the Accelerate State of DevOps 2023 report includes more details and reasoning behind the change.
+
+From four keys to five (2024)
+
+The most significant structural change to the metrics occurred in 2024. DORA researchers identified that change failure rate—the percentage of deployments requiring hotfixes or rollbacks—acted as a proxy for the amount of rework a team must perform. To test this, they introduced a fifth metric: deployment rework rate.
+
+With this addition, DORA now utilizes five metrics to measure software delivery performance, grouped into two distinct factors:
