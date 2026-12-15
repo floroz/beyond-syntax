@@ -269,6 +269,21 @@
   font-weight: 655;
   color: #222431;
 }
+.previous-lesson {
+  margin: 0 0 24px;
+  padding: 14px 18px;
+  border-left: 3px solid #a9ace8;
+  background: #f0f0f8;
+  color: #434558;
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+.previous-lesson strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  color: #3a3f86;
+}
 .essay-column :is(section, figure, h3) {
   scroll-margin-top: 78px;
 }
