@@ -90,14 +90,15 @@ For `n = 5`, ten possible edges, times in `{1,2,3}`, unrestricted depth and `k` 
 
 | Choice | Differences from oracle |
 |---|---:|
-| First k by raw priority | 454,764 |
+| Emit the first k raw-priority removals in removal order | 618,352 |
+| Sort those same k IDs by final rank before returning them | 454,764 |
 | Sort all reachable by corrected time then ID | 634,774 |
 | Bound by inclusive maximum time and stop on equality too | 215,687 |
 | Bound by inclusive maximum time and require strictly older | 0 |
 | Bound by corrected time and require strictly older | 0 |
 | Bound by best raw pair and stop when no better | 0 |
 
-Of the 259,200 comparisons with nonincreasing times on every reachable edge, 76,112 still failed the first rule. This enumeration deliberately makes all parents smaller IDs and thus makes tied parents dangerous. It is a stress test, not a population estimate.
+**Review correction.** On the 259,200 comparisons with nonincreasing times on every reachable edge, direct emission failed 144,103 times and sorting the chosen IDs still failed 76,112 times. [Two independent reruns](../review/algorithms.md#search) recovered the original counts only after this extra sort. The dossier does not include the original enumeration code. Sorting repairs an ordering mistake but cannot recover an omitted ID. This enumeration deliberately makes all parents smaller IDs and thus makes tied parents dangerous. It is a stress test, not a population estimate.
 
 For the three-edge allowance, I checked **membership** separately with no early stop. I used raw priority, accepted either first arrival only or every strict allowance improvement, and skipped queued entries superseded by a larger allowance. The five-vertex set gave zero failures for both. Extending to six vertices and binary times yielded `32,768 × 64 = 2,097,152` cases. The bit lost IDs in 256, the improvement rule in zero. The first failure had parent lists `[[],[0],[1],[1],[3],[2,4]]` and times `[1,1,1,2,2,1]` indexed from zero. The walk reached 1 through 4 and 3 first, then refused the improvement through 2 and missed 0. No success count proves general correctness. The extra vertex gives both arrivals room to diverge before either discovers the shared vertex.
 
