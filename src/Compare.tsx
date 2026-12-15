@@ -68,7 +68,10 @@ export function Compare({ id, entry }: { id: Id; entry?: Entry }) {
     <>
       <button
         className="compare"
-        onClick={() => {
+        onClick={(event) => {
+          // WebKit can leave focus on a different control after a pointer click.
+          // Give the native dialog the correct place to restore focus on Escape.
+          event.currentTarget.focus({ preventScroll: true })
           setExplore(false)
           setOpen(true)
         }}

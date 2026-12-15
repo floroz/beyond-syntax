@@ -345,3 +345,30 @@ for (const [id, steps, initial, previous] of [
     await expect(button(page, 'Compare 2 runs')).toBeFocused()
   })
 }
+
+test('sharing a guided step and drafting a report leave the learner’s note private', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 680 })
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+  )
+  await guest(page, '05.08?view=guided#practice')
+  await page.locator('#note').fill('My private note about another shipment')
+  await button(page, 'Copy link').click()
+  const link = page.getByLabel('Lesson link')
+  await expect(link).toHaveValue(page.url())
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  await button(page, 'Report a bug').click()
+  expect(await page.getByRole('dialog').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  )
+  const body = page.getByRole('textbox', { name: 'Message' })
+  await expect(body).toHaveValue(/05\.08 · Replication lag\n.*05\.08\?view=guided#practice/)
+  await expect(body).not.toHaveValue(/private note/)
+  await button(page, 'Copy draft').click()
+  await expect(page.getByText('Select and copy the draft above.')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.getByRole('navigation', { name: 'Guided lesson' }).getByText('Experiment').click()
+  await expect(link).toHaveValue(page.url())
+})

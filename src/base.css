@@ -414,6 +414,7 @@ dialog h2 {
   margin: 26px 0 12px;
 }
 dialog p {
+  overflow-wrap: anywhere;
   color: var(--muted);
 }
 dialog label {
