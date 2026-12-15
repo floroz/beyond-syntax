@@ -28,7 +28,7 @@ The example uses a dialect with backslash escaping. From inside the field, backs
 
 Read literally as a ban on repeated text, DRY would combine trial and draft policies. S5 already rebuts that interpretation. S16 adds what to do when the combined abstraction exists. Reconstruct each caller’s branch and see what remains common. This is a diagnostic technique. A flag that expresses a genuine policy option can be legitimate.
 
-Let `t` be the comparison instant and `e` the agreed expiry. At `t = e` the predicates `t <= e` and `t >= e` both hold. The case assumes expiry is inclusive, so expired means `t >= e` and allowed means `t < e`. Reusing one predicate makes them complements for the same inputs. Real jobs sampled at different times can still disagree. Duration arithmetic might be reusable independently of the policies. Separate external terms, even ones that happen to yield the same formatted number, supply the transfer test.
+Let `t` be the comparison instant and `e` the agreed expiry. At `t = e` the predicates `t <= e` and `t >= e` both hold. The end instant is the first instant without access. Expired means `t >= e` and allowed means `t < e`. Reusing one predicate makes them complements for the same inputs. Real jobs sampled at different times can still disagree. Duration arithmetic might be reusable independently of the policies. Separate external terms, even ones that happen to yield the same formatted number, supply the transfer test.
 
 ### 03.04 · A precondition has to be in the caller’s power
 
@@ -58,7 +58,7 @@ The dummy token fixes setup today. A second caller still has to construct the re
 
 S8 distinguishes the place behavior varies from the place someone selects a variant. S9 makes the cost of changing a long chain of signatures visible. S22 supplies a working backend replacement with a scope limit. Check whether each delivery path uses Django’s selected backend before trusting its outbox. The direct vendor path is a hypothetical bypass. Keep delivery disabled independently during investigation.
 
-A recorder should observe the destination and final amount rather than predict an internal sequence of method calls. At 99.99 and 100, a difference can expose an inclusive threshold. There is deliberately no promised discount amount because the actual rule is under investigation. S13 supports preserving the observations until the governing offer is known. A test clock returning successive instants can reveal an inconsistent date even when a single frozen instant would hide it.
+A recorder should observe the destination and final amount rather than predict an internal sequence of method calls. At 99.99 and 100, a difference can expose an inclusive threshold. Add 100.01 to distinguish an exclusive cutoff from an inactive discount. There is deliberately no promised discount amount because the actual rule is under investigation. S13 supports preserving the observations until the governing offer is known. A test clock returning successive instants can reveal an inconsistent date even when a single frozen instant would hide it.
 
 ### 03.09 · A counterexample in each direction
 
@@ -187,7 +187,7 @@ Read io.go lines 57–83 and 323–355. The interface permits a final error with
 
 Go authors, [bytes.Reader.Read](https://go.dev/src/bytes/reader.go#L39) and [iotest.DataErrReader](https://go.dev/src/testing/iotest/reader.go#L42), final read paths.
 
-Read bytes/reader.go lines 38–47 and testing/iotest/reader.go lines 42–71. One reader checks exhaustion before copying. The wrapper buffers input and checks for a following error before returning the final data. These are two concrete implementations of the alternatives in S18. The first call’s outcome depends on buffer size and source. The specified three-byte case fixes both.
+The managing editor also checked the [archived Go 1.23.0 interface and both implementations](../text/go-reader.txt), which allow the same two traces. Read bytes/reader.go lines 38–47 and testing/iotest/reader.go lines 42–71. One reader checks exhaustion before copying. The wrapper buffers input and checks for a following error before returning the final data. These are two concrete implementations of the alternatives in S18. The first call’s outcome depends on buffer size and source. The specified three-byte case fixes both.
 
 ### S20 · Ranking and permission
 
@@ -199,7 +199,7 @@ Read the official framework documentation sections “Filter”, “Score”, �
 
 Jean Barkhuysen and Matt T. Proud, [Contexts and structs](https://go.dev/blog/context-and-structs), `Worker` and the compatibility exception for `net/http`.
 
-24 February 2021. Read “Storing context in structs leads to confusion” and “Exception to the rule” on backward compatibility. A worker holding one context can prevent independently cancelling two calls. The HTTP client retained the established Do signature by associating the context with a request. The exception depends on request lifetime and existing callers. It does not make the entire request a necessary input to unrelated arithmetic.
+24 February 2021. Read “Storing context in structs leads to confusion” and “Exception to the rule” on backward compatibility. A worker holding one context can prevent independently cancelling two calls. The authors first consider a second method that accepts a context. The HTTP client retained the established Do signature by associating the context with a request. The exception depends on request lifetime and existing callers. It does not make the entire request a necessary input to unrelated arithmetic.
 
 ### S22 · Mail backend substitution
 
