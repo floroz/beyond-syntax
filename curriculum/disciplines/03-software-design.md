@@ -1,129 +1,137 @@
 # 03 · Software design
 
-Choose boundaries inside a codebase by asking what callers must know, which promises they rely on and what a future change would disturb. Deployment architecture and product design are outside this scope.
+Where should a change stop propagating? Predict which callers a change should disturb, then try to break that prediction. The cases, quantities and proposed designs are original teaching examples. Named implementations illustrate specific choices. The [research notebook](../../research/sources/03/README.md) records the evidence and its limits.
 
 ## 03.01 · Information hiding
 
 **Why does changing a file format require edits in six jobs?**
 
-**Decision.** Six import jobs share a parser. Each still knows which column carries the account number and how the supplier marks missing values. A second format arrives next month.
+**Decision.** Six jobs share a CSV parser. Each reads column two as an account and treats `-` as missing. A supplier moves the account to column one and uses a blank for missing. Should the parser learn the new rules?
 
-**Reasoning.** The parser hides how to split a row, yet exposes how the supplier represents an account. Give the import module responsibility for translating each format into named fields. Distinguish a missing account from a malformed one so each job can decide which records to accept. The module is deep because one small interface hides two sets of conventions. Reorder the columns in a sample file and update only the mapping. All six jobs should produce the same results.
+**Reasoning.** A general parser knows where fields end. The supplier defines missing values. Give this supplier a decoder. Feed it `Rome,-` in the old format and `,Rome` under the new one. Both should yield Rome and a missing account. Keep malformed accounts distinct so a billing job can reject a row that a quality report must count. Format changes stop at the decoder. If the supplier now distinguishes withheld accounts from missing ones, revisit the jobs that care about that distinction.
 
-**Check.** Two reports group warehouse statuses differently. What can they share? Decode each stored value once according to the warehouse specification. Let each report group the decoded statuses.
+**Check.** Two reports group warehouse statuses differently. Share the decoding of status codes. Keep each grouping with its report.
 
-**Evidence.** [S1] [S2] [S3]
+**Evidence.** [S1] [S2] [S14]
 
 ## 03.02 · Functional cohesion
 
 **Should a reviewer insist on splitting a 45-line function?**
 
-**Decision.** A scanner tracks quotes, escapes and delimiters in one pass. Five proposed helpers would each update the same state. A separate block formats diagnostic messages.
+**Decision.** A scanner handles quotes, escapes and commas. Proposed helpers for each special character share the same flags.
 
-**Reasoning.** Martin and Ousterhout agree that splitting can go too far. Martin sees value in naming each distinct operation. Ousterhout asks how much a reader can safely ignore after extraction. Here, tracing an escaped quote requires knowing which helper clears the escape flag before another checks it. Keep those transitions together. Extract the formatter because it needs only a position and an error kind. Compare both versions by asking a reader to explain why an escaped quote leaves the quoted field open.
+**Reasoning.** Trace `"a\",b",c` where backslash escapes the next character. The escaped quote contributes a literal quote. The first comma belongs to the field. The second separates fields. If a helper clears the escape flag too soon, the quote closes the field and the first comma splits it. Martin values naming distinct operations. Ousterhout asks how much a reader can ignore after extraction. Keep the transitions together, as CPython’s CSV scanner does. Extract a helper that checks the field limit and appends a character. It needs no quoting rules.
 
-**Check.** A ten-line invoice routine also converts currencies using a dated rate table. Which part merits extraction? Conversion has its own rules and can be tested without building an invoice.
+**Check.** Two scanners now need identical escape handling. Would you share it? Yes, if one operation can consume a complete escape and return the character and next position without either caller managing a hidden flag.
 
-**Evidence.** [S3] [S4]
+**Evidence.** [S3] [S4] [S15]
 
 ## 03.03 · Knowledge duplication
 
-**Should two identical calculations share a helper?**
+**Should two identical expiry calculations share a helper?**
 
-**Decision.** Trial access and draft retention both expire after 30 days. Sales sets trial terms while operations owns retention. A nightly job independently calculates trial expiry.
+**Decision.** Trials and drafts both expire after 30 days. A shared helper now takes an `isDraft` flag because operations wants 45 days for drafts. The login check and nightly trial cleanup share only the number 30.
 
-**Reasoning.** The “don’t repeat yourself” principle concerns knowledge. Imagine operations extends retention to 45 days. A shared expiry constant would silently extend trials. Give each policy its own name. Now imagine sales shortens trials. The access check and nightly job must agree, so have both call the same trial rule. They can disagree even if they share the number 30, for example if one includes the cutoff instant and the other excludes it.
+**Reasoning.** Try two changes. Extending retention should leave every trial untouched. Inline the flagged helper at its callers and keep each policy under its own name. Now test the exact trial cutoff. Login allows access while `now <= end`. Cleanup removes access when `now >= end`. Both act at equality. If the trial ends at that instant, have both ask the same `trialExpired` question and let login allow its inverse. Sharing the duration alone left the contradiction intact.
 
-**Check.** Two exporters round to three decimals. Would a precision change apply to both? Share the rule if one file specification governs them. Keep independent contracts separate.
+**Check.** Two exporters round to three decimals. Share the rounding policy when one specification governs both. Independent customer agreements can change separately even when the code matches today.
 
-**Evidence.** [S5]
+**Evidence.** [S5] [S16]
 
 ## 03.04 · Design by contract
 
-**Where should an inventory reservation reject an invalid quantity?**
+**Can a caller promise there is enough stock?**
 
-**Decision.** An importer validates quantities before reserving stock. A scheduler will call the reservation routine directly. Zero and negative quantities are invalid. Insufficient stock is routine.
+**Decision.** An importer and a scheduler each see five units and request three. Should the reservation routine require positive quantities and sufficient stock as preconditions?
 
-**Reasoning.** Make a positive quantity the caller’s obligation, or precondition. Require both callers to construct a validated quantity that rejects invalid input. The importer can still report the row number. Define the routine’s promises, or postconditions, for valid requests. Reserving three of five leaves two. Requesting six of five returns a shortage and leaves five. Available stock stays nonnegative after every operation, an invariant. Keeping shortage in the result lets callers request stock without first having to guarantee availability.
+**Reasoning.** A caller can supply a validated positive quantity. Reject zero when constructing it, where the importer still knows the row number. Stock can change between the check and the call. Make checking and deducting one indivisible operation. Its postconditions say that success deducts exactly the request and shortage changes nothing. The first reservation leaves two. The second reports shortage and leaves two. Both calls preserve the invariant that stock stays nonnegative. Java’s bounded queues make a similar distinction between inspecting capacity and attempting insertion.
 
-**Check.** A date range has reversed endpoints or contains no bookings. Which is invalid? Reject reversed endpoints when creating the range. Return an empty collection for a valid quiet period.
+**Check.** A private helper runs while its caller holds an exclusive stock lock through the deduction. Can it require sufficient stock? Yes, if the caller checks under that lock and all writers respect it.
 
-**Evidence.** [S11] [S12]
+**Evidence.** [S11] [S12] [S17]
 
 ## 03.05 · Interface specification
 
 **What belongs in a comment beside a well-named method?**
 
-**Decision.** An internal method called `readBatch(limit)` consumes a stream. Callers need to know whether a short batch means exhaustion and who closes the stream. A comment describes the loop.
+**Decision.** An internal stream reader returns a byte count and an error. Its only implementation reports end of file on a separate call. Should callers rely on that?
 
-**Reasoning.** Martin and Ousterhout both see a role for public API documentation. For internal interfaces, Martin prefers to express more in code and worries that comments mislead. Ousterhout gives more weight to what readers must infer without them. Replace the loop narration with a caller’s guarantee. For a positive limit, return either a nonempty batch of at most that size or an explicit end marker. The caller closes the stream. With a limit of five, test a sequence of two records, one more record, then end. Stopping at the first short batch would lose data.
+**Reasoning.** Try two legal Go reads of the same three bytes with room for five. A `bytes.Reader` returns `(3, nil)` then `(0, EOF)`. Wrapping it with `iotest.DataErrReader` gives `(3, EOF)` immediately. A loop that exits on error before consuming the bytes loses all three in the second case. Martin prefers expressing internal rules in code. Ousterhout favors explicit interface comments. Here the signature permits both traces. Document the obligation to process returned bytes first and test both. A short read alone cannot establish exhaustion.
 
-**Check.** A sort deliberately preserves ties. What should callers learn? Document that equal keys retain their original order and test with two distinct records sharing a key.
+**Check.** A header needs exactly five bytes. Choose a stronger contract such as Go’s `ReadFull`. Three bytes followed by end of file mean a truncated header.
 
-**Evidence.** [S3] [S5]
+**Evidence.** [S3] [S5] [S18] [S19]
 
 ## 03.06 · Strategy pattern
 
-**When does a conditional deserve interchangeable implementations?**
+**Can every scheduling policy use the same selection function?**
 
-**Decision.** A scheduler assigns jobs by arrival order or deadline. A third policy will score jobs using customer weights. All policies must select one eligible job whenever any exist.
+**Decision.** A scheduler filters out blocked jobs, then dispatches one eligible job. It can pick the oldest job or the earliest deadline. A third policy waits until three jobs can run together.
 
-**Reasoning.** Give the scheduler responsibility for filtering jobs and dispatching the result. If no jobs qualify, skip selection. Otherwise call the chosen ranking function with the eligible jobs. Give the weighted function its own lookup table at setup so other policies need no new arguments. Test every policy against one promise. It must return a member of the supplied set, even when scores tie. Then test each ranking rule separately. A setup branch can choose the function. If only sort direction varies, a direction option suffices.
+**Reasoning.** For two eligible jobs, A arrived first and B is due first. Interchangeable ranking functions can return A or B. Test each rule and require every result to belong to the supplied set, even on ties. Skip selection on an empty set. The batch policy must wait here and may later dispatch three. Returning a dummy job would break the caller’s promise. Give batching its own decision about when and how many to dispatch. Kubernetes likewise separates scoring from permission to proceed.
 
-**Check.** Three shipping carriers quote different prices. What varies? Use a table for different rates in one formula. Use separate strategies for different formulas that can honor the same quotation contract.
+**Check.** A customer weight now affects rank. Pass a weight table to the new strategy at setup if it still selects one job. A change to the weights alone needs only new data.
 
-**Evidence.** [S6] [S7]
+**Evidence.** [S6] [S7] [S20]
 
 ## 03.07 · Coupling and orthogonality
 
-**Why does a change to logging break invoice calculations?**
+**Why does a logging migration break invoice arithmetic?**
 
-**Decision.** A calculation reads currency, precision and a logger from a request object. A logging migration changes how that object is constructed. Dozens of arithmetic tests fail before calculating a total.
+**Decision.** A calculation reads currency, rounding rules and a logger from a request. Tests must now supply a logging token just to construct the request. Should they use a dummy token?
 
-**Reasoning.** One parameter conceals several dependencies. Pass amounts with their currency and a rounding policy that specifies precision. Let the caller log the returned breakdown. Arithmetic tests can now run without a logger. The two concerns are orthogonal when changing how messages are recorded leaves the calculation alone. If recording an audit event is mandatory, the enclosing operation must still handle recording failure. Test that it cannot report success when the required event is missing.
+**Reasoning.** Try calling the calculation from a nightly job that has no request. A dummy token makes the job depend on knowing which request fields the calculation ignores. Pass amounts with their currency and a rounding policy. Return a breakdown for the caller to log. Logging changes can leave arithmetic tests alone. If every issued invoice needs an audit record, make the issuing operation handle recording failure. Simulate a failed write and check that issuance cannot report success.
 
-**Check.** A filename generator receives the application configuration. Which dependency can disappear? Pass the naming convention and date directly. A cache setting should have no effect on the generator’s tests.
+**Check.** Should a published request API add a separate cancellation argument? If changing the signature breaks callers, carrying cancellation on the request can preserve compatibility. Go’s HTTP client took that route. Keep its lifetime tied to one request.
 
-**Evidence.** [S2] [S12]
+**Evidence.** [S2] [S12] [S21]
 
 ## 03.08 · Legacy seams
 
-**How can you exercise an old billing job without sending real invoices?**
+**How can you inspect a billing job without sending invoices?**
 
-**Decision.** A batch routine calculates charges and immediately sends each invoice through a hardwired mailer. You need to inspect disputed discounts. There is no reliable test suite.
+**Decision.** A legacy job calculates discounts and sends invoices. Before passing a fake sender down five calls, check how the job selects its mail backend.
 
-**Reasoning.** A seam lets you change behavior without editing the code at the point of use. Look for an existing place to select the sender. If none exists, let the caller supply it and keep the production choice unchanged. The send call is now the seam. The caller is the enabling point where the implementation is chosen. In an isolated test with delivery disabled, supply a recorder and synthetic accounts. Capture recipients and amounts just below and at the discount threshold. These characterization tests document what the job does. Use the agreed discount rule to judge whether each charge is correct.
+**Reasoning.** Django’s test runner replaces the normal mail backend with an in-memory outbox. The send call is a seam where behavior can vary. Test setup is the enabling point where the choice is made. A direct vendor client bypasses that replacement. Disable external delivery and use synthetic accounts. If the job constructs that client itself, let its caller supply a recorder. For a discount advertised at 100, inspect recipients and amounts at 99.99 and 100. Record observed behavior before judging it against the offer.
 
-**Check.** A renewal job reads today’s date internally. Where can a test control midnight? Supply a clock at construction and run the same account just before and after midnight in the renewal time zone.
+**Check.** A renewal job reads the clock twice. A fixed date hides a midnight crossing. Supply a clock that returns consecutive instants on opposite sides of midnight and check which date each decision uses.
 
-**Evidence.** [S8] [S9] [S13]
+**Evidence.** [S8] [S9] [S13] [S22]
 
 ## 03.09 · Behavior-preserving refactoring
 
 **Should a rounding bug be fixed while extracting a calculation?**
 
-**Decision.** Two billing paths appear to compute the same fee. One rounds each line and the other rounds the total. The team wants a common routine and has approved rounding only at the end.
+**Decision.** One billing path rounds each fee to cents. Another rounds the sum. Both must now round only the sum. Can a shared helper replace both immediately?
 
-**Reasoning.** Start with a case that distinguishes the paths. Using exact decimals and half-up rounding to cents, two fees of 0.005 each yield 0.02 when rounded separately and 0.01 together. Record both current results. Extract the calculations in small steps, rerunning those checks after each. In a separate fix, change the first expectation to 0.01, observe it fail and implement the approved rule. Consolidate only if both paths now represent the same policy. A reviewer can identify the step that changed bills.
+**Reasoning.** With exact decimals and half-up rounding, two fees of 0.005 yield 0.02 separately and 0.01 together. Two fees of 0.004 yield 0.00 separately and 0.01 together. The old rule can err in either direction. Record both paths’ results. Extract each calculation unchanged and compare it with its predecessor on the same inputs. Compare pure calculations only. Running both invoice writers could bill twice. For the fix, expect 0.01 in both examples on the first path. Watch those two checks fail before implementing the approved rule. Consolidate while both paths share that policy.
 
-**Check.** Renaming an internal parser function reveals it accepts blank records. Should the rename reject them? Preserve acceptance during the rename and review rejection as a separate behavior change.
+**Check.** An export must reproduce historical bills exactly. Keep the old rule for that export. A new billing decision need not rewrite the past.
 
-**Evidence.** [S10] [S13]
+**Evidence.** [S10] [S13] [S23]
 
 ## Sources
 
-The scenarios, checks and recommendations are original applications. These references cover specific passages and author discussions, without implying a full review of each book.
-
-- S1 · David L. Parnas, [On the Criteria To Be Used in Decomposing Systems into Modules](https://www.cs.lafayette.edu/~gexia/cs301/resources/parnas.html) — the indexing example and conclusion contrast processing stages with hiding decisions likely to change.
-- S2 · Steve McConnell, [Code Complete, §5.3, Design Building Blocks](https://www.microsoftpressstore.com/articles/article.aspx?p=2222451&seqNum=3) — “Hide Secrets” and “Keep Coupling Loose,” including the cost of requiring an entire employee object.
-- S3 · John Ousterhout and Robert C. Martin, [A Philosophy of Software Design vs. Clean Code](https://github.com/johnousterhout/aposd-vs-clean-code) — the authors explain depth and explicitly review their agreements and disagreements in “Method Length Summary” and “Comments Summary.”
-- S4 · Robert C. Martin, [Clean Code, The Boy Scout Rule](https://www.informit.com/articles/article.aspx?p=1235624&seqNum=6) — splitting an oversized function as one possible small improvement.
-- S5 · David Thomas and Andrew Hunt, [The Pragmatic Programmer, 20th Anniversary Edition, DRY](https://media.pragprog.com/titles/tpp20/dry.pdf) — identical validations with separate purposes and the risk of restating implementation rules in comments.
-- S6 · Erich Gamma, Richard Helm, Ralph Johnson and John Vlissides, [Design Patterns, chapter 2, Formatting](https://people.csail.mit.edu/addy/pattern/chap2.htm) — the Lexi case study separates line-breaking algorithms from document structure through a common interface.
-- S7 · Alan Shalloway and James R. Trott, [Design Patterns Explained, The Strategy Pattern](https://www.informit.com/articles/article.aspx?p=1398602&seqNum=4) — algorithm selection, shared interfaces and when variation is absent.
-- S8 · Michael Feathers, [Working Effectively with Legacy Code, chapter 4](https://ptgmedia.pearsoncmg.com/images/9780131177055/samplepages/0131177052.pdf#page=29) — seams and enabling points, including caller-supplied objects.
-- S9 · Martin Fowler, [Legacy Seam](https://martinfowler.com/bliki/LegacySeam.html) — introducing a replaceable function and choosing it from a test.
-- S10 · Martin Fowler, [Refactoring](https://martinfowler.com/books/refactoring.html) and [An Example of Preparatory Refactoring](https://martinfowler.com/articles/preparatory-refactoring-example.html) — small behavior-preserving transformations and a worked example separating restructuring from new behavior.
-- S11 · Eiffel documentation, [Design by Contract, Assertions and Exceptions](https://www.eiffel.org/doc/eiffel/ET-_Design_by_Contract_%28tm%29%2C_Assertions_and_Exceptions) — caller obligations, guarantees for valid calls and invariants at operation boundaries.
-- S12 · Thomas and Hunt, [The Pragmatic Programmer, tips 17 and 37](https://pragprog.com/tips/) — independence of unrelated components and verification of promises.
-- S13 · Michael Feathers, [Characterization Testing](https://michaelfeathers.silvrback.com/characterization-testing) — observing actual behavior and investigating whether it is intended.
+- S1 · David L. Parnas, [On the Criteria To Be Used in Decomposing Systems into Modules](https://www.cs.lafayette.edu/~gexia/cs301/resources/parnas.html), KWIC change analysis and “Improvement in Circular Shift Module”.
+- S2 · Steve McConnell, [Code Complete, §5.3](https://www.microsoftpressstore.com/articles/article.aspx?p=2222451&seqNum=3), “Hide Secrets” and “Keep Coupling Loose”, especially “Flexibility”.
+- S3 · John Ousterhout and Robert C. Martin, [A Philosophy of Software Design vs. Clean Code](https://github.com/johnousterhout/aposd-vs-clean-code), “Method Length Summary” and “Comments Summary”.
+- S4 · Robert C. Martin, [Clean Code](https://www.informit.com/articles/article.aspx?p=1235624&seqNum=6), chapter 1, “The Boy Scout Rule”.
+- S5 · David Thomas and Andrew Hunt, [The Pragmatic Programmer, DRY](https://media.pragprog.com/titles/tpp20/dry.pdf), PDF pp. 9–10, independent validations and documentation.
+- S6 · Erich Gamma, Richard Helm, Ralph Johnson and John Vlissides, [Design Patterns](https://people.csail.mit.edu/addy/pattern/chap2.htm), chapter 2, “Compositor and Composition”, table 2.2.
+- S7 · Alan Shalloway and James R. Trott, [Design Patterns Explained](https://www.informit.com/articles/article.aspx?p=1398602&seqNum=4), “The Strategy Pattern”, problem and consequences.
+- S8 · Michael Feathers, [Working Effectively with Legacy Code](https://ptgmedia.pearsoncmg.com/images/9780131177055/samplepages/0131177052.pdf#page=36), chapter 4, pp. 36, 41–42.
+- S9 · Martin Fowler, [Legacy Seam](https://martinfowler.com/bliki/LegacySeam.html), shipping function and locator alternatives.
+- S10 · Martin Fowler, [Refactoring](https://martinfowler.com/books/refactoring.html), opening definition, and [An Example of Preparatory Refactoring](https://martinfowler.com/articles/preparatory-refactoring-example.html), “The Two Hats”.
+- S11 · Eiffel Software, [Design by Contract and Assertions](https://www.eiffel.org/doc/eiffel/I2E-_Design_by_Contract_and_Assertions), “The role of assertions”, `ACCOUNT.withdraw`.
+- S12 · David Thomas and Andrew Hunt, [The Pragmatic Programmer tips](https://pragprog.com/tips/), tips 17 and 37.
+- S13 · Michael Feathers, [Characterization Testing](https://michaelfeathers.silvrback.com/characterization-testing), text conversion example and closing user report.
+- S14 · Kevin Altis and coauthors, [PEP 305, CSV File API](https://peps.python.org/pep-0305/), “Application Domain”.
+- S15 · CPython contributors, [\_csv.c, v3.13.0](https://github.com/python/cpython/blob/v3.13.0/Modules/_csv.c#L658-L805), `parse_add_char` and `parse_process_char`.
+- S16 · Sandi Metz, [The Wrong Abstraction](https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction), parameter proliferation and three recovery steps.
+- S17 · Oracle, [Java SE 21 BlockingQueue](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/BlockingQueue.html), `offer(E)` and `remainingCapacity()`.
+- S18 · Go authors, [io package source](https://go.dev/src/io/io.go), `Reader` and `ReadFull`.
+- S19 · Go authors, [bytes.Reader.Read](https://go.dev/src/bytes/reader.go#L39) and [iotest.DataErrReader](https://go.dev/src/testing/iotest/reader.go#L42), final read paths.
+- S20 · Kubernetes authors, [Scheduling Framework](https://kubernetes.io/docs/concepts/scheduling-eviction/scheduling-framework/), “Filter”, “Score” and “Permit”.
+- S21 · Jean Barkhuysen and Matt T. Proud, [Contexts and structs](https://go.dev/blog/context-and-structs), `Worker` and the compatibility exception for `net/http`.
+- S22 · Django Software Foundation, [Testing tools, Django 5.2](https://docs.djangoproject.com/en/5.2/topics/testing/tools/#email-services), “Email services”.
+- S23 · GitHub, [Scientist](https://github.com/github/scientist#designing-an-experiment), “How do I science?” and “Designing an experiment”.
