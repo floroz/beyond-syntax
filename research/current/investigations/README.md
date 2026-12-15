@@ -2,6 +2,8 @@
 
 Phase 4 · 15 December 2026 · Handoff for independent critical review
 
+**Subsequent review.** The [Phase 5 decision record](../review/README.md) identifies amendments, independent checks and unresolved objections for each report. The original handoff and returns are available at `c05c1da`.
+
 The [commission](../exploration/README.md) asked what a practicing engineer could reasonably choose with the information available at the time. Each linked report contains its own reconstruction, alternatives, reading record and limits. The questions in the last column are the lead’s challenges for fresh reviewers. They identify evidence that could change the decision. They do not assume that evidence exists.
 
 ## Find a decision
@@ -54,7 +56,7 @@ The lead kept these supplements separate from the independent returns. The first
 | [SQLite](sources/sqlite.md) | Runs showing a hidden equal-date winner and a busy restart even when all log frames have been copied. |
 | [Importer replay](sources/ordering-run.md) | Measured CPython results and code, complementing the independent V8 experiment under different assumptions. |
 | [Bounds and movement](sources/bounds.md) | An inequality checked against the paper's own proof and a book passage showing when reversed input need not shift the whole array. |
-| [Late completion](sources/late-completion.md) | A follow-up through tagged tokio-uring source and a synthetic test. The complete file-read chain and shutdown behavior remain open. |
+| [Late completion](sources/late-completion.md) | A follow-up through tagged tokio-uring source and a synthetic test. The [review](../review/interfaces.md#lifetime) connected the ordinary file-read chain. Actual shutdown timing remains open. |
 | [Public services](sources/public-services.md) | Selected guidance, accessibility findings, the recurring-payment window and the later Horizon appeal mechanism. |
 | [Participation](sources/participation.md) | Who was recruited in the auto-enrolment and proxy studies and what remains outside their samples. |
 | [Permissible and reachable recovery](sources/recovery.md) | Two licensed book passages on rollback and emergency access, read after comparison. |

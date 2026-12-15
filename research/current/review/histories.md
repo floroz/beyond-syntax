@@ -6,7 +6,7 @@ Phase 5 critical review, 15 December 2026. Scope is [migration](../investigation
 
 **Revise the decision in “Worked choice” and “Price the abandoned attempt”.** Under the same promise of preserving acknowledged changes, one 600-second interruption and 99% within two seconds outside it, the announced stop is a reasonable provisional choice. It has a blind spot at the end. The checks end at second 300. A successful opening finishes at 360. An immediate abort decision begun at 420 consumes 60 seconds to decide and 120 to return, exactly exhausting the window. But what if the last of the 60 seconds of opening checks fails? Starting those checks at 420 would take the failed attempt to 660, even assuming the return still costs only 120.
 
-Suggested replacement for the timing rule:
+The timing rule should cover the failed opening too.
 
 > Keep public changes blocked through the last test that could send us back to A. If the private opening test takes 60 seconds and can fail at its end, start it by second 360, leaving 60 seconds of slack at the expected check. Begin the abort decision by 420. These limits require a tested 120-second return even from a partially opened B. Once B can accept real work, time the recovery that preserves it separately.
 
@@ -40,7 +40,7 @@ If those 60 seconds already include public admission, separate the private check
 
 **Revise the feasibility claim in “Can the backlog finish before it expires?”** The conditional 378-minute figures are sound. Five million divided by 22,680 is 220.46 events/s and 80,000 divided by the same interval is 3.53 builds/s. Neither is measured throughput. For the synthetic partner the decisive assumption is how the 1.25 attempts are distributed. A historical mean alone cannot prove a hard bound on the urgent subset. At one attempt each, 4,800 urgent and 6,480 due live outcomes fit in 12,000 attempts, if the costly retries happen to belong to the later group. To make the stated impossibility rigorous, assume a fixed workload cost of five attempts per four completions in each class and prefix, ignoring rounding, with no earlier useful attempts. Then only 9,600 finishes fit by 600 seconds. The deficit is 1,680. By 3,000 seconds 18,000 + 12 × 2,940 = 53,280 are due against 48,000 available.
 
-Suggested correction for the increased rate:
+The increased rate supports the following schedule.
 
 > With 24 completions/s from the start, reserve 12/s for fresh work and allocate the rest to old deliveries in expiry order. That schedule clears the first group in 400 seconds and all old work in 1,500. Losing 200 seconds of the old allocation consumes this schedule’s initial cushion. If the full minute of fresh-work slack is available, the aggregate ten-minute margin is 14,400 − 6,480 − 4,800 = 3,120 completions. A complete service pause can still break a fresh deadline long before that margin is spent.
 
