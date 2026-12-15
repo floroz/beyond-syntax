@@ -147,7 +147,7 @@ function App() {
         : page === 'map'
           ? 'Learning map'
           : home
-            ? homeTitle
+            ? homeTitle.join(' ')
             : 'Page missing'
     document.title = title + ' · Beyond Syntax'
     // Preserve bookmarks to the earlier, paginated version of this essay.

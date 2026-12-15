@@ -1,20 +1,36 @@
 .landing {
-  max-width: 930px;
+  max-width: 1060px;
   margin-inline: auto;
-  padding: clamp(32px, 4vw, 56px) 0;
+  padding-bottom: 48px;
 }
 .landing :is(h1, h2) {
   font:
-    670 23px/1.26 DM,
+    680 26px/1.26 DM,
     Arial,
     sans-serif;
-  letter-spacing: -0.028em;
+  letter-spacing: -0.035em;
 }
 .landing h1 {
-  font-size: clamp(29px, 3.1vw, 36px);
-  letter-spacing: -0.034em;
-  text-wrap: balance;
-  margin-bottom: 16px;
+  font-size: clamp(36px, 4.25vw, 54px);
+  line-height: 1.08;
+  letter-spacing: -0.052em;
+  margin-bottom: 24px;
+}
+.landing h1 > span {
+  display: block;
+}
+.ink-mark {
+  color: var(--primary);
+  position: relative;
+}
+.ink-mark::after {
+  content: '';
+  position: absolute;
+  inset: auto -12% 0 -7%;
+  height: 0.1em;
+  background: #ffce47;
+  transform: rotate(-5deg);
+  border-radius: 80% 10% 70% 15%;
 }
 .landing p {
   max-width: 73ch;
@@ -29,92 +45,125 @@
   font-weight: 650;
 }
 .landing-intro {
-  display: flex;
-  gap: 36px;
+  display: grid;
+  grid-template-columns: 1.26fr 1fr;
+  gap: 4%;
   align-items: center;
-  justify-content: space-between;
-  padding-bottom: 36px;
+  padding-block: clamp(40px, 4.3vw, 64px);
   border-bottom: 1px solid var(--line);
 }
+.landing-intro p {
+  max-width: 49ch;
+  font-size: 17px;
+  line-height: 1.6;
+  letter-spacing: -0.012em;
+}
 .landing-intro img {
-  flex: none;
-  width: 22%;
+  width: 100%;
   height: auto;
 }
 .landing-links {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px 26px;
-  margin-top: 20px;
+  gap: 14px 24px;
+  margin-top: 26px;
+}
+.landing-links .button {
+  font-size: 15px;
+  gap: 12px;
+  padding: 12px 18px;
+  border-radius: 9px;
+}
+.landing-links .button svg {
+  width: 17px;
+}
+.landing-links .text-link svg {
+  width: 15px;
+  stroke-width: 2;
 }
 .landing section {
   padding-top: 32px;
   scroll-margin-top: 8px;
 }
 .landing h2 {
-  margin-bottom: 8px;
+  margin-bottom: 12px;
 }
-.subjects {
+.subjects,
+.planned ul {
   padding: 0;
-  margin: 20px 0 0;
+  margin: 0;
   list-style: none;
-  border-top: 1px solid var(--line);
 }
 .subjects li {
   border-bottom: 1px solid var(--line);
 }
-.subjects li > * {
+.subjects a {
   display: grid;
-  grid-template-columns: 30px 1fr auto;
-  align-items: baseline;
-  padding: 14px 6px;
-  column-gap: 12px;
+  grid-template-columns: 78px 1fr auto;
+  align-items: center;
+  padding: 18px 4px;
+  column-gap: 24px;
 }
-.subjects .mono {
-  font-size: 13px;
-  color: var(--muted);
+.subjects .illustration {
+  width: 100%;
 }
 .subjects strong {
-  letter-spacing: -0.016em;
+  font-size: 19px;
+  letter-spacing: -0.023em;
 }
 .subject-aim {
   display: block;
-  margin-top: 2px;
-  font-size: 14.5px;
+  margin-top: 3px;
+  font-size: 15px;
   color: var(--muted);
+  text-wrap: pretty;
 }
 .subject-state {
-  align-self: center;
   display: flex;
   align-items: center;
-  gap: 7px;
   color: var(--muted);
-  font-size: 13px;
-}
-.subjects a :is(.mono, strong, .subject-state) {
-  color: var(--primary);
-}
-.subjects a .subject-state {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 520;
+  white-space: nowrap;
 }
 .subject-state svg {
-  width: 17px;
+  color: var(--primary);
+  margin-left: 26px;
 }
-.subjects a:hover {
-  background: #393edd06;
+.subjects a:hover strong,
+.planned summary:hover {
+  color: var(--primary);
 }
-.subjects a:hover strong {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.planned {
+  border-bottom: 1px solid var(--line);
+}
+.planned summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 4px;
+  cursor: pointer;
+  font-weight: 560;
+  font-size: 15px;
+  color: var(--muted);
+}
+.planned ul {
+  padding: 0 4px 20px;
+}
+.planned li + li {
+  margin-top: 16px;
+}
+.landing #example,
+.landing-about {
+  max-width: 73ch;
+  margin-inline: auto;
 }
 .landing #example {
-  padding-block: 36px;
+  padding-block: 44px;
 }
 .landing .sample {
   margin-top: 22px;
-  max-width: 73ch;
   border-radius: 14px;
   box-shadow: none;
 }
@@ -131,17 +180,53 @@
 .landing-about a {
   margin-top: 16px;
 }
-@media (max-width: 850px) {
-  .landing-intro img {
-    display: none;
+@media (max-width: 950px) {
+  .landing-intro {
+    grid-template-columns: 1.43fr 1fr;
+    column-gap: 2%;
+  }
+  .landing-intro p {
+    font-size: 16px;
+  }
+  .landing-links {
+    gap: 14px;
+  }
+  .landing-links :is(.button, .text-link) {
+    font-size: 14px;
+  }
+  .subjects a {
+    column-gap: 16px;
+    grid-template-columns: 65px 1fr auto;
+  }
+  .subject-state svg {
+    margin-left: 12px;
   }
 }
-@media (max-width: 650px) {
+@media (max-width: 740px) {
   .landing-intro {
-    padding-bottom: 26px;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: start;
+    gap: 20px;
+    padding-block: 22px 30px;
   }
-  .landing-links .text-link {
-    font-size: 14px;
+  .landing-intro img {
+    width: min(60%, 245px);
+    align-self: center;
+  }
+  .landing h1 {
+    font-size: clamp(27px, 8.15vw, 41px);
+    margin-bottom: 16px;
+  }
+  .landing-intro p {
+    max-width: none;
+  }
+  .landing-links {
+    margin-top: 20px;
+  }
+  .landing-links .button {
+    padding: 11px 12px;
+    gap: 6px;
   }
   .landing section,
   .landing #example {
@@ -151,17 +236,29 @@
     margin-top: 28px;
   }
   .landing h2 {
-    font-size: 21px;
+    font-size: 22px;
+    margin-bottom: 6px;
   }
-  .subjects li > * {
-    grid-template-columns: 22px 1fr;
-    column-gap: 7px;
+  .subjects a {
+    grid-template-columns: 54px 1fr;
     padding-inline: 0;
+    column-gap: 14px;
+    align-items: start;
+  }
+  .subjects strong {
+    font-size: 17px;
   }
   .subject-state {
     grid-column: 2;
-    margin-top: 6px;
+    margin-top: 8px;
+    color: var(--primary);
   }
+  .subject-aim,
+  .planned summary {
+    font-size: 14px;
+  }
+}
+@media (max-width: 650px) {
   .landing .sample .routes button {
     white-space: normal;
     font-size: 13px;

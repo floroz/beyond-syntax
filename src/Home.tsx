@@ -3,12 +3,21 @@ import {
   ArrowRight,
   ArrowUpRight,
   ArrowLeft,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Play,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { curriculum, homeTitle, sections, lessons, lessonNumber } from './catalog'
+import {
+  homeTitle,
+  published,
+  planned,
+  disciplineMinutes,
+  sections,
+  lessons,
+  lessonNumber,
+} from './catalog'
 import { Illustration } from './Illustrations'
 import { Replication } from './lessons/Replication'
 import { resume, resumeLink, type Choice, type Draft, type Profile, type Section } from './model'
@@ -29,41 +38,41 @@ function Sample({ profile, onSample, onDraft }: Props) {
     />
   )
 }
+
 function Curriculum() {
   return (
     <section id="curriculum" tabIndex={-1} aria-labelledby="curriculum-title">
       <h2 id="curriculum-title">What you’ll learn</h2>
-      <p>Follow the disciplines in order or start with a topic you’re curious about.</p>
-      <ol className="subjects">
-        {curriculum.map((item) => {
-          const subject = (
-            <>
-              <span className="mono">{item.id}</span>
+      <ul className="subjects">
+        {published.map(({ id, title, aim, lessons: entries }) => (
+          <li key={id}>
+            <a href={'/recap/' + id}>
+              <Illustration section={id} />
               <span>
-                <strong>{item.title}</strong>
-                <span className="subject-aim">{item.aim}</span>
+                <strong>{title}</strong>
+                <span className="subject-aim">{aim}</span>
               </span>
-            </>
-          )
-          return (
-            <li key={item.id}>
-              {'lessons' in item ? (
-                <a href={'/recap/' + item.id}>
-                  {subject}
-                  <span className="subject-state">
-                    {item.lessons.length} lessons <ArrowRight />
-                  </span>
-                </a>
-              ) : (
-                <div>
-                  {subject}
-                  <span className="subject-state">In development</span>
-                </div>
-              )}
+              <span className="subject-state">
+                {entries.length} lessons · {disciplineMinutes(id)} min
+                <ArrowRight />
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <details className="planned">
+        <summary>
+          {planned.length} more disciplines in development <ChevronDown />
+        </summary>
+        <ul>
+          {planned.map(({ id, title, aim }) => (
+            <li key={id}>
+              <strong>{title}</strong>
+              <span className="subject-aim">{aim}</span>
             </li>
-          )
-        })}
-      </ol>
+          ))}
+        </ul>
+      </details>
     </section>
   )
 }
@@ -75,32 +84,32 @@ function Landing(props: Props) {
     <div className="landing">
       <header className="landing-intro">
         <div>
-          <h1>{homeTitle}</h1>
+          <h1>
+            {homeTitle[0]}{' '}
+            <span>
+              {homeTitle[1]} <span className="ink-mark">{homeTitle[2]}</span>
+            </span>
+          </h1>
           <p>
-            Beyond Syntax is a collection of short lessons on the principles of software
-            engineering. You’ll learn how systems behave and practice evaluating the code you write
-            and the changes AI suggests.
-          </p>
-          <p>
-            For example, an AI assistant might suggest reading from a nearby copy of a database to
-            speed up your app. Will people still see their changes right after saving?
+            Learn the principles behind the code you write and the changes AI suggests. In each
+            short lesson, you’ll make a decision, see what happens and explore why.
           </p>
           <div className="landing-links">
             {current ? (
-              <a className="text-link" href={resumeLink(profile, current)}>
+              <a className="button" href={resumeLink(profile, current)}>
                 Resume lesson {lessonNumber(current)} · {lessons[current].title} <ArrowRight />
               </a>
             ) : (
-              <a className="text-link" href="#curriculum">
+              <a className="button" href="#curriculum">
                 Explore the curriculum <ArrowDown />
               </a>
             )}
             <a className="text-link" href="#example">
-              Try an example <ArrowDown />
+              <Play /> Try an example
             </a>
           </div>
         </div>
-        <img src="/handbook.svg" width="216" height="178" alt="" />
+        <img src="/handbook.svg" width="480" height="340" alt="" />
       </header>
       <Curriculum />
       <section id="example" tabIndex={-1} aria-labelledby="example-title">
@@ -110,8 +119,9 @@ function Landing(props: Props) {
           experiment and compare outcomes as often as you like. There’s no score.
         </p>
         <p>
-          In this example, the <strong>primary</strong> database accepts your changes. A nearby
-          copy, the <strong>replica</strong>, applies them a little later. That delay is called{' '}
+          Suppose you speed up a website by reading from a nearby copy of its database. The{' '}
+          <strong>primary</strong> database accepts your changes, but the copy, or{' '}
+          <strong>replica</strong>, applies them a little later. That delay is called{' '}
           <strong>replication lag</strong>.
         </p>
         <p>

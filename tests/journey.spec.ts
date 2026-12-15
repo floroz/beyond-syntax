@@ -26,9 +26,17 @@ test('the homepage distinguishes published disciplines from the planned curricul
   await page.getByRole('link', { name: 'Explore the curriculum' }).click()
   const curriculum = page.getByRole('region', { name: 'What you’ll learn' })
   await expect(curriculum).toBeFocused()
+  await expect(curriculum.getByRole('listitem')).toHaveCount(2)
+  await expect(curriculum.getByText('2 lessons · 9 min')).toBeVisible()
+  await expect(curriculum.getByText('2 lessons · 12 min')).toBeVisible()
+  const planned = curriculum.getByText('5 more disciplines in development')
+  await planned.focus()
+  await page.keyboard.press('Enter')
   await expect(curriculum.getByRole('listitem')).toHaveCount(7)
-  await expect(curriculum.getByText('In development')).toHaveCount(5)
+  await expect(curriculum.getByText('Software design')).toBeVisible()
   await expect(curriculum.getByRole('link')).toHaveCount(2)
+  await planned.click()
+  await expect(curriculum.getByText('Software design')).toBeHidden()
   for (const [section, title] of [
     ['01', 'Problem framing'],
     ['05', 'Architecture and distributed systems'],

@@ -105,14 +105,17 @@ export const lessons: Record<
 export const lessonNumber = (id: Id) => Number(id.split('.')[1])
 export const lessonTitle = (id: Id) => `Lesson ${lessonNumber(id)} · ${lessons[id].title}`
 
-export const homeTitle = 'Software engineering in the age of AI'
+export const homeTitle = ['Software engineering', 'in the age of', 'AI'] as const
+
+export const disciplineMinutes = (id: Section) =>
+  sections[id].lessons.reduce((total, lesson) => total + lessons[lesson].minutes, 0)
 
 // Keep planned subjects in the reading order without adding them to lesson progress.
-export const curriculum = [
+const curriculum = [
   {
     id: '01',
     ...sections['01'],
-    aim: 'Identify the problem behind a request and decide how to measure success.',
+    aim: 'If you clear a backlog today, why might the queue be even longer next month?',
   },
   {
     id: '02',
@@ -132,7 +135,7 @@ export const curriculum = [
   {
     id: '05',
     ...sections['05'],
-    aim: 'Trace what happens when machines disagree, slow down or fail.',
+    aim: 'How can retrying a failed request turn a brief slowdown into an outage?',
   },
   {
     id: '06',
@@ -145,3 +148,6 @@ export const curriculum = [
     aim: 'Understand how team structure and ownership shape the software people build.',
   },
 ] as const
+
+export const published = curriculum.filter((item) => 'lessons' in item)
+export const planned = curriculum.filter((item) => !('lessons' in item))

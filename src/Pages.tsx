@@ -22,7 +22,7 @@ import {
   type Profile,
   type Section,
 } from './model'
-import { sections, lessons, curriculum, lessonNumber, lessonTitle } from './catalog'
+import { sections, lessons, planned, disciplineMinutes, lessonNumber, lessonTitle } from './catalog'
 import { Illustration } from './Illustrations'
 import { essays } from './lessons/essays'
 
@@ -156,17 +156,15 @@ export function LearningMap({ profile, edit }: { profile: Profile; edit: () => v
       <div className="map-extra">
         <details>
           <summary>
-            Five more disciplines in development <ChevronDown />
+            {planned.length} more disciplines in development <ChevronDown />
           </summary>
           <ul>
-            {curriculum
-              .filter((item) => !('lessons' in item))
-              .map(({ id, title }) => (
-                <li key={id}>
-                  <span className="mono">{id}</span>
-                  {title}
-                </li>
-              ))}
+            {planned.map(({ id, title }) => (
+              <li key={id}>
+                <span className="mono">{id}</span>
+                {title}
+              </li>
+            ))}
           </ul>
           <p>Only published lessons count toward progress.</p>
         </details>
@@ -251,7 +249,7 @@ function RecapRow({ id, profile }: { id: Id; profile: Profile }) {
 export function Recap({ section, profile }: { section: Section; profile: Profile }) {
   const s = sections[section]
   const count = s.lessons.filter((id) => complete(profile.entries[id])).length
-  const minutes = s.lessons.reduce((total, id) => total + lessons[id].minutes, 0)
+  const minutes = disciplineMinutes(section)
   return (
     <div className="recap">
       <nav className="recap-path" aria-label="Breadcrumb">

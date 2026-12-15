@@ -6,7 +6,7 @@ This slice includes two lessons each from 01 and 05. The scenarios, timestamps a
 
 ## Review the homepage
 
-The [homepage](http://127.0.0.1:5173/) introduces the subject through a database change an AI assistant might suggest. [What you’ll learn](http://127.0.0.1:5173/#curriculum) outlines all seven disciplines. The two available entries open their lesson tables. The others are previews.
+The [homepage](http://127.0.0.1:5173/) introduces the purpose of the lessons. [What you’ll learn](http://127.0.0.1:5173/#curriculum) shows a question from each available discipline and the estimated time for its lessons. Open a row to see its lesson table or expand the list of five disciplines in development.
 
 Use [Try an example](http://127.0.0.1:5173/#example) to compare the address and response time for two different reads. Continue into the lesson to see how the example carries over. Once you have an unfinished lesson, the homepage offers to resume it.
 
