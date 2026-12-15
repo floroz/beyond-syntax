@@ -1,202 +1,219 @@
 # 05 · Architecture and distributed systems
 
-Choose component boundaries by asking which rules change together and which failures must stay apart. For each data guarantee, identify who can observe it, what enforces it and what happens when communication fails.
+When two components disagree, whose answer counts? Start with what a caller can observe. Trace which component enforces each rule, then interrupt the exchange just before the reply.
 
 ## 05.01 · Quality attribute scenarios
 
-**How would you prove that checkout survives a traffic surge?**
+**Can checkout pass its speed test while orders wait two minutes?**
 
-**Decision.** A retailer expects 600 orders per second during a sale. Engineers can fund either a larger database or a queue. The requirement says only that checkout must stay fast.
+**Decision.** A retailer expects 600 valid, prepaid orders per second for ten minutes. A queue can acknowledge receipt immediately. Increasing processing capacity costs more. Which result counts as checkout?
 
-**Reasoning.** A queue can acknowledge receipt while shoppers wait minutes for confirmation. Test both designs with ten minutes of valid, in-stock orders at the forecast rate and payments preapproved. Require confirmation of a durably recorded order within two seconds for 99% of submissions. Count errors and timeouts as misses. If workers finish only 500 orders per second, the backlog grows by 60,000 orders during the test. Find the bottleneck before buying capacity.
+**Reasoning.** Suppose 99% of shoppers must receive confirmation of a durably recorded order within two seconds of submission. Count errors and timeouts as misses. Starting empty, workers completing 500 orders per second fall behind by 100 every second. At the end, 60,000 orders remain. Even if arrivals stop, clearing them takes another 120 seconds. A queue alone fails that promise. If customers accept a durable receipt and later confirmation, specify a second deadline for that confirmation. Otherwise find the bottleneck and test added capacity.
 
-**Check.** A restore test finishes in four minutes but loses yesterday’s records. What was missing? Set separate limits for time to restore service and how much recent data may be lost.
+**Check.** A restore finishes in four minutes but loses yesterday’s records. What did the test miss? Set separate limits on downtime and lost history.
 
-**Evidence.** [S1]
+**Evidence.** [S1] [S27]
 
 ## 05.02 · Bounded contexts
 
-**Should every team use the same definition of a customer?**
+**When a customer leaves a company, whose account closes?**
 
-**Decision.** Billing identifies one customer per legal entity. Support treats every person entitled to assistance as a customer. A single company can have hundreds of contacts.
+**Decision.** Billing sends one invoice to Acme. Support grants help to Ana and Bo at Acme. A shared customer ID would simplify joins. Ana moves to another employer.
 
-**Reasoning.** A bounded context is where a model’s terms and rules have consistent meanings. If Support identifies people by billing account number, two contacts at one company become indistinguishable. Give each contact an identity and link contacts to accounts explicitly. Decide who updates those links and reviews entitlements when someone changes employers. Both models can live in one application.
+**Reasoning.** With only Acme’s ID, revoking Ana’s access also removes Bo’s. With one billing customer per person, two contacts can receive separate invoices for one debt. Give each rule a bounded context, the scope in which its terms have a consistent meaning. Billing owns the legal account. Support owns contacts and their dated entitlements. End Ana’s link to Acme while preserving her case history. Both models can live in one application. A shared ID works for rules that really do apply to the entire account.
 
-**Check.** A warehouse counts cartons while sales counts bundles. Can both use a quantity of three? Only if the unit travels with the number and a product-specific conversion tells the warehouse how many cartons to ship.
+**Check.** Sales requests three bundles. Can the warehouse ship three cartons? Only if the agreed conversion for this product is one carton per bundle.
 
 **Evidence.** [S2] [S3]
 
 ## 05.03 · Dependency inversion
 
-**Why does changing a storage library break refund calculations?**
+**Can a refund rule run after the database session closes?**
 
-**Decision.** Refund eligibility depends on purchase dates and prior returns. The calculation accepts database records whose methods load additional data. A storage upgrade changes when those methods work.
+**Decision.** A refund depends on the purchase date and the number of earlier returns. The new storage library fetches returns only when accessed. Should the rule keep a session open or change its inputs?
 
-**Reasoning.** Reading a return count requires a live database session. Let a storage adapter fetch the facts and pass plain values to the rule. If the rule must look up returns itself, let the refund module define a small interface that the adapter implements. That inverts the dependency. The rule calls the adapter at runtime, yet the adapter depends on definitions owned by the refund module.
+**Reasoning.** Fetch the purchase, close the session, then ask for the return count. The calculation now fails before it can apply a single rule. Hiding that record behind an interface still leaves the hidden lookup. If the facts are cheap, have an adapter load them and pass plain values. If only disputed claims need an expensive lookup, let the refund module define a return-count interface. The adapter opens its own session to answer that request. The rule calls outward, while the adapter imports the rule’s definition.
 
-**Check.** A scheduling rule reads the machine clock directly. How can tests reproduce midnight? Pass in the evaluation time or supply a controllable clock through an interface the rule defines.
+**Check.** A scheduler needs one consistent time across a batch. Is an injectable clock enough? Two calls could straddle midnight. Read it once and pass that instant to every calculation.
 
-**Evidence.** [S4]
+**Evidence.** [S4] [S28]
 
 ## 05.04 · Transaction scripts and domain models
 
-**When does a straightforward procedure become hard to maintain?**
+**Should borrowing and renewal share the same limit check?**
 
-**Decision.** A library has one procedure per operation. Borrowing, renewing and placing holds each calculate whether a member has reached a limit. Exceptions for research loans now differ across procedures.
+**Decision.** A library allows three active loans. A member has three. A developer wants to replace two transaction scripts, one procedure per request, with a single “at limit” guard.
 
-**Reasoning.** A transaction script handles one request as a sequence of steps. First establish which differences are intentional. A renewal might leave the loan count unchanged, while borrowing adds one. Extract the shared eligibility calculation and test each operation’s effects. If several operations must keep loan state and eligibility in sync, a domain model can keep that state and the behavior that changes it together.
+**Reasoning.** The guard rejects both operations. Borrowing would raise the count to four. Renewing an existing loan leaves it at three and is allowed. Share a calculation over the proposed state. If that is the only rule, both scripts can call a function. Now suppose renewing also consumes an allowance and can displace a waiting reader. A domain model can keep the loan, queue and permitted transitions together. Moving fields into objects while scripts still change them independently leaves the same risk.
 
-**Check.** Five imports share a date parser. Do they need a domain model? A shared function handles the duplication. No interacting business rules have surfaced.
+**Check.** Five imports repeat a date parser. What state changes must stay together? None so far. Extract the parser.
 
-**Evidence.** [S5]
+**Evidence.** [S5] [S29]
 
 ## 05.05 · Deployment boundaries and coupling
 
-**Should a six-person team split its application into services?**
+**Which split would keep month-end reports from stopping checkout?**
 
-**Decision.** Pricing and ordering change together most weeks. A separate report generator exhausts memory at month end and takes ordering down with it.
+**Decision.** A six-person team releases pricing and ordering together most weeks. A report in the same process exhausts memory at month end. The team can separate either pricing or reporting.
 
-**Reasoning.** Splitting pricing into a service could add network failures while leaving the team coordinating most releases. Keep pricing and ordering in separate modules within one deployment. Isolate reporting in a worker with a memory limit and a cap on database connections. This costs another process to monitor. Test a month-end run alongside checkout and watch order latency. Even one expensive report query can still saturate shared storage.
+**Reasoning.** Splitting pricing adds a network call and leaves reports competing for checkout memory. Keep pricing modular and move reporting to a worker with its own memory limit and a capped connection pool. Run the report alongside checkout. If the worker runs out of memory, orders should continue. If order latency still spikes while disk queues grow, investigate the shared database. One report can saturate storage. Separate processes cost monitoring effort and isolate only the resources actually separated.
 
-**Check.** Two services always deploy together because one reads the other’s private tables. What should change first? Establish a supported data contract and verify that the old reader still works with the new producer.
+**Check.** Two services deploy together because one reads the other’s private tables. What would let them release independently? Replace direct table access with a supported contract. Test both old and new consumers against every producer version they can encounter during rollout.
 
-**Evidence.** [S6] [S7] [S18]
+**Evidence.** [S6] [S7] [S18] [S30]
 
 ## 05.06 · Optimistic concurrency control
 
-**How can two editors safely update the same contract?**
+**Can two editors both pass the revision check and still lose work?**
 
-**Decision.** A reviewer opens revision 12, spends twenty minutes editing and saves after a colleague has committed revision 13. Silent replacement is unacceptable. Conflicts are rare.
+**Decision.** Two reviewers open revision 12 of a contract. Edits take twenty minutes and conflicts are rare. Each checks that the current revision is 12 before saving.
 
-**Reasoning.** Optimistic concurrency lets both people edit and detects conflicts at save time. In one statement, update the contract only if its identifier matches and its revision is still 12, advancing the revision on success. A separate check leaves time for another writer to intervene. Here no row matches. Preserve the draft, reload and reconcile changes or report deletion. Every writer must advance the revision when changing protected content.
+**Reasoning.** Both checks can finish before either save. The second unconditional write then erases the first. Instead, make each update match both contract ID and revision 12 and advance the revision in that same statement. Under PostgreSQL Read Committed, a competing update waits and rechecks the condition after the winner commits revision 13. Zero rows match. Preserve the draft, reload and reconcile or report deletion. Every writer must advance the revision. Retrying the old draft with revision 13 silently defeats the protection.
 
-**Check.** Thousands of workers increment one counter. Should each reload and retry on conflict? If contributions are independent, let the database add each increment to the current value in one atomic update.
+**Check.** Thousands of independent increments hit one counter. Must each caller reload it? Apply each increment atomically to the current value. Repeated delivery of one increment still needs separate handling.
 
 **Evidence.** [S5] [S8] [S22]
 
 ## 05.07 · Transaction isolation and write skew
 
-**How can two successful transactions leave a shift unstaffed?**
+**How can two approved expenses exceed a budget?**
 
-**Decision.** At least one dispatcher must remain on duty. Two dispatchers each see both names on duty in their transaction’s snapshot. Each updates only their own row to sign off.
+**Decision.** A project has €100 left. Two reviewers concurrently approve different €70 requests. Each transaction reads the approved total, checks the limit and marks only its own request approved.
 
-**Reasoning.** Under snapshot isolation, both transactions can commit because they write different rows. This is write skew. In either one-at-a-time order, the second dispatcher would see only one person left and stay. Require every staffing change to check the rule in a serializable transaction, which preserves that one-at-a-time outcome. On serialization failure, retry the whole transaction, including the count. A shared lock acquired after taking the snapshot can leave the count stale.
+**Reasoning.** Under snapshot isolation, both can see €100 available. Their writes touch different rows, so even a revision check on each request can let both commit. The project is €40 over budget. This is write skew. In either serial order the second reviewer would find €30 left. Run every approval and its check in a serializable transaction. On serialization failure retry the entire decision, including the sum. A lock acquired after taking a fixed snapshot can still leave the calculation stale.
 
-**Check.** Two customers claim the same numbered seat. Is a count needed? A unique constraint on performance and seat directly enforces this simpler rule.
+**Check.** Two people claim the same numbered seat. Can the database enforce this directly? Make the performance and seat IDs mandatory and their pair unique among current reservations.
 
-**Evidence.** [S8] [S21]
+**Evidence.** [S8] [S21] [S31] [S32]
 
-## 05.08 · Replication lag and session guarantees
+## 05.08 · Replication lag and read-your-writes
 
-**Why does a saved address briefly revert to the old one?**
+**Why does an old address return after every replica catches up?**
 
-**Decision.** An account service acknowledges changes on the primary database. The next request reads a nearby replica. Most reads tolerate delay, but the person who just edited the address expects to see the change.
+**Decision.** The primary confirms address revision 8. A new read goes to a replica, a separate copy of the database. It has received the change but still returns 7. Should the service wait for the replica or bypass the cache?
 
-**Reasoning.** A replica can receive an update before queries can see it. For read-your-writes, carry a marker for the committed write with the session. Choose a replica that has applied changes through that marker, wait for it to catch up or use the primary while it retains the write. Azure Cosmos DB uses partition-specific session tokens. Pass the relevant token along when requests move between application servers.
+**Reasoning.** Replay means applying the change so queries can see it. Read the replica directly. If it still shows 7, wait for replay or use a primary that retains the write.
 
-**Check.** A colleague needs the latest approval. Does the editor’s token suffice? It sets a minimum version and could miss a later revocation. A linearizable read includes changes completed before the read began.
+Now suppose the replica shows 8 but the application serves 7. An earlier read fetched 7 before the save. The save cleared the cache, then the delayed read put 7 back. No amount of waiting for replay fixes that hit. For read-your-writes, carry the editor’s minimum revision for this address across requests. Reject older cache entries and require a qualifying database copy. If none is reachable, report the delay.
 
-**Evidence.** [S9] [S10] [S14] [S17] [S26]
+**Check.** An approval at 8 was revoked at 9. Can the editor’s minimum authorize a colleague’s request? It still admits 8. Require a linearizable check, one that takes effect at an instant during the request and therefore includes earlier completed revocations.
 
-## 05.09 · Partitioning and workload skew
+**Evidence.** [S10] [S14] [S17] [S26] [S33] [S34] [S41]
 
-**Why did adding database nodes barely improve ingestion?**
+## 05.09 · Partitioning, indexes and workload skew
 
-**Decision.** A telemetry store distributes records by tenant identifier. One tenant generates half the writes. Most queries fetch one device’s recent readings, and occasional reports scan an entire tenant.
+**Will an index fix the busiest shard?**
 
-**Reasoning.** Partitioning assigns records to storage groups by key. Hashing spreads distinct tenant keys, but the busiest tenant still sends half the writes to one group. Include a bucket calculated from the device identifier in the key. A device query can compute its bucket. A tenant report must read and combine all buckets for that tenant. Measure the busiest bucket under realistic traffic. Buckets with equal device counts can have very different write rates.
+**Decision.** A telemetry store assigns each tenant to one shard, a database holding part of the data. One tenant sends 4,000 of 8,000 readings per second. Most queries ask for one device’s latest 20 readings. Should the team index each shard or change routing?
 
-**Check.** One device produces nearly all the traffic. Will more device buckets help? Its identifier still maps to one bucket. Bucketing by event can spread its writes, at the cost of merging results to reconstruct the device’s history.
+**Reasoning.** If slow reads dominate, try a local B-tree index ordered by tenant, device and time. It can scan backward for that pair and stop at 20. Each insert must maintain it. All 4,000 writes still reach one shard. If writes are the bottleneck, split that tenant across four shards by device hash. An even split adds 1,000 writes per shard, but measure actual rates. A device lookup still targets one shard. A tenant report now combines four results.
 
-**Evidence.** [S11]
+**Check.** One device sends 3,500 readings per second. More device buckets? That device still maps to one. Splitting by event spreads its writes but forces even the latest-20 query to merge results.
+
+**Evidence.** [S9] [S11] [S35]
 
 ## 05.10 · Partial failure and idempotency
 
 **Did the courier book a pickup before the connection dropped?**
 
-**Decision.** A courier accepts requests, creates pickups and replies with confirmation numbers. After a timeout, the warehouse must decide whether to retry. Two pickups incur two fees.
+**Decision.** A warehouse times out while booking a pickup. Skipping a retry risks a missed collection. A fresh booking risks two fees.
 
-**Reasoning.** The request may have been lost, or the reply may have vanished after booking. Reuse one durable key per intended pickup across attempts. To make retries idempotent, the courier records the caller and key atomically with the booking, returns the existing confirmation on replay and rejects changed details under that key. Once the courier forgets a key, a retry could book again. Outside the guarantee, resolve the original request’s status before resubmitting.
+**Reasoning.** A lost request and a lost confirmation look identical. Before sending, persist one key for the intended pickup. The courier must atomically record the caller, key, details and confirmation with the booking. If the first request vanished, the retry creates the pickup. If only the reply vanished, the same key returns the existing confirmation. Reject changed details under that key. After the courier forgets it, a delayed retry can book again. Reconcile with the courier before resubmitting outside the retention window.
 
-**Check.** A customer intentionally books two identical trips. Can a hash of the trip details identify retries? Both trips would have the same hash. Give each intended trip its own key.
+**Check.** A customer wants two identical trips. Can a hash of the details identify retries? It would collapse both trips into one. Assign each intention a separate key.
 
-**Evidence.** [S12] [S13]
+**Evidence.** [S12] [S13] [S36]
 
 ## 05.11 · Retry amplification and overload
 
-**Why did a brief slowdown turn into a prolonged outage?**
+**How can one timed-out request keep a database busy?**
 
-**Decision.** Three layers independently make up to three attempts per incoming call, including the first attempt. The database slows down under load. Most client requests expire before the last attempt finishes.
+**Decision.** Three nested layers each make up to three attempts per call, including the first. A database slows under load. Each team proposes adding random delays while keeping its retries.
 
-**Reasoning.** Each outer attempt can trigger three middle attempts, each making three database calls. That makes up to 27 calls per request. Expired work competes with new requests and drives more timeouts. Let one layer retry transient failures when repetition is safe. Pass the caller’s deadline downstream, skip attempts unlikely to finish in time and cap retries across requests. Increase and randomize delays between attempts to avoid synchronized bursts.
+**Reasoning.** One failed request can trigger three middle calls per outer attempt and three database calls per middle call. That is up to 27 database calls. Jitter spreads them out but leaves the maximum unchanged. With one retrying layer and the same three-attempt limit, at most three calls reach the database. Retry only transient failures that are safe to repeat. Pass the remaining deadline downstream, skip attempts unlikely to finish and cap total retries across requests. Randomize increasing delays to avoid synchronized bursts.
 
-**Check.** A batch job gets a validation error on every attempt. Would random delays help? The input must change. Stop retrying and isolate the invalid records.
+**Check.** A batch gets a validation error for every attempt. Would a longer deadline help? The input must change. Isolate the invalid records.
 
 **Evidence.** [S12] [S23]
 
-## 05.12 · Linearizability and availability
+## 05.12 · Linearizability, quorums and availability
 
-**Can both regions independently promise the last parking space?**
+**Can two majorities sell the same parking space?**
 
-**Decision.** Two regions lose contact. Both last saw the same space free. Each must confirm a request if the space is free, and a confirmed reservation must be exclusive.
+**Decision.** Two regions each read “free” before either writes. Each promises the space once it has a quorum of acknowledgments, here two of three replicas accepting an unconditional booking.
 
-**Reasoning.** Make “claim if free” one operation. Linearizability means it appears to take effect at one instant between request and response. Once a claim succeeds, later claims must fail until release. A disconnected region cannot tell whether the other already confirmed a booking. Route claims through one owner that enforces the condition atomically. Regions unable to reach it must defer claims, sacrificing availability for that operation. They can still show approximate occupancy.
+**Reasoning.** A and B accept Kim. Then B and C accept Jo. The majorities overlap at B, which can accept both writes. Picking a winner later leaves two confirmations. Require a linearizable “claim if free” operation. Each claim takes effect at one instant between invocation and reply. Whichever goes second finds the space taken. An etcd transaction can test and set the key atomically. During a network split, a region cut off from the majority must defer claims. It can still display estimated occupancy.
 
-**Check.** Two disconnected depots each hold ten distinct numbered permits. Can both keep issuing permits? Yes, if each issues its own permits only once. A depot that runs out must wait, even if the other has spare permits.
+**Check.** Two disconnected depots each hold ten distinct numbered permits. Can both issue permits? Yes, if each issues its own only once. An exhausted depot must wait even if the other has spare permits.
 
-**Evidence.** [S14] [S24] [S25]
+**Evidence.** [S14] [S24] [S25] [S37] [S38] [S41] · [What if the old owner resumes writing?](../../research/sources/05/README.md#when-the-old-owner-resumes)
 
 ## 05.13 · Atomic publication and message delivery
 
 **How can a paid order disappear from fulfillment?**
 
-**Decision.** A process records payment in a database and then publishes a fulfillment event. It can crash between those actions. The broker and database cannot share a transaction.
+**Decision.** A service records payment and publishes a fulfillment event. The database and broker cannot share a transaction. Which write goes first?
 
-**Reasoning.** Publishing first risks shipping an order whose payment record rolls back. Instead, save the payment record and a pending event in an outbox table in one transaction. A relay sends committed events and marks them sent after broker acknowledgment. A crash before marking can cause a repeat. Fulfillment should record the unique event identifier and create the work item in one local transaction, then acknowledge delivery. On replay, the existing identifier prevents a second work item.
+**Reasoning.** Commit first and a crash can lose the event. Publish first and fulfillment can act on a payment record that rolls back. Commit the payment record and a pending event together in an outbox. A relay publishes committed events and marks them sent after broker confirmation. Lose that reply and the relay can publish again. Fulfillment must record a unique event ID and create its work item in one transaction before acknowledging delivery. On replay, the existing ID prevents a second item.
 
-**Check.** A consumer sends an external email before recording completion. Is replay safe? The local transaction cannot undo a sent email. Use provider deduplication where available or explicitly tolerate duplicates.
+**Check.** A consumer sends an external email before recording success. Does its local transaction prevent duplicates? A crash can leave only the email sent. Use provider deduplication or accept repeats.
 
-**Evidence.** [S15] [S19]
+**Evidence.** [S15] [S19] [S39]
 
 ## 05.14 · Sagas and compensating actions
 
-**What should happen when a hotel rejects a combined travel booking?**
+**Should a travel service release a seat when the hotel times out?**
 
-**Decision.** A travel service holds a train seat and then requests a hotel room. Each provider commits independently. The train hold can be released, but an issued ticket is nonrefundable.
+**Decision.** A train hold expires at noon. Issued tickets are nonrefundable. At 11:58 the hotel stops responding. The room may already be booked.
 
-**Reasoning.** A saga coordinates local transactions whose intermediate effects others can see. Record progress and provider references so interrupted work can resume. Secure the room before issuing the ticket. On confirmed hotel rejection, release the seat. On timeout, resolve the hotel request’s status. If the hold expires after the hotel accepts, follow the room’s cancellation terms. Each compensation is a new business action that can fail or cost money. Make retries safe and flag unresolved bookings for review.
+**Reasoning.** A saga coordinates separate commits that other people can observe. Persist each request key before sending and record outcomes so recovery can resume. On definite rejection, release the seat. On timeout, check the hotel booking by key. If confirmed, ask the railway to issue only against a valid hold. If the hold expires unused, cancel any confirmed room under its actual terms. A cancellation can cost money or fail. Retry it safely and flag unresolved bookings for review. Issuing the ticket first would remove the option to walk away.
 
-**Check.** A parcel already left the depot. Can reversing the order record undo shipment? Start a return or interception process and track its outcome separately.
+**Check.** A parcel already left the depot. Does restoring yesterday’s order row reverse shipment? Request interception or a return and track that outcome separately.
 
-**Evidence.** [S16] [S13] [S20]
+**Evidence.** [S13] [S16] [S20] [S40]
 
 ## Sources
 
-Scenarios, numbers, design choices and checks are original teaching examples. The references support the mechanisms described. S6 and S9 provide book scope and context. Only the cited public material was consulted.
+The cases, quantities, decisions and checks are teaching examples. Sources document mechanisms or offer design advice. The [research notebook](../../research/sources/05/README.md) records the assumptions, derivations and limits of each source.
 
-- S1 · Len Bass, Paul Clements and Rick Kazman, [Software Architecture in Practice, third edition, §4.4](https://www.informit.com/content/images/9780321815736/samplepages/0321815734.pdf) — six parts of a testable quality attribute scenario.
-- S2 · Eric Evans, [Domain-Driven Design Reference, Bounded Context](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf#page=9) — boundaries within which model terms have consistent meanings.
-- S3 · Martin Fowler, [Bounded Context](https://martinfowler.com/bliki/BoundedContext.html) — mappings between different models of the same concept.
-- S4 · Robert C. Martin, [The Clean Architecture Dependency Rule](https://www.informit.com/articles/article.aspx?p=2832399) — source dependencies, runtime calls and interfaces at policy boundaries.
-- S5 · Martin Fowler, [Catalog of Patterns of Enterprise Application Architecture](https://martinfowler.com/eaaCatalog/) — transaction script, domain model and optimistic offline lock summaries.
-- S6 · Mark Richards and Neal Ford, [Fundamentals of Software Architecture](https://fundamentalsofsoftwarearchitecture.com/) — authors’ overview of architectural characteristics, components and styles.
-- S7 · Martin Fowler, [Monolith First](https://martinfowler.com/bliki/MonolithFirst.html) — practitioner argument about boundary uncertainty and service overhead.
-- S8 · PostgreSQL Global Development Group, [Transaction Isolation](https://www.postgresql.org/docs/current/transaction-iso.html) — update conditions, snapshots, serialization anomalies and retries.
-- S9 · Martin Kleppmann and Chris Riccomini, [Designing Data-Intensive Applications, second edition, chapter 6](https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/ch06.html) — publisher preview introducing replication and listing coverage of lag.
-- S10 · PostgreSQL Global Development Group, [Log-Shipping Standby Servers](https://www.postgresql.org/docs/current/warm-standby.html) — asynchronous replication, replay and query visibility.
-- S11 · Amazon Web Services, [Write sharding](https://docs.aws.amazon.com/keyspaces/latest/devguide/bp-partition-key-sharding.html) — calculated keys and the read cost of distributing writes.
-- S12 · Amazon Web Services, [Timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/) — retry multiplication, overload and randomized delays.
-- S13 · Amazon Web Services, [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/) — caller intent, atomic recording, retention and mismatched parameters.
-- S14 · Jepsen, [Linearizability](https://jepsen.io/consistency/models/linearizable) — single-object ordering and limits during network partitions.
-- S15 · Chris Richardson, [Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html) — atomic publication intent, relay crashes and duplicate delivery.
-- S16 · Chris Richardson, [Saga](https://microservices.io/patterns/data/saga.html) — local transactions, compensation and intermediate visibility.
-- S17 · Microsoft, [Manage consistency in Azure Cosmos DB, Utilize session tokens](https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-manage-consistency#utilize-session-tokens) — partition scope, automatic token tracking and transfer between application servers.
-- S18 · Microsoft, [Bulkhead pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead) — isolating resource pools to contain failures.
-- S19 · Chris Richardson, [Idempotent consumer](https://microservices.io/patterns/communication-style/idempotent-consumer.html) — transactional recording of processed message identifiers.
-- S20 · Microsoft, [Compensating transaction pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction) — business-specific compensation, resumable progress, safe retries and manual recovery.
-- S21 · PostgreSQL Global Development Group, [Data Consistency Checks at the Application Level](https://www.postgresql.org/docs/current/applevel-consistency.html) — cross-row checks and snapshots that can predate lock acquisition.
-- S22 · Microsoft, [Handling concurrency conflicts in EF Core](https://learn.microsoft.com/en-us/ef/core/saving/concurrency) — conditional updates by identifier and version, conflict detection and reconciliation.
-- S23 · Google, [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/) — propagating deadlines and budgeting retries across requests.
-- S24 · Seth Gilbert and Nancy Lynch, [Perspectives on the CAP Theorem](https://groups.csail.mit.edu/tds/papers/Gilbert/Brewer2.pdf) — availability and correctness during network partitions.
-- S25 · Maurice Herlihy and Jeannette Wing, [Linearizability](https://www.cs.cornell.edu/andru/cs711/2002fa/reading/linearizability.pdf) — original definition in terms of invocation and response.
-- S26 · Microsoft, [Consistency levels in Azure Cosmos DB](https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels#session-consistency) — read-your-writes and the minimum version a session token establishes.
+- S1 · Len Bass, Paul Clements and Rick Kazman, [Software Architecture in Practice](https://www.informit.com/content/images/9780321815736/samplepages/0321815734.pdf) — 3rd ed., §4.4, pp. 68–69.
+- S2 · Eric Evans, [Domain-Driven Design Reference](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf#page=9) — 2015, Bounded Context and Context Map.
+- S3 · Martin Fowler, [Bounded Context](https://martinfowler.com/bliki/BoundedContext.html) — shared concepts and translation.
+- S4 · Robert C. Martin, [The Clean Architecture Dependency Rule](https://www.informit.com/articles/article.aspx?p=2832399) — Crossing Boundaries and Which Data Crosses the Boundaries.
+- S5 · Martin Fowler, [Patterns of Enterprise Application Architecture catalog](https://martinfowler.com/eaaCatalog/) — Transaction Script, Domain Model and Optimistic Offline Lock.
+- S6 · Mark Richards and Neal Ford, [Fundamentals of Software Architecture](https://www.oreilly.com/library/view/fundamentals-of-software/9781098175504/ch07.html) — 2nd ed., ch. 7 opening.
+- S7 · Martin Fowler, [Monolith First](https://martinfowler.com/bliki/MonolithFirst.html) — service overhead and unstable boundaries.
+- S8 · PostgreSQL Global Development Group, [Transaction Isolation](https://www.postgresql.org/docs/18/transaction-iso.html) — 18, §§13.2.1–3.
+- S9 · Martin Kleppmann and Chris Riccomini, [Designing Data-Intensive Applications](https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/ch06.html) — 2nd ed., ch. 6 opening, also [ch. 4](https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/ch04.html) and [ch. 7](https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/ch07.html) openings.
+- S10 · PostgreSQL Global Development Group, [Log-Shipping Standby Servers](https://www.postgresql.org/docs/18/warm-standby.html) — 18, §26.2.8, `remote_apply`.
+- S11 · AWS, [Amazon Keyspaces write sharding](https://docs.aws.amazon.com/keyspaces/latest/devguide/bp-partition-key-sharding.html) — compound partition keys and calculated values.
+- S12 · AWS, [Timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/) — nested calls, side effects and Jitter.
+- S13 · Malcolm Featonby, [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/) — caller identifiers, Late arriving requests and Same client request ID, different intent.
+- S14 · Jepsen, [Linearizability](https://jepsen.io/consistency/models/linearizable) — Formally.
+- S15 · Chris Richardson, [Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html) — Solution and relay failure.
+- S16 · Chris Richardson, [Saga](https://microservices.io/patterns/data/saga.html) — Solution and Resulting context.
+- S17 · Microsoft, [Manage consistency in Azure Cosmos DB](https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-manage-consistency#utilize-session-tokens) — Utilize session tokens.
+- S18 · Microsoft, [Bulkhead pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead) — Solution, connection pools.
+- S19 · Chris Richardson, [Idempotent consumer](https://microservices.io/patterns/communication-style/idempotent-consumer.html) — Solution, processed message table.
+- S20 · Microsoft, [Compensating Transaction pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction) — Solution and Problems and considerations.
+- S21 · PostgreSQL Global Development Group, [Data Consistency Checks at the Application Level](https://www.postgresql.org/docs/18/applevel-consistency.html) — 18, §§13.4.1–2.
+- S22 · Microsoft, [Handling Concurrency Conflicts](https://learn.microsoft.com/en-us/ef/core/saving/concurrency) — EF Core, version predicate and Resolving concurrency conflicts.
+- S23 · Mike Ulrich, [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/) — Retries and Deadline propagation.
+- S24 · Seth Gilbert and Nancy Lynch, [Perspectives on the CAP Theorem](https://groups.csail.mit.edu/tds/papers/Gilbert/Brewer2.pdf) — p. 3, partition argument.
+- S25 · Maurice Herlihy and Jeannette Wing, [Linearizability](https://www.cs.cornell.edu/andru/cs711/2002fa/reading/linearizability.pdf) — 1990, definition L1–L2, PDF p. 7.
+- S26 · Microsoft, [Consistency levels in Azure Cosmos DB](https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels#session-consistency) — Session consistency.
+- S27 · AWS, [Avoiding insurmountable queue backlogs](https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/) — The duplicitous nature of queues.
+- S28 · Alistair Cockburn, [Hexagonal Architecture](https://alistair.cockburn.us/hexagonal-architecture) — Stage 3, mock database.
+- S29 · Martin Fowler, [Anemic Domain Model](https://martinfowler.com/bliki/AnemicDomainModel.html) — mapping costs and domain logic.
+- S30 · Ham Vocke, [The Practical Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html) — Contract Tests, fig. 9.
+- S31 · Michael J. Cahill, Uwe Röhm and Alan D. Fekete, [Serializable Isolation for Snapshot Databases](https://people.eecs.berkeley.edu/~kubitron/courses/cs262a-F13/handouts/papers/p729-cahill.pdf) — 2008, fig. 1 and §§2.1–2.
+- S32 · PostgreSQL Global Development Group, [Constraints](https://www.postgresql.org/docs/18/ddl-constraints.html) — 18, §5.5, Unique Constraints.
+- S33 · Doug Terry, [Replicated Data Consistency Explained Through Baseball](https://www.microsoft.com/en-us/research/wp-content/uploads/2013/12/ConsistencyAndBaseballCACMAccepted.pdf) — §2, Read My Writes.
+- S34 · Meta Engineering, [Cache made consistent](https://engineering.fb.com/2022/06/08/core-infra/cache-made-consistent/) — 2022, Defining cache invalidation and cache consistency.
+- S35 · PostgreSQL Global Development Group, [Indexes](https://www.postgresql.org/docs/18/indexes-intro.html) — 18, §11.1 and §§[11.3](https://www.postgresql.org/docs/18/indexes-multicolumn.html)–[11.4](https://www.postgresql.org/docs/18/indexes-ordering.html).
+- S36 · Stripe, [Idempotent requests](https://docs.stripe.com/api/idempotent_requests) — API v1, execution and key removal.
+- S37 · Apache Cassandra, [Dynamo](https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html) — Data Versioning and Picking Consistency Levels.
+- S38 · etcd, [etcd API](https://etcd.io/docs/v3.6/learning/api/) — v3.6, Transaction, [Strict serializability](https://etcd.io/docs/v3.6/learning/api_guarantees/) and [Network partition](https://etcd.io/docs/v3.6/op-guide/failures/).
+- S39 · RabbitMQ, [Reliability Guide](https://www.rabbitmq.com/docs/reliability) — Data Safety on the Publisher Side and Data Safety on the Consumer Side.
+- S40 · Hector Garcia-Molina and Kenneth Salem, [Sagas](https://www.cs.princeton.edu/techreports/1987/070.pdf) — 1987 technical report, pp. 2–3 and §2.
+- S41 · Martin Kleppmann, [Distributed Systems](https://www.cl.cam.ac.uk/teaching/2526/ConcDisSys/dist-sys-notes.pdf) — Cambridge, Michaelmas 2025/26, slides 102–104 and 121–124.
