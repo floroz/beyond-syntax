@@ -1,4 +1,10 @@
-# Beyond Syntax research charter
+# Beyond Syntax research
+
+**[Start with the engineering knowledge base](current/knowledge/README.md)** for worked decisions, alternatives and the evidence that could change the answer. You can also go straight to [when to shard a database](current/knowledge/sharding.md), [why a saved change appears to vanish](current/knowledge/freshness.md), [what a caller can keep](current/knowledge/lifetime.md) or [when an intake form can disappear](current/knowledge/access.md).
+
+[Find a source](current/knowledge/sources.md) by case, work or author. The [scope and disagreements](current/knowledge/scope.md) explain what carried across fields and what remains uncertain.
+
+## Beyond Syntax research charter
 
 What would help a practicing software engineer make a better decision when the familiar answer stops working?
 

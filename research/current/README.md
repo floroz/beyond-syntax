@@ -1,4 +1,10 @@
-# Current research · lead handoff
+# Current research
+
+**[Engineering judgment](knowledge/README.md)** is the finished synthesis. Start with a decision, follow a counterexample into another field or [find a source](knowledge/sources.md). The [scope](knowledge/scope.md) explains the choices and limits. For a specific technical question, see [database sharding](knowledge/sharding.md) or [replicas, caches and stale reads](knowledge/freshness.md).
+
+The [amended investigations](investigations/README.md) and [critical review](review/README.md) preserve the arguments, evidence and objections. The [synthesis record](synthesis.md) records the final checks. Earlier handoffs describe what was known at each stage.
+
+## Current research · lead handoff
 
 Keep all new research here. The [charter](../README.md) sets the purpose and the evidence standard. Each phase has a dedicated GPT-6.3 Astra lead at High reasoning effort under the supervising coordinator. Leads save the work, record limits and commit meaningful iterations locally.
 
@@ -24,4 +30,4 @@ Use the public web only for discovery. Researchers return their findings directl
 
 Phase 0 created this directory without importing prior findings or assignments. A fresh GPT-6.2 Sol worker at Medium received only an archive integrity check and verified every original file against its Git blob. The lead also tested both recovery commands. All 64 curriculum links into research resolved after retiring the old prompts, including 54 section links. The source notes, text selections, reviews and curriculum remained byte-identical at their existing paths. Preparation involved no subject research.
 
-Phase 1 can begin from the charter and this handoff. Keep the archive closed until the first reconciliation is recorded.
+The archive remained closed through [independent discovery](discovery/README.md) and [initial reconciliation](reconciliation/map.md). The [retrospective](reconciliation/retrospective.md) followed separately. The [remit](reconciliation/README.md) and [inquiry selection](exploration/README.md) record how the investigations were chosen.
