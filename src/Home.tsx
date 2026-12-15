@@ -89,8 +89,9 @@ function Landing(props: Props) {
             <span className="ink-mark">{homeTitle[2]}.</span>
           </h1>
           <p>
-            AI is changing how we write software. The principles that help us understand problems,
-            design systems and evaluate trade-offs remain essential.
+            AI is changing how we write code. Through short interactive lessons, you’ll run
+            experiments, see how systems respond to your choices and learn to explain the
+            trade-offs.
           </p>
           <div className="landing-links">
             {current ? (
