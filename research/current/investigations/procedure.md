@@ -19,8 +19,8 @@ Task names match file stems. Each pair can run concurrently. Local preservation 
 | Batch | Tasks | Case names supplied beyond the heading and remit | State |
 |---|---|---|---|
 | 1 | eligibility, commitment | Basecamp, Welsh households with no recourse to public funds, GDS country picker, supplied in follow-up messages | saved |
-| 2 | search, ordering | | running |
-| 3 | lifetime, dependencies | | pending |
+| 2 | search, ordering | — | saved |
+| 3 | lifetime, dependencies | | running |
 | 4 | conflicts, uncertain | | pending |
 | 5 | capacity, placement | | pending |
 | 6 | delegation, disclosure | | pending |
