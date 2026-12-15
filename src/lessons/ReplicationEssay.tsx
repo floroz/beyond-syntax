@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { Bug, ChevronDown, Clock3, List, Mail, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { Modal } from '../Modal'
 import { LessonBreadcrumb } from '../LessonBreadcrumb'
-import { lessonTitle } from '../catalog'
+import { lessonTitle, lessons } from '../catalog'
 import type { ReaderProps } from '../Reader'
 import { chapters, topics, type Topic } from './replicationOutline'
 import { WriteJourney } from './WriteJourney'
@@ -10,7 +10,8 @@ import { ReadExample } from './ReadExample'
 import { usePlayback } from './Playback'
 
 function LessonDuration() {
-  return <time dateTime="PT7M">7 min</time>
+  const minutes = lessons['05.08'].minutes
+  return <time dateTime={`PT${minutes}M`}>{minutes} min</time>
 }
 
 export function ReplicationHeading({ topic }: { topic: Topic['id'] }) {

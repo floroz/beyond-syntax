@@ -61,3 +61,13 @@ test('accessibility of a result, comparison and interactive timeline', async ({ 
   await page.getByText('Step through').click()
   await scan(page, 'Interactive timeline')
 })
+
+test('the discipline table stays accessible with an expanded takeaway on mobile', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/recap/01')
+  await page.getByRole('button', { name: /Requirements elicitation/ }).click()
+  await expect(page.getByText('Key takeaway').filter({ visible: true })).toHaveCount(1)
+  await scan(page, 'Mobile lesson recap')
+})

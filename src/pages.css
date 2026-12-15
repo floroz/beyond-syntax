@@ -1,9 +1,7 @@
 .map-head,
 .discipline,
-.recap-title,
 .reading-grid,
-.reflection,
-.takeaways {
+.reflection {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6%;
@@ -13,15 +11,13 @@
   align-items: center;
   grid-template-columns: 1.35fr 1fr;
 }
-.map-head h1,
-.recap h1 {
+.map-head h1 {
   font-size: clamp(48px, 5.3vw, 78px);
   margin: 20px 0 12px;
   line-height: 1;
   overflow-wrap: anywhere;
 }
-.map-head p,
-.recap-title p {
+.map-head p {
   color: var(--muted);
   max-width: 530px;
   font-size: 19px;
@@ -36,8 +32,6 @@
 .status,
 .track,
 .map-extra summary,
-.takeaways summary,
-.credits a,
 .crumbs,
 .reader-tools,
 .reader-tools button,
@@ -130,8 +124,7 @@
 }
 .discipline p,
 .lesson-row p,
-.map-extra p,
-.credits p {
+.map-extra p {
   color: var(--muted);
   line-height: 1.55;
 }
@@ -233,8 +226,7 @@
   border-top: 1px solid var(--line);
   padding: 24px 0 60px;
 }
-.map-extra summary,
-.takeaways summary {
+.map-extra summary {
   font-weight: 600;
   gap: 9px;
   cursor: pointer;
@@ -260,76 +252,6 @@ details[open] summary svg {
 .map-extra p {
   max-width: 670px;
   margin-bottom: 16px;
-}
-.recap {
-  max-width: 960px;
-  margin: auto;
-  padding: 36px 0 80px;
-}
-.back {
-  color: var(--muted);
-  font-size: 14px;
-}
-.recap-title {
-  grid-template-columns: 2.5fr 1fr;
-  align-items: center;
-  margin: 63px 0 37px;
-}
-.recap-title p {
-  max-width: 640px;
-}
-.recap-title .illustration {
-  width: 95%;
-}
-.takeaways {
-  gap: 20px;
-}
-.takeaways > div {
-  border: 1px solid var(--line);
-  background: var(--white);
-  border-radius: 16px;
-  padding: 26px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-.takeaways > div > p {
-  margin: 20px 0;
-  font: 470 25px/1.3 var(--serif);
-  letter-spacing: -0.02em;
-}
-.takeaways .text-link {
-  margin-top: auto;
-}
-.takeaways details {
-  margin-bottom: 20px;
-  font-size: 15px;
-}
-.takeaways details p {
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-  color: var(--muted);
-}
-.credits {
-  padding: 54px 0 8px;
-}
-.credits > p {
-  margin: 12px 0 24px;
-}
-.credits a {
-  justify-content: space-between;
-  gap: 20px;
-  font-size: 17px;
-  padding: 18px 0;
-  border-bottom: 1px solid var(--line);
-}
-.credits a:hover b,
-.credits a svg {
-  color: var(--primary);
-}
-.credits a p {
-  font-size: 14px;
-  margin-top: 3px;
 }
 .reader {
   position: relative;
@@ -650,8 +572,7 @@ details[open] summary svg {
 }
 @media (max-width: 900px) {
   .reader,
-  .map-page,
-  .recap {
+  .map-page {
     max-width: 680px;
     margin-inline: auto;
   }
@@ -690,12 +611,6 @@ details[open] summary svg {
   .discipline {
     padding: 32px 0;
   }
-  .recap-title {
-    grid-template-columns: 1fr;
-  }
-  .recap-title .illustration {
-    display: none;
-  }
   .end-nav {
     gap: 15px;
   }
@@ -703,9 +618,6 @@ details[open] summary svg {
     align-items: start;
     gap: 23px;
     flex-direction: column;
-  }
-  .recap-title {
-    margin-top: 40px;
   }
 }
 @media (max-width: 740px) {
@@ -751,8 +663,7 @@ details[open] summary svg {
     margin-top: 17px;
   }
   .prose h2,
-  .reflection h2,
-  .credits h2 {
+  .reflection h2 {
     font-size: 32px;
   }
   .prose h3 {
@@ -800,12 +711,10 @@ details[open] summary svg {
     padding-top: 35px;
     gap: 22px;
   }
-  .map-head h1,
-  .recap h1 {
+  .map-head h1 {
     font-size: 47px;
   }
-  .map-head p,
-  .recap-title p {
+  .map-head p {
     font-size: 17px;
   }
   .map-sub {
@@ -866,25 +775,6 @@ details[open] summary svg {
   }
   .map-extra {
     font-size: 15px;
-  }
-  .takeaways {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-  .takeaways > div {
-    padding: 20px;
-  }
-  .takeaways > div > p {
-    font-size: 23px;
-  }
-  .recap {
-    padding: 24px 0 42px;
-  }
-  .recap-title {
-    margin: 38px 0 26px;
-  }
-  .credits {
-    padding-top: 36px;
   }
 }
 @media (max-height: 700px) and (min-width: 901px) {

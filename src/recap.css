@@ -1,0 +1,344 @@
+.recap {
+  max-width: 1000px;
+  margin-inline: auto;
+  padding: 28px 0 56px;
+}
+.recap-path,
+.recap-title,
+.recap-overview,
+.recap-overview span,
+.recap-progress,
+.recap-lessons button,
+.row-progress,
+.credits a {
+  display: flex;
+  align-items: center;
+}
+.recap-path {
+  color: var(--muted);
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 520;
+}
+.recap-path a:hover,
+.credits a:hover b,
+.credits a svg,
+.recap-lessons button:hover {
+  color: var(--primary);
+}
+.recap-path svg,
+.recap-overview svg,
+.recap-lessons button svg {
+  width: 16px;
+  height: 16px;
+}
+.recap-title {
+  margin: 30px 0 36px;
+  justify-content: space-between;
+  gap: 30px;
+}
+.recap h1,
+.recap h2 {
+  font:
+    670 22px/1.26 DM,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.028em;
+}
+.recap h1 {
+  font-size: 34px;
+  letter-spacing: -0.032em;
+  margin-bottom: 10px;
+}
+.recap-title p {
+  max-width: 670px;
+  color: #444653;
+  line-height: 1.6;
+}
+.recap-title .illustration {
+  width: 148px;
+  flex: none;
+  margin-right: 20px;
+}
+.recap-overview {
+  gap: 16px;
+  margin-bottom: 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.recap-overview h2 {
+  color: var(--ink);
+}
+.recap-overview span {
+  gap: 6px;
+}
+.recap-progress {
+  margin-left: auto;
+  gap: 12px;
+}
+.recap-progress progress {
+  appearance: none;
+  border: none;
+  width: 100px;
+  height: 6px;
+  border-radius: 6px;
+  overflow: hidden;
+  color: var(--primary);
+  background: #e3e3ed;
+}
+.recap-progress progress::-webkit-progress-bar {
+  background: #e3e3ed;
+}
+.recap-progress progress::-webkit-progress-value {
+  background: var(--primary);
+}
+.recap-progress progress::-moz-progress-bar {
+  background: var(--primary);
+}
+.recap-lessons {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+.recap-lessons :is(th, td) {
+  padding: 14px 18px;
+  text-align: left;
+}
+.recap-lessons thead {
+  background: #efefed;
+  color: #53545e;
+}
+.recap-lessons thead th {
+  font-size: 13px;
+  font-weight: 580;
+  padding-block: 10px;
+}
+.recap-lessons tbody {
+  border-bottom: 1px solid var(--line);
+}
+.recap-lessons tbody th {
+  width: 50%;
+}
+.recap-lessons button {
+  text-align: left;
+  font-size: 16px;
+  font-weight: 620;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+  gap: 12px;
+  min-height: 36px;
+  width: 100%;
+}
+.recap-lessons button svg {
+  color: var(--muted);
+}
+.recap-lessons button[aria-expanded='true'] svg:first-child {
+  transform: rotate(90deg);
+}
+.recap-lessons .lesson-index {
+  min-width: 68px;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 480;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+.recap-lessons button .note-icon {
+  color: var(--primary);
+}
+.row-duration {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.row-progress {
+  color: #494b59;
+  gap: 8px;
+  white-space: nowrap;
+}
+.row-progress .status {
+  width: 15px;
+  height: 15px;
+}
+.row-progress .status svg {
+  width: 12px;
+  height: 12px;
+}
+.recap-lessons :is(th, td):last-child:not([colspan]) {
+  text-align: right;
+}
+.row-action a {
+  min-height: 36px;
+  margin-left: auto;
+  font-size: 14px;
+}
+.row-details td {
+  padding: 0 44px 20px;
+  color: #444653;
+}
+.row-details p {
+  max-width: 680px;
+  margin-top: 3px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.row-details strong {
+  display: block;
+  font-weight: 640;
+  color: var(--ink);
+}
+.row-details p + strong {
+  margin-top: 12px;
+}
+.credits {
+  margin-top: 42px;
+}
+.credits > p {
+  margin: 7px 0 12px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.credits a {
+  justify-content: space-between;
+  gap: 18px;
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+  font-size: 15px;
+}
+.credits b {
+  font-weight: 620;
+}
+.credits a svg {
+  width: 17px;
+  height: 17px;
+}
+.credits a p {
+  color: var(--muted);
+  margin-top: 3px;
+  font-size: 14px;
+}
+.recap .actions .button {
+  font-size: 14px;
+  padding: 11px 16px;
+  gap: 10px;
+}
+@media (max-width: 940px) {
+  .recap-lessons :is(th, td) {
+    padding-inline: 9px;
+  }
+  .recap-title .illustration {
+    width: 110px;
+    margin-right: 0;
+  }
+  .recap-lessons button {
+    gap: 7px;
+  }
+}
+@media (max-width: 740px) {
+  .recap {
+    padding-top: 20px;
+  }
+  .recap-title {
+    display: block;
+    margin: 24px 0 30px;
+  }
+  .recap h1 {
+    font-size: 29px;
+  }
+  .recap h2 {
+    font-size: 20px;
+  }
+  .recap-title .illustration,
+  .recap-progress progress {
+    display: none;
+  }
+  .recap-overview {
+    font-size: 13px;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .recap-lessons thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .recap-lessons,
+  .recap-lessons tbody {
+    display: block;
+  }
+  .recap-lessons {
+    border-top: 1px solid var(--line);
+  }
+  .recap-lessons tbody tr:first-child {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 4px 16px;
+    padding: 12px 0;
+  }
+  .recap-lessons tbody th {
+    grid-column: 1 / -1;
+    width: auto;
+  }
+  .recap-lessons :is(th, td) {
+    padding: 0;
+    font-size: 13px;
+  }
+  .recap-lessons button {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 2px 6px;
+    padding: 4px 0;
+  }
+  .recap-lessons button svg:first-child {
+    grid-column: 1;
+    grid-row: 1 / 3;
+  }
+  .recap-lessons button .note-icon {
+    grid-column: 3;
+    grid-row: 1 / 3;
+  }
+  .recap-lessons .lesson-index {
+    font-size: 13px;
+  }
+  .recap-lessons button span {
+    grid-column: 2;
+  }
+  .recap-lessons .row-duration {
+    padding-left: 22px;
+  }
+  .row-progress {
+    gap: 6px;
+  }
+  .row-action a {
+    font-size: 13px;
+    min-height: 32px;
+  }
+  .recap-lessons .row-details td {
+    display: block;
+    padding: 0 0 18px 22px;
+    font-size: 14px;
+  }
+  .row-details:not([hidden]) {
+    display: block;
+  }
+  .credits {
+    margin-top: 32px;
+  }
+  .recap .actions {
+    gap: 16px;
+    margin-top: 24px;
+  }
+}
+@media (max-width: 380px) {
+  .recap .actions .button {
+    padding-inline: 10px;
+    gap: 6px;
+    font-size: 13px;
+    text-wrap: balance;
+  }
+}

@@ -69,7 +69,7 @@ test.describe('manual playback', () => {
     await expect(page.locator('.timeline')).toContainText('600 pending')
     await finish(page)
     await page.getByText('Discipline recap').click()
-    await expect(page.getByText('Intellectual foundations')).toBeVisible()
+    await expect(page.getByText('Sources and further reading')).toBeVisible()
     await page.getByText('Continue to Lesson 8').click()
     await expect(page).toHaveURL(/05.08$/)
     await map(page)
@@ -407,4 +407,62 @@ test('lesson numbers are local to the discipline while links keep their curricul
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
     expect(await page.locator('body').innerText()).not.toMatch(/\b0[15]\.\d{2}\b/)
   }
+})
+
+test('the discipline table opens lessons and restores notes without changing progress', async ({
+  page,
+}) => {
+  await page.goto('/recap/01')
+  const table = page.getByRole('table', { name: 'Lessons' })
+  await expect(table.getByRole('columnheader')).toHaveText([
+    'Lesson',
+    'Duration',
+    'Status',
+    'Action',
+  ])
+  await expect(page.getByText('9 min total')).toBeVisible()
+  await expect(table.locator('time')).toHaveText(['5 min', '4 min'])
+  await expect(table.getByText('Not started')).toHaveCount(2)
+  await table.getByRole('link', { name: 'Start Stocks and flows' }).click()
+  await button(page, 'Skip for now').click()
+  await expect(page).toHaveURL(/lesson\/01\.03$/)
+  const note = 'Avoiding a return changes the daily arrival rate.'
+  await page.locator('#note').fill(note)
+  await map(page)
+  await page.locator('#section-01').getByText('Recap & credits').click()
+  await expect(table.getByText('In progress')).toBeVisible()
+  await expect(table.getByText(note)).toBeHidden()
+  const disclosure = table.getByRole('button', { name: /Stocks and flows/ })
+  await disclosure.press('Enter')
+  await expect(disclosure).toHaveAttribute('aria-expanded', 'true')
+  await expect(table.getByText('Key takeaway').filter({ visible: true })).toHaveCount(1)
+  await expect(table.getByText(note)).toBeVisible()
+  await expect(page.getByText('0 of 2 complete')).toBeVisible()
+  await page.setViewportSize({ width: 320, height: 680 })
+  await expect(table.getByText(note)).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  await disclosure.press('Space')
+  await expect(table.getByText(note)).toBeHidden()
+  await table.getByRole('link', { name: 'Resume Stocks and flows' }).click()
+  await expect(page).toHaveURL(/lesson\/01\.03#practice$/)
+  await expect(page.locator('#note')).toHaveValue(note)
+})
+
+test('completed lessons can be reviewed from a discipline without clearing progress', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await guest(page, '05.08')
+  await button(page, 'Read from the replica').click()
+  await advance(page)
+  await finish(page)
+  await page.goto('/recap/05')
+  const table = page.getByRole('table', { name: 'Lessons' })
+  await expect(page.getByText('12 min total')).toBeVisible()
+  await expect(table.locator('time')).toHaveText(['7 min', '5 min'])
+  await expect(page.getByText('1 of 2 complete')).toBeVisible()
+  await expect(table.getByText('Completed')).toBeVisible()
+  await table.getByRole('link', { name: 'Review Replication lag' }).click()
+  await expect(page).toHaveURL(/lesson\/05\.08$/)
+  await expect(page.getByText('Lesson complete')).toBeAttached()
 })

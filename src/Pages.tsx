@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -7,7 +8,8 @@ import {
   Monitor,
   BookOpen,
   Pencil,
-  RotateCcw,
+  Clock3,
+  NotebookPen,
 } from 'lucide-react'
 import {
   complete,
@@ -181,56 +183,115 @@ export function LearningMap({ profile, edit }: { profile: Profile; edit: () => v
     </div>
   )
 }
+function RecapRow({ id, profile }: { id: Id; profile: Profile }) {
+  const [expanded, setExpanded] = useState(false)
+  const lesson = lessons[id]
+  const entry = profile.entries[id]
+  const done = complete(entry)
+  const action = done ? 'Review' : entry ? 'Resume' : 'Start'
+  const note = entry?.note?.trim()
+  const detailsId = 'takeaway-' + id
+
+  return (
+    <tbody>
+      <tr>
+        <th scope="row">
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={detailsId}
+            onClick={() => setExpanded(!expanded)}
+            title={note ? 'Key takeaway and your note' : 'Key takeaway'}
+          >
+            <ChevronRight />
+            <span className="lesson-index">Lesson {lessonNumber(id)}</span>
+            <span>{lesson.title}</span>
+            {note && <NotebookPen className="note-icon" aria-hidden="true" />}
+          </button>
+        </th>
+        <td className="row-duration">
+          <time dateTime={`PT${lesson.minutes}M`}>{lesson.minutes} min</time>
+        </td>
+        <td>
+          <span className="row-progress">
+            <span aria-hidden="true">
+              <Status entry={entry} />
+            </span>
+            {done ? 'Completed' : entry ? 'In progress' : 'Not started'}
+          </span>
+        </td>
+        <td className="row-action">
+          <a
+            className="text-link"
+            href={resumeLink(profile, id)}
+            aria-label={action + ' ' + lesson.title}
+          >
+            {action} <ArrowRight />
+          </a>
+        </td>
+      </tr>
+      <tr id={detailsId} hidden={!expanded} className="row-details">
+        <td colSpan={4}>
+          <strong>Key takeaway</strong>
+          <p>{essays[id].takeaway}</p>
+          {note && (
+            <>
+              <strong>Your note</strong>
+              <p>{note}</p>
+            </>
+          )}
+        </td>
+      </tr>
+    </tbody>
+  )
+}
+
 export function Recap({ section, profile }: { section: Section; profile: Profile }) {
   const s = sections[section]
   const count = s.lessons.filter((id) => complete(profile.entries[id])).length
+  const minutes = s.lessons.reduce((total, id) => total + lessons[id].minutes, 0)
   return (
     <div className="recap">
-      <a className="text-link back" href={'/map#section-' + section}>
-        Learning map <ChevronRight /> Discipline {section}
-      </a>
-      <div className="recap-title">
+      <nav className="recap-path" aria-label="Breadcrumb">
+        <a href={'/map#section-' + section}>Learning map</a>
+        <ChevronRight />
+        <span aria-current="page">Discipline {section}</span>
+      </nav>
+      <header className="recap-title">
         <div>
-          <div className="eyebrow">Discipline recap / {count} of 2 complete</div>
           <h1>{s.title}</h1>
           <p>{s.recap}</p>
         </div>
         <Illustration section={section} />
-      </div>
-      <div className="takeaways">
-        {s.lessons.map((id) => (
-          <div key={id}>
-            <div className="eyebrow">
-              <Status entry={profile.entries[id]} />
-              {lessonTitle(id)}
-            </div>
-            <p>{essays[id].takeaway}</p>
-            {profile.entries[id]?.note?.trim() && (
-              <details>
-                <summary>
-                  Your note <ChevronDown />
-                </summary>
-                <p>{profile.entries[id]?.note}</p>
-              </details>
-            )}
-            <a className="text-link" href={resumeLink(profile, id)}>
-              {complete(profile.entries[id]) ? (
-                <>
-                  <RotateCcw />
-                  Revisit lesson
-                </>
-              ) : (
-                <>
-                  Open lesson <ArrowRight />
-                </>
-              )}
-            </a>
+      </header>
+      <section aria-labelledby="lessons-title">
+        <div className="recap-overview">
+          <h2 id="lessons-title">Lessons</h2>
+          <span>
+            <Clock3 /> <time dateTime={`PT${minutes}M`}>{minutes} min total</time>
+          </span>
+          <div className="recap-progress">
+            {count} of {s.lessons.length} complete
+            <progress aria-label="Lessons completed" value={count} max={s.lessons.length} />
           </div>
-        ))}
-      </div>
-      <div className="credits">
-        <h2>Intellectual foundations</h2>
-        <p>These readings inform the concepts. The scenarios and numbers are illustrative.</p>
+        </div>
+        <table className="recap-lessons" aria-labelledby="lessons-title">
+          <thead>
+            <tr>
+              <th scope="col">Lesson</th>
+              <th scope="col">Duration</th>
+              <th scope="col">Status</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          {s.lessons.map((id) => (
+            <RecapRow key={id} id={id} profile={profile} />
+          ))}
+        </table>
+      </section>
+      <section className="credits">
+        <h2>Sources and further reading</h2>
+        <p>These sources inform the lessons. The scenarios and numbers are illustrative.</p>
         {s.credits.map(([author, title, locator, link]) => (
           <a target="_blank" rel="noreferrer" href={link} key={link}>
             <div>
@@ -242,7 +303,7 @@ export function Recap({ section, profile }: { section: Section; profile: Profile
             <ArrowUpRight />
           </a>
         ))}
-      </div>
+      </section>
       <div className="actions">
         {section === '01' && (
           <a

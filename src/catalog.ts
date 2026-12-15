@@ -9,7 +9,7 @@ export const sections: Record<
     summary: 'Find the constraint behind a request before you start building.',
     lessons: ['01.01', '01.03'],
     recap:
-      'Start with the event that matters to someone. A payment must reach the bank in time. A case must leave the queue. Then ask which part of the timeline your change can actually move.',
+      'Before changing a process, pin down the outcome you need. Can a faster payroll import save a late payment? Will clearing a queue once keep it from growing again?',
     credits: [
       [
         'Government Digital Service',
@@ -36,7 +36,7 @@ export const sections: Record<
     summary: 'Trace the costs of keeping a promise across several machines.',
     lessons: ['05.08', '05.11'],
     recap:
-      'A local choice reaches other machines. A read can move load to the writer. A retry can multiply work downstream. Name the guarantee, who gets it, and which component pays for it when the system slows down.',
+      'A read can shift work to the primary database. A retry can multiply requests downstream. Trace what each decision costs and who needs the guarantee it provides.',
     credits: [
       [
         'PostgreSQL Global Development Group',
@@ -71,24 +71,32 @@ export const sections: Record<
     ],
   },
 }
-export const lessons: Record<Id, { title: string; question: string; section: Section }> = {
+// Estimated minutes for one reading and the suggested experiments in this prototype.
+export const lessons: Record<
+  Id,
+  { title: string; question: string; section: Section; minutes: number }
+> = {
   '01.01': {
     title: 'Requirements elicitation',
+    minutes: 5,
     question: 'Would more frequent imports prevent late payments?',
     section: '01',
   },
   '01.03': {
     title: 'Stocks and flows',
+    minutes: 4,
     question: 'Will clearing the backlog once fix the delay?',
     section: '01',
   },
   '05.08': {
     title: 'Replication lag',
+    minutes: 7,
     question: 'You saved a new address. Why did the old one come back?',
     section: '05',
   },
   '05.11': {
     title: 'Retry amplification',
+    minutes: 5,
     question: 'Why did a brief slowdown turn into an outage?',
     section: '05',
   },

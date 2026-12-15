@@ -12,6 +12,7 @@ import '@fontsource/ibm-plex-mono/latin-500.css'
 import './base.css'
 import './labs.css'
 import './pages.css'
+import './recap.css'
 import './guide.css'
 import './replication-essay.css'
 
