@@ -21,8 +21,8 @@ Task names match file stems. Each pair can run concurrently. Local preservation 
 | 1 | eligibility, commitment | Basecamp, Welsh households with no recourse to public funds, GDS country picker, supplied in follow-up messages | saved |
 | 2 | search, ordering | — | saved |
 | 3 | lifetime, dependencies | — | saved |
-| 4 | conflicts, uncertain | | running |
-| 5 | capacity, placement | | pending |
+| 4 | conflicts, uncertain | AWS DynamoDB DNS publication | saved |
+| 5 | capacity, placement | | running |
 | 6 | delegation, disclosure | | pending |
 | 7 | checks, measurement | | pending |
 | 8 | migration, recovery | | pending |
