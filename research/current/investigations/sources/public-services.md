@@ -35,3 +35,11 @@ GOV.UK Pay, [Take recurring payments](https://docs.payments.service.gov.uk/recur
 > within 24 hours of your original request, you’ll get a `200` successful response. Our API returns details of the original payment.
 
 A repeated request under that condition retrieves a payment. Its processing can have a separate outcome. The same key with changed contents leads to a conflict response, while an invalid key is rejected as unprocessable. Neither response promises that an earlier valid request had no effect. The separate can_retry field on a known failed payment concerns making another attempt against the agreement. It cannot resolve a missing reply when the payment status itself is unknown. This passage leaves behavior beyond the stated window open and cannot extend another provider’s guarantee.
+
+## When an independent opinion can bind the original decision maker
+
+Post Office Horizon IT Inquiry, [Report, Volume 1, HC 1119](https://www.postofficehorizoninquiry.org.uk/sites/default/files/2025-07/Post%20Office%20Horizon%20IT%20Inquiry%20Final%20Report%20Volume%201_0.pdf#page=151), ordered printed 8 July 2025, © Crown copyright 2025. The licence appears on PDF page 4. The lead read the front matter and paragraphs 6.167–6.175 on 15 December 2026. The link uses the Inquiry's copy with a filename ending in `1_0.pdf`. The alternative filename ending in `1.pdf` could not be opened on this check. Paragraph 6.173 begins with the following statement about the appeals process for the Horizon Shortfall Scheme.
+
+> The Post Office will have no part to play in the delivery or administration of HSSA.
+
+The preceding reasoning matters. The Chair saw an advantage in retaining experienced administration for a fixed payment. The Chair accepted criticism of how initial offers were assessed and considered that even independent advisory panels could share the same approach. The described appeal panel or reviewer, in contrast, could bind the claimant, the Post Office and the Department. Treat this as a distinction between administrative capability, advice and an enforceable outcome in the scheme described in 2025. It does not show that a complainant years earlier could invoke those powers, that all eligible people could reach an appeal, or that an appeal would have produced a different finding on identical records.
