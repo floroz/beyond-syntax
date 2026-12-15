@@ -1,0 +1,24 @@
+Go Telemetry
+The Go project
+https://go.dev/doc/telemetry
+Retrieved 2026-12-15. Practice E13.
+SHA-256 of retrieved source: f37447cc0f2a73e8e084c3e1e3826b9a2597f5b0a24127f32761aff3b0240b1a
+Selected text from HTML. Markup, links, media and page furniture removed, whitespace normalized and breaks added between blocks. Gaps between selections marked.
+
+Go project and credited authors. Prose licensed under Creative Commons Attribution 4.0, excluding separately licensed code.
+https://go.dev/copyright
+https://creativecommons.org/licenses/by/4.0/
+
+--- Selected source text ---
+
+In order to be approved, new charts can’t carry sensitive user information, and additionally must be both useful and feasible. In order to be useful, charts must serve a specific purpose, with actionable outcomes. In order to be feasible, it must be possible to reliably collect the requisite data, and the resulting measurements must be statistically significant. To demonstrate feasibility, the proposer may be asked to instrument the target program with counters and collect them locally first.
+
+[…]
+
+IDE Prompting
+
+For telemetry to answer the types of questions we want to ask of it, the set of users opting in to uploading need not be large–approximately 16,000 participants would allow for statistically significant measurements at the desired level of granularity. However, there is still a cost to assembling this healthy sample: we need to ask a large number of Go developers if they want to opt in.
+
+Furthermore, even if a large number of users choose to opt in now (perhaps after reading a Go blog post), those users may be skewed toward experienced Go developers, and over time that initial sample will grow even more skewed. Also, as people replace their computers, they must actively choose to opt in again. In the telemetry blog post series, this is referred to as the “campaign cost” of the opt-in model.
+
+To help keep the sample of participating users fresh, the Go language server gopls supports a prompt that asks users to opt in to Go telemetry. Here’s what that looks like from VS Code:

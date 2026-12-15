@@ -1,0 +1,17 @@
+Date input
+GOV.UK Design System team
+https://design-system.service.gov.uk/components/date-input/
+Retrieved 2026-12-15. Practice E1.
+SHA-256 of retrieved source: f67c91074c133e6b4ed3a347be9c8c21c11b868ea9cef50a103115c77912fa1e
+Selected text from HTML. Markup, links, media and page furniture removed, whitespace normalized and breaks added between blocks. Gaps between selections marked.
+
+© Crown copyright. Contains public sector information licensed under the Open Government Licence v3.0.
+https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+
+--- Selected source text ---
+
+Research on this component
+
+Findings from the Apply for teacher training service showed that hundreds of users were inputting months using full or abbreviated month names and getting an error. They changed the component to accept month names to be consistent with this observed behaviour. Since changing the service the number of errors has dropped dramatically.
+
+Some users with dyscalculia may struggle to convert month names into numbers, but accepting full or abbreviated month names may help these users.

@@ -1,0 +1,33 @@
+Improving forms with new radios and checkboxes
+Robin Whittleton, Government Digital Service
+https://technology.blog.gov.uk/2016/12/13/improving-forms-with-new-radios-and-checkboxes/
+Retrieved 2026-12-15. Principles E2.
+SHA-256 of retrieved source: ebd572ce57e100ea6c1f371c44b41490363bd9313941fdb1722e3d517f7e5c57
+Selected text from HTML. Markup, links, media and page furniture removed, whitespace normalized and breaks added between blocks. Gaps between selections marked.
+
+© Crown copyright. Contains public sector information licensed under the Open Government Licence v3.0.
+https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+
+--- Selected source text ---
+
+Some of the bugs we filed were just about visual polish. But, during user research sessions, we found a bug in iOS that was confusing for users. This bug means that when you resize a radio button, instead of rendering a bigger circle the browser adds straight lines in between the normal sized corners (as you can see from the below).
+
+Users find it hard to distinguish these big radio buttons from big checkboxes (and they need to be able to do this on forms so they can understand how many answers to give). Seeing as iOS users make up around a quarter of the visitors to GOV.UK we were unecessarily causing problems for a lot of people.
+
+[…]
+
+Technically, the implementation is reasonably simple. We hide the native control, but leave space for the custom control to appear. We then use CSS generated content hooks: the first for the container and the second for the checked mark. We generate these with borders and transformations instead of using images. This keeps things sharp on high resolution displays and reduces the page weight.
+
+We want to easily transition as many GOV.UK services over to the new style as quickly as possible, so we made the decision to rely on a small piece of JavaScript rather than make a change to the HTML for the look and feel. In the event the user doesn’t have JavaScript available the radio buttons and checkboxes fall back to their browser’s native ones (with the same size if that browser supports it).
+
+[…]
+
+Making custom controls accessible
+
+One of the reasons why we generally avoid custom form controls is that browsers build in a lot of accessibility features to their native controls that are important to replicate.
+
+When making our updates, we solved a lot of the potential problems by reusing a visually hidden native control. The custom controls we have built are invisible to screen-readers, but they have access to the underlying native technology.
+
+We did run into a problem with a class of assistive technology that is not often considered when building websites: speech recognition software.
+
+The market leader for this is Dragon NaturallySpeaking. Version 12 worked fine with the new radio buttons, but version 13 failed to recognise the inputs – the user couldn’t click on them. We narrowed this down to the code we were using to hide the native controls. As soon as we reduced the control in size to near-invisibility, or positioned the control outside off-screen NaturallySpeaking was unable to interact with it. We solved this issue by making the control completely transparent, which meant NaturallySpeaking 13 was able to recognise it.

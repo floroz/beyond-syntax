@@ -4,6 +4,22 @@ The Phase 1 lead used the [charter](../../README.md) and [lead handoff](../READM
 
 The assignments below reproduce the messages sent by the lead. Neither assignment included a reading list, suggested answers, prior work, examples of engineering topics or the other assignment. Each researcher chose the scope and sources of their investigation. The attribution in each report identifies the returning researcher. Any checks or preservation work by the lead are separate from the independent returns. Comparison belongs to the next phase.
 
+## Independent returns
+
+- [Engineering judgment when a familiar answer stops working](practice.md) contains the practice researcher's account, evidence records E1–E19, rights references and method disclosure.
+- [What makes a software principle worth carrying between jobs?](principles.md) contains the principles researcher's account, evidence records E1–E13, unread leads and method disclosure. E9 and E12 each cover two sources.
+
+Both researchers reported public-web work only and identified partial access in their own notes. Each also received a logistical request for early links if available. Neither received feedback on topics or findings during discovery. The lead transcribed the returns with an attribution line added to each and committed them together in `27b4c6f`. The [selected source passages](sources/README.md) and checks below are later work by the lead. The archive remained closed.
+
+## Lead checks and locator addendum
+
+On 15 December 2026 the lead retrieved all 36 distinct public destinations linked by the two reports, counting a fragment as part of the underlying document. All returned HTTP 200 after following redirects. The lead checked titles or document identities, matched the evidence entries to the linked material and spot-checked passages, including the review study's Table 2, the serial-order example, the Go migration results and the Stripe comparison. These checks do not reproduce the studies, validate every empirical assertion or establish how frequently any particular decision occurs in practice.
+
+The original practice return labels two sets of extraction lines as source lines. After the reports were committed, the lead sent the practice researcher the two physical-line discrepancies and requested only a locator check. The researcher confirmed the headings, explained that the web tool had normalized the text and cautioned against applying a fixed offset. Use these locators for the retrieved documents.
+
+- **Practice E4.** In [CPython v3.12.0](https://github.com/python/cpython/blob/v3.12.0/Objects/listsort.txt#L213-L307), *Runs* begins at physical line 213, the strict reversal argument is at 227–232, *Computing minrun* begins at 252 and the 2,112-element example runs from 268 to 283. *The Merge Pattern* opens at 302–307. The [local selection](sources/listsort.txt) preserves those passages.
+- **Practice E10.** In [Stripe's Markdown](https://docs.stripe.com/api-v2-overview.md#idempotency), *Idempotency* begins at physical line 144. *Idempotency differences between API v1 and API v2* spans lines 162–172 before *Making idempotent requests*. The living document may change. The headings are more durable than line numbers.
+
 ## Assignment to `practice`
 
 > Conduct original independent discovery for practicing software engineers with hands-on experience and uneven theoretical grounding. Your lens is engineering domains of practice. What are the consequential domains of judgment, what gives each its boundaries, and which principles recur across them? What would help a working engineer make a better decision when the familiar answer stops working? Develop your own frame from public primary evidence. Consider everyday usefulness, leverage, neglected areas, competing partitions, and disconfirming cases. Explain what judgment is lost if an area is omitted, where transfer breaks, uncertainties, gaps and what merits deeper investigation. You can start with a concept as well as a situation. Follow real decisions, what could be known at the time, the mechanism, credible alternatives under comparable assumptions, who pays which costs and what observation would reverse a choice. Let evidence determine form and depth. No inventory or length target. Leave teaching format and presentation aside.

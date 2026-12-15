@@ -1,0 +1,22 @@
+Fixing For Loops in Go 1.22
+David Chase and Russ Cox
+https://go.dev/blog/loopvar-preview
+Retrieved 2026-12-15. Practice E14, Principles E9.
+SHA-256 of retrieved source: af618a9e9aacb3f105ba142dc701862059de3a68a5f1b851ec2385ecc284017a
+Selected text from HTML. Markup, links, media and page furniture removed, whitespace normalized and breaks added between blocks. Gaps between selections marked.
+
+Go project and credited authors. Prose licensed under Creative Commons Attribution 4.0, excluding separately licensed code.
+https://go.dev/copyright
+https://creativecommons.org/licenses/by/4.0/
+
+--- Selected source text ---
+
+Fixing Buggy Tests
+
+Although we’ve had no production problems, to prepare for that switch, we did have to correct many buggy tests that were not testing what they thought they were, like this:
+
+[…]
+
+In Go 1.21, this test passes because t.Parallel blocks each subtest until the entire loop has finished and then runs all the subtests in parallel. When the loop has finished, v is always 6, so the subtests all check that 6 is even, so the test passes. Of course, this test really should fail, because 1 is not even. Fixing for loops exposes this kind of buggy test.
+
+To help prepare for this kind of discovery, we improved the precision of the loopclosure analyzer in Go 1.21 so that it can identify and report this problem. You can see the report in this program on the Go playground. If go vet is reporting this kind of problem in your own tests, fixing them will prepare you better for Go 1.22.

@@ -1,0 +1,22 @@
+Working with Errors in Go 1.13
+Damien Neil and Jonathan Amsterdam
+https://go.dev/blog/go1.13-errors
+Retrieved 2026-12-15. Practice E5.
+SHA-256 of retrieved source: 7cd6f408f7d924b569a6f38bb121047e9b60a64877df34c3c0fa5301b3bfc228
+Selected text from HTML. Markup, links, media and page furniture removed, whitespace normalized and breaks added between blocks. Gaps between selections marked.
+
+Go project and credited authors. Prose licensed under Creative Commons Attribution 4.0, excluding separately licensed code.
+https://go.dev/copyright
+https://creativecommons.org/licenses/by/4.0/
+
+--- Selected source text ---
+
+Whether to Wrap
+
+When adding additional context to an error, either with fmt.Errorf or by implementing a custom type, you need to decide whether the new error should wrap the original. There is no single answer to this question; it depends on the context in which the new error is created. Wrap an error to expose it to callers. Do not wrap an error when doing so would expose implementation details.
+
+As one example, imagine a Parse function which reads a complex data structure from an io.Reader. If an error occurs, we wish to report the line and column number at which it occurred. If the error occurs while reading from the io.Reader, we will want to wrap that error to allow inspection of the underlying problem. Since the caller provided the io.Reader to the function, it makes sense to expose the error produced by it.
+
+[…]
+
+It’s important to remember that whether you wrap or not, the error text will be the same. A person trying to understand the error will have the same information either way; the choice to wrap is about whether to give programs additional information so they can make more informed decisions, or to withhold that information to preserve an abstraction layer.

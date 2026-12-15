@@ -1,0 +1,17 @@
+Names
+GOV.UK Design System team
+https://design-system.service.gov.uk/patterns/names/
+Retrieved 2026-12-15. Practice E3, Principles E3.
+SHA-256 of retrieved source: c0bb617b42a667019fee1c6011cbf8e3c84fe009647b2d68ebc3c2a112a01b4e
+Selected text from HTML. Markup, links, media and page furniture removed, whitespace normalized and breaks added between blocks. Gaps between selections marked.
+
+© Crown copyright. Contains public sector information licensed under the Open Government Licence v3.0.
+https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+
+--- Selected source text ---
+
+Single or multiple name fields
+
+Use single or multiple fields depending on your user’s needs. Not everyone’s name fits the first-name, last-name format. Using multiple name fields mean there’s more risk that a person’s name will not fit the format you’ve chosen and that it is entered incorrectly.
+
+A single name field can accommodate the broadest range of name types, but means you cannot reliably extract parts of a name.

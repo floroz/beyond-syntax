@@ -1,0 +1,21 @@
+A highly-available move operation for replicated trees, publication record
+Martin Kleppmann
+https://martin.kleppmann.com/2021/10/07/crdt-tree-move-operation.html
+Retrieved 2026-12-15. Principles E6.
+SHA-256 of retrieved source: fb16789aea4c8f54434d8e128b2a27264d3b1c41b444c463534e5f158f700e8f
+Selected text from HTML. Markup, links, media and page furniture removed, whitespace normalized and breaks added between blocks. Gaps between selections marked.
+
+Publication metadata copied from Martin Kleppmann’s site under Creative Commons Attribution 3.0 Unported.
+https://creativecommons.org/licenses/by/3.0/
+
+--- Selected source text ---
+
+A highly-available move operation for replicated trees
+
+Martin Kleppmann, Dominic P. Mulligan, Victor B. F. Gomes, and Alastair R. Beresford
+
+IEEE Transactions on Parallel and Distributed Systems 33(7):1711–1724, October 2021.
+
+[…]
+
+doi:10.1109/TPDS.2021.3118603

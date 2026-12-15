@@ -1,0 +1,15 @@
+Dates
+GOV.UK Design System team
+https://design-system.service.gov.uk/patterns/dates/
+Retrieved 2026-12-15. Practice E2.
+SHA-256 of retrieved source: 8abc62d0293113c81507061b025c013485e4496d800d85b6418555323fc5c95b
+Selected text from HTML. Markup, links, media and page furniture removed, whitespace normalized and breaks added between blocks. Gaps between selections marked.
+
+© Crown copyright. Contains public sector information licensed under the Open Government Licence v3.0.
+https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+
+--- Selected source text ---
+
+Asking for approximate dates
+
+Allow users to enter an approximate date when you are asking them for information they may not know or may struggle to remember. For example, allow users to enter ‘December 2017’ for a field that says ‘the date you lost your passport’.

@@ -1,0 +1,22 @@
+Photo picker
+Android Developers
+https://developer.android.com/training/data-storage/shared/photo-picker
+Retrieved 2026-12-15. Practice E12.
+SHA-256 of retrieved source: 31079704a2d42d3162d2cdb8d98c8afb3b4b146f5d6894fef39fd4cfd49792a0
+Selected text from HTML. Markup, links, media and page furniture removed, whitespace normalized and breaks added between blocks. Gaps between selections marked.
+
+Android Open Source Project documentation. Apache License 2.0. See the accompanying apache-2.0.txt.
+https://developer.android.com/license
+https://www.apache.org/licenses/LICENSE-2.0.txt
+
+--- Selected source text ---
+
+The platform limits the maximum number of files that you can ask the user to select in the photo picker. To access this limit, call getPickImagesMaxLimit(). On devices where the photo picker isn't supported, this limit is ignored.
+
+Note: If the photo picker isn't available and the support library invokes the ACTION_OPEN_DOCUMENT intent action, the system ignores the specified maximum number of selectable media files.
+
+[…]
+
+Persist media file access
+
+By default, the system grants your app access to media files until the device is restarted or until your app stops. If your app performs long-running work, such as uploading a large file in the background, you might need this access to be persisted for a longer period of time. To do so, call the takePersistableUriPermission() method:
