@@ -1,73 +1,95 @@
 # 01 · Problem framing
 
-Before choosing a solution, agree on the outcome, who can confirm it, and what evidence would change the decision.
+What would count as success, who can say whether it happened, and which constraints leave room for a different solution?
+
+The cases, policies, quantities and proposed decisions are invented. The [research notebook](../../research/sources/01/README.md) separates source findings from the reasoning in each exercise.
 
 ## 01.01 · Requirements elicitation
 
-**Would running payroll imports more often prevent missed payments?**
+**Would one extra payroll import prevent missed cutoffs?**
 
-**Decision.** Payroll wants imports every five minutes instead of hourly. Last month twelve adjustments missed the bank cutoff. All eventually received approval. Each import locks the ledger for ninety seconds.
+**Decision.** Twelve adjustments missed the bank cutoff. Payroll wants imports every five minutes instead of on the hour. Each locks the ledger for 90 seconds.
 
-**Reasoning.** Ask payroll and bank submission staff when approval is due and what counts as timely submission. Of all adjustments approved on time, what fraction missed the cutoff? Track late approvals separately. Replay the twelve timelines under the proposed schedule, allowing time after approval for the next import, processing and submission. An approval after cutoff is already too late. If earlier imports could have rescued cases, investigate the cost before committing. A ninety-second lock every five minutes would occupy 30% of the time. Actual delays depend on who else needs the ledger then.
+**Reasoning.** Payroll and submission staff agree on a measure. Of adjustments approved by the 16:49 deadline, what fraction did the bank accept by 17:00?
 
-**Check.** Dispatch wants faster route calculations. Routes are ready by 8:00, keys arrive at 8:20 and drivers need both. Would finishing routes at 7:55 move departure forward? No, unless keys can also arrive earlier. Ask what triggers key handover.
+Assume eight minutes from import to acceptance. For a 16:42 approval, the hourly run finishes at 17:08. Running every five minutes gets acceptance at 16:53 but locks the ledger for 90 of every 300 seconds, or 30%.
 
-**Evidence.** [S1]
+Test the single extra 16:50 run first. It finishes at 16:58. If a larger batch takes eleven minutes, it misses. Replay all twelve to see which could benefit. Check whether locks delay approvals past 16:49.
+
+**Check.** Late deliveries fell after dispatch changed routing. So did demand. To isolate routing’s effect, randomly assign independent depots to each policy and compare late delivery rates. Shared drivers could affect both groups.
+
+**Evidence.** [S1] [S2] [S3] [S4]
 
 ## 01.02 · Ambiguous terms and ownership
 
-**Can one “closed” flag serve both support and accounting?**
+**When can a “closed” claim leave the active file?**
 
-**Decision.** A nightly job archives closed claims, hiding them from payment staff. Support says a claim is closed when it sends a decision. Accounting says it is closed when reimbursement settles.
+**Decision.** Support marks a claim closed when it sends a decision. Accounting closes it when nothing remains payable. A nightly job hides closed claims from payment staff.
 
-**Reasoning.** Ask both teams about the same claim on Saturday. Support sent approval on Friday and payment will settle on Monday. Support can stop following up while accounting still needs the record. Each meaning makes sense within its own area of work. Ask support to confirm when it sent the decision and accounting to confirm settlement. Then ask whoever owns archiving to test a proposed rule against both approved and denied claims. Can a claim leave the active file once a decision has gone out and accounting confirms either settlement or that nothing is owed?
+**Reasoning.** On Friday support approves a refund and sends the decision. On Monday the bank rejects the payment. Using support’s flag hides the claim all weekend. Using accounting’s flag to stop reminders leaves support chasing a decision it already sent.
 
-**Check.** A student finishes coursework while fees remain unpaid. Who can say whether a diploma may be issued? Academic staff confirm completion, finance confirms the balance and the registrar checks whether the issuance policy links the two.
+Propose a rule to the archive owner. A claim can leave the file once support confirms it sent notice and accounting confirms nothing is owed. Try a denial. No payment will ever settle, so requiring a settlement date would keep it open forever.
 
-**Evidence.** [S2]
+**Check.** A student completes coursework but owes fees. Can finance block graduation? Finance can confirm the debt. Ask the registrar whether the policy restricts graduation, issuing a transcript, both or neither.
+
+**Evidence.** [S1] [S5] [S6] [S7]
 
 ## 01.03 · Stocks and flows
 
-**Will clearing the backlog once fix the delay?**
+**Will a one-time cleanup or fewer returns shrink the backlog?**
 
-**Decision.** A review team starts Monday with 600 pending cases. Each workday 120 enter the queue, including returns, and 100 leave. A contractor can clear 400 immediately. The team could also investigate why cases return.
+**Decision.** A team has 600 cases awaiting review. Each workday 90 new cases and 30 corrected cases arrive. Reviewers move 100 cases out. Hire help to clear 400 once, or spend longer on each review to prevent returns?
 
-**Reasoning.** The backlog is a stock measured in cases. Entries and exits are flows measured in cases per workday. After the contractor leaves, 200 cases remain. At unchanged rates the queue gains 20 each workday and returns to 600 after twenty workdays. The cleanup buys time. To shrink the queue at current capacity, the team must prevent more than 20 entries per day. Count how many of the 120 are avoidable returns before relying on that strategy. Preventing exactly 20 would hold the backlog steady. To assess delay, also track how long cases have waited since first submission, including time before any return.
+**Reasoning.** The stock counts cases waiting. The flows count entries and exits per workday. After the cleanup, 200 remain. At a net gain of 20 per workday, the queue reaches 600 again in twenty workdays.
 
-**Check.** A volume gains 80 GB daily and deletes 70 GB. How long does another 300 GB buy? Thirty days at current rates. Deleting 80 GB daily would stop growth but leave the existing data in place.
+Suppose better guidance cuts returns to five per day but leaves time for only 90 reviews. With 95 entering and 90 leaving, the queue still grows. Even zero returns would only hold it steady. To judge delays, follow cases from first submission through final resolution, including time away for corrections.
 
-**Evidence.** [S3]
+**Check.** A notification queue drops from 500 to zero. Logs show 320 deliveries and 180 expirations, with no arrivals. Has service recovered? The count balances, but 180 notifications expired undelivered.
+
+**Evidence.** [S8] [S9]
 
 ## 01.04 · Testing a uniqueness assumption
 
-**Can we safely match historical orders by reference number?**
+**When is one matching order still the wrong order?**
 
-**Decision.** A migration must link invoices to orders without assigning any invoice to the wrong customer. The vendor says references are unique. Two acquired businesses used separate numbering systems.
+**Decision.** A vendor proposes linking invoices by order reference across two acquired firms. A wrong link could expose another customer’s order. Should the team add the issuing firm to the match?
 
-**Reasoning.** Ask whether each reference identifies at most one order across both businesses and all years being migrated. This is a search for a counterexample. No statistical significance test is needed. In an authorized extract, look first at years when both businesses issued orders. Two distinct orders with reference 417 disprove the claim. Two rows for the same order do not. A clean sample leaves the rest unchecked. Check the full migration set before relying on uniqueness. Even a unique reference can be mistyped on an invoice. Require a single match and independent evidence tying the invoice to that order and customer. Hold unresolved cases for review.
+**Reasoning.** Find two distinct orders numbered 417, one from each firm. That single pair disproves global uniqueness. Two copies of the same order leave the claim intact. Test each firm’s references across all its orders and years. A clean sample can miss a collision.
 
-**Check.** Every shipment supposedly has exactly one parcel. Would two tracking scans refute that? No. Look for a split delivery with two distinct parcels under one shipment. A confirmed shipment with no parcel would also break the rule.
+Now an invoice from firm A says 418. Only one order matches, but the original signed purchase order says 417. Adding the firm solved the numbering collision and missed the transcription error. Require one candidate and independent confirmation of the order and customer. Hold conflicts and missing matches for review.
 
-**Evidence.** [S4]
+**Check.** Every shipment supposedly has exactly one parcel. Two scans could describe one parcel. Either two distinct parcels or a confirmed shipment with none would disprove the claim.
+
+**Evidence.** [S10] [S11] [S12]
 
 ## 01.05 · Scope constraints
 
-**What can two engineers responsibly deliver before the audit?**
+**What can two engineers promise before Friday’s audit?**
 
-**Decision.** The audit is in five days. Auditors need evidence of privileged access changes for one production system last quarter. Operations also wants a reusable reporting service for every environment.
+**Decision.** Auditors need every privileged access change for one production system during the 92 days ending yesterday. Operations wants a reusable service for all environments. The event viewer retains 90 days.
 
-**Reasoning.** The audit sets the deadline. The team decides how much effort to invest in reuse. Ask whether auditors will accept a reproducible one-time export and agree which changes and dates it must cover. Check retention immediately. Matching totals between the export and a log that lost its first month would hide the gap. Where possible, trace changes from an independent record into the export to check for omissions. Have the second engineer reproduce the result. Defer the general service and flag any unresolved coverage gap promptly so auditors can assess alternative evidence.
+**Reasoning.** Even an immediate export misses at least two days of coverage. Matching its total to the viewer’s proves nothing about those days. Ask whether auditors accept a reproducible one-time export. Look for an existing archive covering the full period before building a service.
 
-**Check.** A release needs recovery evidence for one database by Friday. Can a successful backup replace a timed restore? It leaves recovery time and data integrity untested. Keep the restore and integrity checks, and defer fleet automation.
+Trace independently recorded grants and revocations into the export to find omissions. Trace exported changes back to check whether they occurred. An approved request alone cannot establish execution. Report any gap immediately and agree on alternative evidence. Defer automation unless repeatable delivery is itself required.
 
-**Evidence.** [S5]
+**Check.** A release requires proof that one database can recover intact within an hour. A successful backup leaves both questions open. Time a restore and verify the data before extending the procedure to the fleet.
+
+**Evidence.** [S13] [S14] [S15]
 
 ## Sources
 
-The scenarios, numbers, checks and proposed decisions are original exercises. The sources support the concepts identified below.
-
-- S1 · Karl Wiegers and Joy Beatty, [Software Requirements, third edition, chapter 6 sample](https://ptgmedia.pearsoncmg.com/images/9780735679665/samplepages/9780735679665.pdf#page=41), on involving representatives of each user group. The [GOV.UK Service Manual](https://www.gov.uk/service-manual/agile-delivery/how-the-discovery-phase-works) covers reframing a proposed solution and deciding how to measure success.
-- S2 · Eric Evans, [Domain-Driven Design Reference, “Bounded Context”](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf#page=9), on where a model applies. Martin Fowler’s [Bounded Context](https://martinfowler.com/bliki/BoundedContext.html) illustrates how different groups give one word different meanings.
-- S3 · Donella Meadows, [Thinking in Systems, “Bathtubs 101,” draft excerpt, p. 5](https://donellameadows.org/wp-content/userfiles/bathtubs101.pdf#page=5), on how total inflows and outflows determine whether a stock grows, shrinks or holds steady.
-- S4 · David Thomas and Andrew Hunt, [The Pragmatic Programmer, tip 34](https://pragprog.com/tips/), on checking assumptions against real data. The [UK Government Data Quality Framework](https://www.gov.uk/government/publications/the-government-data-quality-framework/the-government-data-quality-framework) distinguishes uniqueness, completeness and accuracy.
-- S5 · Ryan Singer, [Shape Up, chapter 3](https://basecamp.com/shapeup/1.2-chapter-03), on choosing a time budget and varying scope. The US Government Accountability Office, [Assessing Data Reliability, pp. 22–23](https://www.gao.gov/assets/gao-20-283g.pdf#page=25), explains how tracing from source records can reveal omissions and where that method has limits.
+- S1 · Karl Wiegers and Joy Beatty, [Software Requirements, 3rd ed.](https://ptgmedia.pearsoncmg.com/images/9780735679665/samplepages/9780735679665.pdf#page=41), ch. 6, “Connecting with user representatives” and “Resolving conflicting requirements.”
+- S2 · Government Digital Service, [How the discovery phase works](https://www.gov.uk/service-manual/agile-delivery/how-the-discovery-phase-works), “Define the problem” and “How you’ll measure success.”
+- S3 · David Kastelman and Raghav Ramesh, [Switchback Tests and Randomized Experimentation Under Network Effects at DoorDash](https://careersatdoordash.com/blog/switchback-tests-and-randomized-experimentation-under-network-effects-at-doordash/), “Marketplace Experimentation” and “Implementing Switchback Experiments.”
+- S4 · Tom Blake, Chris Nosko and Steven Tadelis, [Consumer Heterogeneity and Paid Search Effectiveness](https://www.nber.org/system/files/working_papers/w20171/w20171.pdf), NBER working paper 20171, appendix, fig. 6.
+- S5 · Eric Evans, [Domain-Driven Design Reference](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf#page=9), “Bounded Context,” p. 2.
+- S6 · Martin Fowler, [Bounded Context](https://martinfowler.com/bliki/BoundedContext.html), electricity meter example.
+- S7 · Stripe, [Refund and cancel payments](https://docs.stripe.com/refunds), “Handle failed refunds.”
+- S8 · Donella Meadows, [Thinking in Systems, “Bathtubs 101”](https://donellameadows.org/wp-content/userfiles/bathtubs101.pdf#page=5), draft excerpt, p. 5.
+- S9 · Jason Warner, [October 21 post-incident analysis](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/), incident timeline, 22 October 2018, 16:45 UTC.
+- S10 · David Thomas and Andrew Hunt, [The Pragmatic Programmer](https://pragprog.com/tips/), tip 34, p. 96.
+- S11 · UK Government Data Quality Hub, [The Government Data Quality Framework](https://www.gov.uk/government/publications/the-government-data-quality-framework/the-government-data-quality-framework), “Completeness,” “Uniqueness” and “Accuracy.”
+- S12 · Office for National Statistics, [2021 Census linkage to DWP master key and encrypted NINo](https://www.ons.gov.uk/peoplepopulationandcommunity/healthandsocialcare/healthandwellbeing/methodologies/2021censuslinkagetodwpmasterkeyandencryptednino), §4, tables 7–10.
+- S13 · Ryan Singer, [Shape Up, ch. 3, “Set Boundaries”](https://basecamp.com/shapeup/1.2-chapter-03), “Setting the appetite” and “Fixed time, variable scope.”
+- S14 · US Government Accountability Office, [Assessing Data Reliability](https://www.gao.gov/assets/gao-20-283g.pdf#page=25), GAO-20-283G, pp. 22–23.
+- S15 · Amazon Web Services, [Working with CloudTrail event history](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html), “Limitations of Event history.”
