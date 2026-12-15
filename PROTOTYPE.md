@@ -4,13 +4,14 @@
 
 This slice includes two lessons each from 01 and 05. The scenarios, timestamps and workloads are fictional. The recaps identify the sources behind the concepts. The full first release still needs the remaining lessons and review with practicing engineers.
 
-## A first walkthrough
+## Review the new 05.08 essay
 
-1. On the home page choose **Nearest replica**. Watch what reaches your browser. Select **Continue this lesson**, then enter a name or skip. The same result should be there.
-2. Set the lag to **360 ms**. Try **Sleep 100 ms**, then **Wait for replica**. Let each finish. Open **Compare runs → Step through**. At 112 ms one read has already returned the old address. Move to 372 ms to see what the other read bought with the extra wait.
-3. Switch to **Guided view**. This presents the same essay in four steps with suggested experiments. Go to **New case** and explain whether passing a version marker to a colleague is enough. Compare your reasoning with the author's, then read the takeaway.
-4. Visit the map. Start a different lesson, pause partway through its experiment and leave. Choose **Resume** to see how returning feels. A lesson counts once you have seen the outcome and reached the end, in either order. Writing a note is optional.
-5. Check the [01 recap](http://127.0.0.1:5173/recap/01) and [05 recap](http://127.0.0.1:5173/recap/05) for saved notes, takeaways and sources.
+1. Open [Replication lag](http://127.0.0.1:5173/lesson/05.08) directly. The full lesson is scrollable. Only 05.08 uses this format. Its old guided links open the corresponding section of the essay.
+2. Follow the write from commit to receipt to replay. Which version can the replica serve between the last two events?
+3. At **Reading after a write**, read from the replica and then the primary. A previous run from the home page can carry into this example. The two reads start from the same save.
+4. Under **Session guarantees**, choose **Wait for v42**. Try **Sleep 100 ms** at 80 ms of lag, then try it again at 360 ms. Compare with waiting for v42 at the longer lag. Choose **Compare runs → Step through** to inspect what the client knows at 112 ms.
+5. Under **A different reader**, consider the shipment decision before choosing **Reveal explanation**. The explanation is written by the author. There is no text submission or grading.
+6. Visit the map during a read and choose **Resume** to return to the paused experiment. Seeing a read outcome and reaching the end counts once, in either order. Reopening a completed lesson starts the demonstrations fresh and keeps previous comparisons and completion.
 
 ## Where the decision changes
 
@@ -18,7 +19,7 @@ This slice includes two lessons each from 01 and 05. The scenarios, timestamps a
 | --- | --- | --- |
 | [01.01 · Requirements elicitation](http://127.0.0.1:5173/lesson/01.01) | Import every 15 minutes. Move approval A from 15:32 to 15:48, then try five-minute imports. | A can still make the bank cutoff at the cost of more ledger locks. B arrives too late for any schedule. |
 | [01.03 · Stocks and flows](http://127.0.0.1:5173/lesson/01.03) | Clear 400 once. Run 20 workdays, then prevent 20 returns each day and replay. | The queue ends at 600 or 200. Drag the comparison slider to day 10. |
-| [05.08 · Replication lag](http://127.0.0.1:5173/lesson/05.08?view=guided) | Compare a fixed pause with waiting for v42 under longer lag. | Sleeping gives v41 in 112 ms. Waiting gives v42 in 372 ms. |
+| [05.08 · Replication lag](http://127.0.0.1:5173/lesson/05.08) | Compare a fixed pause with waiting for v42 under longer lag. | Sleeping gives v41 in 112 ms. Waiting gives v42 in 372 ms. |
 | [05.11 · Retry amplification](http://127.0.0.1:5173/lesson/05.11?view=guided) | Give each layer three attempts, then retry only at the gateway. | The worst case falls from 27 database calls to three. Follow the counts layer by layer. |
 
 ## Creative decisions to review
@@ -26,8 +27,8 @@ This slice includes two lessons each from 01 and 05. The scenarios, timestamps a
 The [essay opening](http://127.0.0.1:5173/prototype?variant=A) puts the premise beside the experiment. The [index](http://127.0.0.1:5173/prototype?variant=B) leads with four questions. The [lab](http://127.0.0.1:5173/prototype?variant=C) drops the reader into the address change. Switch with the arrow keys or the floating controls in development. All three use the same local progress.
 
 - Which opening gets you to a meaningful choice fastest? Can you tell what you’ll learn before you choose?
-- Try one lesson as a continuous essay, then switch to the guided view on a phone-sized screen. Where would you want the explanation and experiment visible together?
-- Before opening **Compare reasoning**, explain what changed in the new case. If the diagram made the original outcome clear, did it also help you reason about this one?
+- Does the first diagram in 05.08 make the difference between receiving and applying a change clear? Is there enough context before each decision?
+- Before choosing **Reveal explanation**, explain what changed for the colleague. If the diagram made the original outcome clear, did it also help you reason about this one?
 
 ## Running locally
 

@@ -30,7 +30,7 @@ test('accessibility of the entry points, essays, dialogs and credits', async ({ 
     '/lesson/05.08',
     '/lesson/05.11',
     ...['situation', 'decision', 'trade-off', 'practice'].map(
-      (step) => '/lesson/05.08?view=guided#' + step,
+      (step) => '/lesson/01.01?view=guided#' + step,
     ),
     '/recap/01',
     '/recap/05',
@@ -43,16 +43,16 @@ test('accessibility of the entry points, essays, dialogs and credits', async ({ 
 
 test('accessibility of a result, comparison and interactive timeline', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/lesson/05.08?view=guided#decision')
+  await page.goto('/lesson/05.08')
   await page.getByText('Skip for now').click()
-  for (const [i, label] of [
-    'Sleep 100 ms with longer lag',
-    'Wait for v42 with longer lag',
-  ].entries()) {
-    await page.getByText(label).click()
+  await page.getByText('Report a bug').click()
+  await scan(page, 'Structured report')
+  await page.keyboard.press('Escape')
+  for (const [i, label] of ['Wait for v42', 'Sleep 100 ms'].entries()) {
+    await page.getByRole('button', { name: label, exact: true }).click()
     await page.getByText('Next step').click()
     await page.getByText('Next step').click()
-    if (i === 0) await expect(page.getByText('Outcome seen')).toBeVisible()
+    if (i === 0) await page.getByRole('button', { name: '360 ms' }).click()
   }
   await expect(page.getByText('Compare 2 runs')).toBeVisible()
   await scan(page, 'Result')

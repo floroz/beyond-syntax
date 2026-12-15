@@ -1,14 +1,14 @@
 import { useRef, type ReactNode } from 'react'
 import { ArrowRight, ArrowLeft, Play, RotateCcw } from 'lucide-react'
-import type { ReaderProps } from './Reader'
+import type { ClassicProps as ReaderProps } from './Reader'
 import type { LabHandle } from './lessons/Playback'
 import { essays } from './lessons/essays'
 import { lessons } from './catalog'
 import { Compare, comparisons } from './Compare'
 import { Illustration } from './Illustrations'
-import type { Anchor, Id, Settings } from './model'
+import type { Anchor, Settings } from './model'
 
-const setups: { [K in Id]: [string, Settings[K]][] } = {
+const setups: { [K in ReaderProps['id']]: [string, Settings[K]][] } = {
   '01.01': [
     ['Keep hourly imports', [60, 32]],
     ['Try every 15 minutes', [15, 32]],
@@ -18,11 +18,6 @@ const setups: { [K in Id]: [string, Settings[K]][] } = {
     ['Clear 400 once', [0, 1]],
     ['Also prevent 20 returns a day', [20, 1]],
     ['Prevent all 30 without cleanup', [30, 0]],
-  ],
-  '05.08': [
-    ['Read the nearest copy', [0, 0]],
-    ['Wait for v42 with longer lag', [2, 1]],
-    ['Sleep 100 ms with longer lag', [3, 1]],
   ],
   '05.11': [
     ['Allow three attempts everywhere', [3, 3, 3]],

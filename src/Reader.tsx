@@ -19,6 +19,7 @@ import { essays } from './lessons/essays'
 import { Modal } from './Modal'
 import { Compare } from './Compare'
 import { Guide } from './Guide'
+import { ReplicationEssay } from './lessons/ReplicationEssay'
 
 function CopyAction({ text, label }: { text: string; label: string }) {
   const [state, setState] = useState<'ready' | 'copied' | 'manual'>('ready')
@@ -93,6 +94,7 @@ function BugReport({ id, url, close }: { id: Id; url: string; close: () => void 
 }
 
 export type ReaderProps = {
+  fromSample?: boolean
   guidedStep?: Anchor
   id: Id
   entry?: Entry
@@ -100,7 +102,9 @@ export type ReaderProps = {
   record: (patch: Entry) => void
   available: boolean
 }
-function Reflection({ id, entry, record, available }: ReaderProps) {
+export type ClassicProps = ReaderProps & { id: Exclude<Id, '05.08'> }
+
+function Reflection({ id, entry, record, available }: ClassicProps) {
   const essay = essays[id]
   return (
     <section className="reflection" id="practice" tabIndex={-1}>
@@ -169,8 +173,25 @@ function End({ entry, id, record, enabled, guidedStep }: ReaderProps) {
   }, [enabled, entry?.end, record])
   return (
     <section id="end" tabIndex={-1} className="lesson-end">
-      <div className="eyebrow">Take it with you</div>
-      <h2>{essays[id].takeaway}</h2>
+      {id === '05.08' ? (
+        <>
+          <h2>Choosing a read policy</h2>
+          <p>
+            Use a replica for reads that can tolerate older data. When someone needs to see their
+            own edit, carry the commit marker and check that the replica has applied it. If waiting
+            would cost too much, route that read to the primary.
+          </p>
+          <p>
+            Waiting takes up part of a request’s time budget. In the next available lesson, we’ll
+            trace what happens when several services respond to a timeout by trying again.
+          </p>
+        </>
+      ) : (
+        <>
+          <div className="eyebrow">Take it with you</div>
+          <h2>{essays[id].takeaway}</h2>
+        </>
+      )}
       <footer ref={ref}>
         <div role="status">
           {done ? (
@@ -190,11 +211,13 @@ function End({ entry, id, record, enabled, guidedStep }: ReaderProps) {
         <div className="end-nav">
           {after ? (
             <>
-              <a className="text-link" href={'/recap/' + section}>
-                Recap & credits
-              </a>
+              {id !== '05.08' && (
+                <a className="text-link" href={'/recap/' + section}>
+                  Recap & credits
+                </a>
+              )}
               <a href={'/lesson/' + after + (guidedStep ? '?view=guided' : '')} className="button">
-                Next lesson · {after}
+                {id === '05.08' ? '05.11 · Retry amplification' : <>Next lesson · {after}</>}
                 <ArrowRight />
               </a>
             </>
@@ -217,6 +240,19 @@ const anchors = [
 ] as const
 
 export function Reader(props: ReaderProps) {
+  if (props.id === '05.08')
+    return (
+      <ReplicationEssay
+        {...props}
+        share={<CopyAction text={location.origin + '/lesson/05.08'} label="Copy link" />}
+      >
+        <End {...props} />
+      </ReplicationEssay>
+    )
+  return <ClassicReader {...props} id={props.id} />
+}
+
+function ClassicReader(props: ClassicProps) {
   const { id, entry, record, enabled, guidedStep } = props
   const [report, setReport] = useState(false)
   const lesson = lessons[id]

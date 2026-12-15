@@ -166,8 +166,13 @@ export function readModel(route: number, slow: number) {
 
 export function resumeLink(profile: Profile, id: Id) {
   const entry = profile.entries[id]
-  const path = '/lesson/' + id + (entry?.guided ? '?view=guided' : '')
+  const path = '/lesson/' + id + (entry?.guided && id !== '05.08' ? '?view=guided' : '')
   if (!entry || complete(entry)) return path
+  if (id === '05.08') {
+    if (entry.draft?.stage) return path + (entry.draft.choice[0] < 2 ? '#routing' : '#timing')
+    if (entry.end && !entry.outcome) return path + '#decision'
+    return entry.anchor ? path + '#' + entry.anchor : path
+  }
   if (entry.draft && entry.anchor === 'decision') return path + '#decision'
   if ((entry.note?.trim() || entry.revealed) && !entry.outcome) return path + '#practice'
   if (entry.end && !entry.outcome) return path + '#decision'

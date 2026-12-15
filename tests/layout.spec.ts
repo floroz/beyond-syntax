@@ -25,23 +25,33 @@ for (const width of [320, 375, 768, 1024, 1280, 1440]) {
       await expect(page.locator('h1').first()).toBeVisible()
       await page.evaluate(() => document.fonts.ready)
       const run = page
-        .getByRole('button', { name: /^(Run payroll|Run 20 days|Wait for replica|Trace calls)$/ })
+        .getByRole('button', {
+          name: /^(Run payroll|Run 20 days|Read from the replica|Trace calls)$/,
+        })
         .first()
       const name = (path.slice(1) || 'home').replace(/[^a-zA-Z0-9]/g, '-')
       if (path.startsWith('/lesson')) {
         if (process.env.CAPTURE)
-          await page.locator('.lab').screenshot({ path: info.outputPath(name + '-scene.png') })
+          await page
+            .locator('.lab')
+            .first()
+            .screenshot({ path: info.outputPath(name + '-scene.png') })
         await run.click()
         while (await page.getByText('Next step').count()) await page.getByText('Next step').click()
-        await expect(page.getByText('Outcome seen')).toBeVisible()
+        if (path === '/lesson/05.08')
+          await expect(page.getByText('2 Pine St · v41 in 12 ms')).toBeVisible()
+        else await expect(page.getByText('Outcome seen')).toBeVisible()
         await page.evaluate(() => scrollTo(0, 0))
       }
       expect
         .soft(await page.evaluate(() => document.documentElement.scrollWidth), path)
         .toBeLessThanOrEqual(width)
       if (process.env.CAPTURE) {
-        if (await page.locator('.lab').count())
-          await page.locator('.lab').screenshot({ path: info.outputPath(name + '-lab.png') })
+        if (await page.locator('.lab').first().count())
+          await page
+            .locator('.lab')
+            .first()
+            .screenshot({ path: info.outputPath(name + '-lab.png') })
         await page.screenshot({
           path: info.outputPath(name + '.png'),
           fullPage: true,

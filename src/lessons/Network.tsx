@@ -85,7 +85,7 @@ function Computer({ hatch, version }: { hatch: string; version?: number }) {
   )
 }
 
-function Database({
+export function Database({
   x,
   y,
   primary,
@@ -127,7 +127,7 @@ function Database({
   )
 }
 
-function Packet({ x, y }: { x: number; y: number }) {
+export function Packet({ x, y }: { x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y})`} stroke={ink} strokeWidth="1.35" strokeLinejoin="round">
       <path d="m-10-5 10-5 10 5v10L0 10l-10-5Z" fill="#ffd353" />

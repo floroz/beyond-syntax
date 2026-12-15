@@ -3,7 +3,6 @@ import type { Id } from '../model'
 import type { LabProps } from './Playback'
 import { Payroll } from './Payroll'
 import { Backlog } from './Backlog'
-import { Replication } from './Replication'
 import { Retries } from './Retries'
 
 type Essay = {
@@ -18,7 +17,7 @@ type Essay = {
   takeaway: string
 }
 
-export const essays: Record<Id, Essay> = {
+export const essays: { [K in Id]: K extends '05.08' ? Pick<Essay, 'takeaway'> : Essay } = {
   '01.01': {
     Lab: Payroll,
     opening: (
@@ -156,73 +155,8 @@ export const essays: Record<Id, Essay> = {
       'A one-time intervention changes the starting point. The balance of arrivals and departures determines what happens next.',
   },
   '05.08': {
-    Lab: Replication,
-    opening: (
-      <>
-        <p>
-          You change your shipping address from 2 Pine St to <strong>8 Maple St</strong>. The site
-          says “Saved.” You refresh to check the postcode. There’s the old street again.
-        </p>
-        <p>
-          The database that accepts writes, the <strong>primary</strong>, has committed version 42.
-          A nearby copy, the <strong>replica</strong>, still answers queries with version 41. The
-          time it takes for the change to become visible there is replication lag.
-        </p>
-        <p>
-          Your read arrives now. The nearby route takes 12 ms. A round trip to the primary takes 120
-          ms. In this example there’s one writer, it stays healthy and no one else edits the
-          address.
-        </p>
-      </>
-    ),
-    invitation:
-      'Choose where to read. Then slow down the replica and compare a fixed 100 ms pause with waiting for version 42.',
-    trade: (
-      <>
-        <h2>The save held. The read went elsewhere.</h2>
-        <p>
-          Here the primary can acknowledge a write while a replica is still catching up. Even after
-          receiving a change, the replica has to apply it before a query can see it. A fast read of
-          version 41 says nothing about whether the primary lost version 42.
-        </p>
-        <p>
-          Sending the editor back to the primary works under our assumptions. It also adds a long
-          trip to this refresh and puts more traffic on the one machine handling writes.
-        </p>
-        <h3>Carry a minimum version</h3>
-        <p>
-          For the editor I’d promise <strong>read-your-writes</strong>. After a successful save,
-          that session should see its own update or something newer. Return a marker for the commit
-          with the save response. Carry it on the next read, even if a different application server
-          handles it.
-        </p>
-        <p>
-          A replica can serve that read once it has applied changes through the marker. With 80 ms
-          of lag, waiting and then reading locally takes 92 ms. With longer lag, the same policy
-          costs 372 ms. If that exceeds the time you can spend, fall back to the primary while
-          there’s still time.
-        </p>
-        <h3>Why a timer is a guess</h3>
-        <p>
-          Sleeping for 100 ms works when replay takes 80 ms. At 360 ms, you pay for the pause and
-          still get the old address. A marker tests what the database has applied. A timer only
-          tests how long you’ve been waiting.
-        </p>
-      </>
-    ),
-    change: 'A colleague’s device',
-    question:
-      'You approved a shipment at v42. Someone else revoked it at v43 before your colleague opened the record. Would passing your v42 marker be enough to check the latest decision?',
-    hint: 'What can a copy at version 42 legitimately return?',
-    reasoning: (
-      <p>
-        A replica at v42 satisfies your marker and still shows approval. For this single record I’d
-        require a linearizable read, which must reflect writes completed before the read began. If
-        the decision triggers dispatch, also guard the dispatch itself against a later revocation.
-      </p>
-    ),
     takeaway:
-      'Specify who needs to see which write. A session marker gives that reader a floor, and waiting for it has a cost.',
+      'A session marker tells the database which updates a reader must see. A replica can answer once it has applied those updates. Waiting for that point adds latency.',
   },
   '05.11': {
     Lab: Retries,

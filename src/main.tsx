@@ -13,6 +13,7 @@ import './base.css'
 import './labs.css'
 import './pages.css'
 import './guide.css'
+import './replication-essay.css'
 
 function updateLocation() {
   window.dispatchEvent(new Event('route'))
@@ -121,7 +122,7 @@ function App() {
   const lesson = path === '/lesson/' + slug && isId(slug) ? slug : null
   const recap = path === '/recap/' + slug && (slug === '01' || slug === '05') ? slug : null
   const guidedStep =
-    lesson && url.searchParams.get('view') === 'guided'
+    lesson && lesson !== '05.08' && url.searchParams.get('view') === 'guided'
       ? (anchors.find((key) => key === url.hash.slice(1)) ?? 'situation')
       : undefined
   const first = Boolean(lesson && profile.name === undefined)
@@ -147,6 +148,12 @@ function App() {
             ? 'Interactive engineering essays'
             : 'Page missing'
     document.title = title + ' · Beyond Syntax'
+    // Preserve bookmarks to the earlier, paginated version of this essay.
+    if (lesson === '05.08' && url.searchParams.has('view')) {
+      const canonical = new URL(url)
+      canonical.searchParams.delete('view')
+      history.replaceState(null, '', canonical)
+    }
     if (!first) {
       const target = document.getElementById(
         guidedStep ? 'guided-content' : url.hash.slice(1) || 'main',
@@ -202,6 +209,7 @@ function App() {
         ) : lesson ? (
           <Reader
             key={lesson}
+            fromSample={lesson === '05.08' && Boolean(profile.sample || profile.sampleDraft)}
             guidedStep={guidedStep}
             id={lesson}
             entry={

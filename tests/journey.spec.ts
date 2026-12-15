@@ -115,11 +115,13 @@ test.describe('manual playback', () => {
     await advance(page)
     await expect(page.getByText(/3 database calls at most/)).toBeVisible()
     await page.goto('/lesson/05.08')
+    await button(page, 'Wait for v42').click()
+    await advance(page)
     await button(page, '360 ms').click()
     await button(page, 'Sleep 100 ms').click()
     await advance(page)
     await expect(page.getByText('2 Pine St · v41 in 112 ms')).toBeVisible()
-    await button(page, 'Wait for replica').click()
+    await button(page, 'Wait for v42').click()
     await advance(page)
     await expect(page.getByText('8 Maple St · v42 in 372 ms')).toBeVisible()
     await finish(page)
@@ -209,7 +211,7 @@ test('review directions have stable URLs, arrow navigation and usable entry poin
 })
 test('the chapter links leave controls visible on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 720 })
-  await guest(page, '05.08')
+  await guest(page, '01.03')
   const chapter = page.getByRole('navigation', { name: 'Essay sections' })
   for (const [name, id] of [
     ['Experiment', 'decision'],
@@ -234,14 +236,15 @@ test('continuing midway through the sample preserves the route and waits for the
   await button(page, 'Primary').click()
   await page.getByText('Continue this lesson').click()
   await button(page, 'Skip for now').click()
-  await expect(button(page, 'Primary')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.route-example')).toContainText('goes back to the primary')
   await expect(page.getByText('Outcome seen')).toHaveCount(0)
   await advance(page, 1)
   await page.reload()
   await expect(page.getByText('At 0 ms, the primary reads v42.')).toBeVisible()
   await advance(page, 1)
   await expect(page.getByText('8 Maple St · v42 in 120 ms')).toBeVisible()
-  await expect(page.getByText('Outcome seen')).toBeVisible()
+  await expect(button(page, 'Read from the replica')).toBeVisible()
+  await finish(page)
 })
 
 test('all four lessons count exactly once in reverse order and browser data loss starts fresh', async ({
@@ -251,14 +254,15 @@ test('all four lessons count exactly once in reverse order and browser data loss
   await guest(page, '05.11')
   for (const [id, action, steps] of [
     ['05.11', 'Trace calls', 2],
-    ['05.08', 'Primary', 2],
+    ['05.08', 'Read from the replica', 2],
     ['01.03', 'Run 20 days', 4],
     ['01.01', 'Run payroll', 2],
   ] as const) {
     if (id !== '05.11') await page.goto('/lesson/' + id)
     await button(page, action).click()
     await advance(page, steps)
-    await expect(page.getByText('Outcome seen')).toBeVisible()
+    if (id === '05.08') await expect(page.getByText('2 Pine St · v41 in 12 ms')).toBeVisible()
+    else await expect(page.getByText('Outcome seen')).toBeVisible()
     await finish(page)
   }
   await map(page)
@@ -272,38 +276,28 @@ test('all four lessons count exactly once in reverse order and browser data loss
   await expect(page.getByRole('dialog')).toBeVisible()
 })
 
-test('guided setups, the map and the essay share a decision and a note', async ({ page }) => {
+test('guided setup, map and essay still share a note in the other lessons', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await guest(page, '05.08?view=guided')
+  await guest(page, '01.01?view=guided')
   await page.getByText('Open experiment').click()
-  await button(page, 'Sleep 100 ms with longer lag').click()
+  await button(page, 'Try every 15 minutes').click()
   await advance(page)
-  await expect(page.getByText('2 Pine St · v41 in 112 ms')).toBeVisible()
   await expect(page.getByText('Outcome seen')).toBeVisible()
   await page.getByText('Explain the trade-off').click()
-  await expect(page.locator('aside dl')).toContainText('112 ms')
+  await expect(page.locator('aside dl')).toContainText('15:53')
   await map(page)
-  await page.getByText('Resume 05.08').click()
-  await expect(page).toHaveURL(/05\.08\?view=guided#trade-off$/)
-  await page.getByText('Change a constraint').click()
-  await button(page, 'Wait for v42 with longer lag').click()
-  await advance(page)
-  await button(page, 'Compare 2 runs').click()
-  await expect(page.getByRole('dialog')).toContainText('372 ms')
-  await page.keyboard.press('Escape')
-  await page.getByText('Explain the trade-off').click()
+  await page.getByText('Resume 01.01').click()
+  await expect(page).toHaveURL(/01.01\?view=guided#trade-off$/)
   await page.getByText('Try a new case').click()
-  const note = 'I would route this read to the primary for now.'
+  const note = 'Find out when key pickup starts.'
   await page.locator('#note').fill(note)
   await finish(page)
   await page.getByText('Full essay').click()
-  await expect(page).toHaveURL(/05\.08#practice$/)
   await expect(page.locator('#note')).toHaveValue(note)
-  await expect(page.getByText('8 Maple St · v42 in 372 ms')).toBeVisible()
   await page.getByText('Guided view').click()
   await expect(page.locator('#note')).toHaveValue(note)
-  await page.getByText('Next lesson · 05.11').click()
-  await expect(page).toHaveURL(/05\.11\?view=guided$/)
+  await page.getByText('Next lesson · 01.03').click()
+  await expect(page).toHaveURL(/01.03\?view=guided$/)
 })
 
 for (const [id, steps, initial, previous] of [
@@ -317,9 +311,12 @@ for (const [id, steps, initial, previous] of [
     await page.setViewportSize({ width: 320, height: 680 })
     await guest(page, id + '?view=guided#decision')
     for (let i = 0; i < 2; i++) {
-      await page.locator('.presets button').nth(i).click()
+      if (id === '05.08')
+        await button(page, i ? 'Read from the primary' : 'Read from the replica').click()
+      else await page.locator('.presets button').nth(i).click()
       await advance(page, steps)
-      if (!i) await expect(page.getByText('Outcome seen')).toBeVisible()
+      if (!i && id === '05.08') await expect(button(page, 'Read from the primary')).toBeVisible()
+      else if (!i) await expect(page.getByText('Outcome seen')).toBeVisible()
     }
     await button(page, 'Compare 2 runs').click()
     const dialog = page.getByRole('dialog')
@@ -353,7 +350,7 @@ test('sharing a guided step and drafting a report leave the learner’s note pri
   await page.addInitScript(() =>
     Object.defineProperty(navigator, 'clipboard', { value: undefined }),
   )
-  await guest(page, '05.08?view=guided#practice')
+  await guest(page, '01.03?view=guided#practice')
   await page.locator('#note').fill('My private note about another shipment')
   await button(page, 'Copy link').click()
   const link = page.getByLabel('Lesson link')
@@ -364,7 +361,7 @@ test('sharing a guided step and drafting a report leave the learner’s note pri
     true,
   )
   const body = page.getByRole('textbox', { name: 'Message' })
-  await expect(body).toHaveValue(/05\.08 · Replication lag\n.*05\.08\?view=guided#practice/)
+  await expect(body).toHaveValue(/01\.03 · Stocks and flows\n.*01\.03\?view=guided#practice/)
   await expect(body).not.toHaveValue(/private note/)
   await button(page, 'Copy draft').click()
   await expect(page.getByText('Select and copy the draft above.')).toBeVisible()
