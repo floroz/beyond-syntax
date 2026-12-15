@@ -64,16 +64,16 @@ test('scrolling to the conclusion stays open and skips neither participation rul
   await expect(page.getByText('Lesson complete')).toBeAttached()
 })
 const outlineItems = [
-  ['1', 'How replication works', 'situation', '2 min'],
-  ['1.1', 'Following a write', 'replay', '30 sec'],
-  ['1.2', 'Measuring lag', 'lag', '30 sec'],
-  ['2', 'Reading after a write', 'decision', '1 min'],
-  ['3', 'Session guarantees', 'trade-off', '2.5 min'],
-  ['3.1', 'Commit markers', 'markers', '30 sec'],
-  ['3.2', 'Testing a fixed pause', 'pause', '1 min'],
-  ['3.3', 'Limiting the wait', 'deadline', '30 sec'],
-  ['4', 'A different reader', 'practice', '1 min'],
-  ['5', 'Choosing a read policy', 'end', '30 sec'],
+  ['1', 'How replication works', 'situation'],
+  ['1.1', 'Following a write', 'replay'],
+  ['1.2', 'Measuring lag', 'lag'],
+  ['2', 'Reading after a write', 'decision'],
+  ['3', 'Session guarantees', 'trade-off'],
+  ['3.1', 'Commit markers', 'markers'],
+  ['3.2', 'Testing a fixed pause', 'pause'],
+  ['3.3', 'Limiting the wait', 'deadline'],
+  ['4', 'A different reader', 'practice'],
+  ['5', 'Choosing a read policy', 'end'],
 ] as const
 
 for (const width of [320, 375, 1348]) {
@@ -85,17 +85,21 @@ for (const width of [320, 375, 1348]) {
       const nav = page.getByRole('navigation', { name: 'In this lesson' })
       const mobile = width < 1071
       const menu = nav.getByRole('button')
-      if (mobile) await menu.click()
+      if (mobile) {
+        await expect(page.locator('.mobile-duration time')).toHaveText('7 min')
+        await menu.click()
+      }
+      await expect(nav.locator('time')).toHaveCount(1)
       await expect(nav.locator('.outline-title time')).toHaveText('7 min')
       await expect(nav.locator('ol ol a')).toHaveCount(5)
       await expect(nav.getByRole('link')).toHaveCount(outlineItems.length)
       await expect(page.locator('.essay-column :is(h2,h3)')).toHaveText(
         outlineItems.map(([number, name]) => number + ' ' + name),
       )
-      for (const [number, name, id, duration] of [...outlineItems, outlineItems[8]]) {
+      for (const [number, name, id] of [...outlineItems, outlineItems[8]]) {
         if (mobile && (await menu.getAttribute('aria-expanded')) === 'false') await menu.click()
         const link = nav.getByRole('link', {
-          name: [number, name, duration].join(' '),
+          name: number + ' ' + name,
           exact: true,
         })
         await link.click()

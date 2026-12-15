@@ -2,17 +2,13 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Bug, ChevronDown, ChevronRight, Clock3, List, Mail } from 'lucide-react'
 import { Modal } from '../Modal'
 import type { ReaderProps } from '../Reader'
-import { chapters, lessonSeconds, topics, type Topic } from './replicationOutline'
+import { chapters, topics, type Topic } from './replicationOutline'
 import { WriteJourney } from './WriteJourney'
 import { ReadExample } from './ReadExample'
 import { usePlayback } from './Playback'
 
-function Duration({ seconds }: { seconds: number }) {
-  return (
-    <time dateTime={`PT${seconds}S`}>
-      {seconds < 60 ? `${seconds} sec` : `${seconds / 60} min`}
-    </time>
-  )
+function LessonDuration() {
+  return <time dateTime="PT7M">7 min</time>
 }
 
 export function ReplicationHeading({ topic }: { topic: Topic['id'] }) {
@@ -95,7 +91,6 @@ function Outline({ enabled, record }: Pick<ReaderProps, 'enabled' | 'record'>) {
       >
         <span className="topic-number">{item.number}</span>
         <span>{item.title}</span>
-        <Duration seconds={item.seconds} />
       </a>
     )
   }
@@ -119,15 +114,14 @@ function Outline({ enabled, record }: Pick<ReaderProps, 'enabled' | 'record'>) {
         <span>
           {active.number} {active.title}
         </span>
-        <Duration seconds={active.seconds} />
         <ChevronDown />
       </button>
       <div id="essay-sections" className={open ? 'expanded' : ''}>
         <div className="outline-title">
           <strong>In this lesson</strong>
-          <span>
+          <span title="Estimated time including experiments">
             <Clock3 />
-            <Duration seconds={lessonSeconds} />
+            <LessonDuration />
           </span>
         </div>
         <ol role="list">
@@ -144,7 +138,6 @@ function Outline({ enabled, record }: Pick<ReaderProps, 'enabled' | 'record'>) {
             </li>
           ))}
         </ol>
-        <p>Times include the experiments.</p>
       </div>
     </nav>
   )
@@ -244,7 +237,7 @@ export function ReplicationEssay({
           <section id="situation" tabIndex={-1}>
             <h1>Replication lag</h1>
             <div className="mobile-duration">
-              <Clock3 /> About <Duration seconds={lessonSeconds} /> including experiments
+              <Clock3 /> About <LessonDuration /> including experiments
             </div>
             <p>
               A service with users on several continents can speed up reads by keeping a copy of its

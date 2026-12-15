@@ -78,8 +78,8 @@
 }
 .outline-title {
   color: var(--ink);
-  padding-bottom: 13px;
-  margin-bottom: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 7px;
   border-bottom: 1px solid var(--line);
 }
 .outline-title strong {
@@ -103,24 +103,22 @@
 }
 .essay-outline a {
   display: grid;
-  grid-template-columns: 15px 1fr auto;
+  grid-template-columns: 15px 1fr;
   align-items: baseline;
   gap: 8px;
   border-left: 2px solid var(--line);
-  padding: 8px 0 8px 12px;
+  padding: 6px 0 6px 12px;
   color: #333543;
   font-weight: 580;
 }
 .essay-outline ol ol a {
-  grid-template-columns: 23px 1fr auto;
-  padding: 6px 0 6px 30px;
+  grid-template-columns: 23px 1fr;
+  padding: 4px 0 4px 30px;
   font-weight: 440;
   font-size: 13.5px;
   color: var(--muted);
 }
-.topic-number,
-.essay-outline a time,
-.essay-outline button time {
+.topic-number {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   font-weight: 450;
@@ -135,13 +133,9 @@
 .essay-outline a[aria-current] {
   font-weight: 650;
 }
-.essay-outline a[aria-current] :is(time, .topic-number) {
+.essay-outline a[aria-current] .topic-number {
   color: inherit;
   font-weight: 550;
-}
-.essay-outline p {
-  margin-top: 16px;
-  font-size: 12.5px;
 }
 .heading-number {
   margin-right: 0.18em;
@@ -445,7 +439,7 @@
     left: 0;
     right: 0;
     background: var(--white);
-    padding: 16px;
+    padding: 12px;
     box-shadow: 0 10px 20px #12143615;
     border: 1px solid var(--line);
     border-radius: 0 0 9px 9px;
@@ -455,7 +449,7 @@
   }
   .essay-outline ol a,
   .essay-outline ol ol a {
-    padding-block: 11px;
+    padding-block: 9px;
   }
   .mobile-duration {
     display: flex;
@@ -592,8 +586,5 @@
   .essay-outline ol a,
   .essay-outline ol ol a {
     padding-block: 8px;
-  }
-  .essay-outline p {
-    margin-top: 10px;
   }
 }
