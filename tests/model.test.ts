@@ -1,3 +1,4 @@
+import { inspections } from '../src/inspect.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -108,4 +109,35 @@ test('a saved draft must be an intermediate stage and cannot grant completion', 
   assert.equal(p.entries['05.08']?.draft, undefined)
   assert.equal(p.entries['01.03']?.draft?.stage, 4)
   assert.equal(complete(p.entries['01.03']), false)
+})
+
+test('the comparison freezes completed reads, even when the replica catches up later', () => {
+  const snapshot = inspections['05.08'].snapshot
+  assert.equal(snapshot([3, 1], 99).state, 'Sleeping')
+  assert.equal(snapshot([3, 1], 100).state, 'Reading v41')
+  assert.deepEqual(snapshot([3, 1], 112), snapshot([3, 1], 372))
+  assert.equal(snapshot([2, 1], 112).state, 'Waiting for v42')
+  assert.equal(snapshot([2, 1], 360).state, 'Reading v42')
+  assert.equal(snapshot([2, 1], 372).state, 'Returned v42')
+})
+
+test('the payroll comparison distinguishes the import from bank receipt', () => {
+  const snapshot = inspections['01.01'].snapshot
+  assert.equal(snapshot([15, 32], 31).state, 'Awaiting approval')
+  assert.equal(snapshot([15, 32], 32).state, 'Waiting for import')
+  assert.equal(snapshot([15, 32], 45).state, 'Processing')
+  assert.equal(snapshot([15, 32], 53).state, 'Received on time')
+  assert.equal(snapshot([15, 48], 60).state, 'Processing')
+  assert.equal(snapshot([15, 48], 68).state, 'Received late')
+})
+
+test('the queue and call-tree comparisons use the same scales across runs', () => {
+  const queue = inspections['01.03'].snapshot
+  assert.equal(queue([0, 1], 0).fraction, 0.2)
+  assert.equal(queue([0, 1], 20).fraction, 0.6)
+  assert.equal(queue([20, 1], 20).fraction, 0.2)
+  const calls = inspections['05.11'].snapshot
+  assert.equal(calls([3, 3, 3], 0).fraction, 1 / 27)
+  assert.equal(calls([3, 1, 1], 3).fraction, 3 / 27)
+  assert.equal(calls([3, 3, 3], 3).fraction, 1)
 })

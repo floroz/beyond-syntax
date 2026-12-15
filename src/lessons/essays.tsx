@@ -197,8 +197,8 @@ export const essays: Record<Id, Essay> = {
           handles it.
         </p>
         <p>
-          A replica can serve that read once it has applied changes through the marker. In the first
-          run, waiting 80 ms and then reading locally takes 92 ms. With longer lag, the same policy
+          A replica can serve that read once it has applied changes through the marker. With 80 ms
+          of lag, waiting and then reading locally takes 92 ms. With longer lag, the same policy
           costs 372 ms. If that exceeds the time you can spend, fall back to the primary while
           there’s still time.
         </p>

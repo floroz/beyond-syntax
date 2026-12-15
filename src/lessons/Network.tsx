@@ -170,10 +170,16 @@ export function Network({ choice, stage }: { choice: Choice; stage: number }) {
   const pattern = useId()
   const hatch = 'url(#' + pattern + ')'
   const [route, slow] = choice
-  const { version, time, replay } = readModel(route, slow)
+  const { version, time, replay, dispatch } = readModel(route, slow)
   const done = stage === 3
-  const applied =
-    ((route === 2 || route === 3) && stage >= 2 && time >= replay) || (done && time >= replay)
+  const elapsed = done ? time : stage === 2 ? dispatch : 0
+  const applied = elapsed >= replay
+  const sleeping = route === 3 && stage === 1
+  const badge = sleeping
+    ? '100 ms pause'
+    : stage === 1 && route === 2
+      ? 'Need v42'
+      : elapsed + ' ms'
   const primary = route === 1
   const toPrimary = 'M148 134 273 71'
   const toReplica = 'M155 146 248 192Q255 196 265 192L331 159Q339 155 347 159L400 185'
@@ -183,7 +189,7 @@ export function Network({ choice, stage }: { choice: Choice; stage: number }) {
       viewBox="0 0 560 262"
       className="network"
       role="img"
-      aria-label={`Your browser, primary at version 42, nearby replica at version ${applied ? 42 : 41}.${done ? ' Returned version ' + version + '.' : ''}`}
+      aria-label={`${active ? badge + '. ' : ''}Your browser, primary at version 42, nearby replica at version ${applied ? 42 : 41}.${done ? ' Returned version ' + version + '.' : ''}`}
     >
       <defs>
         <pattern
@@ -201,7 +207,7 @@ export function Network({ choice, stage }: { choice: Choice; stage: number }) {
         <path d={toReplica} />
         <path d="M347 83 443 131" />
       </g>
-      {active && (
+      {active && !sleeping && (
         <path
           d={primary ? toPrimary : toReplica}
           stroke={blue}
@@ -224,7 +230,29 @@ export function Network({ choice, stage }: { choice: Choice; stage: number }) {
           <Packet x={388} y={103} />
         </g>
       )}
-      {active && !done && (
+      {active && (
+        <g transform="translate(255 132)" key={badge}>
+          <rect
+            x="-63"
+            y="-17"
+            width="126"
+            height="34"
+            rx="17"
+            stroke={sleeping ? '#d2ad46' : '#c6c8ef'}
+            fill={sleeping ? '#fff5cd' : '#edeeff'}
+          />
+          <text
+            y="6"
+            textAnchor="middle"
+            fill={sleeping ? '#724402' : '#262a9b'}
+            className="svg-mono"
+            style={{ fontSize: 15 }}
+          >
+            {badge}
+          </text>
+        </g>
+      )}
+      {active && !done && !sleeping && (
         <g
           className={primary ? 'go-primary' : 'go-replica'}
           key={stage}

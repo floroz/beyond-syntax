@@ -19,7 +19,7 @@ export function Replication(props: LabProps) {
   const updated = version === 42
   const reading = route === 1 ? 'the primary' : 'the replica'
   const outcome = [
-    'The replica answered before it applied your save.',
+    'The replica still had 2 Pine St. Your save at 8 Maple St is on the primary.',
     'The longer trip reaches the writer. Each such read adds work there.',
     'Waiting for v42 protects your read. The delay grows with lag.',
     updated

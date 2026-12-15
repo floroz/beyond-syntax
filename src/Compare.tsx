@@ -10,6 +10,8 @@ import {
   type Entry,
   type Id,
 } from './model'
+import { readRoutes } from './inspect'
+import { RunExplorer } from './RunExplorer'
 import { Modal } from './Modal'
 import { lessons } from './catalog'
 
@@ -42,12 +44,7 @@ export const comparisons: Record<Id, { headings: string[]; row: (choice: Choice)
     headings: ['Route', 'Lag', 'Response', 'Read time'],
     row: ([route, slow]) => {
       const { replay, time, version } = readModel(route, slow)
-      return [
-        ['Replica', 'Primary', 'Wait for v42', 'Sleep 100 ms'][route] ?? 'Unknown',
-        replay + ' ms',
-        'v' + version,
-        time + ' ms',
-      ]
+      return [readRoutes[route] ?? 'Unknown', replay + ' ms', 'v' + version, time + ' ms']
     },
   },
   '05.11': {
@@ -57,6 +54,7 @@ export const comparisons: Record<Id, { headings: string[]; row: (choice: Choice)
 }
 export function Compare({ id, entry }: { id: Id; entry?: Entry }) {
   const [open, setOpen] = useState(false)
+  const [explore, setExplore] = useState(false)
   if (!entry?.outcome) return <span>Illustrative model</span>
   if (!entry.previous?.length)
     return (
@@ -68,7 +66,13 @@ export function Compare({ id, entry }: { id: Id; entry?: Entry }) {
   const { headings, row } = comparisons[id]
   return (
     <>
-      <button className="compare" onClick={() => setOpen(true)}>
+      <button
+        className="compare"
+        onClick={() => {
+          setExplore(false)
+          setOpen(true)
+        }}
+      >
         <ChartNoAxesCombined />
         Compare {runs.length} runs
       </button>
@@ -79,31 +83,48 @@ export function Compare({ id, entry }: { id: Id; entry?: Entry }) {
           </div>
           <h2>Compare runs</h2>
           <p>Your last {runs.length} distinct setups, most recent first.</p>
-          <table className="comparison">
-            <thead>
-              <tr>
-                {headings.map((label) => (
-                  <th key={label} scope="col">
-                    {label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {runs.map((run) => (
-                <tr key={run.join()}>
-                  {row(run).map((cell, i) => (
-                    <td key={headings[i]}>{cell}</td>
+          <div className="segmented run-mode" role="group" aria-label="Comparison view">
+            <button aria-pressed={!explore} onClick={() => setExplore(false)}>
+              Outcomes
+            </button>
+            <button aria-pressed={explore} onClick={() => setExplore(true)}>
+              Step through
+            </button>
+          </div>
+          {explore ? (
+            <RunExplorer id={id} runs={runs} />
+          ) : (
+            <>
+              <table className="comparison">
+                <thead>
+                  <tr>
+                    {headings.map((label) => (
+                      <th key={label} scope="col">
+                        {label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {runs.map((run) => (
+                    <tr key={run.join()}>
+                      {row(run).map((cell, i) => (
+                        <td key={headings[i]}>{cell}</td>
+                      ))}
+                    </tr>
                   ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {id === '01.01' && <p>Payment B missed in every run. Approval came after the cutoff.</p>}
-          {id === '05.11' && (
-            <p>
-              Limits run from gateway to service to worker. Counts assume every attempt times out.
-            </p>
+                </tbody>
+              </table>
+              {id === '01.01' && (
+                <p>Payment B missed in every run. Approval came after the cutoff.</p>
+              )}
+              {id === '05.11' && (
+                <p>
+                  Limits run from gateway to service to worker. Counts assume every attempt times
+                  out.
+                </p>
+              )}
+            </>
           )}
         </Modal>
       )}

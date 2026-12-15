@@ -305,3 +305,43 @@ test('guided setups, the map and the essay share a decision and a note', async (
   await page.getByText('Next lesson · 05.11').click()
   await expect(page).toHaveURL(/05\.11\?view=guided$/)
 })
+
+for (const [id, steps, initial, previous] of [
+  ['01.01', 2, '16:00', '15:59'],
+  ['01.03', 4, 'Day 20', 'Day 19'],
+  ['05.08', 2, '112 ms', '100 ms'],
+  ['05.11', 2, 'Database', 'Worker'],
+] as const) {
+  test('inspect two runs of ' + id + ' with the keyboard', async ({ page }, info) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 320, height: 680 })
+    await guest(page, id + '?view=guided#decision')
+    for (let i = 0; i < 2; i++) {
+      await page.locator('.presets button').nth(i).click()
+      await advance(page, steps)
+      if (!i) await expect(page.getByText('Outcome seen')).toBeVisible()
+    }
+    await button(page, 'Compare 2 runs').click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog.getByRole('row')).toHaveCount(3)
+    expect
+      .soft(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth), 'table fits')
+      .toBe(true)
+    await button(page, 'Step through').click()
+    const range = dialog.getByRole('slider')
+    await expect(range).toHaveAttribute('aria-valuetext', initial)
+    await range.press('ArrowLeft')
+    await expect(range).toHaveAttribute('aria-valuetext', previous)
+    await button(page, 'Next point').click()
+    await expect(range).toHaveAttribute('aria-valuetext', initial)
+    await expect(dialog.getByRole('listitem')).toHaveCount(2)
+    expect
+      .soft(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth), 'explorer fits')
+      .toBe(true)
+    if (process.env.CAPTURE) await dialog.screenshot({ path: info.outputPath(id + '.png') })
+    await button(page, 'Outcomes').click()
+    await expect(dialog.getByRole('row')).toHaveCount(3)
+    await page.keyboard.press('Escape')
+    await expect(button(page, 'Compare 2 runs')).toBeFocused()
+  })
+}

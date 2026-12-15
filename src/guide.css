@@ -80,7 +80,7 @@
   align-items: center;
   gap: 7%;
 }
-.guided-lab p {
+.guided-lab > div > p {
   font-size: 19px;
   color: #444655;
   line-height: 1.6;
@@ -88,7 +88,7 @@
 .guided-lab h1 {
   margin-bottom: 20px;
 }
-.guided-lab h2 {
+.guided-lab > div > h2 {
   font:
     620 16px/1.45 DM,
     sans-serif;
@@ -130,7 +130,7 @@
   position: sticky;
   top: 90px;
 }
-.guided-explanation aside p,
+.guided-explanation aside > p,
 .guided-explanation .text-link {
   margin-top: 22px;
 }
@@ -237,7 +237,7 @@
   .guide-footer {
     flex-wrap: wrap;
   }
-  .guided-lab p {
+  .guided-lab > div > p {
     font-size: 17px;
   }
   .situation aside h2 {

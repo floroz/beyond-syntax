@@ -40,3 +40,24 @@ test('accessibility of the entry points, essays, dialogs and credits', async ({ 
     await scan(page, path)
   }
 })
+
+test('accessibility of a result, comparison and interactive timeline', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/lesson/05.08?view=guided#decision')
+  await page.getByText('Skip for now').click()
+  for (const [i, label] of [
+    'Sleep 100 ms with longer lag',
+    'Wait for v42 with longer lag',
+  ].entries()) {
+    await page.getByText(label).click()
+    await page.getByText('Next step').click()
+    await page.getByText('Next step').click()
+    if (i === 0) await expect(page.getByText('Outcome seen')).toBeVisible()
+  }
+  await expect(page.getByText('Compare 2 runs')).toBeVisible()
+  await scan(page, 'Result')
+  await page.getByText('Compare 2 runs').click()
+  await scan(page, 'Outcomes')
+  await page.getByText('Step through').click()
+  await scan(page, 'Interactive timeline')
+})
