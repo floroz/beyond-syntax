@@ -7,5 +7,5 @@
     "noUnusedLocals": true, "noUnusedParameters": true,
     "allowImportingTsExtensions": true, "types": ["node","vite/client"]
   },
-  "include": ["src", "tests", "playwright.config.ts"]
+  "include": ["src", "tests", "*.config.ts"]
 }

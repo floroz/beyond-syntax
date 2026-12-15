@@ -1,4 +1,4 @@
-import {defineConfig} from '@playwright/test'
+import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
   testDir: './tests',
@@ -12,6 +12,6 @@ export default defineConfig({
   webServer: {
     command: 'npm run dev',
     url: 'http://127.0.0.1:5173',
-    reuseExistingServer: true
+    reuseExistingServer: true,
   },
 })
