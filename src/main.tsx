@@ -116,7 +116,7 @@ function App() {
   const [editing, setEditing] = useState(false)
   const url = useLocation()
   const path = url.pathname.replace(/\/+$/, '') || '/'
-  const [, page, slug] = path.split('/')
+  const [, page, slug = ''] = path.split('/')
   const lesson = path === '/lesson/' + slug && isId(slug) ? slug : null
   const recap = path === '/recap/' + slug && (slug === '01' || slug === '05') ? slug : null
   const first = Boolean(lesson && profile.name === undefined)
@@ -169,7 +169,7 @@ function App() {
             </a>
             <span />
             <button aria-label="Your profile" className="profile" onClick={() => setEditing(true)}>
-              {profile.name ? Array.from(profile.name)[0].toUpperCase() : <UserRound />}
+              {profile.name ? Array.from(profile.name)[0]?.toUpperCase() : <UserRound />}
             </button>
           </div>
         </nav>
@@ -183,7 +183,10 @@ function App() {
         {home ? (
           <Home
             profile={profile}
-            onSample={(sample) => changeProfile((old) => ({ ...old, sample }))}
+            onSample={(sample) =>
+              changeProfile((old) => ({ ...old, sample, sampleDraft: undefined }))
+            }
+            onDraft={(sampleDraft) => changeProfile((old) => ({ ...old, sampleDraft }))}
           />
         ) : path === '/map' ? (
           <LearningMap profile={profile} edit={() => setEditing(true)} />
@@ -192,8 +195,8 @@ function App() {
             key={lesson}
             id={lesson}
             entry={
-              lesson === '05.08' && profile.sample
-                ? { ...profile.entries[lesson], outcome: profile.sample }
+              lesson === '05.08' && (profile.sample || profile.sampleDraft)
+                ? updateEntry(profile, lesson, {}).entries[lesson]
                 : profile.entries[lesson]
             }
             enabled={!first}

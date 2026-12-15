@@ -64,7 +64,7 @@ function QueueChart({ avoided, clear, day }: { avoided: number; clear: number; d
 
 export function Backlog(props: LabProps) {
   const initial = defaults['01.03']
-  const p = usePlayback(props, initial, 5)
+  const p = usePlayback(props, '01.03')
   const [avoided, clear] = p.choice
   const day = Math.max(0, p.stage - 1) * 5
   const total = backlog(avoided, clear, day)
@@ -84,7 +84,7 @@ export function Backlog(props: LabProps) {
         {!p.stage ? (
           <QueueScene avoided={avoided} clear={clear} />
         ) : (
-          <QueueChart day={day} avoided={avoided} clear={p.stage ? clear : 0} />
+          <QueueChart day={day} avoided={avoided} clear={clear} />
         )}
       </div>
       <div className="lab-pad">

@@ -3,11 +3,23 @@ import { useEffect, useState } from 'react'
 import { sections, lessons } from './catalog'
 import { Illustration } from './Illustrations'
 import { Replication } from './lessons/Replication'
-import { ids, resume, type Choice, type Profile, type Section } from './model'
+import { ids, resume, type Choice, type Draft, type Profile, type Section } from './model'
 
-type Props = { profile: Profile; onSample: (choice: Choice) => void }
-function Sample({ profile, onSample }: Props) {
-  return <Replication sample saved={profile.sample} onResult={onSample} />
+type Props = {
+  profile: Profile
+  onSample: (choice: Choice) => void
+  onDraft: (draft: Draft) => void
+}
+function Sample({ profile, onSample, onDraft }: Props) {
+  return (
+    <Replication
+      sample
+      saved={profile.sample}
+      draft={profile.sampleDraft}
+      onDraft={onDraft}
+      onResult={onSample}
+    />
+  )
 }
 function Intro({ profile }: Props) {
   const current = resume(profile)
@@ -50,7 +62,14 @@ function Intro({ profile }: Props) {
 export function resumeLink(profile: Profile, id: (typeof ids)[number]) {
   const e = profile.entries[id]
   const draft = e?.note?.trim() || e?.revealed
-  const anchor = draft && !e?.outcome ? 'practice' : e?.end && !e.outcome ? 'decision' : e?.anchor
+  const anchor =
+    e?.draft && e.anchor === 'decision'
+      ? 'decision'
+      : draft && !e?.outcome
+        ? 'practice'
+        : e?.end && !e.outcome
+          ? 'decision'
+          : e?.anchor
   return '/lesson/' + id + (anchor ? '#' + anchor : '')
 }
 function Shelf() {
@@ -183,7 +202,7 @@ function Review(props: Props) {
   function cycle(n: number) {
     const next = (index + n + variants.length) % variants.length
     setIndex(next)
-    history.replaceState(null, '', '?variant=' + variants[next][0])
+    history.replaceState(null, '', '?variant=' + variants[next]![0])
     window.scrollTo(0, 0)
   }
   useEffect(() => {
@@ -202,7 +221,7 @@ function Review(props: Props) {
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
   })
-  const [letter, name, Variant] = variants[index]
+  const [letter, name, Variant] = variants[index] ?? variants[0]
   return (
     <>
       <Variant {...props} />

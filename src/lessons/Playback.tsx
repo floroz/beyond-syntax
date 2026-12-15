@@ -1,18 +1,34 @@
 import { useEffect, useEffectEvent, useState, useRef } from 'react'
 import { ArrowRight, Pause, Play, RotateCcw, StepForward } from 'lucide-react'
-import type { Choice } from '../model'
+import {
+  defaults,
+  validChoice,
+  stepCounts,
+  type Draft,
+  type Id,
+  type Choice,
+  type Settings,
+} from '../model'
 
 export interface LabProps {
   saved?: Choice
+  draft?: Draft
+  onDraft: (draft: Draft) => void
   onResult: (choice: Choice) => void
   sample?: boolean
 }
-export function usePlayback({ saved, onResult, sample }: LabProps, initial: Choice, steps = 3) {
-  const [choice, setChoice] = useState(saved ?? initial)
-  const [stage, setStage] = useState(saved ? steps : 0)
+export function usePlayback<K extends Id>(
+  { saved, draft, onResult, onDraft, sample }: LabProps,
+  id: K,
+) {
+  const steps = stepCounts[id]
+  const interrupted = draft && validChoice(id, draft.choice) ? draft.choice : undefined
+  const restored = validChoice(id, saved) ? saved : undefined
+  const [choice, setChoice] = useState<Settings[K]>(interrupted ?? restored ?? defaults[id])
+  const [stage, setStage] = useState(draft?.stage ?? (restored ? steps : 0))
   const [auto, setAuto] = useState(false)
   const resultRef = useRef<HTMLDivElement>(null)
-  const pending = useRef(false)
+  const pending = useRef(Boolean(draft?.stage))
   const [reduced, setReduced] = useState(
     () => matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
@@ -27,26 +43,29 @@ export function usePlayback({ saved, onResult, sample }: LabProps, initial: Choi
   }, [])
   const done = stage === steps
   const playing = stage > 0 && !done
-  function select(next: Choice) {
+  function select(next: Settings[K]) {
     setAuto(false)
     pending.current = false
     setChoice(next)
     setStage(0)
+    onDraft({ choice: next, stage: 0 })
   }
-  function play(next: Choice = choice) {
+  function play(next: Settings[K] = choice) {
     pending.current = true
     setChoice(next)
     setAuto(!reduced)
     setStage(1)
+    onDraft({ choice: next, stage: 1 })
   }
   function advance() {
     if (stage + 1 === steps) setAuto(false)
+    else onDraft({ choice, stage: stage + 1 })
     setStage(stage + 1)
   }
   useEffect(() => {
     // Leave room for the outcome on short screens, even if the run button
     // was just visible at the bottom of the viewport.
-    if (stage !== 1) return
+    if (stage !== 1 || (!auto && !reduced)) return
     const target = resultRef.current
     if (!target) return
     const rect = target.getBoundingClientRect()
@@ -55,7 +74,7 @@ export function usePlayback({ saved, onResult, sample }: LabProps, initial: Choi
         top: rect.bottom - innerHeight + 60,
         behavior: reduced ? 'instant' : 'smooth',
       })
-  }, [stage, reduced])
+  }, [stage, reduced, auto])
   // Only award the interaction when the result reaches the reader. A timer
   // finishing in a background tab or below the viewport isn't participation.
   const deliver = useEffectEvent(() => onResult(choice))
@@ -71,7 +90,7 @@ export function usePlayback({ saved, onResult, sample }: LabProps, initial: Choi
     }
     const observer = new IntersectionObserver(
       ([event]) => {
-        visible = event.intersectionRatio >= 0.5
+        visible = Boolean(event && event.intersectionRatio >= 0.5)
         viewed()
       },
       { threshold: 0.5 },
@@ -104,7 +123,7 @@ export function usePlayback({ saved, onResult, sample }: LabProps, initial: Choi
     resultRef,
   }
 }
-export type Playback = ReturnType<typeof usePlayback>
+type Playback = Omit<ReturnType<typeof usePlayback>, 'select' | 'play'> & { play: () => void }
 
 export function Transport({ player: p, label }: { player: Playback; label: string }) {
   return (

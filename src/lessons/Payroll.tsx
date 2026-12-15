@@ -110,7 +110,7 @@ function PayrollChart({
 }
 export function Payroll(props: LabProps) {
   const initial = defaults['01.01']
-  const p = usePlayback(props, initial)
+  const p = usePlayback(props, '01.01')
   const [interval, approval] = p.choice
   const {
     rows: [a, b],

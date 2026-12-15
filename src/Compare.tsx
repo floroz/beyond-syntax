@@ -43,7 +43,7 @@ const comparisons: Record<Id, { headings: string[]; row: (choice: Choice) => str
     row: ([route, slow]) => {
       const { replay, time, version } = readModel(route, slow)
       return [
-        ['Replica', 'Primary', 'Wait for v42', 'Sleep 100 ms'][route],
+        ['Replica', 'Primary', 'Wait for v42', 'Sleep 100 ms'][route] ?? 'Unknown',
         replay + ' ms',
         'v' + version,
         time + ' ms',

@@ -3,11 +3,20 @@ import { defaults, retries } from '../model'
 import { Reset, Timeline, Transport, usePlayback, type LabProps } from './Playback'
 
 const labels = ['Gateway', 'Service', 'Worker']
-function Tree({ counts, stage }: { counts: number[]; stage: number }) {
+function Tree({ counts, stage }: { counts: ReturnType<typeof retries>; stage: number }) {
   const depth = stage
-  const x = (row: number) => [58, 194, 332, 470][row]
+  const x = (row: number) => 58 + 138 * row
   const y = (i: number, count: number) => 154 + (i - (count - 1) / 2) * Math.min(210 / count, 62)
   const rows = [1, ...counts]
+  function branch(column: number, index: number, count: number) {
+    const parents = rows[column - 1] ?? 1
+    const parentIndex = Math.floor((index * parents) / count)
+    const from = x(column - 1),
+      to = x(column)
+    const start = y(parentIndex, parents),
+      end = y(index, count)
+    return `M${from} ${start} C${from + 62} ${start} ${to - 62} ${end} ${to} ${end}`
+  }
   return (
     <svg
       viewBox="0 0 540 300"
@@ -29,7 +38,7 @@ function Tree({ counts, stage }: { counts: number[]; stage: number }) {
                 key={i}
                 pathLength="1"
                 className="route-trace"
-                d={`M${x(d - 1)} ${y(Math.floor((i * rows[d - 1]) / count), rows[d - 1])}C${x(d - 1) + 62} ${y(Math.floor((i * rows[d - 1]) / count), rows[d - 1])} ${x(d) - 62} ${y(i, count)} ${x(d)} ${y(i, count)}`}
+                d={branch(d, i, count)}
                 stroke={d === 3 ? '#ae680f' : '#565de9'}
                 strokeWidth={d === 3 ? 1.4 : 2.1}
                 fill="none"
@@ -77,7 +86,7 @@ function Tree({ counts, stage }: { counts: number[]; stage: number }) {
 }
 export function Retries(props: LabProps) {
   const initial = defaults['05.11']
-  const p = usePlayback(props, initial)
+  const p = usePlayback(props, '05.11')
   const counts = retries(p.choice)
   const [gateway, service, total] = counts
   return (
@@ -108,7 +117,11 @@ export function Retries(props: LabProps) {
                   <button
                     key={n}
                     aria-pressed={p.choice[i] === n}
-                    onClick={() => p.select(p.choice.map((v, j) => (j === i ? n : v)))}
+                    onClick={() => {
+                      const limits: typeof p.choice = [...p.choice]
+                      limits[i] = n
+                      p.select(limits)
+                    }}
                   >
                     {n}
                   </button>

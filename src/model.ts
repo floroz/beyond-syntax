@@ -2,10 +2,20 @@ export const ids = ['01.01', '01.03', '05.08', '05.11'] as const
 export type Id = (typeof ids)[number]
 export const isId = (id: string): id is Id => ids.some((key) => id === key)
 export type Section = '01' | '05'
-export type Choice = number[]
+// These tuples are also the compact format of a run in browser storage.
+export type Settings = {
+  '01.01': [intervalMinutes: number, approvalMinutes: number]
+  '01.03': [returnsPrevented: number, cleanup: number]
+  '05.08': [route: number, slowReplica: number]
+  '05.11': [gateway: number, service: number, worker: number]
+}
+export type Choice = Settings[Id]
 export const anchors = ['decision', 'trade-off', 'practice', 'end'] as const
 export type Anchor = (typeof anchors)[number]
+export type Draft = { choice: Choice; stage: number }
+export const stepCounts: Record<Id, number> = { '01.01': 3, '01.03': 5, '05.08': 3, '05.11': 3 }
 export interface Entry {
+  draft?: Draft
   outcome?: Choice
   previous?: Choice[]
   end?: boolean
@@ -18,6 +28,7 @@ export type Profile = {
   entries: Partial<Record<Id, Entry>>
   visits: Id[]
   sample?: Choice
+  sampleDraft?: Draft
 }
 export const emptyProfile = (): Profile => ({ entries: {}, visits: [] })
 export const complete = (entry?: Entry) => Boolean(entry?.outcome && entry.end)
@@ -27,7 +38,10 @@ export const next = (profile: Profile) =>
   resume(profile) ?? ids.find((id) => !complete(profile.entries[id]))
 export function updateEntry(profile: Profile, id: Id, patch: Entry): Profile {
   const entry = profile.entries[id] ?? {}
-  const incomingSample = id === '05.08' ? profile.sample : undefined
+  const fromSample = id === '05.08' && (profile.sample || profile.sampleDraft)
+  const incomingSample = fromSample ? profile.sample : undefined
+  const draft =
+    patch.draft ?? (patch.outcome ? undefined : fromSample ? profile.sampleDraft : entry.draft)
   const outcome = patch.outcome ?? incomingSample
   const previous =
     outcome && entry.outcome
@@ -37,22 +51,23 @@ export function updateEntry(profile: Profile, id: Id, patch: Entry): Profile {
       : entry.previous
   return {
     ...profile,
-    sample: incomingSample ? undefined : profile.sample,
+    sample: fromSample ? undefined : profile.sample,
+    sampleDraft: fromSample ? undefined : profile.sampleDraft,
     entries: {
       ...profile.entries,
-      [id]: { ...entry, ...patch, outcome: outcome ?? entry.outcome, previous },
+      [id]: { ...entry, ...patch, outcome: outcome ?? entry.outcome, previous, draft },
     },
     visits: [id, ...profile.visits.filter((key) => key !== id)],
   }
 }
 
-export const defaults: Record<Id, Choice> = {
+export const defaults: Settings = {
   '01.01': [5, 32],
   '01.03': [0, 1],
   '05.08': [0, 0],
   '05.11': [3, 3, 3],
 }
-function validChoice(id: Id, value: unknown): value is Choice {
+export function validChoice<K extends Id>(id: K, value: unknown): value is Settings[K] {
   if (
     !Array.isArray(value) ||
     value.length !== defaults[id].length ||
@@ -70,6 +85,18 @@ function validChoice(id: Id, value: unknown): value is Choice {
       return value.every((x) => x >= 1 && x <= 3)
   }
 }
+function readDraft(id: Id, draft: unknown): Draft | undefined {
+  if (!draft || typeof draft !== 'object' || !('choice' in draft) || !('stage' in draft)) return
+  const { stage, choice } = draft
+  if (
+    typeof stage === 'number' &&
+    Number.isInteger(stage) &&
+    stage >= 0 &&
+    stage < stepCounts[id] &&
+    validChoice(id, choice)
+  )
+    return { stage, choice }
+}
 export function decode(raw: string | null): Profile {
   const clean = emptyProfile()
   if (!raw) return clean
@@ -80,12 +107,14 @@ export function decode(raw: string | null): Profile {
     return clean
   }
   if (typeof data?.name === 'string') clean.name = data.name.slice(0, 40)
+  if (data?.sampleDraft) clean.sampleDraft = readDraft('05.08', data.sampleDraft)
   if (validChoice('05.08', data?.sample)) clean.sample = data.sample
   for (const id of ids) {
     const record = data?.entries?.[id]
     if (!record || typeof record !== 'object') continue
     clean.entries[id] = {
       end: record.end === true,
+      draft: readDraft(id, record.draft),
       previous: Array.isArray(record.previous)
         ? record.previous.filter((v: unknown) => validChoice(id, v)).slice(0, 4)
         : undefined,
@@ -107,26 +136,27 @@ export function clock(min: number) {
   return `${15 + Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`
 }
 export function payroll(interval: number, approval = 32) {
-  const rows = [approval, 62].map((approved) => {
+  function submit(approved: number) {
     const imported = Math.ceil(approved / interval) * interval
     const submitted = imported + 8
     return { approved, imported, submitted, onTime: submitted <= 60 }
-  })
-  return { rows, locked: 150 / interval }
+  }
+  return { rows: [submit(approval), submit(62)] as const, locked: 150 / interval }
 }
 export function backlog(avoided: number, clear: number, day: number) {
   return Math.max(0, 600 - 400 * clear + (20 - avoided) * day)
 }
 export function retries(limits: Choice) {
-  let total = 1
-  return limits.map((limit) => (total *= limit))
+  if (limits.length !== 3) throw new RangeError('Set an attempt limit for each layer')
+  const [gateway, service, worker] = limits
+  return [gateway, gateway * service, gateway * service * worker] as const
 }
 
 // Refresh starts at t=0. In this example the local replica samples at dispatch,
 // and sends its response 12 ms later. A marker can hold dispatch until replay.
 export function readModel(route: number, slow: number) {
   const replay = slow ? 360 : 80
-  const dispatch = [0, 0, replay, 100][route]
+  const dispatch = route === 2 ? replay : route === 3 ? 100 : 0
   const time = dispatch + (route === 1 ? 120 : 12)
   const version = route === 1 || dispatch >= replay ? 42 : 41
   return { replay, dispatch, time, version, address: version === 42 ? '8 Maple St' : '2 Pine St' }

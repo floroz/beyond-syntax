@@ -153,7 +153,7 @@ function End({ entry, id, record, enabled }: ReaderProps) {
     if (!enabled || entry?.end) return
     const observer = new IntersectionObserver(
       ([event]) => {
-        if (event.intersectionRatio >= 0.55) {
+        if (event && event.intersectionRatio >= 0.55) {
           observer.disconnect()
           record({ end: true })
         }
@@ -284,6 +284,8 @@ export function Reader(props: ReaderProps) {
           <div className="sticky-lab">
             <Lab
               saved={entry?.outcome}
+              draft={entry?.draft}
+              onDraft={(draft) => record({ draft, anchor: 'decision' })}
               onResult={(outcome) => record({ outcome, anchor: 'decision' })}
             />
             <div className="lab-caption">

@@ -105,10 +105,8 @@ test.describe('manual playback', () => {
     await map(page)
     await expect(page.getByText('0 of 2 complete')).toHaveCount(2)
     await page.getByText('Resume 05.11').click()
-    await button(page, 'Trace calls').focus()
-    await page.keyboard.press('Enter')
+    await expect(page.getByText(/9 calls to the worker/)).toBeVisible()
     await button(page, 'Next step').focus()
-    await page.keyboard.press('Enter')
     await page.keyboard.press('Enter')
     await expect(page.getByText(/27 database calls at most/)).toBeVisible()
     await expect(page.getByText('Lesson complete', { exact: true })).toBeAttached()
@@ -194,6 +192,11 @@ test('review directions have stable URLs, arrow navigation and usable entry poin
   page,
 }) => {
   await page.goto('/prototype?variant=B')
+  if (process.env.TEST_PREVIEW) {
+    await expect(page.getByText('Page not found')).toBeVisible()
+    await expect(button(page, 'Next variant')).toHaveCount(0)
+    return
+  }
   await expect(page.getByRole('heading', { name: /Which decision/ })).toBeVisible()
   await page.keyboard.press('ArrowRight')
   await expect(page).toHaveURL(/variant=C$/)
@@ -222,4 +225,49 @@ test('the chapter links leave controls visible on a phone', async ({ page }) => 
     expect(block!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height - 1)
     expect(block!.y).toBeLessThan(720)
   }
+})
+test('continuing midway through the sample preserves the route and waits for the reader', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await button(page, 'Primary').click()
+  await page.getByText('Continue this lesson').click()
+  await button(page, 'Skip for now').click()
+  await expect(button(page, 'Primary')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText('Outcome seen')).toHaveCount(0)
+  await advance(page, 1)
+  await page.reload()
+  await expect(page.getByText('At 0 ms, the primary reads v42.')).toBeVisible()
+  await advance(page, 1)
+  await expect(page.getByText('8 Maple St · v42 in 120 ms')).toBeVisible()
+  await expect(page.getByText('Outcome seen')).toBeVisible()
+})
+
+test('all four lessons count exactly once in reverse order and browser data loss starts fresh', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await guest(page, '05.11')
+  for (const [id, action, steps] of [
+    ['05.11', 'Trace calls', 2],
+    ['05.08', 'Primary', 2],
+    ['01.03', 'Run 20 days', 4],
+    ['01.01', 'Run payroll', 2],
+  ] as const) {
+    if (id !== '05.11') await page.goto('/lesson/' + id)
+    await button(page, action).click()
+    await advance(page, steps)
+    await expect(page.getByText('Outcome seen')).toBeVisible()
+    await finish(page)
+  }
+  await map(page)
+  await expect(page.getByText('All four complete')).toBeVisible()
+  await expect(page.locator('.progress-meter')).toHaveText('4/4')
+  await expect(page.getByText('2 of 2 complete')).toHaveCount(2)
+  await page.evaluate(() => localStorage.removeItem('beyond-syntax.prototype.v1'))
+  await page.reload()
+  await expect(page.locator('.progress-meter')).toHaveText('0/4')
+  await page.getByText('Start lesson 01.01').click()
+  await expect(page.getByRole('dialog')).toBeVisible()
 })

@@ -1,8 +1,11 @@
 import { expect, test } from '@playwright/test'
 
-for (const width of [375, 1024, 1440]) {
+for (const width of [320, 375, 768, 1024, 1280, 1440]) {
   test('readable layouts at ' + width, async ({ page }, info) => {
-    await page.setViewportSize({ width, height: width === 375 ? 812 : 920 })
+    await page.setViewportSize({
+      width,
+      height: width === 1280 ? 720 : width === 375 ? 812 : width === 320 ? 640 : 920,
+    })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     const errors: string[] = []
     page.on('pageerror', (err) => errors.push(err.message))
@@ -15,8 +18,7 @@ for (const width of [375, 1024, 1440]) {
       '/lesson/05.11',
       '/recap/01',
       '/recap/05',
-      '/prototype?variant=B',
-      '/prototype?variant=C',
+      ...(process.env.TEST_PREVIEW ? [] : ['/prototype?variant=B', '/prototype?variant=C']),
     ]) {
       await page.goto(path)
       if (path === '/lesson/01.01') await page.getByText('Skip for now').click()

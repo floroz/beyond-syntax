@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  type Profile,
   backlog,
   complete,
   decode,
@@ -47,10 +48,10 @@ test('each attempt includes the first call', () => {
   assert.deepEqual(retries([1, 1, 1]), [1, 1, 1])
 })
 test('sample stays outside progress until first entry, ending and replay count once', () => {
-  let p = { ...emptyProfile(), sample: [0, 0] }
+  let p: Profile = { ...emptyProfile(), sample: [0, 0] }
   assert.equal(resume(p), undefined)
   p = updateEntry(p, '05.08', {})
-  assert.deepEqual(p.entries['05.08'].outcome, [0, 0])
+  assert.deepEqual(p.entries['05.08']?.outcome, [0, 0])
   assert.equal(complete(p.entries['05.08']), false)
   p = updateEntry(p, '01.03', { end: true })
   assert.equal(next(p), '01.03')
@@ -79,6 +80,7 @@ test('repeat runs keep at most four distinct prior comparisons', () => {
   let p = emptyProfile()
   for (const n of [0, 5, 10, 15, 20, 25, 20, 20]) p = updateEntry(p, '01.03', { outcome: [n, 1] })
   const result = decode(JSON.stringify(p)).entries['01.03']
+  assert.ok(result)
   assert.deepEqual(result.previous, [
     [25, 1],
     [15, 1],
@@ -90,7 +92,20 @@ test('repeat runs keep at most four distinct prior comparisons', () => {
 test('a later sample carries into an existing lesson exactly once', () => {
   const first = updateEntry(emptyProfile(), '05.08', { outcome: [1, 1] })
   const second = updateEntry({ ...first, sample: [2, 0] }, '05.08', {})
-  assert.deepEqual(second.entries['05.08'].outcome, [2, 0])
-  assert.deepEqual(second.entries['05.08'].previous, [[1, 1]])
+  assert.deepEqual(second.entries['05.08']?.outcome, [2, 0])
+  assert.deepEqual(second.entries['05.08']?.previous, [[1, 1]])
   assert.equal(second.sample, undefined)
+})
+test('a saved draft must be an intermediate stage and cannot grant completion', () => {
+  const p = decode(
+    JSON.stringify({
+      entries: {
+        '05.08': { end: true, draft: { choice: [1, 0], stage: 3 } },
+        '01.03': { end: true, draft: { choice: [10, 1], stage: 4 } },
+      },
+    }),
+  )
+  assert.equal(p.entries['05.08']?.draft, undefined)
+  assert.equal(p.entries['01.03']?.draft?.stage, 4)
+  assert.equal(complete(p.entries['01.03']), false)
 })

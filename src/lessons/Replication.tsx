@@ -13,7 +13,7 @@ const routes = [
 export function Replication(props: LabProps) {
   const { sample } = props
   const initial = defaults['05.08']
-  const p = usePlayback(props, initial)
+  const p = usePlayback(props, '05.08')
   const [route, slow] = p.choice
   const { version, address, time, replay } = readModel(route, slow)
   const updated = version === 42
