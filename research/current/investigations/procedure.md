@@ -24,8 +24,8 @@ Task names match file stems. Each pair can run concurrently. Local preservation 
 | 4 | conflicts, uncertain | AWS DynamoDB DNS publication | saved |
 | 5 | capacity, placement | SQLite | saved |
 | 6 | delegation, disclosure | Zanzibar | saved |
-| 7 | checks, measurement | | running |
-| 8 | migration, recovery | | pending |
+| 7 | checks, measurement | sqllogictest, Raymond Chen’s UI thread, MSN | saved |
+| 8 | migration, recovery | | running |
 | 9 | responsibility | | pending |
 
 Pending after independent work are preservation checks, separate comparison with the earlier collection, an index and review priorities.
