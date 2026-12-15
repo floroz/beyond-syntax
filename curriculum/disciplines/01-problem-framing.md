@@ -8,15 +8,15 @@ The cases, policies, quantities and proposed decisions are invented. The [resear
 
 **Would one extra payroll import prevent missed cutoffs?**
 
-**Decision.** Twelve adjustments missed the bank cutoff. Payroll wants imports every five minutes instead of on the hour. Each locks the ledger for 90 seconds.
+**Decision.** Last month twelve adjustments missed the bank cutoff. Payroll wants imports every five minutes instead of hourly. Each run takes approved items at launch and locks the ledger for 90 seconds.
 
-**Reasoning.** Payroll and submission staff agree on a measure. Of adjustments approved by the 16:49 deadline, what fraction did the bank accept by 17:00?
+**Reasoning.** Ask payroll and submission staff to track every adjustment due today. Which received approval by 16:49? Which did the bank accept by 17:00?
 
-Assume eight minutes from import to acceptance. For a 16:42 approval, the hourly run finishes at 17:08. Running every five minutes gets acceptance at 16:53 but locks the ledger for 90 of every 300 seconds, or 30%.
+Assume processing can overlap and acceptance takes eight minutes. A 16:42 approval reaches the bank at 17:08 on the hourly schedule or 16:53 on five-minute runs. Frequent runs lock the ledger 30% of the time and could delay approvals. Suppose the bank accepts 98 of 100 timely approvals. If the two misses now get approved late, 98/98 looks perfect. Nobody gained.
 
-Test the single extra 16:50 run first. It finishes at 16:58. If a larger batch takes eleven minutes, it misses. Replay all twelve to see which could benefit. Check whether locks delay approvals past 16:49.
+Test one extra 16:50 run first. It finishes at 16:58 but misses if a larger batch takes eleven minutes. Replay successes as well as misses.
 
-**Check.** Late deliveries fell after dispatch changed routing. So did demand. To isolate routing’s effect, randomly assign independent depots to each policy and compare late delivery rates. Shared drivers could affect both groups.
+**Check.** Deliveries improved after rerouting, but demand fell too. To estimate the effect, randomly assign comparable depots with separate fleets to each policy. Compare late or missing deliveries among all orders due over the same period.
 
 **Evidence.** [S1] [S2] [S3] [S4]
 
@@ -24,11 +24,11 @@ Test the single extra 16:50 run first. It finishes at 16:58. If a larger batch t
 
 **When can a “closed” claim leave the active file?**
 
-**Decision.** Support marks a claim closed when it sends a decision. Accounting closes it when nothing remains payable. A nightly job hides closed claims from payment staff.
+**Decision.** Support marks a claim closed when it sends a decision. Accounting closes it when nothing remains payable. One flag stops decision reminders and tells a nightly job to hide the claim from payment staff.
 
 **Reasoning.** On Friday support approves a refund and sends the decision. On Monday the bank rejects the payment. Using support’s flag hides the claim all weekend. Using accounting’s flag to stop reminders leaves support chasing a decision it already sent.
 
-Propose a rule to the archive owner. A claim can leave the file once support confirms it sent notice and accounting confirms nothing is owed. Try a denial. No payment will ever settle, so requiring a settlement date would keep it open forever.
+Propose a rule to the archive owner. A claim can leave the file once support confirms it sent notice and accounting confirms nothing is owed. A failed refund stays visible. A denial can close without a settlement date.
 
 **Check.** A student completes coursework but owes fees. Can finance block graduation? Finance can confirm the debt. Ask the registrar whether the policy restricts graduation, issuing a transcript, both or neither.
 
@@ -40,9 +40,9 @@ Propose a rule to the archive owner. A claim can leave the file once support con
 
 **Decision.** A team has 600 cases awaiting review. Each workday 90 new cases and 30 corrected cases arrive. Reviewers move 100 cases out. Hire help to clear 400 once, or spend longer on each review to prevent returns?
 
-**Reasoning.** The stock counts cases waiting. The flows count entries and exits per workday. After the cleanup, 200 remain. At a net gain of 20 per workday, the queue reaches 600 again in twenty workdays.
+**Reasoning.** The stock counts cases waiting. The flows count entries and exits per workday. Sending a case back for correction counts as an exit while the customer still waits. After the cleanup, 200 remain. At a net gain of 20 per workday, the queue reaches 600 again in twenty workdays.
 
-Suppose better guidance cuts returns to five per day but leaves time for only 90 reviews. With 95 entering and 90 leaving, the queue still grows. Even zero returns would only hold it steady. To judge delays, follow cases from first submission through final resolution, including time away for corrections.
+Suppose better guidance cuts returns to five per day but leaves time for only 90 reviews. With 95 entering and 90 leaving, the queue still grows. Even zero returns would only hold it steady. Neither option shrinks the queue sustainably. Track age since first submission, including unresolved cases and time away for corrections.
 
 **Check.** A notification queue drops from 500 to zero. Logs show 320 deliveries and 180 expirations, with no arrivals. Has service recovered? The count balances, but 180 notifications expired undelivered.
 
@@ -56,7 +56,7 @@ Suppose better guidance cuts returns to five per day but leaves time for only 90
 
 **Reasoning.** Find two distinct orders numbered 417, one from each firm. That single pair disproves global uniqueness. Two copies of the same order leave the claim intact. Test each firm’s references across all its orders and years. A clean sample can miss a collision.
 
-Now an invoice from firm A says 418. Only one order matches, but the original signed purchase order says 417. Adding the firm solved the numbering collision and missed the transcription error. Require one candidate and independent confirmation of the order and customer. Hold conflicts and missing matches for review.
+Now an invoice from firm A says 418. Only one order matches, but the original signed purchase order says 417. Adding the firm resolved the original collision. The disagreement cannot tell us which record is wrong. Require one candidate and independent confirmation of the order and customer. Hold conflicts and missing matches for review.
 
 **Check.** Every shipment supposedly has exactly one parcel. Two scans could describe one parcel. Either two distinct parcels or a confirmed shipment with none would disprove the claim.
 
@@ -68,9 +68,9 @@ Now an invoice from firm A says 418. Only one order matches, but the original si
 
 **Decision.** Auditors need every privileged access change for one production system during the 92 days ending yesterday. Operations wants a reusable service for all environments. The event viewer retains 90 days.
 
-**Reasoning.** Even an immediate export misses at least two days of coverage. Matching its total to the viewer’s proves nothing about those days. Ask whether auditors accept a reproducible one-time export. Look for an existing archive covering the full period before building a service.
+**Reasoning.** Preserve the rolling history now. At least two days are already outside the window. An export can match the viewer perfectly and still miss those days. Ask whether auditors accept a reproducible one-time export. Find an archive covering the full period.
 
-Trace independently recorded grants and revocations into the export to find omissions. Trace exported changes back to check whether they occurred. An approved request alone cannot establish execution. Report any gap immediately and agree on alternative evidence. Defer automation unless repeatable delivery is itself required.
+Trace independently recorded grants and revocations into the export to find omissions. Trace exported changes back to check whether they occurred. Reconcile the full set. Samples can reveal gaps, and an approval alone cannot establish execution. Report any gap immediately and agree on alternative evidence. Defer automation unless repeatable delivery is itself required.
 
 **Check.** A release requires proof that one database can recover intact within an hour. A successful backup leaves both questions open. Time a restore and verify the data before extending the procedure to the fleet.
 
@@ -81,7 +81,7 @@ Trace independently recorded grants and revocations into the export to find omis
 - S1 · Karl Wiegers and Joy Beatty, [Software Requirements, 3rd ed.](https://ptgmedia.pearsoncmg.com/images/9780735679665/samplepages/9780735679665.pdf#page=41), ch. 6, “Connecting with user representatives” and “Resolving conflicting requirements.”
 - S2 · Government Digital Service, [How the discovery phase works](https://www.gov.uk/service-manual/agile-delivery/how-the-discovery-phase-works), “Define the problem” and “How you’ll measure success.”
 - S3 · David Kastelman and Raghav Ramesh, [Switchback Tests and Randomized Experimentation Under Network Effects at DoorDash](https://careersatdoordash.com/blog/switchback-tests-and-randomized-experimentation-under-network-effects-at-doordash/), “Marketplace Experimentation” and “Implementing Switchback Experiments.”
-- S4 · Tom Blake, Chris Nosko and Steven Tadelis, [Consumer Heterogeneity and Paid Search Effectiveness](https://www.nber.org/system/files/working_papers/w20171/w20171.pdf), NBER working paper 20171, appendix, fig. 6.
+- S4 · Tom Blake, Chris Nosko and Steven Tadelis, [Consumer Heterogeneity and Paid Search Effectiveness](https://www.nber.org/system/files/working_papers/w20171/w20171.pdf), NBER working paper 20171, appendix, fig. 6 and table 5.
 - S5 · Eric Evans, [Domain-Driven Design Reference](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf#page=9), “Bounded Context,” p. 2.
 - S6 · Martin Fowler, [Bounded Context](https://martinfowler.com/bliki/BoundedContext.html), electricity meter example.
 - S7 · Stripe, [Refund and cancel payments](https://docs.stripe.com/refunds), “Handle failed refunds.”
