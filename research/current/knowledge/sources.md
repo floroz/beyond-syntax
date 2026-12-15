@@ -41,7 +41,7 @@ Each case links to the amended investigation’s reading record or the named com
 
 ## Books and companion works
 
-Each [nomination](../../reading-list.md) links to the comparison’s reading record. Find the same B number there for the edition, byline and passage. The [book review](../review/reading.md#where-a-passage-changes-the-comparison) revisits selected arguments. “Indexed” means the reader saw the specified text through a search index when direct retrieval failed.
+The B numbers below link to the comparison records for these [nominations](../../reading-list.md). Find the same B number there for the edition, byline and passage. The [book review](../review/reading.md#where-a-passage-changes-the-comparison) revisits selected arguments. “Indexed” means the reader saw the specified text through a search index when direct retrieval failed.
 
 | Record | Work and author or editors | Extent of reading and useful locator |
 |---|---|---|
@@ -93,3 +93,5 @@ These routes reach evidence outside the main cases. The exploratory notes record
 - The [discovery selections](../discovery/sources/README.md) include source addresses, changes, terms and response hashes. The replicated-tree selection covers the publication page only. The paper has separate rights. The [earlier library](../../sources/README.md#text-available-offline) includes Go reader implementations, RE2, Morin, PostgreSQL 18 and DORA. Keep versions with quotations.
 - Check the exact object before reusing text. The [foundations terms](../investigations/comparison/foundations.md#reuse-and-remaining-access-limits) distinguish SICP editions and the MIT-licensed algorithm code from copyrighted solutions. The [operations terms](../investigations/comparison/operations.md#reuse-candidates) distinguish B23’s CC BY 4.0 from B22’s CC BY-NC-ND 4.0. The B25 online book also carries CC BY-NC-ND 4.0.
 - The [public service extracts](../investigations/sources/public-services.md) carry their own attribution. Keep the [Inquiry report and individual exhibits](../investigations/responsibility.md#comparisons-methods-and-rights) separate. Where a record gives only a link, notes or a candidate for archiving, check the grant before copying.
+
+[Knowledge base](README.md) · [Scope and disagreements](scope.md)
