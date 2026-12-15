@@ -140,7 +140,7 @@ The business update and outbox row either both commit or neither does. Eventual 
 
 - S19 · Chris Richardson, [Idempotent consumer](https://microservices.io/patterns/communication-style/idempotent-consumer.html) — Solution, processed message table. A subscriber can insert the message identity under a uniqueness constraint in the same transaction as the change. A duplicate attempt fails that insert. The local database cannot retract an email.
 
-- S39 · RabbitMQ, [Reliability Guide](https://www.rabbitmq.com/docs/reliability) — Data Safety on the Publisher Side and Data Safety on the Consumer Side. The broker guide independently describes confirmations lost in transit and possible redelivery after a consumer failure. Publisher confirms transfer responsibility to the broker. They cannot establish that the recipient completed its own work.
+- S39 · RabbitMQ, [Reliability Guide](https://www.rabbitmq.com/docs/reliability) — Data Safety on the Publisher Side and Data Safety on the Consumer Side. The broker guide independently describes confirmations lost in transit and possible redelivery after a consumer failure. The section “Ensuring that Messages are Routed” and [RabbitMQ’s confirmation guide](https://www.rabbitmq.com/docs/confirms), “When Will Published Messages Be Confirmed by the Broker?”, expose a trap. An unroutable publication may still receive a positive confirm. For a mandatory publication, the return precedes the confirm. Ruling out an empty route still cannot tell you that the intended subscriber is bound. Verify the destination and durability assumptions independently. Even a correctly routed confirmation cannot establish that the recipient completed its own work.
 
 ## 05.14 · Recovery has its own failure modes
 

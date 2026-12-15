@@ -4,11 +4,11 @@ When two components disagree, whose answer counts? Start with what a caller can 
 
 ## 05.01 · Quality attribute scenarios
 
-**Can checkout pass its speed test while orders wait two minutes?**
+**Can checkout pass its speed test while orders pile up?**
 
 **Decision.** A retailer expects 600 valid, prepaid orders per second for ten minutes. A queue can acknowledge receipt immediately. Increasing processing capacity costs more. Which result counts as checkout?
 
-**Reasoning.** Suppose 99% of shoppers must receive confirmation of a durably recorded order within two seconds of submission. Count errors and timeouts as misses. Starting empty, workers completing 500 orders per second fall behind by 100 every second. At the end, 60,000 orders remain. Even if arrivals stop, clearing them takes another 120 seconds. A queue alone fails that promise. If customers accept a durable receipt and later confirmation, specify a second deadline for that confirmation. Otherwise find the bottleneck and test added capacity.
+**Reasoning.** Suppose 99% of shoppers must receive confirmation of a durably recorded order within two seconds of submission. Count errors and timeouts as misses. Starting empty, workers completing 500 orders per second fall behind by 100 every second. At the end, 60,000 orders remain. Even two seconds later, at most 301,000 of 360,000 have finished. We needed 356,400. If customers accept a durable receipt and later confirmation, specify a second deadline for that confirmation. Otherwise find the bottleneck and test added capacity.
 
 **Check.** A restore finishes in four minutes but loses yesterday’s records. What did the test miss? Set separate limits on downtime and lost history.
 
@@ -20,7 +20,7 @@ When two components disagree, whose answer counts? Start with what a caller can 
 
 **Decision.** Billing sends one invoice to Acme. Support grants help to Ana and Bo at Acme. A shared customer ID would simplify joins. Ana moves to another employer.
 
-**Reasoning.** With only Acme’s ID, revoking Ana’s access also removes Bo’s. With one billing customer per person, two contacts can receive separate invoices for one debt. Give each rule a bounded context, the scope in which its terms have a consistent meaning. Billing owns the legal account. Support owns contacts and their dated entitlements. End Ana’s link to Acme while preserving her case history. Both models can live in one application. A shared ID works for rules that really do apply to the entire account.
+**Reasoning.** With only Acme’s ID, revoking Ana’s access also removes Bo’s. With one billing customer per person, two contacts can receive separate invoices for one debt. Define each model’s bounded context, the scope in which its terms have a consistent meaning. Billing owns the legal account. Support owns contacts and their dated entitlements. End Ana’s link to Acme while preserving her case history. Both models can live in one application. A shared ID works for rules that really do apply to the entire account.
 
 **Check.** Sales requests three bundles. Can the warehouse ship three cartons? Only if the agreed conversion for this product is one carton per bundle.
 
@@ -32,7 +32,7 @@ When two components disagree, whose answer counts? Start with what a caller can 
 
 **Decision.** A refund depends on the purchase date and the number of earlier returns. The new storage library fetches returns only when accessed. Should the rule keep a session open or change its inputs?
 
-**Reasoning.** Fetch the purchase, close the session, then ask for the return count. The calculation now fails before it can apply a single rule. Hiding that record behind an interface still leaves the hidden lookup. If the facts are cheap, have an adapter load them and pass plain values. If only disputed claims need an expensive lookup, let the refund module define a return-count interface. The adapter opens its own session to answer that request. The rule calls outward, while the adapter imports the rule’s definition.
+**Reasoning.** Fetch the purchase, close the session, then ask for the return count. The calculation now fails before it can apply a single rule. Hiding that record behind an interface still leaves the hidden lookup. If the facts are cheap, have an adapter load them and pass plain values. If only disputed claims need an expensive lookup, let the refund module define a return-count interface. The rule calls outward, but the adapter imports the rule’s definition. If both facts must reflect one instant, load them from the same database snapshot.
 
 **Check.** A scheduler needs one consistent time across a batch. Is an injectable clock enough? Two calls could straddle midnight. Read it once and pass that instant to every calculation.
 
@@ -56,7 +56,7 @@ When two components disagree, whose answer counts? Start with what a caller can 
 
 **Decision.** A six-person team releases pricing and ordering together most weeks. A report in the same process exhausts memory at month end. The team can separate either pricing or reporting.
 
-**Reasoning.** Splitting pricing adds a network call and leaves reports competing for checkout memory. Keep pricing modular and move reporting to a worker with its own memory limit and a capped connection pool. Run the report alongside checkout. If the worker runs out of memory, orders should continue. If order latency still spikes while disk queues grow, investigate the shared database. One report can saturate storage. Separate processes cost monitoring effort and isolate only the resources actually separated.
+**Reasoning.** Splitting pricing adds a network call and leaves reports competing for checkout memory. Keep pricing modular and move reporting to a worker with its own memory limit and a capped connection pool. Reserve enough memory for checkout and run both together. If the worker runs out of memory, orders should continue. If order latency still spikes while disk queues grow, investigate the shared database. One report can saturate storage. Separate processes cost monitoring effort and isolate only the resources actually separated.
 
 **Check.** Two services deploy together because one reads the other’s private tables. What would let them release independently? Replace direct table access with a supported contract. Test both old and new consumers against every producer version they can encounter during rollout.
 
@@ -68,7 +68,7 @@ When two components disagree, whose answer counts? Start with what a caller can 
 
 **Decision.** Two reviewers open revision 12 of a contract. Edits take twenty minutes and conflicts are rare. Each checks that the current revision is 12 before saving.
 
-**Reasoning.** Both checks can finish before either save. The second unconditional write then erases the first. Instead, make each update match both contract ID and revision 12 and advance the revision in that same statement. Under PostgreSQL Read Committed, a competing update waits and rechecks the condition after the winner commits revision 13. Zero rows match. Preserve the draft, reload and reconcile or report deletion. Every writer must advance the revision. Retrying the old draft with revision 13 silently defeats the protection.
+**Reasoning.** Both checks can finish before either save. The second unconditional write then erases the first. Instead, make each update match both contract ID and revision 12 and advance the revision in that same statement. Under PostgreSQL Read Committed, a competing update waits and rechecks the condition after the winner commits revision 13. Zero rows match. Preserve the draft, reload and reconcile or report deletion. Every writer must advance the revision without reusing old values. Retrying the old draft with revision 13 silently defeats the protection.
 
 **Check.** Thousands of independent increments hit one counter. Must each caller reload it? Apply each increment atomically to the current value. Repeated delivery of one increment still needs separate handling.
 
@@ -80,7 +80,7 @@ When two components disagree, whose answer counts? Start with what a caller can 
 
 **Decision.** A project has €100 left. Two reviewers concurrently approve different €70 requests. Each transaction reads the approved total, checks the limit and marks only its own request approved.
 
-**Reasoning.** Under snapshot isolation, both can see €100 available. Their writes touch different rows, so even a revision check on each request can let both commit. The project is €40 over budget. This is write skew. In either serial order the second reviewer would find €30 left. Run every approval and its check in a serializable transaction. On serialization failure retry the entire decision, including the sum. A lock acquired after taking a fixed snapshot can still leave the calculation stale.
+**Reasoning.** Under snapshot isolation, each transaction reads a fixed view. Both can see €100 available. Their writes touch different rows, so even a revision check on each request can let both commit. The project is €40 over budget. This is write skew. In either serial order the second reviewer would find €30 left. Require a serializable outcome, equivalent to running one transaction at a time. Every approval and budget change must check the limit and write within such a transaction. On serialization failure retry the entire decision, including the sum. A lock acquired after taking a fixed snapshot can still leave the calculation stale.
 
 **Check.** Two people claim the same numbered seat. Can the database enforce this directly? Make the performance and seat IDs mandatory and their pair unique among current reservations.
 
@@ -90,13 +90,13 @@ When two components disagree, whose answer counts? Start with what a caller can 
 
 **Why does an old address return after every replica catches up?**
 
-**Decision.** The primary confirms address revision 8. A new read goes to a replica, a separate copy of the database. It has received the change but still returns 7. Should the service wait for the replica or bypass the cache?
+**Decision.** The primary confirms address revision 8. The next request returns 7. A replica is a separate database copy. A cache can answer without consulting either database. Which one supplied 7?
 
-**Reasoning.** Replay means applying the change so queries can see it. Read the replica directly. If it still shows 7, wait for replay or use a primary that retains the write.
+**Reasoning.** Trace which cache entry or database snapshot answered the request. A replica may have received revision 8 but still show 7 until it applies the change, a step called replay. Wait for replay or use a primary that retains the write.
 
-Now suppose the replica shows 8 but the application serves 7. An earlier read fetched 7 before the save. The save cleared the cache, then the delayed read put 7 back. No amount of waiting for replay fixes that hit. For read-your-writes, carry the editor’s minimum revision for this address across requests. Reject older cache entries and require a qualifying database copy. If none is reachable, report the delay.
+Now suppose every replica already showed 8 when the request hit the cache. An earlier read fetched 7 before the save. The save cleared the cache, then the delayed read put 7 back. Waiting for replay cannot fix that hit. For read-your-writes, carry the editor’s minimum revision for this address across requests. Bypass older cache entries and require a database copy at revision 8 or later. If none is reachable, report the delay.
 
-**Check.** An approval at 8 was revoked at 9. Can the editor’s minimum authorize a colleague’s request? It still admits 8. Require a linearizable check, one that takes effect at an instant during the request and therefore includes earlier completed revocations.
+**Check.** Approval 8 was revoked at 9. Does a minimum of 8 suffice? It still admits 8. To include revocations completed before a check begins, use a linearizable read, effective at one instant during the check. If approval must hold when acting, check and act atomically.
 
 **Evidence.** [S10] [S14] [S17] [S26] [S33] [S34] [S41]
 
@@ -106,7 +106,7 @@ Now suppose the replica shows 8 but the application serves 7. An earlier read fe
 
 **Decision.** A telemetry store assigns each tenant to one shard, a database holding part of the data. One tenant sends 4,000 of 8,000 readings per second. Most queries ask for one device’s latest 20 readings. Should the team index each shard or change routing?
 
-**Reasoning.** If slow reads dominate, try a local B-tree index ordered by tenant, device and time. It can scan backward for that pair and stop at 20. Each insert must maintain it. All 4,000 writes still reach one shard. If writes are the bottleneck, split that tenant across four shards by device hash. An even split adds 1,000 writes per shard, but measure actual rates. A device lookup still targets one shard. A tenant report now combines four results.
+**Reasoning.** If slow reads dominate, try a local B-tree index ordered by tenant, device, time and a unique event ID to break ties. It can scan backward for that pair and stop at 20. Each insert must maintain it. All 4,000 writes still reach one shard. If writes are the bottleneck, split that tenant across four shards by device hash. An even split adds 1,000 writes per shard, but measure actual rates. A device lookup still targets one shard. A tenant report now combines four results.
 
 **Check.** One device sends 3,500 readings per second. More device buckets? That device still maps to one. Splitting by event spreads its writes but forces even the latest-20 query to merge results.
 
@@ -118,7 +118,7 @@ Now suppose the replica shows 8 but the application serves 7. An earlier read fe
 
 **Decision.** A warehouse times out while booking a pickup. Skipping a retry risks a missed collection. A fresh booking risks two fees.
 
-**Reasoning.** A lost request and a lost confirmation look identical. Before sending, persist one key for the intended pickup. The courier must atomically record the caller, key, details and confirmation with the booking. If the first request vanished, the retry creates the pickup. If only the reply vanished, the same key returns the existing confirmation. Reject changed details under that key. After the courier forgets it, a delayed retry can book again. Reconcile with the courier before resubmitting outside the retention window.
+**Reasoning.** A lost request and a lost confirmation look identical. Before sending, persist one key for the intended pickup. The courier makes the caller and key pair unique and commits it with the booking, details and confirmation in one transaction. If the first request vanished, the retry creates the pickup. If only the reply vanished, the same key returns the existing confirmation. Reject changed details under that key. After the courier forgets it, a delayed retry can book again. Reconcile with the courier before resubmitting outside the retention window.
 
 **Check.** A customer wants two identical trips. Can a hash of the details identify retries? It would collapse both trips into one. Assign each intention a separate key.
 
@@ -130,7 +130,7 @@ Now suppose the replica shows 8 but the application serves 7. An earlier read fe
 
 **Decision.** Three nested layers each make up to three attempts per call, including the first. A database slows under load. Each team proposes adding random delays while keeping its retries.
 
-**Reasoning.** One failed request can trigger three middle calls per outer attempt and three database calls per middle call. That is up to 27 database calls. Jitter spreads them out but leaves the maximum unchanged. With one retrying layer and the same three-attempt limit, at most three calls reach the database. Retry only transient failures that are safe to repeat. Pass the remaining deadline downstream, skip attempts unlikely to finish and cap total retries across requests. Randomize increasing delays to avoid synchronized bursts.
+**Reasoning.** One failed request can trigger three middle calls per outer attempt and three database calls per middle call. That is up to 27 database calls. Random delays, called jitter, spread attempts out without reducing that maximum. With one retrying layer and the same three-attempt limit, at most three calls reach the database. Retry only transient failures that are safe to repeat. Pass the deadline downstream and enforce it there. Otherwise work can continue after callers give up. Skip attempts unlikely to finish and cap retries across requests.
 
 **Check.** A batch gets a validation error for every attempt. Would a longer deadline help? The input must change. Isolate the invalid records.
 
@@ -142,7 +142,7 @@ Now suppose the replica shows 8 but the application serves 7. An earlier read fe
 
 **Decision.** Two regions each read “free” before either writes. Each promises the space once it has a quorum of acknowledgments, here two of three replicas accepting an unconditional booking.
 
-**Reasoning.** A and B accept Kim. Then B and C accept Jo. The majorities overlap at B, which can accept both writes. Picking a winner later leaves two confirmations. Require a linearizable “claim if free” operation. Each claim takes effect at one instant between invocation and reply. Whichever goes second finds the space taken. An etcd transaction can test and set the key atomically. During a network split, a region cut off from the majority must defer claims. It can still display estimated occupancy.
+**Reasoning.** A and B accept Kim. Then B and C accept Jo. Even on a healthy network, B can accept both writes. Choosing a winner later leaves two confirmations. Require a linearizable “claim if free” operation that takes effect at one instant between request and reply. The second claim finds the space taken. In etcd, test the space key and record a claim ID in one transaction. Confirm only if the condition succeeded. If the reply vanishes, reconcile by claim ID. A region cut off from the majority must defer claims.
 
 **Check.** Two disconnected depots each hold ten distinct numbered permits. Can both issue permits? Yes, if each issues its own only once. An exhausted depot must wait even if the other has spare permits.
 
@@ -154,7 +154,9 @@ Now suppose the replica shows 8 but the application serves 7. An earlier read fe
 
 **Decision.** A service records payment and publishes a fulfillment event. The database and broker cannot share a transaction. Which write goes first?
 
-**Reasoning.** Commit first and a crash can lose the event. Publish first and fulfillment can act on a payment record that rolls back. Commit the payment record and a pending event together in an outbox. A relay publishes committed events and marks them sent after broker confirmation. Lose that reply and the relay can publish again. Fulfillment must record a unique event ID and create its work item in one transaction before acknowledging delivery. On replay, the existing ID prevents a second item.
+**Reasoning.** Commit first and a crash can lose the event. Publish first and fulfillment can act on a payment that rolls back. Commit the payment record and a pending event together in an outbox. A relay retries that event until it can verify durable acceptance by the intended queue. RabbitMQ can confirm even an unroutable message, so check routing too.
+
+A lost reply can lead to another send. Reuse the event ID. Fulfillment records that ID under a uniqueness constraint and creates the work item in one transaction before acknowledging delivery. Retain the ID as long as replay is possible.
 
 **Check.** A consumer sends an external email before recording success. Does its local transaction prevent duplicates? A crash can leave only the email sent. Use provider deduplication or accept repeats.
 
@@ -166,7 +168,9 @@ Now suppose the replica shows 8 but the application serves 7. An earlier read fe
 
 **Decision.** A train hold expires at noon. Issued tickets are nonrefundable. At 11:58 the hotel stops responding. The room may already be booked.
 
-**Reasoning.** A saga coordinates separate commits that other people can observe. Persist each request key before sending and record outcomes so recovery can resume. On definite rejection, release the seat. On timeout, check the hotel booking by key. If confirmed, ask the railway to issue only against a valid hold. If the hold expires unused, cancel any confirmed room under its actual terms. A cancellation can cost money or fail. Retry it safely and flag unresolved bookings for review. Issuing the ticket first would remove the option to walk away.
+**Reasoning.** A saga coordinates separate commits that others can observe. Persist each request key before sending and record outcomes. On confirmed hotel rejection, release the seat. On timeout, check the booking by key. If confirmed, ask the railway to issue against a valid hold.
+
+Suppose the railway issues at 11:59 but its reply vanishes. At noon, resolve issuance by key before cancelling anything. Only if the hold expired unused should we cancel the room under its actual terms. Cancellation can cost money or fail. Retry safely and flag unresolved bookings for review.
 
 **Check.** A parcel already left the depot. Does restoring yesterday’s order row reverse shipment? Request interception or a return and track that outcome separately.
 
@@ -214,6 +218,6 @@ The cases, quantities, decisions and checks are teaching examples. Sources docum
 - S36 · Stripe, [Idempotent requests](https://docs.stripe.com/api/idempotent_requests) — API v1, execution and key removal.
 - S37 · Apache Cassandra, [Dynamo](https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html) — Data Versioning and Picking Consistency Levels.
 - S38 · etcd, [etcd API](https://etcd.io/docs/v3.6/learning/api/) — v3.6, Transaction, [Strict serializability](https://etcd.io/docs/v3.6/learning/api_guarantees/) and [Network partition](https://etcd.io/docs/v3.6/op-guide/failures/).
-- S39 · RabbitMQ, [Reliability Guide](https://www.rabbitmq.com/docs/reliability) — Data Safety on the Publisher Side and Data Safety on the Consumer Side.
+- S39 · RabbitMQ, [Reliability Guide](https://www.rabbitmq.com/docs/reliability) — routing and consumer safety, and [Publisher Confirms](https://www.rabbitmq.com/docs/confirms) — when the broker confirms a publication.
 - S40 · Hector Garcia-Molina and Kenneth Salem, [Sagas](https://www.cs.princeton.edu/techreports/1987/070.pdf) — 1987 technical report, pp. 2–3 and §2.
 - S41 · Martin Kleppmann, [Distributed Systems](https://www.cl.cam.ac.uk/teaching/2526/ConcDisSys/dist-sys-notes.pdf) — Cambridge, Michaelmas 2025/26, slides 102–104 and 121–124.

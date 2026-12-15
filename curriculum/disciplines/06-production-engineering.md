@@ -20,9 +20,9 @@ The cases, quantities, policies and checks are invented. The [research notebook]
 
 **Why are uploads timing out while the preview queue is empty?**
 
-**Decision.** Uploads and previews share 40 workers. Each preview holds a worker for four seconds waiting on a remote renderer. Eight previews arrive each second. At peak, uploads need twelve workers. Previews can wait.
+**Decision.** Uploads and previews share 40 workers. Each preview holds a worker for four seconds waiting on a remote renderer. Eight previews arrive each second. At peak, uploads need twelve workers. Previews can wait ten minutes.
 
-**Reasoning.** At steady load, 8 × 4 = 32 workers can wait with no previews queued. Eight remain for uploads. A longer queue won’t help. Reserve twelve for uploads and cap previews at 28. This can leave reserved workers idle. At most seven previews finish per second on average, so the backlog grows by at least 60 a minute. Bound the queue, mark deferred previews on stored originals and track their age. Sustained growth calls for more rendering capacity or fewer previews.
+**Reasoning.** At steady load, 8 × 4 = 32 workers can wait with no previews queued. Eight remain for uploads. A longer queue won’t help. Reserve twelve for uploads and cap previews at 28. This can leave reserved workers idle. At most seven previews finish per second on average, so the backlog grows by at least 60 a minute. Bound the queue. Have a scheduler retry marked originals and track their age against ten minutes. To keep up, cut worker time to 3.5 seconds or add four preview workers. Draining the backlog takes spare capacity beyond that.
 
 **Check.** Separate workers still share ten database connections. To reserve three for searches, cap competing use at seven. Check search latency under load.
 
@@ -58,19 +58,19 @@ The cases, quantities, policies and checks are invented. The [research notebook]
 
 **Decision.** A new calculator serves a canary group of 5% of accounts. None use currency conversion. The change moves rounding from each converted line to the invoice total.
 
-**Reasoning.** More invoices from these accounts cannot exercise the change. Replay a conversion at fixed rates with writes and notifications disabled. Two lines convert to exactly $0.005 each. Rounding half up to cents per line gives $0.02. Adding first gives $0.01. Both versions return success. For this customer, the billing agreement requires rounding each line, so stop the rollout. After correction, compare against approved examples and include converting accounts in the next limited release.
+**Reasoning.** More invoices from these accounts cannot exercise the change. Replay a conversion on isolated data at fixed rates with writes and notifications disabled. Two lines convert to exactly $0.005 each. Rounding half up to cents per line gives $0.02. Adding first gives $0.01. Both versions return success. For this customer, the billing agreement requires rounding each line, so stop the rollout. After correction, compare against approved examples and include converting accounts in the next limited release.
 
-**Check.** A new filter classifies every test request correctly but makes long requests unusually expensive. Before expanding, compare CPU time per request and latency against the old filter on equally long inputs.
+**Check.** A new filter classifies every test request correctly but makes long requests unusually expensive. Before expanding, compare CPU time per request and latency against the old filter on identical inputs under comparable load.
 
 **Evidence.** [S2] [S8] [S18]
 
 ## 06.06 · Observability and actionable alerting
 
-**Should we page when the median search just got faster?**
+**Should we page when the median search takes one millisecond?**
 
 **Decision.** One region rejected 300 of its last 500 searches in a millisecond each. All other searches took longer and succeeded. Those five minutes contain the only failures in an hour with 6,000 regional and 600,000 global searches.
 
-**Reasoning.** Fast rejections put the five-minute regional median at one millisecond. Globally, just 0.05% failed. Our rule pages when regional failures exceed 1% over both an hour and five minutes. The hour shows substantial harm at 5%. The last five minutes show recent harm at 60%. Page and shift traffic if another region has capacity. Inspect CPU and successful search latency separately. When the short window clears, the old failures alone won’t keep this alert firing.
+**Reasoning.** Fast rejections put the five-minute regional median at one millisecond. Globally, just 0.05% failed. Our rule pages when regional failures exceed 1% over both an hour and five minutes. The hour shows substantial harm at 5%. The last five minutes show recent harm at 60%. Page now. Shift traffic only if a healthy region has capacity and a trial shows improvement. Inspect CPU and successful search latency separately. When the short window clears, the old failures alone won’t keep this alert firing.
 
 **Check.** Two real searches fail while 998 synthetic checks pass. Pooling gives 0.2%. Keep probes separate and investigate whether they exercise the failing path.
 
@@ -94,9 +94,9 @@ The cases, quantities, policies and checks are invented. The [research notebook]
 
 **Decision.** One service deployed ten times last week and twenty this week. Each week one deployment required immediate intervention. This week ten deployments were unplanned responses to that single production incident.
 
-**Reasoning.** The change fail rate fell from 1/10 to 1/20, or 10% to 5%. The ten fixes increased the denominator. This week’s deployment rework rate is 10/20, or 50%. The team made just ten deployments unrelated to incident response. Before expanding the trial, compare several weeks for this service. Check time from commit to production, time to recover from failed deployments and customer impact. Two weeks cannot establish what caused the change.
+**Reasoning.** The change fail rate fell from 1/10 to 1/20, or 10% to 5%. The ten fixes increased the denominator. This week’s deployment rework rate is 10/20, or 50%. The other ten deployments might include planned follow-up work. Before expanding the trial, compare several weeks for this service. Check time from commit to production, time to recover from failed deployments and customer impact. Two weeks cannot establish what caused the change.
 
-**Check.** One of five deployments triggers three incident tickets. Count the affected deployment once for a 20% change fail rate. To calculate rework, identify which deployments responded to incidents.
+**Check.** Only one of five deployments needs immediate intervention. It triggers three tickets. Count it once for a 20% change fail rate. For rework, count unplanned deployments responding to production incidents.
 
 **Evidence.** [S13] [S14] [S15] [S26]
 
@@ -125,6 +125,6 @@ The cases, quantities, policies and checks are invented. The [research notebook]
 - S21 · Jason Warner, [October 21 post-incident analysis](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/) — October 22, 2018, 11:12 to 23:03 UTC.
 - S22 · Ben McCormack and William Bonnell, [SLO Engineering Case Studies](https://sre.google/workbook/slo-engineering-case-studies/) — Evernote, Introduction of SLOs.
 - S23 · GitHub, [About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) — Require pull request reviews before merging.
-- S24 · Open Container Initiative, [Image Index Specification v1.1.1](https://github.com/opencontainers/image-spec/blob/v1.1.1/image-index.md) — Image Index Property Descriptions, Example Image Index.
+- S24 · Open Container Initiative, [Image Index Specification v1.1.1](https://github.com/opencontainers/image-spec/blob/v1.1.1/image-index.md) — Example Image Index, and [Image Manifest](https://github.com/opencontainers/image-spec/blob/v1.1.1/manifest.md) — `config` and `layers`.
 - S25 · PostgreSQL Global Development Group, [Continuous Archiving and Point-in-Time Recovery](https://www.postgresql.org/docs/17/continuous-archiving.html) — PostgreSQL 17, §25.3 introduction and §25.3.1.
 - S26 · Dina Graves Portman, [Are you an Elite DevOps performer? Find out with the Four Keys Project](https://cloud.google.com/blog/products/devops-sre/using-the-four-keys-to-measure-your-devops-performance) — Data extraction and transformation, Change Failure Rate.
