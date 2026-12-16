@@ -29,6 +29,8 @@ With a **synchronous** call, the code handling the upload waits for the provider
 
 Suppose the portal has a target of **50 milliseconds** from receiving the complete file to showing *Saved*. In this example the database takes 10 milliseconds to commit and the provider takes 100 milliseconds to accept a message. For simplicity, ignore the time for subsequent database writes and the browser reply.
 
+<Illustration id="outbox-route" />
+
 If the worker picks up the email immediately, when does the handoff save time?
 
 | Time after upload | Browser waits for email | Browser gets an early reply |
@@ -59,6 +61,10 @@ Suppose the provider remembers each acceptance for 24 hours. Send the same mail 
 There’s a catch. Imagine the original request is delayed on its way to the provider. A retry gets there first and succeeds. If the original arrives 25 hours later, the provider has forgotten the ID and could accept a second copy. A timeout in the portal can’t recall a request already in transit.
 
 For this example, give our fictional provider one extra feature. It checks the expiry at the moment it would accept **any** request, including the original. Assume the clocks agree. Set one expiry 24 hours after the saved first attempt, put it on every copy and have the provider reject anything at or past that deadline. If one copy succeeds, the provider will still remember that acceptance when any other eligible copy arrives.
+
+Try a delayed original. Suppose the portal first sends mail ID M7 at hour 0 and the provider accepts a retry at hour 6. It remembers that acceptance until hour 30. Move the original’s arrival across both deadlines, then switch on the expiry check.
+
+<Exercise id="late-original" title="Can the provider accept M7 twice?" />
 
 I’d send untouched rows normally. For a repeat, reuse the original ID, message and expiry. Never extend the deadline. If it has passed, or the real provider offers no way to rule out a late copy and duplicates matter, have someone check the case before sending again.
 
