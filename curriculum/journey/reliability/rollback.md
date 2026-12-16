@@ -36,18 +36,9 @@ I'd pause new refunds, stop any background workers that could still send them an
 
 ## There's another version in the archive
 
-Last week the team installed a version that understood partial refunds before anyone could request one. It might let you reopen sooner. Start each trial from the scarf receipt alone. Decide what should appear in the payment company's call log after a repeat of S8, an address edit, a delayed full-price job or a return of the coat.
+Last week the team installed a version that understood partial refunds before anyone could request one. It might let you reopen sooner. Start each trial from the scarf receipt alone.
 
-**Would a program that subtracts every confirmed refund be safe to use?** Try it once more with a €70 coat refund already sent under C9. The connection closed before the answer arrived. How much could you send under a fresh request?
-
-<details>
-<summary>Interactive experience · Test the archived till with a missing reply</summary>
-
-Place the shop receipt, expected behavior and simulated provider calls side by side. Pick a trial from the table below. Both simulated versions pass these trials. Reload the original S8 state for each one, then follow the candidate's read, decision and any outgoing call. For the address edit let the reader reload the order and inspect what survived.
-
-Introduce the unanswered C9 separately. Switch the candidate's calculation between subtracting confirmed payments alone and also reserving amounts already sent. Request the coat again and let C9 finish late. Keep each request, amount, available balance and eventual payment total visible. Both candidates are scripted locally. Use the resulting differences to specify tests for the real program.
-
-</details>
+**Which trials should send money?** Cover the right column and write down the calls you'd allow the till or a background worker to make. For a repeat request, include the answer the shopper should see.
 
 Here's the contract I'd test. Run the actual archived program against a substitute payment service that records every call.
 
@@ -63,7 +54,20 @@ Also try the slow replies that froze the tills under the load you expect. If thi
 
 ## The missing €70 reply
 
-With C9 outstanding, a program that subtracts only completed refunds sees **€100 − €30 = €70** free. It could pass every trial in the table. If it sends another €70 and C9 also succeeds, the shopper receives €170.
+The archived till passes every trial above. Now the shop has already sent a €70 coat refund under C9. The connection closed before the answer arrived. The shopper asks again at another till.
+
+**Would you allow a fresh request?** Write down what the shopper receives if C9 succeeds and if it fails. What can you safely send before you find out?
+
+<details>
+<summary>Interactive experience · Test the archived till with a missing reply</summary>
+
+Begin with the confirmed scarf receipt and an unanswered C9. Keep the provider's result hidden. Choose whether the till subtracts only confirmed refunds or also reserves outstanding amounts. Request the coat again under a fresh number. If sent, that new refund succeeds in this local replay.
+
+Reveal a late success for C9, then replay with a definitive failure. Keep the till's original decision visible. Compare the total paid with the €100 owed and identify who still needs a refund. Run the other calculation with the same two endings.
+
+</details>
+
+With C9 outstanding, a program that subtracts only completed refunds sees **€100 − €30 = €70** free. It could pass every trial in the table. If it sends another €70 and C9 also succeeds, the shopper receives €170. If C9 fails, that same fresh payment brings the total to €100.
 
 Reserve the entire €70 until you know what happened to C9. That leaves zero safe to send under a fresh request. The customer may still be owed the whole €70.
 

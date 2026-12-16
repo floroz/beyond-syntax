@@ -44,7 +44,7 @@ Six new changes arrive at the start of every minute, each due by the end of that
 
 Draw ten one-minute columns with nine terminal acceptance slots apiece. Keep 40 urgent passengers and 50 later ones in separate lists. Add six new names at the top of each minute. Reserve places for new arrivals or move them to urgent corrections. Label late names by deadline and count only changes accepted by the terminal. Try clearing a local entry and inspect the same passenger at the terminal.
 
-Offer two extra places per minute starting after five full minutes or after six. Refill the columns from the original lists with new arrivals protected. Select any urgent names left without a slot to prepare a phone handoff before 09:00. Record a separate acceptance only if the supervisor confirms it. These browser runs assume equal work, independent corrections and no partially completed changes.
+Pin a schedule that protects the new arrivals. Move enough slots to the urgent list to finish all 40 corrections. Compare who misses a deadline in each run, even if a late change eventually goes through.
 
 </details>
 
@@ -56,7 +56,16 @@ I'd call now. At three old changes a minute the entire backlog could disappear i
 
 If the extra places are available at 08:50, reserve six of the eleven for new arrivals and use five for the old changes in departure order. The first 40 finish at **08:58**. All 90 finish at **09:08**. Confirm that each change appears on the terminal's list. A local queue can shrink just as fast by discarding expired requests.
 
-**What if the supervisor needs five full minutes to bring the extra places online? What if it takes six?** Pick the passengers who need another way to get their records corrected before the list closes.
+**What if the supervisor needs five full minutes to bring the extra places online? What if it takes six?** Keep the new arrivals on time. How many urgent passengers need another way to correct their records before the list closes?
+
+<details>
+<summary>Interactive experience · Call for help before boarding closes</summary>
+
+Start again at 08:50 with the six new arrivals protected each minute. Place the extra capacity on the schedule immediately, after five minutes or after six. Refill the columns with urgent corrections first. Mark the last urgent passenger who fits and compare the three runs.
+
+For any urgent names left over, arrange a phone handoff. Compare leaving a message with getting the supervisor's confirmation before 09:00. Count a separate acceptance only in the second case. Keep each confirmed passenger off the retry list.
+
+</details>
 
 For six minutes you get three old changes through each minute. Then you get five for four minutes. That's **6 × 3 + 4 × 5 = 38**. Five minutes of delay would have fit exactly 40. Arrange a verified phone handoff for at least **two** passengers before the list closes. Record which changes the supervisor accepted and prevent automated retries from undoing them. If nobody can authorize that handoff, tell boarding staff who needs alternatives while there's still time.
 

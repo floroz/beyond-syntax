@@ -35,20 +35,22 @@ Move that same check inside the worker and the payment company still sees only t
 
 Return to the run with four timeouts. The open breaker refuses new payments for two more minutes, then tries one real purchase. It refuses the rest until that purchase succeeds or times out. A timeout restarts the wait. Success restores ordinary admission the next minute.
 
-The payment company has recovered enough to take two purchases at once. Within that limit, each finishes in a minute. Sending a larger batch makes **every** call in the batch hang. One trial succeeds. Four buyers arrive together the next minute.
+One trial succeeds. Four buyers arrive together the next minute. The payment company can now handle either one or two calls at once. You don't know which. Within its limit each call finishes in a minute. Sending a larger batch makes **every** call in the batch hang.
 
-**Would you admit one, two or all four buyers? Choose again if the provider can handle only one. What did that successful trial establish?**
+**Would you admit one, two or all four buyers? Keep your choice and try both possible limits. How many buyers get an upgrade, a definite refusal or an uncertain charge in each case?**
 
 <details>
 <summary>Interactive experience · Reopen after one successful purchase</summary>
 
 Begin with the four unanswered calls in a separate ledger. Advance past two minutes of refusals and watch a single trial return a confirmation. Set the admission limit for the next four buyers before revealing their results. Place admitted calls together against the provider's capacity. Label the rest refused before dispatch.
 
-Replay the same batch with capacity reduced from two to one. In this local model an oversized batch stalls as a unit for two minutes. Otherwise every admitted call confirms in one. Compare confirmations, refusals and new unresolved charges alongside the trial receipt.
+Keep capacity hidden until the reader chooses. Replay that same decision at capacities of two and one beside identical trial receipts. In this local model an oversized batch stalls as a unit for two minutes. Otherwise every admitted call confirms in one. Compare confirmations, refusals and new unresolved charges, then try a different limit.
 
 </details>
 
-The trial proved the provider could handle one call at that moment. Open all four places and nobody gets a verified upgrade that minute. Keep the two-call limit and two succeed while two get turned away. If the provider can handle only one, even the combined rules overload it. Increase traffic in small steps and watch for new timeouts. Count trial calls from all your servers together.
+The trial proved the provider could handle one call at that moment. Admit one and you get one upgrade and three refusals in either case. Admit two and you refuse two. The other two get upgrades if capacity is two, uncertain charges if it's one. Admit all four and you have four more payments to investigate either way.
+
+I'd start with one if a missing reply could tie up a buyer's money for days. That costs a possible second sale. Increase traffic in small steps and watch for new timeouts. Count trial calls from all your servers together.
 
 ## Optional · Follow all 42 purchases
 

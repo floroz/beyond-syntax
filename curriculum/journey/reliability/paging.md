@@ -23,7 +23,9 @@ Rewind and run a second rule on the same strips. Pair the results by night, incl
 
 </details>
 
-To replay on paper, circle the minute that triggers the page, cross out the following minute and total the expiries to its right. These are the offers that would expire **without a switch**. D has no offers at all in minutes 2, 4 and 6. Every other zero means offers arrived on time.
+The table shows expiries **without a switch**. D has no offers at all in minutes 2, 4 and 6. Every other zero means offers arrived on time.
+
+On paper, circle the minute that triggers a page and cross out the following minute while the engineer switches routes. Total the expiries to the right of that pair. Those are the offers you save. Try a second rule on the same nights and mark which drivers benefit from the extra wake-ups.
 
 | Night | Minute 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---:|---:|---:|---:|---:|---:|

@@ -33,22 +33,22 @@ A separate device record captures every first tap from 08:00 to 08:30. All 200 v
 | *Try again later* because the queue was full | 1 |
 | *Checking…* followed by a gap in our records | 1 |
 
-The last shopper tapped three more times with the same code and basket. The server team offers a report covering accepted requests only.
+The last shopper tapped three more times with the same code and basket. The server team offers a report covering only baskets with an accepted request. That leaves out just the shopper who saw *Try again later*.
 
 **Decide what to count. Would you call the morning a miss before finding the last shopper's result? Write down the best and worst scores the missing record permits.**
 
 <details>
 <summary>Interactive experience · Rebuild the morning from 200 baskets</summary>
 
-Group the 200 first taps by the five outcomes above. Switch the source to accepted requests and move excluded records to a visible margin with the reason for exclusion. Assume only the queue refusal was turned away. Distinguish the remaining baskets from a count of individual requests, which the example doesn't supply.
+Group the 200 first taps by outcome. Let the reader decide which groups kept the promise, which missed and which need more evidence. Show the resulting fraction alongside the shopper's screen for each group. Keep four taps on the unknown basket under one identifier. We have no timestamps for the retries.
 
-Open the unknown basket. Step through its four taps under one identifier, then choose whether each tap restarts the deadline or keeps the original one. Show which tap anchors the clock without inventing timestamps. Try a changed basket on a separate receipt outside the morning count.
-
-Back at the device report, mark the required count against all 200 submissions. Resolve the missing display as timely or late, then undo the assumption. Recalculate verified, missed and unknown totals from these local example records. Label each imagined result so it can't be mistaken for recovered evidence.
+Switch to baskets with an accepted request and move the excluded basket to a visible margin. Compare the two denominators. In each report try a timely, correct display for the missing record, then a late one. Mark the count required to reach 99% and show the unrounded fraction beside it. Undo either assumption to recover the original evidence.
 
 </details>
 
 Add the 177 prompt discounts and 19 prompt explanations. That gives 196 verified successes out of 200, or **98%**. The target allows two misses. We already have three. Even if the missing record turns up and shows a timely answer, 197 out of 200 gives us only 98.5%. Filtering to accepted requests would hide the shopper who got turned away.
+
+Even the best result on the server team's report is **197/199**. That rounds to 99% on a dashboard showing whole percentages. Multiply 199 by 0.99 and you get 197.01. You need 198 successes.
 
 The shopper who tapped four times gave us one decision to make. Keep one identifier and the original start time through all four attempts. Restarting the clock would reward the service for making someone ask again. Count attempts separately when measuring load. Changing the basket and asking for a new price starts a fresh clock.
 

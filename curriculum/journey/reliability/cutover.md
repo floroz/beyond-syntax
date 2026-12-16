@@ -36,36 +36,56 @@ I'd give up this morning's move. Working backward from 07:54, reserve 90 seconds
 
 Before anyone acts, someone finds a scheduled job that converts unused points into coffee vouchers. It read a balance of 500 last night, went to sleep and kept a connection to the old database. Suddenly we can't promise either reopening time. The calculation assumed every writer had stopped.
 
-**Route all tills to the new database and wake the job. Where would you check for a deduction? Where would you look for a voucher? Decide which actions you need to stop before trusting the copy.**
+Route the tills to the new database in a rehearsal. Both balances show 500. The job wakes up and tries to spend all 500 over its old connection. It also sends a voucher instruction directly to the issuer, even if the deduction fails. Each action succeeds unless you block it.
+
+**You can block the old database write, the voucher instruction or both. Which would you block? Write down the two balances and the number of vouchers after each choice.**
 
 <details>
 <summary>Interactive experience · Wake the overnight voucher job</summary>
 
-Put two balances of 500 beside an empty voucher register. Keep the till route visible. Choose a wake-up over the surviving connection, a reconnect with last night's input or a queued instruction reaching the new program. Trace the chosen route to its attempted deduction and voucher issue, one step at a time.
+Put both balances beside an empty voucher register. Mark the new side as the till's destination. Set each refusal independently before waking the job. Follow the old connection to the instant the deduction tries to finish, then follow the separate instruction to the issuer. Each unblocked action succeeds in this local replay.
 
-On the old connection, let the database accept or reject the deduction at commit. In this trial the job also sends the voucher instruction directly, even if the deduction fails. Let the issuer honor or refuse that stale instruction independently. Keep any earlier send with a missing reply marked unknown.
-
-On the new side, try a customer who has already spent the points, then one who has already received the voucher and earned another 500 points. A job that trusts last night's figures writes zero and requests a voucher in both cases. Compare an operation that checks for 500 available points and no previous conversion under this ID, deducts 500 and records the request in one step. If either check fails, leave both records alone.
-
-Reset to a clean handoff without the job. Redeem 500 points live on the new side. In separate trials, preview reopening the old database for a repeat of that redemption or a fresh purchase. Compare its answers with the new receipt. Keep the earlier timing estimate withdrawn until the return has been rehearsed with these extra records.
+Pin the two balances and the voucher count. Change one refusal and run again from the same starting balances. Ask what the customer could now claim at the till and at the voucher counter.
 
 </details>
 
-On paper, make three columns for the old balance, new balance and voucher register. Start each trial with both balances at 500.
+Block only the deduction and both balances still show 500. The customer also has a voucher. Block only the voucher and the old balance falls to zero while the new till still offers 500. I'd require both refusals. Check for obsolete writes when they try to finish. Investigate anything already sent to the issuer. A missing reply leaves the voucher in doubt.
 
-1. **Leave the connection open.** If the old database lets the deduction finish, write zero in its column. The new till still offers 500. Check independently whether the voucher was issued.
-2. **Make the old program reconnect.** Now it can reach the new database. See what happens if the customer has already spent the points. Even a rejected deduction leaves a question if the program could send directly to the issuer.
-3. **Give the queued message to the new program.** The code may be current while its input is a day old. Check the balance and whether this conversion already ran before authorizing a voucher.
+## What if the job reconnects?
 
-Require the database to reject obsolete writes when they try to finish. Require the voucher issuer to reject obsolete instructions too. Account for work already sent. Compare schedules and access grants with actual connections and completed changes. A sample of daytime till activity could miss every overnight job.
+The old program can now reach the new database. It trusts last night's figures, writes zero and asks for a voucher. You could give its queued instruction to the new program instead. That program checks for 500 available points first.
+
+**Is that check enough?** Try a customer who already spent the points on breakfast. Then try one who already got this voucher and earned another 500 points. The queued instruction still carries the original conversion number.
+
+<details>
+<summary>Interactive experience · Try last night's instruction on today's balance</summary>
+
+Choose a customer history and lay its receipts beside the queued instruction. Run the old program, then replay with the balance check. Show which points would be taken and each request sent to the issuer. Keep requests distinct from issued vouchers.
+
+Add a check for a previous conversion under the same number. In one operation check both conditions, deduct 500 and record the request. If either check fails, leave the records alone. Compare with a fresh conversion on an untouched balance of 500.
+
+</details>
+
+The balance check protects the breakfast buyer. The second customer could lose today's earnings to yesterday's voucher. Check both the balance and whether this conversion already ran, then deduct and record the request in the same indivisible step.
+
+Compare schedules and access grants with actual connections and completed changes. A sample of daytime till activity could miss every overnight job.
 
 If one voucher is in doubt, you may be able to hold just that account and give its owner a time for an update. If the job could still change any balance, establish where it can act and what it already did before opening either side.
 
 ## After the first free breakfast
 
-Start again with the job safely stopped and both balances at 500. The new database accepts the customer's live redemption. **What should a repeat of that request return? What should happen if the customer asks for a second breakfast?**
+Start again with the job safely stopped and both balances at 500. The new database accepts the customer's live redemption. A till that recognizes a request number returns the saved receipt. Otherwise it treats the request as a fresh purchase.
 
-The repeat deserves the first receipt. The second purchase should find zero points. The old till still sees 500 and has no receipt. A quick switch could buy a second breakfast with the same points.
+**Would you still count on a 70-second return? Try a repeat of that request and a second purchase on each side.**
+
+<details>
+<summary>Interactive experience · Take the breakfast receipt back to the old till</summary>
+
+Compare the new receipt and remaining balance with the old till's records. Preview a repeat and a fresh purchase in separate runs from that same point. Then copy just the zero balance back and try both again. Which request still gets the wrong answer? Restore the receipt too and compare.
+
+</details>
+
+The repeat deserves the first receipt. The second purchase should find zero points. The old till still sees 500 and has no receipt. A quick switch could buy a second breakfast with the same points. Copy back just the zero balance and the till can refuse a second purchase, but it still can't return the first receipt.
 
 The 70-second return assumed the two sides still agreed. To rely on it now, rehearse moving the redemption, its recorded result and all later changes back under exclusive control within that time.
 

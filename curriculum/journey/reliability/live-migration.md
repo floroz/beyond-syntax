@@ -54,8 +54,6 @@ Start this separate rehearsal with two rows on each side and a shared marker for
 
 Compare replacing the copy from the original with resuming after the highest finished change. At “100%” the copier sees no later changes to replay, so the gaps survive a restart. Show one possible history where a worker finished the final change while an earlier one was still waiting.
 
-In a separate replay, start at a verified checkpoint with *Rain* at 17, *Long Run* at 8 and no *Kitchen*. Apply the deletion and the song move. Repeat the move with the same edit ID. Return its saved result at revision 9 and check that only the original last song moved to the front.
-
 </details>
 
 *Rain* disappears as intended. *Long Run* is still missing and *Kitchen* has appeared from nowhere. Checking every original against the copy would catch the missing playlist. Checking the other direction catches the extra one.
@@ -66,7 +64,18 @@ With only this evidence, I'd take a fresh snapshot and pair it with an unbroken 
 
 ## When could you resume instead?
 
-Find a point where the base copy is complete and **every change through that point** is safely recorded on the new side. Save that progress alongside the changes. If you can safely repeat everything after it, resume there. Keep each complete edit together with its result so a repeated request to add a song doesn't add it twice.
+Find a point where the base copy is complete and **every change through that point** is safely recorded on the new side. Save that progress alongside the changes. If you can safely repeat everything after it, resume there.
+
+Try a shorter rehearsal. At a verified restart point *Long Run* contains songs A, B, C at revision 8. Edit 42 says “move the last song to the front.” The copier applies it, then crashes before advancing its progress marker. **What will play first if you run that instruction again? What should the listener get back for a repeat of edit 42?**
+
+<details>
+<summary>Interactive experience · Play the same edit twice</summary>
+
+Move the song and stop with the playlist at revision 9 and the marker still at the restart point. Restart once with only the changed playlist saved, then again with the edit number and result saved alongside it. Follow the first song and the reply to edit 42 in each run. Try the same instruction under a fresh number to check that the listener can make another move.
+
+</details>
+
+The first move gives C, A, B. Doing the work twice gives B, C, A. Save edit 42 and its result together with the changed playlist. A repeat can then return revision 9 with C still first. A fresh request to move the last song would put B first.
 
 Compare playlist identities in both directions again. Does *Long Run* start with the song the listener moved? Check deletions and replies to repeated edits too. Try creating a playlist privately. Copying all the identifiers can still leave the number generator ready to reuse one.
 

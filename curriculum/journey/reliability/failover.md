@@ -8,7 +8,7 @@ Keeping extra copies gives you **redundancy**. Putting one of those copies in ch
 
 ## Find the registration
 
-The original database assigned `acorn` to the team at change 805. Both spare databases follow the same numbered history so far. A spare saves a change to disk before it applies the change to the records a lookup can see.
+The name `acorn` was free through change 804. At 805 the original database assigned it to the developer's team. Both spares follow that same numbered history so far. A spare saves a change to disk before it applies the change to the records a lookup can see.
 
 | Spare | Saved to disk through | Visible to lookups through | Changes per minute with normal lookups running |
 |---|---:|---:|---:|
@@ -36,12 +36,14 @@ I'd confirm that the team got the name at 805. Hold registrations, transfers and
 
 The storage team proves the original database can no longer accept changes, even over existing connections. Its complete history ends at 805. Both spares have now applied every change through 805 and their ownership records match that history.
 
-Either spare can take sole control and wait for its partner to save each new change to disk before confirming. The rates above are what each can handle **when in charge**, including that wait. **Which would you put in charge? If 55 repeat requests are waiting, when will the line clear?** Assume each repeat costs as much as a new change.
+Either spare can take sole control and wait for its partner to save each new change to disk before confirming. The rates above are what each can handle **when in charge**, including that wait.
+
+There are 55 repeat requests waiting. Each costs as much as a new change. **Which spare would you put in charge? Serve the 24 newcomers each minute first, then try repeats first. When does the last repeat finish? When does the whole line clear?**
 
 <details>
 <summary>Interactive experience · Put one spare in charge of the waiting line</summary>
 
-Start a fresh local rehearsal with matching histories through 805 and the original barred from committing. Choose one primary. Place 55 repeats beside the 24 new arrivals each minute. Serve newcomers first, retaining any unfinished work. Step a minute at a time at the chosen primary's stated rate and show remaining repeats and total waiting separately.
+Start a fresh local rehearsal with matching histories through 805 and the original barred from committing. Choose a primary and which group goes first. Start with 55 repeats and add 24 newcomers each minute. Retain all unfinished work. Step a minute at a time at the chosen primary's stated rate and show remaining repeats and total waiting separately. Pin the minute the last repeat finishes and inspect who is still waiting.
 
 Rewind to compare the other primary under the same load. In a separate trial, confirm one registration and disconnect the partner. Look up that name and attempt a different registration. Show the saved copies behind each answer. In this rehearsal a change waiting for its second save remains invisible and unconfirmed.
 
@@ -49,7 +51,7 @@ Rewind to compare the other primary under the same load. In a separate trial, co
 
 Choose South. At steady rates, serving new requests first leaves **35 − 24 = 11** places a minute for repeats. The last of the 55 finishes in five minutes. Serve repeats first and they finish within two minutes while newcomers wait. The whole line still takes five minutes to clear.
 
-North falls six changes further behind every minute. Even if it never touches the repeats, the whole line grows from 55 to 61 after a minute and 85 after five. Its 18 places go to new arrivals before a single repeat gets a turn.
+North falls six changes further behind every minute. The whole line grows from 55 to 61 after a minute and 85 after five. Give newcomers priority and the repeats wait forever. Give repeats priority and the last one finishes in minute four, with **79 newcomers** still waiting at the end of that minute.
 
 Use South for ownership checks while North is still applying new changes. Register a test name, transfer it and try publishing as both teams through every route developers use. Only the new owner should succeed after the transfer. Measure actual waits. If the second machine fails, keep verified lookups going while withholding new confirmations that require two durable copies.
 

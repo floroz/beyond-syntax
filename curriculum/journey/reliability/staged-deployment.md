@@ -54,20 +54,20 @@ Change just the defect so every new-version signup fails immediately. A direct s
 
 In a separate trial, the new version schedules one message per signup. Every scheduled message fails four minutes later. Halting signups leaves those jobs in the queue. The alarm still arrives at the end of the minute in which a failure happens.
 
-**Suppose you expand at minute 3. When will signups stop reaching the new version? At that instant, how many of its messages will have failed and how many will still be waiting?**
+**Suppose you expand at minute 3. When will signups stop reaching the new version? At that instant, how many of its messages will have failed and how many will still be waiting?** Try holding at one signup per minute until you've seen the first delivery result. Which part of the count changes?
 
 <details>
 <summary>Interactive experience · Stop the sender with letters still waiting</summary>
 
-Start a fresh local queue. File each minute's new messages under its delivery minute, four rows later. Step until the alarm, then through the full stopping minute. Freeze the picture at the start of minute 6 before any deliveries in that minute. Keep separate counts of scheduled, failed and waiting messages.
+Choose to expand at minute 3 or wait for the first result. Start a fresh local queue. File each minute's new messages under its delivery minute, four rows later. Step until the alarm, then through the full stopping minute. Freeze the picture before the next delivery. Keep separate counts of scheduled, failed and waiting messages.
 
-Choose whether to isolate waiting jobs immediately or let the queue run. Advance to the last due minute. The intake stays closed either way. Each original message identifier ends up beside its failure or on the list awaiting repair.
+Pin the queue and replay the other release plan. Match the first two failures across both plans and trace any extra waiting messages back to their signup minutes. For either plan, try isolating the waiting jobs or letting them run. Follow each identifier to its failure or to the list awaiting repair.
 
 </details>
 
 The first failure comes at the end of minute 4. Intake stops at the start of minute 6. By then you've scheduled one message in each of the first three minutes and ten in each of the next three, **33 in all**. Only the two from minutes 0 and 1 have run. If you can isolate the remaining **31** immediately, you can still repair them. Keep their identifiers and check which sends already left the system before trying again.
 
-A direct switch would have queued **60**. Holding the small release through the first result and the halt queues **six**. All of them eventually fail unless someone intervenes.
+Holding the small release through the first result and the halt queues **six**. You still see two failures by the time you stop. This time only **four** messages need rescuing. A direct switch would have queued **60**. All of them eventually fail unless someone intervenes.
 
 ## Optional · What does waiting cost?
 
