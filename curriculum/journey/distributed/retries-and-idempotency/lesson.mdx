@@ -27,11 +27,17 @@ The charity saves those inputs before the first send. Suppose the processor char
 
 Two minutes later the new worker loads the saved request and runs the same call. This time `receipt` is `{ chargeId: "C1" }`. The card still has one £12 charge. The worker then sends the pantry request with its own key, `"pantry-29"`, and gets `{ chargeId: "C2" }`. The donor pays £24.
 
+<Illustration id="donation-receipts" />
+
 What if the first shelter request never arrived? The retry is the first time the processor sees `"shelter-83"`. It **creates** the shelter charge. Both histories now have one payment per gift.
 
 ## A correct total can hide a missing gift
 
 Try changing only the keys. A, B and C stand for different keys. Assume all three requests arrive in order within minutes, every new payment succeeds and the first reply goes missing.
+
+Keep A for the first send. Change the shelter retry to B and the pantry to A. Which gift does each charge belong to?
+
+<Exercise id="receipt-matching" title="Trace each gift to its charge" />
 
 | Shelter first send | Shelter retry | Pantry | Total |
 |---|---|---|---:|

@@ -40,9 +40,15 @@ The host receives 200. Immediately your server dies. By the time the replacement
 
 The new worker scans for unfinished jobs, finds job 17 and checks out B by revision. It can run the test build even if the host never sends `e51` again. Checking out the release branch by name would have built A.
 
+<Illustration id="commit-before-reply" />
+
 ## Move the response earlier or later
 
-What could the replacement recover if you sent 200 after putting the job in memory? A restart wipes the queue. The host can discard its copy too.
+What could the replacement recover if you sent 200 after putting the job in memory? Keep the crash just after the host receives 200. Try saving a job with only the branch name, then change where the branch points at restart.
+
+<Exercise id="restart-build" title="What can the next worker build?" />
+
+With the job only in memory, a restart wipes the queue. The host can discard its copy too.
 
 Saving just “seen `e51`” survives the crash, but this host offers no way to retrieve a push by event ID. Worse, if the reply gets lost, a check for previously seen IDs can throw away the next copy without ever creating a job.
 
