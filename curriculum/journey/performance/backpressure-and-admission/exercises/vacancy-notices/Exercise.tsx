@@ -136,7 +136,7 @@ function Events({ tick, policy }: { tick: Tick; policy: Policy }) {
   )
 }
 
-export default function VacancyNotices({ onOutcome }: { onOutcome: () => void }) {
+export default function VacancyNotices() {
   const [policy, setPolicy] = useState<Policy>('Periodic')
   const [delay, setDelay] = useState(0)
   const [check, setCheck] = useState<number | null>(null)
@@ -147,7 +147,6 @@ export default function VacancyNotices({ onOutcome }: { onOutcome: () => void })
   const atFour = notices[4]!
   function move(i: number) {
     setIndex(i)
-    if (i === 10) onOutcome()
   }
   return (
     <div className="bp-lab">

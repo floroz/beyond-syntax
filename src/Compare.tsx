@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChartNoAxesCombined, Check } from 'lucide-react'
+import { ChartNoAxesCombined } from 'lucide-react'
 import {
   backlog,
   clock,
@@ -55,13 +55,7 @@ export const comparisons: Record<Id, { headings: string[]; row: (choice: Choice)
 export function Compare({ id, entry }: { id: Id; entry?: Entry }) {
   const [open, setOpen] = useState(false)
   const [explore, setExplore] = useState(false)
-  if (!entry?.outcome) return <span>Illustrative model</span>
-  if (!entry.previous?.length)
-    return (
-      <span>
-        <Check /> Outcome seen
-      </span>
-    )
+  if (!entry?.outcome || !entry.previous?.length) return <span>Illustrative model</span>
   const runs = [entry.outcome, ...entry.previous]
   const { headings, row } = comparisons[id]
   return (

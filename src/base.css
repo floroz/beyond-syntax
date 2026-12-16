@@ -154,8 +154,7 @@ p {
 .footer a,
 .eyebrow,
 .review,
-.icon-btn,
-.profile {
+.icon-btn {
   display: flex;
   align-items: center;
 }
@@ -182,17 +181,11 @@ p {
   font-size: 15px;
   font-weight: 590;
 }
-.nav-right > span {
-  width: 1px;
-  height: 24px;
-  background: var(--line);
-}
 .nav-right a:hover,
 .nav-right a[aria-current],
 .footer a:hover {
   color: var(--primary);
 }
-.profile,
 .icon-btn {
   justify-content: center;
   border-radius: 50%;
@@ -200,12 +193,6 @@ p {
   height: 36px;
   flex-shrink: 0;
 }
-.profile {
-  border: 1px solid #cfcec8;
-  background: var(--white);
-  font-weight: 600;
-}
-.profile:hover,
 .icon-btn:hover:not(:disabled) {
   background: var(--tint);
   color: var(--primary);
@@ -376,12 +363,6 @@ p {
   font-size: 17px;
 }
 .footer a:not(.brand) {
-  font-size: 14px;
-}
-.alert {
-  padding: 8px;
-  text-align: center;
-  background: #ffedbb;
   font-size: 14px;
 }
 dialog {
@@ -737,13 +718,8 @@ dialog .actions {
     font-size: 13px;
     gap: 5px;
   }
-  .nav-right a svg,
-  .nav-right > span {
+  .nav-right a svg {
     display: none;
-  }
-  .profile {
-    height: 32px;
-    width: 32px;
   }
   .site-head nav {
     height: 64px;

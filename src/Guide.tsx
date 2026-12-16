@@ -69,8 +69,8 @@ function GuidedLab({ id, entry, record }: ReaderProps) {
           ref={lab}
           saved={entry?.outcome}
           draft={entry?.draft}
-          onDraft={(draft) => record({ draft, anchor: 'decision' })}
-          onResult={(outcome) => record({ outcome, anchor: 'decision' })}
+          onDraft={(draft) => record({ draft })}
+          onResult={(outcome) => record({ outcome })}
         />
         <div className="lab-caption">
           <Compare id={id} entry={entry} />

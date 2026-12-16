@@ -33,7 +33,7 @@ function Sockets({
   )
 }
 
-export default function Exercise({ onOutcome }: { onOutcome: () => void }) {
+export default function Exercise() {
   const [cap, setCap] = useState(8)
   const [rollout, setRollout] = useState(false)
   const [hold, setHold] = useState(50)
@@ -120,7 +120,6 @@ export default function Exercise({ onOutcome }: { onOutcome: () => void }) {
             className="button small"
             onClick={() => {
               setTested(true)
-              onOutcome()
             }}
           >
             Test 100 readings/s

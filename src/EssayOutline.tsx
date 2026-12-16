@@ -5,19 +5,10 @@ type Topic<Id extends string> = { id: Id; number: string; title: string }
 type Chapter<Id extends string> = Topic<Id> & { children: readonly Topic<Id>[] }
 type OutlineProps<Id extends string> = {
   chapters: readonly Chapter<Id>[]
-  enabled: boolean
-  record: (patch: { anchor: Id }) => void
-  outlineKey: string
   duration?: ReactNode
 }
 
-export function EssayOutline<Id extends string>({
-  chapters,
-  enabled,
-  record,
-  outlineKey,
-  duration,
-}: OutlineProps<Id>) {
+export function EssayOutline<Id extends string>({ chapters, duration }: OutlineProps<Id>) {
   const topics = useMemo(
     () => chapters.flatMap<Topic<Id>>((chapter) => [chapter, ...chapter.children]),
     [chapters],
@@ -25,13 +16,7 @@ export function EssayOutline<Id extends string>({
   const [active, setActive] = useState<Topic<Id>>(chapters[0]!)
   const [open, setOpen] = useState(false)
   const nav = useRef<HTMLElement>(null)
-  const [collapsed, setCollapsed] = useState(() => {
-    try {
-      return localStorage.getItem(outlineKey) === 'true'
-    } catch {
-      return false
-    }
-  })
+  const [collapsed, setCollapsed] = useState(false)
   const position = useRef<{ block: Element; top: number } | null>(null)
   const toggleLabel = collapsed ? 'Show lesson navigation' : 'Hide lesson navigation'
   function toggleOutline() {
@@ -41,11 +26,6 @@ export function EssayOutline<Id extends string>({
     if (block && window.scrollY > 0)
       position.current = { block, top: block.getBoundingClientRect().top }
     setCollapsed(!collapsed)
-    try {
-      localStorage.setItem(outlineKey, String(!collapsed))
-    } catch {
-      // The control still works when browser storage is unavailable.
-    }
   }
   useLayoutEffect(() => {
     if (!position.current) return
@@ -54,7 +34,6 @@ export function EssayOutline<Id extends string>({
     window.scrollBy(0, block.getBoundingClientRect().top - top)
   }, [collapsed])
   useEffect(() => {
-    if (!enabled) return
     const sections = topics.map((topic) => ({ topic, element: document.getElementById(topic.id)! }))
     const descending = sections.slice().reverse()
     let last: Topic<Id> | undefined
@@ -78,8 +57,6 @@ export function EssayOutline<Id extends string>({
               )
       const current = section?.topic ?? chapters[0]!
       if (current === last) return
-      // Scrolling above the first heading to leave via the header should keep the saved place.
-      if (section && (last || location.hash)) record({ anchor: current.id })
       setActive(current)
       last = current
     }
@@ -94,7 +71,7 @@ export function EssayOutline<Id extends string>({
       window.removeEventListener('route', update)
       window.removeEventListener('popstate', update)
     }
-  }, [enabled, record, topics, chapters])
+  }, [topics, chapters])
   useEffect(() => {
     const panel = nav.current?.querySelector<HTMLElement>('#essay-sections')
     if (!panel?.clientHeight) return

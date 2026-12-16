@@ -1,7 +1,8 @@
-import { ArrowRight, Check, ChevronRight } from 'lucide-react'
-import type { Profile } from '../model'
+import { ArrowRight, ChevronRight } from 'lucide-react'
+import type { LastLesson } from '../lastLesson'
 import { journeys, type JourneyLesson } from './catalog'
-import { finished, previewLink } from './progress'
+
+export const previewLink = (lesson: JourneyLesson) => '/preview/' + lesson.slug
 
 export type Discipline = (typeof journeys)[number]
 const pilot = journeys.find((group) => group.slug === 'performance')!
@@ -19,23 +20,9 @@ export function previewParent(group: Discipline) {
   return (group === pilot ? '/map#' : '/preview#') + group.slug
 }
 
-function PreviewDiscipline({
-  group,
-  profile,
-  featured = false,
-}: {
-  group: Discipline
-  profile: Profile
-  featured?: boolean
-}) {
+function PreviewDiscipline({ group, featured = false }: { group: Discipline; featured?: boolean }) {
   const { lessons, slug, title } = group
-  const progress = (lesson: JourneyLesson) => profile.preview?.[lesson.slug]
-  const complete = (lesson: JourneyLesson) => finished(lesson, progress(lesson))
-  const count = lessons.filter(complete).length
-  const current = lessons
-    .filter((lesson) => progress(lesson) && !complete(lesson))
-    .sort((a, b) => progress(b)!.visited - progress(a)!.visited)[0]
-  const start = current ?? lessons.find((lesson) => !complete(lesson))
+  const start = lessons[0]
   return (
     <section
       className="discipline preview-discipline"
@@ -57,41 +44,20 @@ function PreviewDiscipline({
             you need more of it?
           </p>
         )}
-        {start && (current || featured) && (
-          <a className="text-link" href={previewLink(start, progress(start))}>
-            {current ? 'Resume ' + current.title : 'Start the preview'} <ArrowRight />
+        {featured && start && (
+          <a className="text-link" href={previewLink(start)}>
+            Start the preview <ArrowRight />
           </a>
-        )}
-        {count === lessons.length && (
-          <span className="done">
-            <Check />
-            Discipline complete
-          </span>
         )}
       </div>
       <div className="lesson-list">
-        <div className="list-progress">
-          <span className="mono">
-            {count} of {lessons.length} complete
-          </span>
-          <div className="track">
-            {lessons.map((lesson) => (
-              <span key={lesson.slug} className={complete(lesson) ? 'filled' : ''} />
-            ))}
-          </div>
-        </div>
-        {lessons.map((lesson, i) => {
-          const done = complete(lesson)
-          const entry = progress(lesson)
-          return (
-            <a className="preview-row" key={lesson.slug} href={previewLink(lesson)}>
-              <span className="mono">{String(i + 1).padStart(2, '0')}</span>
-              <span>{lesson.title}</span>
-              {entry && <span className="state-name">{done ? 'Complete' : 'In progress'}</span>}
-              <ChevronRight />
-            </a>
-          )
-        })}
+        {lessons.map((lesson, i) => (
+          <a className="preview-row" key={lesson.slug} href={previewLink(lesson)}>
+            <span className="mono">{String(i + 1).padStart(2, '0')}</span>
+            <span>{lesson.title}</span>
+            <ChevronRight />
+          </a>
+        ))}
         {featured && (
           <a href="/preview" className="text-link">
             Browse all previews <ArrowRight />
@@ -102,11 +68,11 @@ function PreviewDiscipline({
   )
 }
 
-export function Pilot({ profile }: { profile: Profile }) {
-  return <PreviewDiscipline group={pilot} profile={profile} featured />
+export function Pilot() {
+  return <PreviewDiscipline group={pilot} featured />
 }
 
-export function PreviewIndex({ profile }: { profile: Profile }) {
+export function PreviewIndex({ current }: { current?: LastLesson }) {
   return (
     <div className="preview-index">
       <div className="map-head">
@@ -118,14 +84,16 @@ export function PreviewIndex({ profile }: { profile: Profile }) {
           <h1>
             Lesson <em>previews.</em>
           </h1>
-          <p>
-            Choose any essay. Some exercises are still in development. Preview progress stays
-            separate from the four lessons on the learning map.
-          </p>
+          <p>Choose any essay. Some exercises are still in development.</p>
+          {current?.path.startsWith('/preview/') && (
+            <a className="text-link" href={current.path}>
+              Resume {current.label} <ArrowRight />
+            </a>
+          )}
         </div>
       </div>
       {journeys.map((group) => (
-        <PreviewDiscipline key={group.slug} group={group} profile={profile} />
+        <PreviewDiscipline key={group.slug} group={group} />
       ))}
       <a href="/map" className="text-link">
         Return to learning map <ArrowRight />

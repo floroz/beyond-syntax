@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Play, Pause, StepForward } from 'lucide-react'
 import { Compare } from '../Compare'
 import { readModel, validChoice, type Entry, type Settings } from '../model'
@@ -94,30 +93,25 @@ export function ReadExample({
   player: p,
   entry,
   timing = false,
-  revisiting,
 }: {
   player: Player
   entry?: Entry
   timing?: boolean
-  revisiting: boolean
 }) {
   // Both figures follow a single playback. Keep the last completed run of the
   // other figure visible when the reader moves between the two experiments.
-  const [started, setStarted] = useState(!revisiting)
   const belongs = (run: Read) => (timing ? run[0] >= 2 : run[0] < 2)
   const active = belongs(p.choice)
-  const saved = !started
-    ? undefined
-    : [entry?.outcome, ...(entry?.previous ?? [])].find(
-        (run): run is Read => validChoice('05.08', run) && belongs(run),
-      )
+  const saved = [entry?.outcome, ...(entry?.previous ?? [])].find(
+    (run): run is Read => validChoice('05.08', run) && belongs(run),
+  )
   const choice: Read = active ? p.choice : (saved ?? [timing ? 2 : 0, 0])
   const stage = active ? p.stage : saved ? 3 : 0
   const [route, slow] = choice
   const playing = active && p.playing
   const next = timing ? (stage === 3 && route === 2 ? 3 : 2) : stage === 3 && route === 0 ? 1 : 0
   const explore = timing && Boolean(saved) && !playing
-  const compareHere = started && active && !playing && !!entry?.previous?.length
+  const compareHere = active && !playing && !!entry?.previous?.length
   return (
     <figure
       id={timing ? 'timing' : 'routing'}
@@ -177,7 +171,6 @@ export function ReadExample({
                 p.setAuto(false)
                 p.advance()
               } else {
-                setStarted(true)
                 p.play([next, slow])
               }
             }}

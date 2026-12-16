@@ -183,7 +183,7 @@ function Comparison({ fleet, backlog }: { fleet: Fleet; backlog: boolean }) {
     </div>
   )
 }
-export default function Exercise({ onOutcome }: { onOutcome: () => void }) {
+export default function Exercise() {
   const [guesses, setGuesses] = useState<Partial<Record<Fleet, Quote>>>({})
   const [step, setStep] = useState(0)
   const [backlog, setBacklog] = useState(false)
@@ -214,7 +214,6 @@ export default function Exercise({ onOutcome }: { onOutcome: () => void }) {
             disabled={!guesses.A || !guesses.B}
             onClick={() => {
               setStep(step + 1)
-              if (step === 4) onOutcome()
             }}
           >
             {steps[step]}

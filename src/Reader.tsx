@@ -1,18 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ArrowRight,
   ArrowUpRight,
   Bug,
-  Check,
   Lightbulb,
   BookOpen,
   PanelsTopLeft,
   Mail,
-  RotateCcw,
 } from 'lucide-react'
 import { lessonTitle, lessons, sections } from './catalog'
 import { LessonBreadcrumb } from './LessonBreadcrumb'
-import { complete, type Entry, type Id, type Anchor } from './model'
+import { updateEntry, type Entry, type Id, type Anchor } from './model'
 import { essays } from './lessons/essays'
 import { CopyAction } from './EssayUtilities'
 import { Modal } from './Modal'
@@ -48,17 +46,14 @@ function BugReport({ id, url, close }: { id: Id; url: string; close: () => void 
 }
 
 export type ReaderProps = {
-  fromSample?: boolean
   guidedStep?: Anchor
   id: Id
   entry?: Entry
-  enabled: boolean
   record: (patch: Entry) => void
-  available: boolean
 }
 export type ClassicProps = ReaderProps & { id: Exclude<Id, '05.08'> }
 
-function Reflection({ id, entry, record, available }: ClassicProps) {
+function Reflection({ id, entry, record }: ClassicProps) {
   const essay = essays[id]
   return (
     <section className="reflection" id="practice" tabIndex={-1}>
@@ -79,24 +74,18 @@ function Reflection({ id, entry, record, available }: ClassicProps) {
           id="note"
           placeholder={essay.hint}
           value={entry?.note ?? ''}
-          onChange={(e) => record({ note: e.target.value, anchor: 'practice' })}
+          onChange={(e) => record({ note: e.target.value })}
         />
         <div className="reflection-actions">
           <button
             className="text-link"
             aria-expanded={Boolean(entry?.revealed)}
             aria-controls="reasoning"
-            onClick={() => record({ revealed: !entry?.revealed, anchor: 'practice' })}
+            onClick={() => record({ revealed: !entry?.revealed })}
           >
             {entry?.revealed ? 'Hide reasoning' : 'Compare reasoning'} <ArrowRight />
           </button>
-          <small>
-            {available
-              ? entry?.note
-                ? 'Saved in this browser'
-                : 'Private to this browser'
-              : 'Temporary note'}
-          </small>
+          <small>Cleared when you leave or reload</small>
         </div>
         <div id="reasoning" hidden={!entry?.revealed}>
           {essay.reasoning}
@@ -105,26 +94,10 @@ function Reflection({ id, entry, record, available }: ClassicProps) {
     </section>
   )
 }
-function End({ entry, id, record, enabled, guidedStep }: ReaderProps) {
-  const ref = useRef<HTMLElement>(null)
+function End({ id, guidedStep }: ReaderProps) {
   const section = lessons[id].section
   const list = sections[section].lessons
   const after = list[list.indexOf(id) + 1]
-  const done = complete(entry)
-  useEffect(() => {
-    if (!enabled || entry?.end) return
-    const observer = new IntersectionObserver(
-      ([event]) => {
-        if (event && event.intersectionRatio >= 0.55) {
-          observer.disconnect()
-          record({ end: true })
-        }
-      },
-      { threshold: 0.55 },
-    )
-    observer.observe(ref.current!)
-    return () => observer.disconnect()
-  }, [enabled, entry?.end, record])
   return (
     <section id="end" tabIndex={-1} className="lesson-end">
       {id === '05.08' ? (
@@ -146,22 +119,7 @@ function End({ entry, id, record, enabled, guidedStep }: ReaderProps) {
           <h2>{essays[id].takeaway}</h2>
         </>
       )}
-      <footer ref={ref}>
-        <div role="status">
-          {done ? (
-            <span className="done">
-              <Check />
-              Lesson complete
-            </span>
-          ) : entry?.outcome ? (
-            <span>Experiment complete</span>
-          ) : (
-            <a className="text-link" href="#decision">
-              <RotateCcw />
-              Run the experiment to finish
-            </a>
-          )}
-        </div>
+      <footer>
         <div className="end-nav">
           {after ? (
             <>
@@ -193,7 +151,22 @@ const anchors = [
   ['end', 'Takeaway'],
 ] as const
 
-export function Reader(props: ReaderProps) {
+export function Reader({
+  id,
+  guidedStep,
+  initial,
+}: {
+  id: Id
+  guidedStep?: Anchor
+  initial?: Entry
+}) {
+  const [entry, setEntry] = useState<Entry>(initial ?? {})
+  const props: ReaderProps = {
+    id,
+    guidedStep,
+    entry,
+    record: (patch) => setEntry((old) => updateEntry(old, patch)),
+  }
   if (props.id === '05.08')
     return (
       <ReplicationEssay {...props}>
@@ -204,7 +177,7 @@ export function Reader(props: ReaderProps) {
 }
 
 function ClassicReader(props: ClassicProps) {
-  const { id, entry, record, enabled, guidedStep } = props
+  const { id, entry, record, guidedStep } = props
   const [report, setReport] = useState(false)
   const lesson = lessons[id]
   const essay = essays[id]
@@ -213,7 +186,7 @@ function ClassicReader(props: ClassicProps) {
   const url = location.origin + path + (guidedStep ? '?view=guided#' + guidedStep : '')
   const [active, setActive] = useState<Anchor>('decision')
   useEffect(() => {
-    if (!enabled || guidedStep) return
+    if (guidedStep) return
     let previous: Anchor | undefined
     function update() {
       let current: Anchor = 'decision'
@@ -225,13 +198,11 @@ function ClassicReader(props: ClassicProps) {
       if (current === previous) return
       previous = current
       setActive(current)
-      // Going back to the header to leave shouldn't lose the reader's place.
-      if (current === 'trade-off' || current === 'practice') record({ anchor: current })
     }
     update()
     window.addEventListener('scroll', update, { passive: true })
     return () => window.removeEventListener('scroll', update)
-  }, [enabled, record, guidedStep])
+  }, [guidedStep])
   return (
     <article className="reader">
       <div className="crumbs">
@@ -301,8 +272,8 @@ function ClassicReader(props: ClassicProps) {
                 <Lab
                   saved={entry?.outcome}
                   draft={entry?.draft}
-                  onDraft={(draft) => record({ draft, anchor: 'decision' })}
-                  onResult={(outcome) => record({ outcome, anchor: 'decision' })}
+                  onDraft={(draft) => record({ draft })}
+                  onResult={(outcome) => record({ outcome })}
                 />
                 <div className="lab-caption">
                   <Compare id={id} entry={entry} />

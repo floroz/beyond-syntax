@@ -3,16 +3,11 @@ import { test, expect, type Page } from '@playwright/test'
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const map = (page: Page) =>
   page.getByRole('banner').getByRole('link', { name: 'Learning map' }).click()
-const finish = async (page: Page) => {
-  await page.locator('#end footer').scrollIntoViewIfNeeded()
-  await expect(page.getByText('Lesson complete', { exact: true })).toBeVisible()
-}
 const advance = async (page: Page, steps = 2) => {
   for (let i = 0; i < steps; i++) await button(page, 'Next step').click()
 }
 async function guest(page: Page, id: string) {
   await page.goto('/lesson/' + id)
-  await button(page, 'Skip for now').click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
 }
 
@@ -49,7 +44,9 @@ test('the homepage distinguishes published disciplines from the planned curricul
   }
 })
 
-test('returning to the homepage on a phone offers the saved lesson and step', async ({ page }) => {
+test('returning to the homepage on a phone offers the last lesson without a step', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await guest(page, '01.01?view=guided')
   await page.getByText('Open experiment').click()
@@ -59,10 +56,10 @@ test('returning to the homepage on a phone offers the saved lesson and step', as
   await expect(page.getByRole('link', { name: 'Try an example' })).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Explore the curriculum' })).toHaveCount(0)
   await resume.click()
-  await expect(page).toHaveURL(/01\.01\?view=guided#decision$/)
+  await expect(page).toHaveURL('/lesson/01.01')
 })
 
-test('try before entering a name, continue into the lesson, then refresh', async ({ page }) => {
+test('the sample carries over once and resets on re-entry', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: 'Try an example' }).click()
   await expect(page.getByRole('region', { name: 'How the lessons work' })).toBeFocused()
@@ -74,22 +71,15 @@ test('try before entering a name, continue into the lesson, then refresh', async
   await expect(page.getByText(/Try asking the primary/)).toBeInViewport()
   await expect(page.getByRole('group', { name: 'Compare ways to see your save' })).toHaveCount(0)
   await page.getByText('Continue this lesson').click()
-  await page.getByLabel('Display name').fill('Alex')
-  await button(page, 'Start lesson').click()
   await expect(page.getByText('2 Pine St · v41 in 12 ms')).toBeVisible()
   await map(page)
-  await expect(page.getByText('Welcome back,')).toContainText('Alex')
-  await expect(page.getByText('0 of 2 complete')).toHaveCount(2)
   await page.getByText('Resume lesson 8').click()
-  await finish(page)
-  await page.reload()
-  await expect(page.getByRole('dialog')).toHaveCount(0)
-  await map(page)
-  await expect(page.getByText('1 of 2 complete')).toHaveCount(1)
+  await expect(page.getByText('2 Pine St · v41 in 12 ms')).toHaveCount(0)
   await page.goto('/')
-  await expect(page.getByRole('link', { name: /Resume lesson/ })).toHaveCount(0)
-  await expect(page.getByRole('link', { name: 'Explore the curriculum' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Try an example' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Resume lesson 8/ })).toHaveAttribute(
+    'href',
+    '/lesson/05.08',
+  )
 })
 
 test('the sample explains why the faster route changes without replacing the real read', async ({
@@ -123,12 +113,9 @@ test('the sample explains why the faster route changes without replacing the rea
   await expect(page.getByText(/keeps the read off the primary/)).toBeVisible()
   await button(page, 'What if the replica took 360 ms?').click()
   await page.getByText('Continue this lesson').click()
-  await button(page, 'Skip for now').click()
   await expect(page.locator('.wait-example')).toContainText('8 Maple St · v42 in 92 ms')
 })
-test('keyboard can skip the name and inspect the editable report without sending', async ({
-  page,
-}) => {
+test('keyboard can inspect the editable report without sending', async ({ page }) => {
   await page.goto('/lesson/01.01')
   await page.keyboard.press('Escape')
   await button(page, 'Report a bug').focus()
@@ -144,10 +131,6 @@ test('keyboard can skip the name and inspect the editable report without sending
   await page.keyboard.press('Escape')
   await expect(button(page, 'Report a bug')).toBeFocused()
   await map(page)
-  await button(page, 'Add name').click()
-  await page.getByLabel('Display name').fill('Reese')
-  await button(page, 'Save changes').click()
-  await expect(page.getByText('Welcome back,')).toContainText('Reese')
 })
 
 test.describe('manual playback', () => {
@@ -158,49 +141,30 @@ test.describe('manual playback', () => {
     await button(page, 'Run 20 days').click()
     await advance(page, 4)
     await expect(page.locator('.timeline')).toContainText('600 pending')
-    await finish(page)
     await page.getByText('Discipline recap').click()
     await expect(page.getByText('Sources and further reading')).toBeVisible()
     await page.getByText('Continue to Lesson 8').click()
     await expect(page).toHaveURL(/05.08$/)
     await map(page)
-    await expect(page.getByText('1 of 2 complete')).toBeVisible()
     await page.locator('[href="/lesson/01.01"]').first().click()
     await button(page, '60 min').click()
     await button(page, 'Run payroll').click()
     await advance(page)
     await expect(page.getByText('Both miss.', { exact: false })).toBeVisible()
-    await finish(page)
     await button(page, '15 min').click()
     await button(page, 'Run payroll').click()
     await advance(page)
     await expect(page.getByText(/7 minutes to spare/)).toBeVisible()
     await map(page)
-    await expect(page.getByText('2 of 2 complete')).toHaveCount(1)
-    await expect(page.getByText('Resume lesson 8')).toBeVisible()
+    await expect(page.getByText('Resume lesson 1')).toBeVisible()
   })
-  test('a partial playback does not count, even after the end', async ({ page }) => {
+  test('retry and replication experiments can be replayed independently', async ({ page }) => {
     await guest(page, '05.11')
     await button(page, 'Trace calls').click()
     await advance(page, 1)
-    await expect(page.getByText(/9 calls to the worker/)).toBeVisible()
-    await page.locator('#end footer').scrollIntoViewIfNeeded()
-    await expect
-      .poll(() =>
-        page.evaluate(
-          () =>
-            JSON.parse(localStorage.getItem('beyond-syntax.prototype.v1')!).entries['05.11'].end,
-        ),
-      )
-      .toBe(true)
-    await map(page)
-    await expect(page.getByText('0 of 2 complete')).toHaveCount(2)
-    await page.getByText('Resume lesson 11').click()
-    await expect(page.getByText(/9 calls to the worker/)).toBeVisible()
     await button(page, 'Next step').focus()
     await page.keyboard.press('Enter')
     await expect(page.getByText(/27 database calls at most/)).toBeVisible()
-    await expect(page.getByText('Lesson complete', { exact: true })).toBeAttached()
     await button(page, 'Retry only at gateway').click()
     await button(page, 'Trace calls').click()
     await advance(page)
@@ -215,44 +179,58 @@ test.describe('manual playback', () => {
     await button(page, 'Wait for v42').click()
     await advance(page)
     await expect(page.getByText('8 Maple St · v42 in 372 ms')).toBeVisible()
-    await finish(page)
     await map(page)
-    await expect(page.getByText('2 of 2 complete')).toHaveCount(1)
   })
-  test('resume restores notes, reasoning and the changed case', async ({ page }) => {
-    await guest(page, '01.03')
-    await page.getByText('Try a different case').click()
-    await page.locator('#note').fill('300 GB divided by 10 GB/day')
-    await button(page, 'Compare reasoning').click()
-    await map(page)
-    await page.reload()
-    await expect(page.getByText('Resume lesson 3')).toHaveAttribute(
-      'href',
-      '/lesson/01.03#practice',
-    )
-    await page.getByText('Resume lesson 3').click()
-    await expect(page.locator('#note')).toBeInViewport()
-    await expect(page.locator('#note')).toHaveValue('300 GB divided by 10 GB/day')
-    await expect(page.locator('#reasoning')).toContainText('30 more days')
+})
+test('opening a lesson leaves only one resume link and no reading status', async ({ page }) => {
+  await page.goto('/map')
+  const resume = page.getByRole('link', { name: /^Resume / })
+  await expect(resume).toHaveCount(0)
+  await page.locator('.lesson-row').first().click()
+  await map(page)
+  await expect(resume).toHaveAttribute('href', '/lesson/01.01')
+  await expect(page.getByText(/in progress|not started|complete/i)).toHaveCount(0)
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
+  await page.goto('/lesson/01.03#practice')
+  await page.locator('#note').fill('Temporary thought')
+  await button(page, 'Compare reasoning').click()
+  await page.locator('#end').scrollIntoViewIfNeeded()
+  await map(page)
+  await page.reload()
+  await expect(resume).toHaveAttribute('href', '/lesson/01.03')
+  expect(await page.evaluate(() => ({ ...localStorage }))).toEqual({
+    'beyond-syntax.lastLesson': '/lesson/01.03',
   })
-  test('blocked storage keeps progress in this tab and warns on reload', async ({ page }) => {
-    await page.addInitScript(() =>
-      Object.defineProperty(window, 'localStorage', {
-        get: () => {
-          throw new DOMException('Denied', 'SecurityError')
-        },
-      }),
-    )
-    await guest(page, '01.01')
-    await expect(page.getByText('Browser storage unavailable.', { exact: false })).toBeVisible()
-    await button(page, 'Run payroll').click()
-    await advance(page)
-    await finish(page)
-    await map(page)
-    await expect(page.getByText('1 of 2 complete')).toBeVisible()
-    await page.reload()
-    await expect(page.getByText('0 of 2 complete')).toHaveCount(2)
-  })
+  await resume.click()
+  await expect(page.locator('#note')).toHaveValue('')
+  await expect(button(page, 'Compare reasoning')).toBeVisible()
+})
+test('unavailable storage keeps navigation usable', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new Error('blocked')
+      },
+    }),
+  )
+  await guest(page, '05.11')
+  await map(page)
+  await expect(page.getByText('Resume lesson 11')).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('link', { name: /^Resume / })).toHaveCount(0)
+})
+test('invalid bookmarks are ignored and clearing storage removes resume', async ({ page }) => {
+  await page.goto('/map')
+  const resume = page.getByRole('link', { name: /^Resume / })
+  await page.evaluate(() => localStorage.setItem('beyond-syntax.lastLesson', 'https://example.org'))
+  await page.reload()
+  await expect(resume).toHaveCount(0)
+  await guest(page, '01.03')
+  await map(page)
+  await expect(resume).toHaveCount(1)
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  await expect(resume).toHaveCount(0)
 })
 test('the comparison keeps two different outcomes on a narrow phone', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
@@ -261,7 +239,6 @@ test('the comparison keeps two different outcomes on a narrow phone', async ({ p
   await button(page, '15 min').click()
   await button(page, 'Run payroll').click()
   await advance(page)
-  await expect(page.getByText('Outcome seen')).toBeVisible()
   await button(page, '15:48').click()
   await button(page, 'Run payroll').click()
   await advance(page)
@@ -272,17 +249,7 @@ test('the comparison keeps two different outcomes on a narrow phone', async ({ p
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
   await page.keyboard.press('Escape')
   await page.reload()
-  await expect(button(page, 'Compare 2 runs')).toBeVisible()
-})
-test('unseen automatic result waits for the reader to return', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 800 })
-  await guest(page, '05.11')
-  await button(page, 'Trace calls').click()
-  await page.getByText('Try a different case').click()
-  await expect(page.getByText(/27 database calls at most/)).toBeAttached({ timeout: 8000 })
-  await expect(page.getByText('Outcome seen')).toHaveCount(0)
-  await page.getByText('Run the experiment to finish').click()
-  await expect(page.getByText('Outcome seen')).toBeVisible()
+  await expect(button(page, 'Compare 2 runs')).toHaveCount(0)
 })
 test('review directions have stable URLs, arrow navigation and usable entry points', async ({
   page,
@@ -329,63 +296,25 @@ test('continuing midway through the sample preserves the route and waits for the
   await page.goto('/')
   await button(page, 'Ask the primary').click()
   await page.getByText('Continue this lesson').click()
-  await button(page, 'Skip for now').click()
   await expect(page.locator('.route-example')).toContainText('goes back to the primary')
-  await expect(page.getByText('Outcome seen')).toHaveCount(0)
   await advance(page, 1)
-  await page.reload()
   await expect(page.getByText('At 0 ms, the primary reads v42.')).toBeVisible()
   await advance(page, 1)
   await expect(page.getByText('8 Maple St · v42 in 120 ms')).toBeVisible()
   await expect(button(page, 'Read from the replica')).toBeVisible()
-  await finish(page)
 })
 
-test('all four lessons count exactly once in reverse order and browser data loss starts fresh', async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await guest(page, '05.11')
-  for (const [id, action, steps] of [
-    ['05.11', 'Trace calls', 2],
-    ['05.08', 'Read from the replica', 2],
-    ['01.03', 'Run 20 days', 4],
-    ['01.01', 'Run payroll', 2],
-  ] as const) {
-    if (id !== '05.11') await page.goto('/lesson/' + id)
-    await button(page, action).click()
-    await advance(page, steps)
-    if (id === '05.08') await expect(page.getByText('2 Pine St · v41 in 12 ms')).toBeVisible()
-    else await expect(page.getByText('Outcome seen')).toBeVisible()
-    await finish(page)
-  }
-  await map(page)
-  await expect(page.getByText('All four complete')).toBeVisible()
-  await expect(page.locator('.progress-meter')).toHaveText('4/4')
-  await expect(page.getByText('2 of 2 complete')).toHaveCount(2)
-  await page.evaluate(() => localStorage.removeItem('beyond-syntax.prototype.v1'))
-  await page.reload()
-  await expect(page.locator('.progress-meter')).toHaveText('0/4')
-  await page.getByText('Start lesson 1').click()
-  await expect(page.getByRole('dialog')).toBeVisible()
-})
-
-test('guided setup, map and essay still share a note in the other lessons', async ({ page }) => {
+test('guided and full essay views share temporary notes', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await guest(page, '01.01?view=guided')
   await page.getByText('Open experiment').click()
   await button(page, 'Try every 15 minutes').click()
   await advance(page)
-  await expect(page.getByText('Outcome seen')).toBeVisible()
   await page.getByText('Explain the trade-off').click()
   await expect(page.locator('aside dl')).toContainText('15:53')
-  await map(page)
-  await page.getByText('Resume lesson 1').click()
-  await expect(page).toHaveURL(/01.01\?view=guided#trade-off$/)
   await page.getByText('Try a new case').click()
   const note = 'Find out when key pickup starts.'
   await page.locator('#note').fill(note)
-  await finish(page)
   await page.getByText('Full essay').click()
   await expect(page.locator('#note')).toHaveValue(note)
   await page.getByText('Guided view').click()
@@ -410,7 +339,6 @@ for (const [id, steps, initial, previous] of [
       else await page.locator('.presets button').nth(i).click()
       await advance(page, steps)
       if (!i && id === '05.08') await expect(button(page, 'Read from the primary')).toBeVisible()
-      else if (!i) await expect(page.getByText('Outcome seen')).toBeVisible()
     }
     await button(page, 'Compare 2 runs').click()
     const dialog = page.getByRole('dialog')
@@ -500,60 +428,14 @@ test('lesson numbers are local to the discipline while links keep their curricul
   }
 })
 
-test('the discipline table opens lessons and restores notes without changing progress', async ({
-  page,
-}) => {
+test('the discipline table offers takeaways and direct links', async ({ page }) => {
   await page.goto('/recap/01')
   const table = page.getByRole('table', { name: 'Lessons' })
-  await expect(table.getByRole('columnheader')).toHaveText([
-    'Lesson',
-    'Duration',
-    'Status',
-    'Action',
-  ])
+  await expect(table.getByRole('columnheader')).toHaveText(['Lesson', 'Duration', 'Action'])
   await expect(page.getByText('9 min total')).toBeVisible()
   await expect(table.locator('time')).toHaveText(['5 min', '4 min'])
-  await expect(table.getByText('Not started')).toHaveCount(2)
-  await table.getByRole('link', { name: 'Start Stocks and flows' }).click()
-  await button(page, 'Skip for now').click()
-  await expect(page).toHaveURL(/lesson\/01\.03$/)
-  const note = 'Avoiding a return changes the daily arrival rate.'
-  await page.locator('#note').fill(note)
-  await map(page)
-  await page.locator('#section-01').getByText('Recap & credits').click()
-  await expect(table.getByText('In progress')).toBeVisible()
-  await expect(table.getByText(note)).toBeHidden()
-  const disclosure = table.getByRole('button', { name: /Stocks and flows/ })
-  await disclosure.press('Enter')
-  await expect(disclosure).toHaveAttribute('aria-expanded', 'true')
-  await expect(table.getByText('Key takeaway').filter({ visible: true })).toHaveCount(1)
-  await expect(table.getByText(note)).toBeVisible()
-  await expect(page.getByText('0 of 2 complete')).toBeVisible()
-  await page.setViewportSize({ width: 320, height: 680 })
-  await expect(table.getByText(note)).toBeVisible()
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
-  await disclosure.press('Space')
-  await expect(table.getByText(note)).toBeHidden()
-  await table.getByRole('link', { name: 'Resume Stocks and flows' }).click()
-  await expect(page).toHaveURL(/lesson\/01\.03#practice$/)
-  await expect(page.locator('#note')).toHaveValue(note)
-})
-
-test('completed lessons can be reviewed from a discipline without clearing progress', async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await guest(page, '05.08')
-  await button(page, 'Read from the replica').click()
-  await advance(page)
-  await finish(page)
-  await page.goto('/recap/05')
-  const table = page.getByRole('table', { name: 'Lessons' })
-  await expect(page.getByText('12 min total')).toBeVisible()
-  await expect(table.locator('time')).toHaveText(['7 min', '5 min'])
-  await expect(page.getByText('1 of 2 complete')).toBeVisible()
-  await expect(table.getByText('Completed')).toBeVisible()
-  await table.getByRole('link', { name: 'Review Replication lag' }).click()
-  await expect(page).toHaveURL(/lesson\/05\.08$/)
-  await expect(page.getByText('Lesson complete')).toBeAttached()
+  await table.getByRole('button', { name: /Stocks and flows/ }).click()
+  await expect(table.getByText('Key takeaway').filter({ visible: true })).toBeVisible()
+  await table.getByRole('link', { name: 'Open Stocks and flows' }).click()
+  await expect(page).toHaveURL('/lesson/01.03')
 })

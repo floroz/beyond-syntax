@@ -58,7 +58,7 @@ function Night({
   )
 }
 
-export default function MaintenanceWindow({ onOutcome }: { onOutcome: () => void }) {
+export default function MaintenanceWindow() {
   const [move, setMove] = useState(false)
   const [checked, setChecked] = useState<boolean | null>(null)
   const [wide, setWide] = useState(false)
@@ -112,7 +112,6 @@ export default function MaintenanceWindow({ onOutcome }: { onOutcome: () => void
             className="button small"
             onClick={() => {
               setChecked(move)
-              onOutcome()
             }}
           >
             Check both evenings

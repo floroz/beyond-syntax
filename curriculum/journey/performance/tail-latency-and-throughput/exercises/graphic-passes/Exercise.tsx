@@ -26,7 +26,7 @@ function Broadcast({ progress }: { progress: number }) {
   )
 }
 
-export default function Exercise({ onOutcome }: { onOutcome: () => void }) {
+export default function Exercise() {
   const [plan, setPlan] = useState<Choice>('new')
   const [phase, setPhase] = useState<'ready' | 'paused' | 'done'>('ready')
   const [seen, setSeen] = useState<Choice[]>([])
@@ -47,7 +47,6 @@ export default function Exercise({ onOutcome }: { onOutcome: () => void }) {
     else {
       setPhase('done')
       if (!seen.includes(plan)) setSeen([...seen, plan])
-      if (seen.length === 0) onOutcome()
     }
   }
 

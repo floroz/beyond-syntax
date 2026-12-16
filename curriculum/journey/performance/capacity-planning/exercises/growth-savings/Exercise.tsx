@@ -6,7 +6,7 @@ const proposals = ['lookup', 'scan'] as const
 const titles = { lookup: 'Remove lookup', scan: 'Trim scan' }
 const scale = (value: number) => `${(100 * (value - 6000)) / 5000}%`
 
-export default function GrowthSavings({ onOutcome }: { onOutcome: () => void }) {
+export default function GrowthSavings() {
   const [proposal, setProposal] = useState<Proposal | null>(null)
   const [month, setMonth] = useState(0)
   const finished = month === projectMonths
@@ -81,7 +81,6 @@ export default function GrowthSavings({ onOutcome }: { onOutcome: () => void }) 
           disabled={!proposal || finished}
           onClick={() => {
             setMonth(month + 1)
-            if (month + 1 === projectMonths) onOutcome()
           }}
         >
           Next month →

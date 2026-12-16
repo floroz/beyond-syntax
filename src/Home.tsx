@@ -20,19 +20,21 @@ import {
 } from './catalog'
 import { Illustration } from './Illustrations'
 import { Replication } from './lessons/Replication'
-import { resume, resumeLink, type Choice, type Draft, type Profile, type Section } from './model'
+import type { Choice, Draft, Entry, Section } from './model'
+import type { LastLesson } from './lastLesson'
 
 type Props = {
-  profile: Profile
+  current?: LastLesson
+  sample?: Entry
   onSample: (choice: Choice) => void
   onDraft: (draft: Draft) => void
 }
-function Sample({ profile, onSample, onDraft }: Props) {
+function Sample({ sample, onSample, onDraft }: Props) {
   return (
     <Replication
       sample
-      saved={profile.sample}
-      draft={profile.sampleDraft}
+      saved={sample?.outcome}
+      draft={sample?.draft}
       onDraft={onDraft}
       onResult={onSample}
     />
@@ -78,8 +80,8 @@ function Curriculum() {
 }
 
 function Landing(props: Props) {
-  const { profile } = props
-  const current = resume(profile)
+  const { current } = props
+
   return (
     <div className="landing">
       <header className="landing-intro">
@@ -94,8 +96,8 @@ function Landing(props: Props) {
           </p>
           <div className="landing-links">
             {current ? (
-              <a className="button" href={resumeLink(profile, current)}>
-                Resume lesson {lessonNumber(current)} · {lessons[current].title} <ArrowRight />
+              <a className="button" href={current.path}>
+                Resume {current.label} <ArrowRight />
               </a>
             ) : (
               <>
@@ -149,8 +151,7 @@ function Landing(props: Props) {
 }
 
 // Keep the original three openings available for side-by-side review in development.
-function Intro({ profile }: Props) {
-  const current = resume(profile)
+function Intro({ current }: Props) {
   return (
     <div className="intro">
       <div className="eyebrow">
@@ -171,8 +172,8 @@ function Intro({ profile }: Props) {
       <div className="actions">
         {current ? (
           <>
-            <a className="button" href={resumeLink(profile, current)}>
-              <Play /> Resume lesson {lessonNumber(current)}
+            <a className="button" href={current.path}>
+              <Play /> Resume {current.label}
             </a>
             <a href="/map" className="text-link">
               Learning map <ArrowRight />

@@ -3,7 +3,6 @@ import { test, expect, type Page } from '@playwright/test'
 const action = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 async function enter(page: Page, suffix = '') {
   await page.goto('/lesson/05.08' + suffix)
-  await action(page, 'Skip for now').click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.evaluate(() => document.fonts.ready)
 }
@@ -47,21 +46,16 @@ test('theory, replay, two routes, then a constrained timing comparison', async (
   await action(page, 'Reveal explanation').click()
   await expect(page.getByText('linearizable read')).toBeVisible()
   await page.locator('#end footer').scrollIntoViewIfNeeded()
-  await expect(page.getByText('Lesson complete')).toBeVisible()
   await expect(page.getByText('Recap & credits')).toHaveCount(0)
   await page.getByText('Lesson 11 · Retry amplification').click()
   await expect(page).toHaveURL(/lesson\/05\.11$/)
 })
-test('scrolling to the conclusion stays open and skips neither participation rule', async ({
-  page,
-}) => {
+test('the next lesson is available without running an experiment', async ({ page }) => {
   await enter(page, '?view=guided#end')
   await expect(page).toHaveURL(/05\.08#end$/)
   await expect(page.locator('#end')).toBeInViewport()
-  await page.getByText('Run the experiment to finish').click()
-  await expect(page.locator('#decision')).toBeInViewport()
-  await run(page, 'Read from the replica')
-  await expect(page.getByText('Lesson complete')).toBeAttached()
+  await page.getByText('Lesson 11 · Retry amplification').click()
+  await expect(page).toHaveURL('/lesson/05.11')
 })
 const outlineItems = [
   ['1', 'How replication works', 'situation'],
@@ -151,19 +145,19 @@ test('collapsing the desktop outline gives space to the article and keeps the cu
   expect(Math.abs((await top()) - before)).toBeLessThan(2)
   await hide.click()
   await page.reload()
-  await expect(show).toBeVisible()
+  await expect(hide).toBeVisible()
   await page.setViewportSize({ width: 375, height: 720 })
   await nav.getByRole('button').click()
   await expect(nav.getByRole('link')).toHaveCount(outlineItems.length)
   await page.keyboard.press('Escape')
   await expect(nav.getByRole('button')).toHaveAttribute('aria-expanded', 'false')
   await page.setViewportSize({ width: 1280, height: 800 })
-  await show.click()
+  await hide.click()
   await page.reload()
   await expect(hide).toBeVisible()
 })
 
-test('scrolling updates the subsection and the map resumes there after reload', async ({
+test('scrolling updates the subsection and resume opens the essay at the beginning', async ({
   page,
 }) => {
   await enter(page, '#markers')
@@ -173,23 +167,8 @@ test('scrolling updates the subsection and the map resumes there after reload', 
   await expect(current).toHaveAttribute('href', '#pause')
   await page.goto('/map')
   await page.getByText('Resume lesson 8').click()
-  await expect(page).toHaveURL(/05\.08#pause$/)
-  await expect(current).toHaveAttribute('href', '#pause')
-  await expect(page.locator('#pause')).toBeInViewport()
-})
-test('a resumed timing run restores the unfinished step and an earlier read', async ({ page }) => {
-  await enter(page)
-  await run(page, 'Read from the replica')
-  await action(page, 'Wait for v42').click()
-  await action(page, 'Next step').click()
-  await page.getByRole('banner').getByText('Learning map').click()
-  await page.getByText('Resume lesson 8').click()
-  await expect(page).toHaveURL(/05\.08#timing$/)
-  await expect(page.locator('#timing')).toBeInViewport()
-  await expect(page.locator('.route-example')).toContainText('v41 in 12 ms')
-  await expect(page.locator('.wait-example')).toContainText('releases the read')
-  await action(page, 'Next step').click()
-  await expect(action(page, 'Compare 2 runs')).toBeVisible()
+  await expect(page).toHaveURL('/lesson/05.08')
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport()
 })
 test('Copy lesson link shares the entire essay even from a subsection', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 680 })
@@ -231,23 +210,19 @@ test('a fixed lesson identity and three fields form the reviewed mailto message'
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
 })
 
-test('revisiting starts quietly while preserving earlier participation and comparisons', async ({
-  page,
-}) => {
+test('reopening clears comparisons and explanations', async ({ page }) => {
   await enter(page)
   await run(page, 'Read from the replica')
   await run(page, 'Wait for v42')
   await expect(action(page, 'Compare 2 runs')).toBeVisible()
   await action(page, 'Reveal explanation').click()
   await page.locator('#end footer').scrollIntoViewIfNeeded()
-  await expect(page.getByText('Lesson complete')).toBeVisible()
   await page.goto('/lesson/05.08')
-  await expect(page.getByText('Lesson complete')).toBeVisible()
   await expect(action(page, '360 ms')).toHaveCount(0)
   await expect(action(page, 'Read from the primary')).toHaveCount(0)
   await expect(action(page, 'Reveal explanation')).toBeVisible()
   await run(page, 'Read from the replica')
-  await expect(action(page, 'Compare 2 runs')).toBeVisible()
+  await expect(action(page, 'Compare 2 runs')).toHaveCount(0)
   await expect(action(page, '360 ms')).toHaveCount(0)
   await run(page, 'Wait for v42')
   await expect(action(page, '360 ms')).toBeVisible()

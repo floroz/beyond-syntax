@@ -8,15 +8,13 @@ This slice includes two lessons each from 01 and 05. The scenarios, timestamps a
 
 Open the [discipline preview on the learning map](http://127.0.0.1:5173/map#performance). Start with [Tail latency and throughput](http://127.0.0.1:5173/preview/performance/tail-latency-and-throughput) or choose any of the six lessons. The [preview index](http://127.0.0.1:5173/preview) also includes the other manuscripts and [closing incident](http://127.0.0.1:5173/preview/reopening).
 
-Use the outline to jump between sections. On a phone, open it from the current heading. Follow the links at the end of each essay to move through the discipline. Returning to the map offers to resume the last unfinished preview. Reaching the end and seeing the outcome of every exercise count once, in either order. An exercise that is still in development has a title and an availability notice. You can continue reading its worked answer, but the placeholder cannot award progress.
-
-Previews share the profile prompt and storage of the original prototype. Each discipline tracks preview progress separately from the four published examples. Clearing site data removes both.
+Use the outline to jump between sections. On a phone, open it from the current heading. Follow the links at the end of each essay to move through the discipline. The homepage and map offer to reopen the last lesson you opened, including previews. Exercises are optional. If one is still in development, you can read its worked answer and move on.
 
 ### Authoring a preview
 
 The [journey index](curriculum/journey/README.md) supplies the order. The folder below `curriculum/journey/` supplies the URL after `/preview/`. Keep its slug stable. Edit the essay in `lesson.mdx`. Its first heading supplies the title. Second- and third-level headings supply the numbered outline. Tables, inline calculations and fenced code render in the essay. Local components can be imported directly for custom layouts. The compiler strips `<Editorial>` content from the reader.
 
-Place `<Exercise id="example" title="What should change?" />` where readers should act. Keep the brief at `exercises/example/prompt.md` and the implementation beside it as `Exercise.tsx`. Default-export a React component that accepts `{ onOutcome: () => void }`. Call it after the reader sees a consequence. The host supplies the figure, title, spacing and navigation target. Use `.exercise-stage` for a diagram, `.exercise-controls` for grouped controls, `.button.small` for the main action and `.exercise-result` for the consequence. Use native buttons with `aria-pressed` for toggles. Keep lesson-specific styles scoped. Verify controls with a keyboard and provide a reduced-motion path to the same outcome.
+Place `<Exercise id="example" title="What should change?" />` where readers should act. Keep the brief at `exercises/example/prompt.md` and the implementation beside it as `Exercise.tsx`. Default-export a React component that manages its own interaction state. The host supplies the figure, title, spacing and navigation target. Use `.exercise-stage` for a diagram, `.exercise-controls` for grouped controls, `.button.small` for the main action and `.exercise-result` for the consequence. Use native buttons with `aria-pressed` for toggles. Keep lesson-specific styles scoped. Verify controls with a keyboard and provide a reduced-motion path to the same outcome.
 
 Vite discovers implementations automatically. The application never invokes a generator or imports a brief. Put pure model checks in a colocated `*.test.ts` file. Run `npm run check` and both browser suites below.
 
@@ -26,7 +24,7 @@ The [homepage](http://127.0.0.1:5173/) introduces the purpose of the lessons. [W
 
 Open [Try an example](http://127.0.0.1:5173/#example) and ask the replica immediately. Why does it show the old address even though the save succeeded? Then ask the primary or wait for the replica. Both show the saved address. Predict which will be faster if the replica takes 360 ms to catch up, then check the comparison.
 
-Continue into the lesson to see your original read. Changing the delay in the comparison leaves that read intact. Once you have an unfinished lesson, the homepage offers to resume it.
+Continue into the lesson to see your original read. Changing the delay in the comparison leaves that read intact.
 
 ## Review the new 05.08 essay
 
@@ -35,7 +33,7 @@ Continue into the lesson to see your original read. Changing the delay in the co
 3. At **Reading after a write**, read from the replica and then the primary. A previous run from the home page can carry into this example. The two reads start from the same save.
 4. Under **Session guarantees**, choose **Wait for v42**. Try **Sleep 100 ms** at 80 ms of lag, then try it again at 360 ms. Compare with waiting for v42 at the longer lag. Choose **Compare runs → Step through** to inspect what the client knows at 112 ms.
 5. Under **A different reader**, consider the shipment decision before choosing **Reveal explanation**. The explanation is written by the author. There is no text submission or grading.
-6. Visit the map during a read and choose **Resume** to return to the paused experiment. Seeing a read outcome and reaching the end counts once, in either order. Reopening a completed lesson starts the demonstrations fresh and keeps previous comparisons and completion.
+6. Visit the map during a read and choose **Resume**. The essay opens at the beginning with fresh experiments.
 
 ## Where the decision changes
 
@@ -48,7 +46,7 @@ Continue into the lesson to see your original read. Changing the delay in the co
 
 ## Creative decisions to review
 
-The three earlier openings remain available for comparison. The [essay opening](http://127.0.0.1:5173/prototype?variant=A) puts the premise beside the experiment. The [index](http://127.0.0.1:5173/prototype?variant=B) leads with four questions. The [lab](http://127.0.0.1:5173/prototype?variant=C) drops the reader into the address change. Switch with the arrow keys or the floating controls in development. All three use the same local progress.
+The three earlier openings remain available for comparison. The [essay opening](http://127.0.0.1:5173/prototype?variant=A) puts the premise beside the experiment. The [index](http://127.0.0.1:5173/prototype?variant=B) leads with four questions. The [lab](http://127.0.0.1:5173/prototype?variant=C) drops the reader into the address change. Switch with the arrow keys or the floating controls in development.
 
 - Which opening gets you to a meaningful choice fastest? Can you tell what you’ll learn before you choose?
 - Does the first diagram in 05.08 make the difference between receiving and applying a change clear? Is there enough context before each decision?
@@ -63,4 +61,4 @@ Use Node.js 22.18 or newer and npm. From the project root, run `npm ci` on a fre
 - `npm run test:preview` builds and tests the production version on port 4173. The design switcher stays in development.
 - For other engines use `npx playwright install webkit firefox` and set `BROWSER_CHANNEL=webkit` or `BROWSER_CHANNEL=firefox` before the test command. Set `CAPTURE=1` to save layout screenshots with the Playwright results.
 
-The name, notes, up to five distinct outcomes per lesson and unfinished experiments stay in this browser under `beyond-syntax.prototype.v1`. A private window gives you a fresh visit without clearing your usual progress. If storage is unavailable, state lasts until reload. A copied lesson URL omits your profile and choices. **Report a bug** prepares an editable email for review. Only you can send it.
+The browser stores only the most recently opened lesson path under `beyond-syntax.lastLesson`. Notes, comparisons and outline settings last only while the lesson is open. If storage is unavailable, the resume link lasts until reload. **Report a bug** prepares an editable email for review. Only you can send it.

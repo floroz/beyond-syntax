@@ -1,26 +1,14 @@
-import {
-  Suspense,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  type ComponentProps,
-} from 'react'
-import { ArrowLeft, ArrowRight, Check, ChevronRight, Map as MapIcon } from 'lucide-react'
+import { Suspense, useLayoutEffect, useMemo, type ComponentProps } from 'react'
+import { ArrowLeft, ArrowRight, ChevronRight, Map as MapIcon } from 'lucide-react'
 import { EssayOutline } from '../EssayOutline'
 import { EssayUtilities } from '../EssayUtilities'
-import { changeProfile } from '../profile'
 import type { JourneyLesson } from './catalog'
-import { ExerciseHost, hasExercise } from './Exercise'
-import { previewParent, type Discipline } from './Preview'
-import { finished, previewLink, remaining, visitPreview, type PreviewEntry } from './progress'
+import { ExerciseHost } from './Exercise'
+import { previewLink, previewParent, type Discipline } from './Preview'
 
 type Props = {
   lesson: JourneyLesson
   group: Discipline
-  entry?: PreviewEntry
-  enabled: boolean
 }
 
 function readerComponents(lesson: JourneyLesson) {
@@ -37,11 +25,7 @@ function readerComponents(lesson: JourneyLesson) {
     }
   }
   function Exercise({ id, title }: { id: string; title: string }) {
-    const onOutcome = useCallback(
-      () => changeProfile((profile) => visitPreview(profile, lesson.slug, { outcome: id })),
-      [id],
-    )
-    return <ExerciseHost slug={lesson.slug} id={id} title={title} onOutcome={onOutcome} />
+    return <ExerciseHost slug={lesson.slug} id={id} title={title} />
   }
   function Table(props: ComponentProps<'table'>) {
     return (
@@ -53,44 +37,19 @@ function readerComponents(lesson: JourneyLesson) {
   return { Exercise, h2: heading('h2'), h3: heading('h3'), table: Table }
 }
 
-function LoadedEssay({ lesson, group, entry, enabled }: Props) {
+function LoadedEssay({ lesson, group }: Props) {
   const { Essay, chapters, slug } = lesson
   const index = group.lessons.indexOf(lesson)
   const before = group.lessons[index - 1],
     after = group.lessons[index + 1]
   const parent = previewParent(group)
-  const end = useRef<HTMLElement>(null)
   const components = useMemo(() => readerComponents(lesson), [lesson])
-  const record = useCallback(
-    (step: { anchor: string } | { end: true }) =>
-      changeProfile((profile) => visitPreview(profile, slug, step)),
-    [slug],
-  )
-  const pending = remaining(lesson, entry)
-  const next = pending.find(({ id }) => hasExercise(slug, id))
-  const complete = finished(lesson, entry)
   useLayoutEffect(() => {
-    if (!enabled) return
-    changeProfile((profile) => visitPreview(profile, slug))
     // A direct link can arrive before Vite has loaded the essay chunk.
     const target = document.getElementById(location.hash.slice(1))
     target?.focus({ preventScroll: true })
     target?.scrollIntoView()
-  }, [enabled, slug])
-  useEffect(() => {
-    if (!enabled || entry?.end) return
-    const observer = new IntersectionObserver(
-      ([event]) => {
-        if (event && event.intersectionRatio >= 0.5) {
-          observer.disconnect()
-          record({ end: true })
-        }
-      },
-      { threshold: 0.5 },
-    )
-    observer.observe(end.current!)
-    return () => observer.disconnect()
-  }, [enabled, entry?.end, record])
+  }, [slug])
   return (
     <article className="replication-essay journey-reader">
       <EssayUtilities
@@ -111,33 +70,12 @@ function LoadedEssay({ lesson, group, entry, enabled }: Props) {
         </nav>
       </EssayUtilities>
       <div className="essay-layout">
-        <EssayOutline
-          chapters={chapters}
-          enabled={enabled}
-          record={record}
-          outlineKey="beyond-syntax.prototype.preview.outlineCollapsed"
-        />
+        <EssayOutline chapters={chapters} />
         <div className="essay-column">
           <div className="mdx-body">
             <Essay components={components} />
           </div>
-          <footer ref={end} className="preview-end">
-            <div role="status">
-              {complete ? (
-                <span className="done">
-                  <Check />
-                  Lesson complete
-                </span>
-              ) : next ? (
-                <a className="text-link" href={'#exercise-' + next.id}>
-                  Return to “{next.title}” <ArrowRight />
-                </a>
-              ) : pending.length > 0 ? (
-                'You’ve reached the end. You can finish this lesson when its exercises are available.'
-              ) : (
-                'All exercises complete'
-              )}
-            </div>
+          <footer className="preview-end">
             <nav aria-label="Lesson navigation">
               {before && (
                 <a rel="prev" className="text-link" href={previewLink(before)}>

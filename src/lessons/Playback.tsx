@@ -30,7 +30,6 @@ export function usePlayback<K extends Id>(
   const [stage, setStage] = useState(draft?.stage ?? (restored ? steps : 0))
   const [auto, setAuto] = useState(false)
   const resultRef = useRef<HTMLDivElement>(null)
-  const pending = useRef(Boolean(draft?.stage))
   const [reduced, setReduced] = useState(
     () => matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
@@ -47,13 +46,11 @@ export function usePlayback<K extends Id>(
   const playing = stage > 0 && !done
   function select(next: Settings[K]) {
     setAuto(false)
-    pending.current = false
     setChoice(next)
     setStage(0)
     onDraft({ choice: next, stage: 0 })
   }
   function play(next: Settings[K] = choice) {
-    pending.current = true
     setChoice(next)
     setAuto(!reduced)
     setStage(1)
@@ -65,8 +62,10 @@ export function usePlayback<K extends Id>(
     },
   }))
   function advance() {
-    if (stage + 1 === steps) setAuto(false)
-    else onDraft({ choice, stage: stage + 1 })
+    if (stage + 1 === steps) {
+      setAuto(false)
+      onResult(choice)
+    } else onDraft({ choice, stage: stage + 1 })
     setStage(stage + 1)
   }
   useEffect(() => {
@@ -82,33 +81,6 @@ export function usePlayback<K extends Id>(
         behavior: reduced ? 'instant' : 'smooth',
       })
   }, [stage, reduced, auto])
-  // Only award the interaction when the result reaches the reader. A timer
-  // finishing in a background tab or below the viewport isn't participation.
-  const deliver = useEffectEvent(() => onResult(choice))
-  useEffect(() => {
-    const target = resultRef.current
-    if (!done || !target || !pending.current) return
-    let visible = false
-    const viewed = () => {
-      if (!visible || document.hidden || !pending.current) return
-      pending.current = false
-      deliver()
-      observer.disconnect()
-    }
-    const observer = new IntersectionObserver(
-      ([event]) => {
-        visible = Boolean(event && event.intersectionRatio >= 0.5)
-        viewed()
-      },
-      { threshold: 0.5 },
-    )
-    observer.observe(target)
-    document.addEventListener('visibilitychange', viewed)
-    return () => {
-      observer.disconnect()
-      document.removeEventListener('visibilitychange', viewed)
-    }
-  }, [done])
   const advanceTimer = useEffectEvent(advance)
   useEffect(() => {
     if (!auto || !playing) return

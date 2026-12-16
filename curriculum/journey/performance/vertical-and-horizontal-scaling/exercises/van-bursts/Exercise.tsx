@@ -67,7 +67,7 @@ function Timeline({
     </div>
   )
 }
-export default function Exercise({ onOutcome }: { onOutcome: () => void }) {
+export default function Exercise() {
   const [batched, setBatched] = useState(true)
   const [selected, setSelected] = useState(-1)
   const [finished, setFinished] = useState(false)
@@ -84,7 +84,6 @@ export default function Exercise({ onOutcome }: { onOutcome: () => void }) {
   function finish() {
     setFinished(true)
     if (selected === -1) setSelected(0)
-    onOutcome()
   }
   return (
     <div className="scaling-lab">

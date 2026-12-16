@@ -2,7 +2,7 @@
 
 **Deferred · 16 December 2026**
 
-The [MVP](0001-mvp-stack-hosting-and-analytics.md) saves progress in the browser. Defer accounts until the lessons have proved useful to practicing engineers. Look for learners who can find their way through an essay and explain how a changed constraint affects their decision. Until then, account setup, data protection and authentication tests would take time away from improving the lessons.
+The [MVP](0001-mvp-stack-hosting-and-analytics.md) remembers only the last lesson opened in this browser. Defer accounts until the lessons have proved useful to practicing engineers. Look for learners who can find their way through an essay and explain how a changed constraint affects their decision. Until then, account setup, data protection and authentication tests would take time away from improving the lessons.
 
 ## Approach when we need synchronization
 

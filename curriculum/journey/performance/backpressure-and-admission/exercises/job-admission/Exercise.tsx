@@ -50,7 +50,7 @@ function History({ runs, now }: { runs: Run[]; now: number }) {
   )
 }
 
-export default function JobAdmission({ onOutcome }: { onOutcome: () => void }) {
+export default function JobAdmission() {
   const [runs, setRuns] = useState(initial)
   const [now, setNow] = useState(4)
   const [picked, setPicked] = useState<Job[]>([])
@@ -70,7 +70,6 @@ export default function JobAdmission({ onOutcome }: { onOutcome: () => void }) {
       setNow(next)
       const state = board(runs, next)
       if (state.slots === state.waiting.length) setPicked(state.waiting)
-      if (state.finished) onOutcome()
     }
   }
   return (

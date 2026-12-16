@@ -34,22 +34,15 @@ export function ReplicationHeading({ topic }: { topic: Topic['id'] }) {
 export function ReplicationEssay({
   entry,
   record,
-  enabled,
   children,
-  fromSample,
 }: ReaderProps & { children: ReactNode }) {
-  // A completed lesson opens for a fresh read without clearing its history.
-  // Keep the landing sample and any interrupted playback in place.
-  const [revisiting] = useState(() =>
-    Boolean(entry?.end && entry.outcome && !entry.draft && !fromSample),
-  )
-  const [revealed, setRevealed] = useState(!revisiting && !!entry?.revealed)
+  const [revealed, setRevealed] = useState(false)
   const player = usePlayback(
     {
-      saved: revisiting ? undefined : entry?.outcome,
+      saved: entry?.outcome,
       draft: entry?.draft,
-      onDraft: (draft) => record({ draft, anchor: draft.choice[0] < 2 ? 'decision' : 'pause' }),
-      onResult: (outcome) => record({ outcome, anchor: outcome[0] < 2 ? 'decision' : 'pause' }),
+      onDraft: (draft) => record({ draft }),
+      onResult: (outcome) => record({ outcome }),
     },
     '05.08',
   )
@@ -63,13 +56,7 @@ export function ReplicationEssay({
         <LessonBreadcrumb id="05.08" />
       </EssayUtilities>
       <div className="essay-layout">
-        <EssayOutline
-          chapters={chapters}
-          enabled={enabled}
-          record={record}
-          outlineKey="beyond-syntax.prototype.05.08.outlineCollapsed"
-          duration={<LessonDuration />}
-        />
+        <EssayOutline chapters={chapters} duration={<LessonDuration />} />
         <div className="essay-column">
           <header>
             <h1>Replication lag</h1>
@@ -143,7 +130,7 @@ export function ReplicationEssay({
               Start with the store’s usual route. What address do you expect the replica to return?
               You can repeat either read without changing the saved address.
             </p>
-            <ReadExample revisiting={revisiting} player={player} entry={entry} />
+            <ReadExample player={player} entry={entry} />
             <p>
               Each run starts at the same instant, just after the save. The replica reads v41
               immediately and replies in 12 ms. By the time the change becomes visible there, the
@@ -193,7 +180,7 @@ export function ReplicationEssay({
               waiting for v42. Start with the usual 80 ms of lag, then increase the lag to 360 ms.
               Each local read takes 12 ms after it starts.
             </p>
-            <ReadExample revisiting={revisiting} player={player} entry={entry} timing />
+            <ReadExample player={player} entry={entry} timing />
             <p>
               A timer measures how long the application has waited. A marker tells it whether the
               necessary change is visible. With 360 ms of lag, a 100 ms pause buys a slower answer
@@ -226,10 +213,7 @@ export function ReplicationEssay({
               className="text-link reveal"
               aria-controls="explanation"
               aria-expanded={revealed}
-              onClick={() => {
-                setRevealed(!revealed)
-                record({ revealed: !revealed, anchor: 'practice' })
-              }}
+              onClick={() => setRevealed(!revealed)}
             >
               {revealed ? 'Hide explanation' : 'Reveal explanation'}
               <ChevronDown />

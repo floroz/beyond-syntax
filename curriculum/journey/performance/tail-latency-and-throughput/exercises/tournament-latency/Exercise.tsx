@@ -82,7 +82,7 @@ function Tail({ run }: { run: Run }) {
   )
 }
 
-export default function Exercise({ onOutcome }: { onOutcome: () => void }) {
+export default function Exercise() {
   const [pick, choose] = useState<'Old' | 'New' | null>(null)
   const [step, setStep] = useState(0)
   const [furthest, setFurthest] = useState(0)
@@ -92,7 +92,6 @@ export default function Exercise({ onOutcome }: { onOutcome: () => void }) {
   function advance() {
     setStep(step + 1)
     setFurthest(Math.max(step + 1, furthest))
-    if (step === events.length - 2 && furthest === step) onOutcome()
   }
   function reset() {
     choose(null)

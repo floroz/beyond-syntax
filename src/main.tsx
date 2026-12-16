@@ -1,15 +1,15 @@
-import { StrictMode, useCallback, useEffect, useLayoutEffect, useState } from 'react'
+import { StrictMode, useEffect, useLayoutEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowRight, Map as MapIcon, UserRound } from 'lucide-react'
+import { ArrowRight, Map as MapIcon } from 'lucide-react'
 import { Home } from './Home'
-import { changeProfile, useProfile } from './profile'
-import { anchors, isId, updateEntry, type Entry } from './model'
+import { useLastLesson } from './lastLesson'
+import { anchors, isId, type Entry } from './model'
 import { homeTitle, lessons, sections } from './catalog'
 import { LearningMap, Recap } from './Pages'
 import { PreviewIndex, previewRoute } from './journey/Preview'
 import { JourneyReader } from './journey/JourneyReader'
 import { Reader } from './Reader'
-import { Modal } from './Modal'
+
 import '@fontsource/ibm-plex-mono/latin-500.css'
 import './base.css'
 import './labs.css'
@@ -61,66 +61,8 @@ function useLocation() {
   return url
 }
 
-function Identity({
-  name,
-  save,
-  close,
-  available,
-}: {
-  name?: string
-  save: (s: string) => void
-  close: () => void
-  available: boolean
-}) {
-  const [value, setValue] = useState(name ?? '')
-  const first = name === undefined
-  return (
-    <Modal title="Your profile" close={close}>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          save(value.trim())
-        }}
-      >
-        <div className="eyebrow">
-          <span className="slashes" />
-          {first ? 'Before you begin' : 'Your profile'}
-        </div>
-        <h2>{first ? 'What should we call you?' : 'Your display name'}</h2>
-        <p>
-          {available
-            ? 'Your name, notes and progress stay in this browser on this device. No account needed.'
-            : 'Storage is unavailable. Your name, notes and progress will disappear when you reload.'}
-        </p>
-        <label htmlFor="name">
-          Display name <span>(optional)</span>
-        </label>
-        <input
-          id="name"
-          autoComplete="nickname"
-          autoFocus
-          maxLength={40}
-          placeholder="Your name"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-        />
-        <div className="actions">
-          <button type="submit" className="button">
-            {first ? 'Start lesson' : 'Save changes'}
-            <ArrowRight />
-          </button>
-          <button type="button" className="text-link" onClick={close}>
-            {first ? 'Skip for now' : 'Cancel'}
-          </button>
-        </div>
-      </form>
-    </Modal>
-  )
-}
-
 function App() {
-  const { profile, available } = useProfile()
-  const [editing, setEditing] = useState(false)
+  const [sample, setSample] = useState<Entry>()
   const url = useLocation()
   const path = url.pathname.replace(/\/+$/, '') || '/'
   const [, page, slug = ''] = path.split('/')
@@ -132,18 +74,12 @@ function App() {
     lesson && lesson !== '05.08' && url.searchParams.get('view') === 'guided'
       ? (anchors.find((key) => key === url.hash.slice(1)) ?? 'situation')
       : undefined
-  const first = Boolean((lesson || preview) && profile.name === undefined)
   const home = path === '/' || (import.meta.env.DEV && path === '/prototype')
-  const record = useCallback(
-    (patch: Entry) => {
-      if (lesson) changeProfile((old) => updateEntry(old, lesson, patch))
-    },
-    [lesson],
-  )
-  useLayoutEffect(() => {
-    if (lesson && !first)
-      record(guidedStep ? { guided: true, anchor: guidedStep } : { guided: false })
-  }, [lesson, first, record, guidedStep])
+  const current = useLastLesson(lesson || preview ? path : null)
+  useEffect(() => {
+    // The destination reader takes the sample as its initial state on mount.
+    if (home) return () => setSample(undefined)
+  }, [home])
   useLayoutEffect(() => {
     const title = previewTitle
       ? previewTitle
@@ -165,19 +101,14 @@ function App() {
       canonical.searchParams.delete('view')
       history.replaceState(null, '', canonical)
     }
-    if (!first) {
-      const target = document.getElementById(
-        guidedStep ? 'guided-content' : url.hash.slice(1) || 'main',
-      )
-      target?.focus({ preventScroll: true })
-      if (guidedStep) window.scrollTo(0, 0)
-      else scrollToFragment()
-    }
-  }, [url, first, lesson, recap, page, home, guidedStep, previewTitle, path])
-  function save(name: string) {
-    setEditing(false)
-    changeProfile((old) => ({ ...old, name }))
-  }
+
+    const target = document.getElementById(
+      guidedStep ? 'guided-content' : url.hash.slice(1) || 'main',
+    )
+    target?.focus({ preventScroll: true })
+    if (guidedStep) window.scrollTo(0, 0)
+    else scrollToFragment()
+  }, [url, lesson, recap, page, home, guidedStep, previewTitle, path])
   return (
     <>
       <a className="skip" href={guidedStep ? '#' + guidedStep : '#main'}>
@@ -194,55 +125,32 @@ function App() {
               <MapIcon />
               Learning map
             </a>
-            <span />
-            <button aria-label="Your profile" className="profile" onClick={() => setEditing(true)}>
-              {profile.name ? Array.from(profile.name)[0]?.toUpperCase() : <UserRound />}
-            </button>
           </div>
         </nav>
       </header>
-      {!available && (
-        <div className="alert" role="status">
-          Browser storage unavailable. Progress and notes will last until you reload.
-        </div>
-      )}
       <main className="wrap" id="main" tabIndex={-1}>
         {home ? (
           <Home
-            profile={profile}
-            onSample={(sample) =>
-              changeProfile((old) => ({ ...old, sample, sampleDraft: undefined }))
-            }
-            onDraft={(sampleDraft) => changeProfile((old) => ({ ...old, sampleDraft }))}
+            current={current}
+            sample={sample}
+            onSample={(outcome) => setSample({ outcome })}
+            onDraft={(draft) => setSample({ draft })}
           />
         ) : path === '/map' ? (
-          <LearningMap profile={profile} edit={() => setEditing(true)} />
+          <LearningMap current={current} />
         ) : path === '/preview' ? (
-          <PreviewIndex profile={profile} />
+          <PreviewIndex current={current} />
         ) : preview ? (
-          <JourneyReader
-            key={preview.lesson.slug}
-            {...preview}
-            enabled={!first}
-            entry={profile.preview?.[preview.lesson.slug]}
-          />
+          <JourneyReader key={preview.lesson.slug} {...preview} />
         ) : lesson ? (
           <Reader
             key={lesson}
-            fromSample={lesson === '05.08' && Boolean(profile.sample || profile.sampleDraft)}
             guidedStep={guidedStep}
             id={lesson}
-            entry={
-              lesson === '05.08' && (profile.sample || profile.sampleDraft)
-                ? updateEntry(profile, lesson, {}).entries[lesson]
-                : profile.entries[lesson]
-            }
-            enabled={!first}
-            record={record}
-            available={available}
+            initial={lesson === '05.08' ? sample : undefined}
           />
         ) : recap ? (
-          <Recap section={recap} profile={profile} />
+          <Recap section={recap} />
         ) : (
           <div className="missing">
             <h1>Page not found</h1>
@@ -261,14 +169,6 @@ function App() {
           Learning map <ArrowRight />
         </a>
       </footer>
-      {(first || editing) && (
-        <Identity
-          available={available}
-          save={save}
-          name={first ? undefined : (profile.name ?? '')}
-          close={() => (first ? save('') : setEditing(false))}
-        />
-      )}
     </>
   )
 }

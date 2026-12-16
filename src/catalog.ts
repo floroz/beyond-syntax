@@ -101,7 +101,7 @@ export const lessons: Record<
     section: '05',
   },
 }
-// Routes and progress use stable curriculum IDs. Readers count lessons within a discipline.
+// Routes use stable curriculum IDs. Readers count lessons within a discipline.
 export const lessonNumber = (id: Id) => Number(id.split('.')[1])
 export const lessonTitle = (id: Id) => `Lesson ${lessonNumber(id)} · ${lessons[id].title}`
 
@@ -114,7 +114,7 @@ export const homeTitle = [
 export const disciplineMinutes = (id: Section) =>
   sections[id].lessons.reduce((total, lesson) => total + lessons[lesson].minutes, 0)
 
-// Keep planned subjects in the reading order without adding them to lesson progress.
+// Keep planned subjects in the reading order.
 const curriculum = [
   {
     id: '01',

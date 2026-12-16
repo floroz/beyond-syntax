@@ -39,7 +39,6 @@ test('only a lesson’s own implementation makes its exercise available', async 
       slug: 'reopening',
       id: 'missing-example',
       title: 'Review the next decision',
-      onOutcome: () => assert.fail('A placeholder cannot award progress'),
     }),
   )
   assert.match(html, /id="exercise-missing-example"/)

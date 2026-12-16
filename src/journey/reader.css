@@ -2,7 +2,7 @@
   display: block;
   padding-bottom: 40px;
 }
-.preview-discipline > div:first-child :is(a, .done) {
+.preview-discipline > div:first-child a {
   margin-top: 20px;
 }
 .preview-row {
@@ -10,10 +10,12 @@
   gap: 14px;
   align-items: center;
   padding: 15px 0;
-  border-top: 1px solid var(--line);
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: -0.02em;
+}
+.preview-row + .preview-row {
+  border-top: 1px solid var(--line);
 }
 .preview-row .mono,
 .preview-row:hover {
@@ -116,7 +118,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  margin: 18px 0;
+  margin-bottom: 18px;
 }
 .preview-end a {
   max-width: 100%;
@@ -126,10 +128,6 @@
   .preview-row {
     gap: 9px;
     font-size: 15px;
-  }
-  .preview-row .state-name {
-    white-space: normal;
-    max-width: 50px;
   }
   .mdx-table :is(td, th) {
     padding: 10px;

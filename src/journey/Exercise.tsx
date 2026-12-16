@@ -1,13 +1,11 @@
 import { Component, lazy, Suspense, useId, type ComponentType, type ReactNode } from 'react'
 import './exercise.css'
 
-export type ExerciseProps = { onOutcome: () => void }
-
-const modules = import.meta.glob<{ default: ComponentType<ExerciseProps> }>(
+const modules = import.meta.glob<{ default: ComponentType }>(
   '/curriculum/journey/**/exercises/*/Exercise.tsx',
 )
 
-// Keep component identity stable across progress updates. Only mounted exercises load their code.
+// Keep component identity stable across renders. Only mounted exercises load their code.
 const exercises = Object.fromEntries(
   Object.entries(modules).map(([path, load]) => [path, lazy(load)]),
 )
@@ -37,9 +35,9 @@ class ExerciseBoundary extends Component<{ children: ReactNode }> {
   }
 }
 
-type HostProps = ExerciseProps & { slug: string; id: string; title: string }
+type HostProps = { slug: string; id: string; title: string }
 
-export function ExerciseHost({ slug, id, title, onOutcome }: HostProps) {
+export function ExerciseHost({ slug, id, title }: HostProps) {
   const Exercise = exercises[exercisePath(slug, id)]
   const titleId = useId()
   return (
@@ -56,7 +54,7 @@ export function ExerciseHost({ slug, id, title, onOutcome }: HostProps) {
       {Exercise ? (
         <ExerciseBoundary key={`${slug}/${id}`}>
           <Suspense fallback={<p role="status">Loading exercise…</p>}>
-            <Exercise onOutcome={onOutcome} />
+            <Exercise />
           </Suspense>
         </ExerciseBoundary>
       ) : (

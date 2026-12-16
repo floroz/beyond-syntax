@@ -6,7 +6,7 @@ import '../capacity.css'
 const steps = ['plan', 'end', 'limit', 'latest'] as const
 const labels = ['Book the work', 'Last evening', 'First limit', 'Latest start']
 
-export default function ExpansionStart({ onOutcome }: { onOutcome: () => void }) {
+export default function ExpansionStart() {
   const [start, setStart] = useState<number | null>(null)
   const [limit, setLimit] = useState<number | null>(null)
   const [step, setStep] = useState(0)
@@ -62,7 +62,6 @@ export default function ExpansionStart({ onOutcome }: { onOutcome: () => void })
             disabled={start === null || limit === null}
             onClick={() => {
               setStep(step + 1)
-              if (step === 0) onOutcome()
             }}
           >
             {labels[step + 1]} →

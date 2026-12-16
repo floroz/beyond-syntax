@@ -21,7 +21,6 @@ for (const width of [320, 375, 768, 1024, 1280, 1440]) {
       ...(process.env.TEST_PREVIEW ? [] : ['/prototype?variant=B', '/prototype?variant=C']),
     ]) {
       await page.goto(path)
-      if (path === '/lesson/01.01') await page.getByText('Skip for now').click()
       await expect(page.locator('h1').first()).toBeVisible()
       await page.evaluate(() => document.fonts.ready)
       if (path === '/') {
@@ -51,7 +50,7 @@ for (const width of [320, 375, 768, 1024, 1280, 1440]) {
         while (await page.getByText('Next step').count()) await page.getByText('Next step').click()
         if (path === '/lesson/05.08')
           await expect(page.getByText('2 Pine St · v41 in 12 ms')).toBeVisible()
-        else await expect(page.getByText('Outcome seen')).toBeVisible()
+        else await expect(page.getByText('Replay', { exact: true })).toBeVisible()
         await page.evaluate(() => scrollTo(0, 0))
       }
       expect
@@ -78,7 +77,6 @@ for (const width of [320, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: width < 550 ? 640 : 900 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/lesson/01.03?view=guided')
-    await page.getByText('Skip for now').click()
     for (const step of ['situation', 'decision', 'trade-off', 'practice']) {
       const link = page
         .getByRole('navigation', { name: 'Guided lesson' })
@@ -88,7 +86,7 @@ for (const width of [320, 768, 1024, 1440]) {
       if (step === 'decision') {
         await page.getByText('Also prevent 20 returns a day').click()
         for (let i = 0; i < 4; i++) await page.getByText('Next step').click()
-        await expect(page.getByText('Outcome seen')).toBeVisible()
+        await expect(page.getByText('Replay', { exact: true })).toBeVisible()
       }
       await page.evaluate(() => document.fonts.ready)
       expect
