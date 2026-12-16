@@ -7,6 +7,8 @@ import { createServer, normalizePath } from 'vite'
 
 test('only a lesson’s own implementation makes its exercise available', async (t) => {
   const vite = await createServer({
+    // The essay test starts another Vite server in parallel.
+    cacheDir: 'node_modules/.vite-test/exercise-host',
     server: { middlewareMode: true, watch: null, ws: false },
     optimizeDeps: { noDiscovery: true },
   })
