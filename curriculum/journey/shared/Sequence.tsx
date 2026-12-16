@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react'
 import './sequence.css'
 
@@ -14,6 +14,9 @@ type Props = {
 // the settled frame so a reader can inspect a handoff without waiting for it.
 export function Sequence({ title, frames, children }: Props) {
   const playbackArea = useRef<HTMLSpanElement>(null)
+  const replay = useRef<HTMLButtonElement>(null)
+  const next = useRef<HTMLButtonElement>(null)
+  const manualFocus = useRef<HTMLButtonElement | null>(null)
   const [step, setStep] = useState(0)
   const [visible, setVisible] = useState(false)
   const [reduced, setReduced] = useState(
@@ -47,15 +50,26 @@ export function Sequence({ title, frames, children }: Props) {
     return () => clearTimeout(timer)
   }, [step, playing, visible])
 
+  // An endpoint disables the button that took us there. Wait until React has
+  // enabled its replacement. Automatic frame changes never request focus.
+  useLayoutEffect(() => {
+    manualFocus.current?.focus({ preventScroll: true })
+    manualFocus.current = null
+  }, [step])
+
   function seek(index: number) {
+    if (index === 0) manualFocus.current = next.current
+    if (index === frames.length - 1) manualFocus.current = replay.current
     setMode('step')
     setStep(index)
   }
 
   function toggle() {
-    if (last || reduced) {
+    if (reduced) {
+      seek(0)
+    } else if (last) {
       setStep(0)
-      setMode(reduced ? 'step' : 'play')
+      setMode('play')
     } else {
       setMode(playing ? 'pause' : 'play')
     }
@@ -76,7 +90,7 @@ export function Sequence({ title, frames, children }: Props) {
         ))}
       </div>
       <div className="arch-transport" role="group" aria-label="Illustration playback">
-        <button onClick={toggle} disabled={reduced && step === 0}>
+        <button ref={replay} onClick={toggle} disabled={reduced && step === 0}>
           {last || reduced ? (
             <>
               <RotateCcw /> {reduced ? 'Start over' : 'Replay'}
@@ -97,7 +111,7 @@ export function Sequence({ title, frames, children }: Props) {
         <span>
           {step + 1} of {frames.length}
         </span>
-        <button aria-label="Next step" onClick={() => seek(step + 1)} disabled={last}>
+        <button ref={next} aria-label="Next step" onClick={() => seek(step + 1)} disabled={last}>
           {reduced && 'Next'} <ChevronRight />
         </button>
       </div>
