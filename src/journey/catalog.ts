@@ -27,7 +27,8 @@ function discipline(
 ) {
   const archived = version === 'original'
   const introduction = archived ? 'original.mdx' : 'introduction.mdx'
-  const load = manuscripts[`/curriculum/journey/${slug}/${introduction}`]
+  // A standalone essay shares its slug and archive with the group.
+  const load = summary && manuscripts[`/curriculum/journey/${slug}/${introduction}`]
   if (summary && !load) throw new Error(`Missing introduction for ${slug}`)
   const filename = archived ? 'original.mdx' : 'lesson.mdx'
   return {

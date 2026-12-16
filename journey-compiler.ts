@@ -195,7 +195,7 @@ export function journeyIndex(): Plugin {
                 return { ...lesson, question }
               }),
             )
-          // An archived introduction opts the entire discipline into comparison.
+          // Compare a discipline from its introduction, or a standalone essay from its own archive.
           const archived = join(dirname(id), slug, 'original.mdx')
           const lessons = await outlines('lesson.mdx')
           const original = existsSync(archived) ? await outlines('original.mdx') : undefined

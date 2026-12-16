@@ -183,9 +183,33 @@ test('the original introduction and lesson links stay in the same edition', asyn
   await expect(page.locator('a[rel=next]')).toHaveAttribute('href', pilot + original)
   await versions.getByRole('link', { name: 'Revised' }).click()
   await expect(page.locator('a[rel=next]')).toHaveAttribute('href', pilot)
-  await page.goto('/preview/reopening' + original)
-  await expect(page.locator('h1')).toContainText('Closing incident')
-  await expect(versions).toHaveCount(0)
+})
+
+test('the closing incident switches editions without a separate introduction', async ({ page }) => {
+  const path = '/preview/reopening'
+  const versions = page.getByRole('navigation', { name: 'Reading version' })
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.goto(path + original)
+  await expect(page.locator('#exercise-print-gateway')).toBeVisible()
+  for (const [label, url] of [
+    ['Original', path + original],
+    ['Revised', path],
+  ] as const) {
+    await expect(page).toHaveURL(url)
+    await expect(page.locator('h1')).toContainText('Closing incident')
+    await expect(versions.getByRole('link', { name: label })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    await expect(page.locator('.intro-link, a[rel=prev], a[rel=next]')).toHaveCount(0)
+    await expect(page.locator('.preview-end > a')).toHaveAttribute('href', '/preview#reopening')
+    if (label === 'Original') await versions.getByRole('link', { name: 'Revised' }).click()
+  }
+  await versions.getByRole('link', { name: 'Original' }).click()
+  await expect(page).toHaveURL(path + original)
+  await expect(page.locator('#exercise-print-gateway')).toBeVisible()
+  await page.locator('.preview-end > a').click()
+  await expect(page.locator('#reopening')).toBeFocused()
 })
 
 test('switching editions replaces the outline and embeds while preserving reader preferences', async ({

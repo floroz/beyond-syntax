@@ -51,7 +51,9 @@ test('Vite renders each manuscript with its own outline and matches every embed 
   const lessons = journeys.flatMap((group) => group.lessons)
   const archived = originals.flatMap((group) => group.lessons)
   assert.deepEqual(
-    [...originals, ...archived].map(({ slug }) => join(slug, 'original.mdx')).sort(),
+    [...originals.filter((group) => group.Introduction), ...archived]
+      .map(({ slug }) => join(slug, 'original.mdx'))
+      .sort(),
     globSync('**/original.mdx', { cwd: journey }).sort(),
   )
   for (const group of originals) {
@@ -62,6 +64,10 @@ test('Vite renders each manuscript with its own outline and matches every embed 
       current.lessons.map(({ slug }) => slug),
     )
     for (const { Introduction } of [group, current]) {
+      if (group.slug === 'reopening') {
+        assert.equal(Introduction, undefined)
+        continue
+      }
       assert.ok(Introduction)
       const intro = await renderToReadableStream(createElement(Introduction))
       assert.doesNotMatch(
@@ -83,7 +89,8 @@ test('Vite renders each manuscript with its own outline and matches every embed 
   })
   const closing = lessons.at(-1)
   assert.equal(closing?.slug, 'reopening')
-  assert.equal(closing?.chapters.at(-1)?.children.at(-1)?.number, '5.2')
+  const earlierClosing = archived.find((lesson) => lesson.slug === 'reopening')
+  assert.equal(earlierClosing?.chapters.at(-1)?.children.at(-1)?.number, '5.2')
   // Both editions can reference the same brief.
   const expectedPrompts = new Set<string>()
   const expectedIllustrations = new Set<string>()
