@@ -41,3 +41,11 @@ The new pair found that delaying pickup moved acceptance to 510 ms while *Saved*
 The learner caught a line wrap that erased the visible indentation of a Python handler’s action. Both noticed the chart changed series colors on selection. The final revision shortens the Python names, tests line wrapping, moves the encoding details after checkout recovery, fixes each release policy’s line style and labels the retry clocks locally. Both reviewers checked the changes and the July lookup again. All nine targeted Chrome tests passed on the production build, including the skip path and automated accessibility checks.
 
 **Human check.** At 320 px the July lookup can still require a short scroll, and a one-minute break difference is hard to see without the number. Watch whether an engineer finds the lookup and uses the minute controls unprompted. Ask what they would monitor if every upload met its target while receipts stopped arriving.
+
+## Code examples · `a4cffa7` and recheck of `adb2a04`
+
+Two independent model simulations, a learner and an instructor, read the introduction and all five lessons in Chrome. They traced seven examples at desktop and phone widths and changed the experiments. Both could explain why A12’s 15:10 start returns a single ten-minute break finding, why ending at 13:45 clears both callers and why the old renderer still fails after a rollback.
+
+The instructor caught an assumption hidden behind `await`. Ignoring a result tells us nothing about what the provider accepted. The introduction now gives the success and failure contract for D7. The learner also wanted `declare` explained at the first billing call. Both rechecked those passages at 320 px. The Python example keeps the handlers in checkout order. This pass did not rerun historical Requests releases.
+
+**Human check.** Ask an engineer to use the return value of `checkBreaks` to design an import report. Can they identify which information belongs in the finding and which decisions stay with the caller?

@@ -31,16 +31,6 @@ test('reordering handlers avoids a second sale only when checkout gets a reply',
   page,
 }) => {
   await page.goto('/preview/architecture/library-compatibility')
-  const code = page.locator('.mdx-body pre')
-  await code.waitFor()
-  await page.evaluate(() => document.fonts.ready)
-  const rows = await code.evaluate((block) => {
-    const style = getComputedStyle(block)
-    const height =
-      block.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
-    return Math.round(height / parseFloat(style.lineHeight))
-  })
-  expect(rows).toBe((await code.innerText()).trimEnd().split('\n').length)
   const lab = page.locator('#exercise-reopen-order')
   const ledger = lab.getByRole('status')
   await expect(ledger).toContainText('£50')

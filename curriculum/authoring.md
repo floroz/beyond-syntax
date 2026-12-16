@@ -9,6 +9,14 @@ Use [API contracts](journey/architecture/api-contracts/lesson.mdx) as a worked e
 3. **Let the reader change something consequential.** Invite one concrete comparison. Show what happened, explain why in prose, recommend an approach under stated assumptions and name its cost. Give the worked answer even if the reader skips every control.
 4. **Return to practice.** Leave a question the reader can use on unfamiliar code. Read the headings alone. They should name the principles. Read the lesson without its neighbors. It should need no prior lesson, puzzle solving or unexplained notation.
 
+## Make the code traceable
+
+When a decision depends on a function, data shape, query or order of operations, show the smallest example that lets the reader follow it. For a module boundary, try a public signature, one call with real values and the exact result in the next paragraph. [The timecard check](journey/architecture/module-boundaries/lesson.mdx) lets a reader see which policy stays inside the module and what both callers still need to know. If the signature alone can’t establish a guarantee, name the assumption or show the relevant lines of the implementation.
+
+Use fenced code tagged `ts` by default. Choose a language such as `python` or `sql` when its behavior matters. Use `text` for plain output. The preview adds highlighting at build time. Explain unfamiliar syntax where it first matters. Keep lines short enough to preserve indentation on a phone.
+
+During review, ask the learner to trace the inputs, result and one changed case. Ask the instructor whether the code is valid in context, agrees with the prose and visuals, and earns its place. Where is the reader still guessing what a call does? Check the rendered language, colors and line breaks at 320 px and desktop widths.
+
 ## Give each visual one job
 
 - **Illustrate** with `<Illustration id="…" />`. Draw the relationship in a still when space alone explains it. For timing or causality, let a recognizable object move between stable, labeled places. Change the receiving state on arrival. Keep the unaffected record visible. [Sequence](journey/shared/Sequence.tsx) supplies playback, captions, replay and reduced-motion stepping for preview illustrations. Render the settled scene for each zero-based step.

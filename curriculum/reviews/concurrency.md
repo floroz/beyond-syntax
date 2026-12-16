@@ -41,3 +41,11 @@ Both noticed that the upload slider’s 500 appeared under byte 1000. In `e23256
 The project check and all 16 scoped Chrome tests passed on the final revision, including skip paths and automated accessibility checks on the production build. Separate desktop and phone walks covered partial visibility, replay and switching to reduced motion on all ten shared illustrations in Architecture and Concurrency.
 
 **Human check.** On a narrow phone the mixer output can require scrolling away from the controls. Watch whether an engineer can follow arrays A and B through that scroll. Move the final report to 70 ms. Ask when the reader can return A and what must happen to the three bytes first.
+
+## Code examples · `d38915f` and recheck of `adb2a04`
+
+An independent learner and instructor, both model simulations, traced the nine TypeScript examples in the introduction and five lessons. In Chrome they checked the timing and the controls against the code. Starting at byte 999 still gave two writers access to one byte with a lock per starting position. A successful read of three bytes after cancellation still mixed piano and drums when the rental went back early.
+
+Both spotted that the highlighter made `from` look like a keyword in the lock calculation. The revision uses `source` and `destination` and an explicit branch. They rechecked it at 320 px and could trace West taking 14 first while still debiting 27. The review covered the rendered examples and their stated assumptions. It did not repeat the interpreter measurements or test an audio driver.
+
+**Human check.** Give an engineer the scanner signature alone. Ask which guarantee they would need before putting the returned view on a queue, then ask where they would make a copy.
