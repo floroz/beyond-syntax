@@ -1,39 +1,53 @@
-# API contracts · Can I buy my train ticket now?
+# API contracts
 
-Mara calls the desk about the last room. She needs it from 10:00 to 11:00. The clerk sees an empty calendar, takes her details and sends a receipt in 80 milliseconds. “Can I buy my train ticket now?” she asks.
+You tap *Cancel renewal* on the last day of a free trial. A green tick appears. Can you close the app knowing you won't pay for July?
 
-While the clerk was typing, Jo booked the same room from 10:30 to 11:30 through self-service. Jo has a confirmation. Nobody can move either meeting to another room.
+Here's what happened behind the button in this fictional subscription app.
 
-## Give the clerk an answer
-
-You own both entry points. The calendar preview was accurate when the clerk opened it. The desk can send requests to a reviewer later today, or it can ask the same reservation operation that self-service uses for an immediate decision. Assume the operation finishes one decision before starting the next.
-
-Write the sentence the clerk should say now. Then choose a desk policy for tomorrow. Customers like Mara need to arrange travel before hanging up. Which record must exist before a clerk can tell one of them to go ahead? What should happen if the reservation operation is unreachable?
-
-## Follow the promise
-
-An **API contract** tells a caller what it can rely on after an operation returns. Here a **receipt** means the request is recorded and the desk owes Mara a decision. It holds no room. A **confirmation** means she has exclusive use of the room for the booked time. A preview is an observation. It leaves everyone else free to act.
-
-“We can’t confirm that hour because another booking overlaps it. Let’s find another time before you buy a ticket.” Deleting Jo's booking to make the latest calendar look right would leave Jo holding a broken promise.
-
-For callers arranging travel, I'd have both paths ask `reserve(reference, room, start, end)` for a decision. It checks the current schedule and records a successful claim before reporting confirmation. Jo's claim is already there, so Mara gets a conflict. Reverse the order of those two decisions and Mara wins. If the operation is unreachable, the clerk cannot issue a fresh confirmation. Give each request a reference before sending it. If the reply is lost, check that reference. A missing result may mean the request is still running. Keep the decision open until the desk can establish the outcome.
-
-A review desk can keep operating while that decision is unavailable, provided it can still save requests. It can issue two receipts for competing proposals. Approval must go through the reservation operation, and somebody must follow up with the loser. I'd choose that arrangement for a venue that allocates rooms after a submission deadline and whose applicants can wait.
-
-## Test the words against the clock
-
-A booking covers `[start, end)`. It includes its start and releases the room at its end. Assume positive durations and no cleanup time. With Jo confirmed, predict the results for three independent requests for this room.
-
-| Requested time | What the clerk should hear |
+| Time | Event |
 |---|---|
-| 10:00–10:30 | Confirmed. The room becomes free for Jo exactly on time. |
-| 10:45–11:00 | Declined. The whole visit falls inside Jo's booking. |
-| 11:30–12:00 | Confirmed. Jo has just finished. |
+| 11:58 | You open the account page. It says the July renewal is still scheduled. |
+| 11:59 | Support software saves your request and returns a reference. The app shows the tick. |
+| 12:00 | The billing program checks its own records. If renewal is still on, it commits the July charge. |
+| 12:02 | A support agent opens the request. This is the first time anyone tells billing to turn renewal off. |
 
-Two visits overlap when each starts before the other ends. Checking for identical starts would miss the middle case. A blanket refusal for the day would fail both others.
+The charge becomes final as soon as billing records it. Support can turn off later renewals. A refund requires a separate decision.
 
-Suppose the service target is 99 of every 100 requests decided within one second. All 100 get receipts in 80 ms. Only 98 get decisions in time. Did the service meet its target? **No.** Only 98 of 100 decisions qualified. Two were late or missing. A faster receipt moves neither into the count. Now suppose all 100 decisions arrived on time but two confirmations overlap. The timing target passes and the exclusivity rule fails. That rule must hold every time.
+**What will you find on your July statement? What could the app truthfully have printed beside the tick at 11:59?**
 
-*Evidence.* Mara, Jo and the timing target are invented. The [scheduling comparison](../../../research/investigations/conflicts.md#what-did-the-organizer-obtain) distinguishes provisional assignments from firm bookings. The [independent review](../../../research/review/effects.md#conflicting-claims) checks interval decisions. Neither establishes how long your customers can wait.
+## Two kinds of success
 
-[Software Architecture and Design](README.md) · [Month · day 1](../month.md#week-1--what-did-the-caller-get) · [Next · Day 2 · the cleaners need fifteen minutes →](module-boundaries.md)
+July appears on the statement. The account page showed the schedule as it stood at 11:58. By noon, the only thing that had changed was the contents of the support queue.
+
+“We've received your request. We'll let you know whether we stopped the July charge” would be accurate if support commits to following up. “Your July renewal is cancelled” gives you a reason to stop worrying about the charge. The app has no grounds for saying that yet.
+
+An **API contract** tells a program what it can count on when it calls an operation and gets a particular result. The app called an operation that opens a support case. Even a perfectly reliable implementation of that operation leaves the app one fact short.
+
+## Give the button a stronger answer
+
+Suppose customers need to decide on the spot whether they can afford a different subscription. I'd give both the app and support a way to ask billing directly to stop a **specific renewal**. That last detail matters. By 12:02 the next unpaid renewal could already be August.
+
+For this account, billing finishes one decision before starting another. It saves the outcome under a reference the caller picks before sending the request. Both the renewal program and the cancellation operation respect the same record.
+
+- If cancellation goes first, billing marks July cancelled before replying. At noon the renewal program skips July.
+- If renewal goes first, billing returns *July already charged*. The app can offer to stop the August renewal and explain how to request a refund.
+
+If both arrive at noon, whichever one billing processes first wins. A timestamp on the button tap doesn't decide it under this policy. If the business promises to honor every tap received before noon, billing must also account for timely requests still waiting to be processed.
+
+What should the app say if billing stops answering? A cancellation could have succeeded just before the connection broke. Look up the reference. An empty result can mean billing is still working. Show *Checking July renewal* and arrange follow-up if the outcome stays unclear.
+
+That uncertainty is the cost of depending on billing for an immediate answer. For a plan where changes take effect after a monthly review and customers can wait, I'd keep the support queue. It can still take requests during a billing outage. Someone has to finish each case and tell the customer the result.
+
+## Did the faster app help?
+
+The team sets a target of **99 decisions within one second for every 100 requests**. In one batch all 100 support references come back in 80 milliseconds. Only 98 customers get a definite answer in the first second.
+
+Would you mark the release a success? Try a second batch where all 100 decisions arrive on time, but two people who were told *July cancelled* get charged for July.
+
+The first batch misses the target by one decision. The second meets it and breaks the contract twice. The team can budget for a slow answer. A cancellation that billing later ignores is wrong every time it happens.
+
+---
+
+*Sources.* The subscription, cutoff and targets are invented. [Bayou and Exchange](../../../research/investigations/conflicts.md#a-decision-that-people-actually-faced) illustrate the difference between provisional and final decisions in scheduling. [Lost replies and later remedies](../../../research/knowledge/commitment.md#after-the-reply-disappears) explain why a refund is a separate action.
+
+[Software Architecture and Design](README.md) · [Route map](../month.md#week-1--choosing-boundaries-and-sharing-resources) · [Full sequence and short route · Module boundaries and coupling →](module-boundaries.md)

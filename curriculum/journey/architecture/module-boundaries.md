@@ -1,50 +1,63 @@
-# Module boundaries · Who needs to know about the cleaners?
+# Module boundaries and coupling
 
-The desk and self-service site both book rooms. Each passes the requested visit to the same store. Only the desk prints a label on a paper slip. For now, the service handles one booking at a time. We're looking only at the conflict check before the service saves a visit.
+A supervisor enters a half hour of phone duty on a timecard. The form flags a missing break. She puts exactly the same hours in a spreadsheet and uploads it. All clear.
 
-Two changes arrive on Monday.
+You look at the code. Both routes call the same function.
 
-1. The cleaners need fifteen minutes after **every** visit, including visits already on the schedule. The customer should still see the original start and end.
-2. The desk wants its printed label changed from “Booked” to “Reserved”. The self-service response must stay exactly as it is.
+## What did they share?
 
-## Predict the edits
+In this invented call centre, a timecard lists the stretches an operator spent taking calls. The old check flagged overlapping stretches. This morning a new rule came in. Operators need at least **15 minutes off the phones** between stretches. Every minute worked must still appear on the timecard, including any time that triggers a warning.
 
-A **module** groups code behind an interface that callers use. Both designs below put a function in front of the store. What does each caller still have to know?
+The operator took calls from 14:00 to 15:00. The supervisor is adding 15:10 to 15:40. Both routes read the same saved timecard. No one else is editing it.
 
-| Design | What the module returns | What a caller does |
+Consider two possible designs. A developer changed the check the form uses. The importer itself hasn't changed.
+
+| Shared function | What the form and importer each do |
+|---|---|
+| `stretchesFor(operator)` returns the recorded times | Compare the new stretch with every recorded one and display any warning |
+| `checkBreaks(operator, stretch)` returns any violation it finds | Display the finding in their own format |
+
+**Which design could produce the disagreement?** In each design, count how many checks need editing. Then suppose the supervisor wants the form's *All clear* label changed to *No break issues*. How many checks need editing for that?
+
+In the first design the form sees a ten-minute break. The importer sees two stretches that don't overlap. Both interpretations fit the same list. You need to change two checks.
+
+In the second design the shared function reports the short break to both callers. One edit changes both answers. The label belongs in the form in either design. It takes zero changes to the check.
+
+A **module** is a piece of code with an interface that lets other code use it. The interface determines which decisions callers still have to make. Here the first design leaves both callers responsible for the break rule. You can see the **coupling** when a single change in policy forces edits in both places.
+
+## A test the afternoon example misses
+
+A reviewer suggests keeping the list and sharing a constant called `BREAK_MINUTES`. Both callers can add it to the end of each saved stretch. Try that change on a timecard with just the original 14:00–15:00 entry.
+
+**Would the check catch a new stretch ending at 13:46?** The operator starts again at 14:00.
+
+Extending the saved entry to 15:15 does nothing for a break *before* 14:00. The earlier stretch ends at 13:46. The required break would last until 14:01. The shortcut misses a minute.
+
+I'd put the comparison inside `checkBreaks`. Test each row below against a fresh copy of the original timecard, through both routes.
+
+| Additional phone duty | Old check | With breaks |
 |---|---|---|
-| A | A list of existing visits | Compares the proposed visit with each one |
-| B | A yes or no after checking the proposed visit | Uses the decision |
+| 13:15–13:45 | Clear | Clear |
+| 13:16–13:46 | Clear | Flag |
+| 14:45–15:15 | Flag | Flag |
+| 15:00–15:30 | Clear | Flag |
+| 15:14–15:44 | Clear | Flag |
+| 15:15–15:45 | Clear | Clear |
 
-Each caller formats its own result. Choose a design. For each Monday change, list the production functions you expect to edit and the tests you'd rerun. Then try this reviewer's objection. “The desk already calls the shared module. How could it possibly miss the cleanup change?”
+Three answers change. Keep the form label in a separate test, and check that the timecard still shows a full hour ending at 15:00. Storing 15:15 as the finish would invent fifteen minutes of phone duty and invite the next check to add the break again.
 
-## Put a visit on either side
+## Who should act on a warning?
 
-Room R is booked from 10:00 to 11:00. Suppose the desk developer adds cleanup and the self-service developer is away. In A the site's old check still allows an 11:00 start. The desk rejects the same request against the same starting schedule. Both callers got exactly the same list.
+Suppose managers want the form to ask for a reason before saving a short break, while a bulk upload should save every row and send one report. A shared function that refuses to save would make the importer's job harder. Keep the finding common and let each caller decide how to collect the explanation. A chart that simply draws the day's activity can still use the list.
 
-In B both paths get the new decision when the module changes. Each visit occupies the room from its start through the visit and the cleanup, releasing it exactly fifteen minutes after the visit ends. Compare those extended intervals. Keep the booked visit itself unchanged or an 11:00 departure could turn into an 11:15 departure with another fifteen minutes added next time.
+If the policy applies to the whole week, run the check over Monday's entries too. Two stretches already recorded back to back leave no break. Flag them for review. Changing tomorrow's form can't give anyone yesterday's rest.
 
-| Try each visit separately | Before | With cleanup | Why |
-|---|---|---|---|
-| 10:45–11:15 | Conflict | Conflict | The visits themselves overlap. |
-| 11:00–11:30 | Fits | Conflict | The cleaners just arrived. |
-| 11:14–11:44 | Fits | Conflict | One minute remains. |
-| 11:15–11:45 | Fits | Fits | The room is ready. |
-| 09:15–09:45 | Fits | Fits | Cleanup ends exactly at 10:00. |
-| 09:16–09:46 | Fits | Conflict | The earlier visit needs the room until 10:01. |
+## Optional · Turn the examples into one test
 
-The last row catches a tempting shortcut. Extending only visits already in the store misses cleanup owed by a proposed visit that comes first.
+Write a stretch as `[start, end)`. It includes the start and stops just before the end. For two positive stretches `[a, b)` and `[s, e)`, measured in minutes, either one can come first. They have enough separation when **`e + 15 ≤ a` or `b + 15 ≤ s`**. Equality gives exactly the required break. Set the required break to zero and the only remaining problem is overlap. Two stretches overlap when each starts before the other ends. That catches a stretch entirely inside another one, even when their start times differ.
 
-**Can the change go live on Monday?** Suppose another room already has confirmed visits at 10:00–11:00 and 11:00–12:00. Neither check creates the missing fifteen minutes. Find these pairs before rollout. Arrange an agreed move. If that fails, tell the venue it cannot meet both requirements as written. Quietly shortening a confirmed visit breaks the promise.
+---
 
-**Coupling** shows up when changing one decision forces other code to change with it. A needs edits to two conflict checks. B needs one. In a local test both designs used the same six examples for both routes. Three expected answers changed. Updating only the desk in A left exactly three wrong approvals on the site. Updating B's shared check fixed both routes. Run both even with a shared rule to catch a bypass. Check that the printed visit still ends at 11:00. For the label change, edit the desk formatter and its expected text alone. Run the self-service response test unchanged.
+*Sources.* The timecard is an analogy. A [local comparison of two scheduling checks](../../../research/extensions/architecture.md#module-boundaries) left three wrong approvals on the untouched route. The shared check passed both routes. An [independent calculation](../../../research/extensions/review/architecture.md#independent-checks) checked the interval rule. [Kubernetes validation](../../../research/investigations/dependencies.md#where-sharing-stops) shows real callers acting differently on the same finding.
 
-## Would you always hide the rule?
-
-The desk starts arranging visits to private homes. Hosts set the time they need between guests. Does that justify bringing back A?
-
-If the desk only previews gaps for a host to choose from, A can serve that purpose. The final booking still needs an authoritative check. If each host supplies a number, pass that fact to the common rule from a trusted schedule. If independent venues own genuinely different allocation policies, give each venue a policy selected by the reservation module. Keeping one universal rule now costs repeated exceptions. Either way, switching from the desk to self-service must never let a customer choose the weaker check for the same room.
-
-*Evidence.* The venue is fictional. Tests of the [paired edits](../../../research/extensions/architecture.md#module-boundaries) compare where the rule lives. [Shared validation](../../../research/investigations/dependencies.md#where-sharing-stops) shows how real callers can share a finding and still act differently.
-
-[Software Architecture and Design](README.md) · [Full sequence · a library upgrade changes which handler runs →](library-compatibility.md) · [Month · day 2](../month.md#week-1--what-did-the-caller-get) · [Day 3 →](../concurrency/execution-models.md)
+[Software Architecture and Design](README.md) · [Full sequence · Library compatibility →](library-compatibility.md) · [Route map](../month.md#week-1--choosing-boundaries-and-sharing-resources) · [Short route · Event loops, threads and processes →](../concurrency/execution-models.md)

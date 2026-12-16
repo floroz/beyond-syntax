@@ -1,41 +1,61 @@
-# Asynchronous handoffs · Can we confirm before sending the email?
+# Asynchronous handoffs
 
-A customer has a confirmed room. The desk promises an email copy of the booking. That copy carries the details of an existing reservation. A receipt for a request awaiting review would say something quite different.
+You've just uploaded your last tax document to your accountant's portal. The file appears in the list. The spinner on *Save* keeps turning.
 
-The desk may confirm as soon as the room is reserved, provided someone will get the mail provider to accept the copy or flag the unresolved case for staff. Restarting the application must never make that duty disappear.
+In this invented portal the upload is complete. The web request is waiting for an email company to accept a short receipt confirming the upload. The accountant can already open the file.
 
-## Pick the moment to reply
+Could the portal let you close the tab sooner?
 
-In both designs one database transaction saves the booking and a pending mail record together. Either both survive a restart or neither does. The record includes a stable mail identifier, recipient and message. The caller already has a separate request reference for checking the booking if the reply goes missing. A successful provider reply means the provider has taken responsibility for the message. It doesn't tell you whether the message has reached the inbox.
+## What would survive a restart?
 
-- **Synchronous call.** The handler calls the provider, records acceptance and then replies. A recovery task can pick up unfinished records after a crash.
-- **Asynchronous handoff.** The handler replies after the transaction. A worker picks up the record, calls the provider and records acceptance. The worker can run inside the same program.
+The portal wants to show *Saved* within 50 milliseconds of receiving the whole file. Once it does, the file must survive a restart. The portal also owes you a receipt. It must keep trying until the email provider accepts the message or a member of staff takes over the unresolved case.
 
-Saving the pair takes 10 milliseconds. The provider takes another 100. Assume immediate pickup and ignore the time to record acceptance and return a reply. Pick a design for a desk that wants an answer within 50 ms. Then predict how many messages the provider has accepted and how many records the desk still needs to resolve if the app dies just after the second acceptance.
+Imagine saving the file, replying to the browser and then adding the email to a list in memory. Stop the program just after it replies. On restart the accountant still has your file. Who knows to send your receipt?
 
-## Follow two customers through the crash
+I'd save the file and a pending email record together in **one transaction**. That means both survive a restart or neither does. The record contains the recipient, the exact message and a unique mail identifier. A separate upload reference lets the browser check on the file if the connection breaks.
 
-| Time | What happens | Direct call | Deferred work |
-|---|---|---|---|
-| 0 ms | A requests a booking | Handler starts | Handler starts |
-| 10 ms | Booking A and mail A are saved | Waiting for mail | A receives confirmation |
-| 110 ms | Provider accepts A and the app records it | A receives confirmation | Worker finishes A |
-| 200 ms | B requests a different booking | Handler starts | Handler starts |
-| 210 ms | Booking B and mail B are saved | Waiting for mail | B receives confirmation |
-| 310 ms | Provider accepts B. App dies before recording it | B has no reply | B already has a reply |
+Now there are two reasonable places to put the wait.
 
-Both bookings survived. The provider accepted two messages. The desk can prove acceptance for only one. **One pending record remains, even though no message still needs its first acceptance.** Telling B that the direct call failed to book a room would invite a needless second booking.
+- A **synchronous** handler saves both records, calls the provider, records acceptance and then replies to the browser.
+- With an **asynchronous handoff**, the handler replies once both records are safe. A worker picks up the pending record and does the rest. It can run in the same program.
 
-At 500 ms the app restarts. In this example the provider remembers each mail identifier for 24 hours and returns the previous acceptance for a repeat with identical content. At 600 ms the recovery attempt clears B's record. There are still two acceptances. B can look up the original booking by the request reference. Without that provider guarantee, repeating the send could produce a second copy. Move the crash to just before sending B. Now the desk still finds one pending record, but the provider has accepted only A. Skipping recovery loses B’s email. If the key has expired and duplicates matter, flag the case for investigation before repeating it.
+Either way, on restart the program looks for unfinished records. Only one sender works on each record at a time.
 
-I'd defer the mail to meet the 50 ms target under these assumptions. A's reply takes 10 ms instead of 110. A still waits just as long for the provider. Add a 400 ms pickup delay and the reply still takes 10 ms while acceptance moves to 510 ms. Someone must now watch the age of pending work and handle cases the worker cannot resolve. Putting an item only in the worker's memory would lose it if the program stopped just after confirmation.
+## Stop the program mid-send
 
-## Change the words on the confirmation
+Two files arrive 200 ms apart. Saving each file and its email record takes 10 ms. The provider takes another 100 ms. The worker starts immediately. Ignore the time it takes to mark a record complete and reply, but keep those steps in order.
 
-The desk now wants to print “Our mail provider has accepted your copy” on every successful reply. Can the worker stay?
+| Time | What happens in both designs |
+|---:|---|
+| 0 ms | The payslip arrives. |
+| 10 ms | The portal saves the payslip and starts sending its receipt. |
+| 110 ms | The provider accepts the receipt. The portal records acceptance. |
+| 200 ms | A donation statement arrives. |
+| 210 ms | The portal saves the statement and starts sending its receipt. |
+| 310 ms | The provider accepts the second receipt. The program stops before recording that fact. |
 
-Yes, if the handler waits for evidence of acceptance. The worker can still own delivery, but the reply now depends on its progress. A direct call may be simpler. Neither option meets 50 ms with these timings. If acceptance is uncertain, report the room and mail states separately. Even an acceptance gives no evidence that the customer read the message.
+**How many times did the browser see *Saved* in each design? How many pending records will the portal find when it restarts?**
 
-*Evidence.* The [schedule](../../../research/extensions/architecture.md#direct-or-deferred-mail) uses invented times and a documented 24-hour retry window. In [20 local restarts](../../../research/extensions/architecture.md#restart-check), only deferred callers got B’s reply before exit. The simulated provider remembered keys forever. No real mail was sent. The [mail investigation](../../../research/investigations/uncertain.md#who-may-discard-the-last-copy) documents a real ambiguity around acceptance. Ordinary email transport supplies no such repeat protection here.
+The synchronous handler replied once, at 110 ms. The second connection broke before the reply. The worker design got both replies out, at 10 ms and 210 ms. Both files are safe in either design. Neither design has increased the number of receipts the sender can handle per second.
 
-[Software Architecture and Design](README.md) · [Next, should the mailer run separately? →](service-boundaries.md)
+Both versions find **one pending receipt**. The provider has already accepted two. The portal only has proof of one.
+
+Now stop the program just before it sends the second receipt. On restart the portal sees exactly the same pending record. This time the provider has accepted only one message. Skipping the pending record loses a receipt in one history. Sending it again risks a duplicate in the other.
+
+## When is another attempt safe?
+
+Suppose the provider remembers completed requests for 24 hours. An identical request with the same mail identifier gets the original acceptance back. The program restarts at 500 ms and repeats the outstanding request. At 600 ms the portal can mark it complete in either history. There have been two distinct acceptances.
+
+After the 24 hours, that protection may be gone. If a duplicate matters, stop automatic retries and have someone check the provider's records. Even a confirmed acceptance only means the provider has taken responsibility for the message. It might still bounce.
+
+## Would you keep the worker?
+
+I'd use it for the 50 ms target. It saves 100 ms on the first reply. It does nothing to speed up the provider. Give the worker a 400 ms delay before it picks up the payslip receipt and the browser still sees *Saved* at 10 ms. Acceptance moves to **510 ms**. Watch how long the oldest receipt has been waiting and who will handle stuck ones.
+
+Suppose every successful reply now has to include the provider's message ID. The browser has to wait for acceptance even if a worker does the sending. I'd try the direct call again for simplicity. With these timings either design needs a longer deadline. If the call times out, show the file as saved and the receipt as unconfirmed.
+
+---
+
+*Sources.* The files and [worked timings](../../../research/extensions/architecture.md#direct-or-deferred-mail) are illustrative. In [20 local restart trials](../../../research/extensions/architecture.md#restart-check) with a simulated provider, only deferred callers got the second reply before exit. The simulation remembered identifiers indefinitely. [Resend documents a 24-hour window](../../../research/extensions/architecture.md#reading-notes). [CSNET's mail investigation](../../../research/investigations/uncertain.md#who-may-discard-the-last-copy) describes real duplicates when acceptance was uncertain.
+
+[Software Architecture and Design](README.md) · [Full sequence · Process and service boundaries →](service-boundaries.md)
