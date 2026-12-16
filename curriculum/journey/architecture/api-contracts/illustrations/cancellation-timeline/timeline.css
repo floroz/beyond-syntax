@@ -1,0 +1,133 @@
+.api-route {
+  display: grid;
+  grid-template-columns: repeat(2, 24% 14%) 24%;
+  padding: 22px 4%;
+  text-align: center;
+  font-size: 14px;
+}
+.api-route svg {
+  display: block;
+  width: 100%;
+  fill: #272953;
+  stroke: #272953;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.api-route svg text {
+  stroke: none;
+  text-anchor: middle;
+  font:
+    700 16px DM,
+    sans-serif;
+}
+.api-route strong {
+  display: block;
+  font-size: 16px;
+  margin-top: 6px;
+}
+.api-handoff {
+  position: relative;
+  align-self: start;
+  margin-top: 69%;
+  border-top: 2px dashed #aaacd2;
+}
+.api-handoff[data-direction] {
+  border-top: 2px solid #494ed7;
+}
+.api-handoff[data-direction]::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: -5px;
+  width: 7px;
+  height: 7px;
+  border: solid #494ed7;
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+.api-handoff[data-direction='reply'] {
+  transform: rotate(180deg);
+}
+.api-handoff svg {
+  position: absolute;
+  left: 50%;
+  top: -1px;
+  width: 28px;
+  translate: -50% -50%;
+  animation: api-travel 1.1s ease-in-out both;
+}
+.api-handoff[data-direction='reply'] svg {
+  rotate: 180deg;
+}
+.api-ticket {
+  animation: api-file 420ms ease-out 900ms backwards;
+}
+.api-returned {
+  animation: api-receive 420ms ease-out 900ms backwards;
+}
+.api-stamp {
+  transform-origin: 76px 81px;
+  animation: api-post 400ms ease-in;
+}
+@keyframes api-travel {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+@keyframes api-file {
+  from {
+    transform: translateY(-18px);
+    opacity: 0;
+  }
+}
+@keyframes api-receive {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes api-post {
+  from {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+@container (max-width: 530px) {
+  .api-route {
+    grid-template-columns: 1fr;
+    text-align: left;
+    padding: 16px 6%;
+  }
+  .api-route > div:not(.api-handoff) {
+    display: grid;
+    grid-template-columns: 102px 1fr;
+    align-items: center;
+    gap: 12px;
+  }
+  .api-route strong {
+    margin: 0;
+  }
+  .api-handoff {
+    width: 34px;
+    margin: 17px 0 17px 34px;
+    transform: rotate(90deg);
+  }
+  .api-handoff[data-direction='reply'] {
+    transform: rotate(270deg);
+  }
+  .api-handoff svg {
+    rotate: -90deg;
+  }
+  .api-handoff[data-direction='reply'] svg {
+    rotate: 90deg;
+  }
+}

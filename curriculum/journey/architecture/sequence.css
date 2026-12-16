@@ -1,0 +1,81 @@
+.arch-sequence {
+  container-type: inline-size;
+  background: var(--white);
+  border: 1px solid #d6d7df;
+  border-radius: 14px;
+  margin-block: 24px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.arch-sequence > figcaption {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.arch-scene {
+  background: #f3f4fd;
+  border-block: 1px solid #e6e6f4;
+}
+.arch-scene[data-mode='pause'] * {
+  animation-play-state: paused !important;
+}
+.arch-scene[data-mode='step'] * {
+  animation: none !important;
+}
+.arch-commentary {
+  display: grid;
+  padding: 18px 22px 10px;
+}
+.arch-commentary > div {
+  grid-area: 1 / 1;
+}
+/* Reserve the largest caption's height so the controls stay under the pointer. */
+.arch-commentary > [hidden] {
+  display: block;
+  visibility: hidden;
+}
+.arch-commentary span {
+  font: 500 14px/1.6 var(--mono);
+  color: #33389e;
+  margin-right: 6px;
+}
+.arch-transport {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 16px 12px;
+}
+.arch-transport button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 8px;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--primary);
+}
+.arch-transport button:first-child:not([aria-label]) {
+  padding: 0 8px;
+  margin-right: auto;
+}
+.arch-transport button:enabled:hover {
+  background: var(--tint);
+}
+.arch-transport button:disabled {
+  color: #999aaa;
+}
+.arch-transport span {
+  font: 500 13px/1.5 var(--mono);
+}
+@container (max-width: 390px) {
+  .arch-commentary {
+    padding: 14px;
+  }
+  .arch-transport {
+    margin-inline: 6px;
+    gap: 0;
+  }
+}
