@@ -2,7 +2,7 @@
 
 At 05:52 the night editor calls. “The photo we pulled is still in the river edition. The print contractor's stopped answering. Can we publish at six?”
 
-You run the software for a newspaper with 24 local digital editions. You're also on call for the jobs that send special print orders to a contractor. Those jobs started hanging after last night's release. A teammate has yesterday's software running on a copy of the current database. All the health checks pass.
+You run the software for a newspaper with 24 local digital editions. You're also on call for the jobs that send special print orders to a contractor. Those jobs started hanging after last night's release. They share machines with digital publishing. A teammate has yesterday's software running on a copy of the current database. All the health checks pass.
 
 You have eight minutes. The incident, timings and contractor's terms are fictional.
 
@@ -17,7 +17,7 @@ The print order is for a separate, unchanged insert. The newspaper owes a sponso
 | Pine | 30 | The contractor confirms completion. |
 | Ash | 70 | The instruction went out. The connection closed without a reply. |
 
-The contractor carries out an instruction at most once per run ID. It accepts different IDs independently, with no limit per order. Yesterday's program sees an order as either complete or open. For an open order, it submits the original quantity under a fresh ID. This order is open.
+Each instruction asks for a whole run. The contractor prints either the full quantity or nothing, at most once per run ID. It accepts different IDs independently, with no limit per order. Yesterday's program sees an order as either complete or open. For an open order, it submits the original quantity under a fresh ID. This order is open.
 
 You can block outgoing instructions at the gateway every worker must use. You can still receive completion notices and ask about existing runs. Shutting down the operator console alone leaves queued jobs running.
 
@@ -29,23 +29,23 @@ Keep the current database. A backup from before the correction could put the pho
 
 Block new print instructions at the gateway and verify that an old queued job can't get through. Leave the incoming records and status checks running. The old program could send **another 120 bundles** even with the 30 completed bundles plainly recorded. Starting successfully tells us very little about that decision. Closing the gateway can't call back Ash.
 
-Keep preparing the digital editions. They don't depend on the insert, but the two operations do share machines. The editor needs a publication forecast.
+Keep preparing the digital editions. They don't need the insert. Can the shared machines still get them ready by six?
 
 ## 05:54 · Will the files be ready?
 
-The editor freezes the approved content. All 24 editions need a new build, including the river edition. Each build reads the approved revision, produces a file and verifies that the file matches it. This takes exactly 40 seconds with one worker and one database connection held throughout. The files are due by **05:59** for a scheduled 06:00 publication. No other work enters the system.
+The editor freezes the approved content. All 24 editions need a new build, including the river edition. Each build reads the approved revision, produces a file and verifies that the file matches it. This takes exactly 40 seconds with one worker and one database connection held throughout. The files are due by **05:59** for a scheduled 06:00 publication. You can start immediately. No other work enters the system.
 
 Six of ten workers are stuck on the contractor's read-only status checks for other jobs. They hold no database connections. Four workers remain free. You can borrow more workers immediately.
 
 **How many would you borrow?** First assume four free connections. Then try two. If the files won't all be ready, give the editor a number now.
 
-Four workers with four connections can build four editions at a time. Six rounds take 240 seconds. The last files arrive at **05:58**, a minute early.
+I'd borrow **no extra workers** in either case. A worker without a connection can't start a build. Four workers with four connections can build four editions at a time. Six rounds take 240 seconds. The last files arrive at **05:58**, a minute early.
 
 With two connections, even ten workers can only run two builds at once. The five minutes available hold seven full rounds of 40 seconds, so **14 editions** can make the cutoff. Finishing all 24 would take eight minutes. Ask the editor which ten can wait, or find more connections without displacing other required work. If the newsroom insists on a single launch, warn them now that it will slip.
 
 ## 05:56 · The search for Ash comes back empty
 
-The operator looks up Ash on the contractor's own website. The search lists completed runs only. An instruction that hasn't appeared yet can still run. The operator proposes a new order for 90 bundles.
+The operator looks up Ash on the contractor's own website. The search lists completed runs only. An instruction that hasn't appeared yet can still run. The operator proposes sending a new run for 90 bundles as soon as the gateway reopens.
 
 **Divide the 120 into quantities you know are complete, quantities that could still print and quantities nobody has requested.** What could a new order for 90 cost? What if Ash eventually appears?
 
@@ -78,13 +78,15 @@ Only two full rounds fit in the remaining 100 seconds. With three connections, a
 
 ## 05:58:40 · Hand over the shift
 
-Take the two-connection ending. Ash is still missing from search. Before reading on, give the editor a publication decision and the incoming team a handover. Who owns each outstanding job? Which evidence would let them change course?
+You started with four connections, lost two to maintenance at 05:57:20 and declined the score. All 24 files are verified. Ash is still missing from search. Before reading on, give the editor a publication decision and the incoming team a handover. Who owns each outstanding job? Which evidence would let them change course?
 
 > Publish all 24 verified files at six. The river edition excludes the withdrawn photo. The sports editor will add the score to the next update. Keep outgoing print jobs paused. The print operator will ask the contractor for the final disposition of Ash and update the sponsor by 06:15. Pine accounts for 30, Ash could add 70 and we still owe at least 20.
 >
 > The duty engineer will test the replacement program against this order. Try two simultaneous requests for the remaining 20, a repeated completion, a late answer for Ash and an old job waking up. Check that the program preserves the run records through unrelated edits. Before opening the gateway, verify that only the corrected program can send and that draining the queue leaves capacity for publication.
 
-What if an intermediate release already understands split orders and passes those checks? Restoring that version could get the presses moving sooner than waiting for a patch. The test that matters is what it does with today's unfinished order.
+What if an intermediate release already understands split orders and passes those checks? **Would you have to wait for Ash before sending anything?**
+
+You can reopen for the untouched 20 once the corrected release controls every path out and the operator has checked the job log again. If Ash completes while you're switching, its 70 move from uncertain to complete. Either way, the same 20 are still owed. If Ash definitively failed, a further 70 become available. Give each new run its own recorded ID.
 
 ---
 
