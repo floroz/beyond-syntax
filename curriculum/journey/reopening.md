@@ -26,9 +26,9 @@ You can close the operator console or block outgoing instructions at the gateway
 <details>
 <summary>Interactive experience · Wake the queued job</summary>
 
-Open a shift log beside the editor's two file slots and the sponsor's order. Trace each file to its source. Pulling the preview leaves the publication slot marked “Revision unverified”. Preview a restore from before the correction by marking later records that need checking. Leave unknown backup contents unknown.
+Open a shift log beside the editor's two file slots and the sponsor's order. Trace the preview to revision 36. Pulling it leaves the publication slot marked “Revision unverified”. Preview a restore from before the correction by marking later records that need checking. Leave unknown backup contents unknown.
 
-In a rehearsal, close the console or the gateway and let yesterday's worker pick up the open order. Follow its fresh 120 to the point where it stops or leaves. Try a status inquiry on the same diagram. Keep Ash on the contractor's side throughout.
+In a rehearsal, close the console or block sends at the gateway and let yesterday's worker pick up the open order. Follow its fresh 120 to the point where it stops or leaves. Try a status inquiry on the same diagram. Ash passed the gateway. Whether the contractor received it remains unknown.
 
 Run the shift locally in the browser, one dispatch at a time. Save the reader's instructions with the evidence available then. Keep rehearsals separate from the shift and show the editor's actual instruction when resuming. Each step leaves a readable entry the reader can revisit.
 
@@ -55,7 +55,7 @@ Six of ten workers are stuck on the contractor's read-only status checks for oth
 
 Show 24 waiting editions beside the ten workers. Keep the six occupied workers labelled with their jobs. Pair a worker and a connection for each 40-second block. Adjust the loan, switch connection counts and select an edition to see what prevents its next start. Mark the file cutoff separately from publication. Let a block cross the cutoff without counting it as ready.
 
-In the shorter list of ready files, let the editor swap editions into the available places or move the whole launch. Keep the projected finish and delayed names in a forecast dated 05:54. Looking ahead never advances the shift clock.
+If the files miss the cutoff, let the editor swap editions into the available places or wait for all 24. Show the last build's finish separately from the next publication time, which the editor hasn't supplied. Keep the projected finish and delayed names in a forecast dated 05:54. Looking ahead never advances the shift clock.
 
 </details>
 
@@ -74,7 +74,7 @@ The operator looks up Ash on the contractor's website. The search covers complet
 <details>
 <summary>Interactive experience · Put the proposed 90 against the order</summary>
 
-Give the operator a strip of 120 places and the two run slips. Open the search's coverage note, then choose whether to keep Ash's places reserved. Lay the proposed run against both possible outcomes. Extend the strip for any excess and label the run responsible. Keep “Could fit” and “Sent through gateway” as separate counts.
+Give the operator a strip of 120 places and the two run slips. Open the search's coverage note, then choose whether to keep Ash's places reserved. Releasing them changes the apparent allowance from 20 to 90. Ash can still print. Lay the proposed run against both possible outcomes. Extend the strip for any excess and label the run responsible. Keep “Could fit” and “Sent through gateway” as separate counts.
 
 Replay a second Pine notice, a completed Ash or a definitive failure that rules out later printing. Update the original run by ID each time. Return to the empty search with the proposal still unsent.
 
@@ -97,7 +97,7 @@ Maintenance takes one connection offline just before the next builds start. **Wo
 
 Reset each trial to the same twenty verified files. Take away one or two of the original four connections. Assign the four builds and any score work to the remaining places in each round. Show unused places. On approval, strike the existing river file from the publication list and make the replacement available to schedule.
 
-Step to 05:58:40. Select any unfinished task to project its earliest finish against 05:59. Preserve the chosen run's missing names, score decision and eligible files for the handover. Keep the alternative schedule alongside as a rehearsal.
+Step to 05:58:40. Select any unfinished task to project its earliest finish against 05:59. If approval never started, defer the score and keep revision 37 eligible. If approval finished, require the replacement even when it misses the cutoff. Preserve the chosen run's missing names, score decision and eligible files for the handover. Keep the alternative schedule alongside as a rehearsal.
 
 </details>
 
