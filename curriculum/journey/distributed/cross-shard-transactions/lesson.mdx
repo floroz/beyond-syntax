@@ -45,7 +45,9 @@ With Cedar already booked, Dock gets one row, `Actor 7` from `16:00` to `17:30`.
 
 Every booking path must run the overlap check and any resulting inserts in the **same serializable transaction covering all affected shards**. The database can make a contender wait or abort an attempt to preserve that order. Running the query outside the transaction would leave time for another crew to act on the same empty diary.
 
-On a definite, retryable abort, repeat the checks as well as the writes. A retry can legitimately find the actor busy. If the commit reply went missing, recover the decision recorded with the original request ID before creating another booking.
+Give each request a unique ID before sending it. Record the ID and confirmation in the same transaction as the two claims. If the commit reply goes missing, look up that ID. A match can tell the crew they already have the booking. An empty lookup while the transaction is still in flight can’t prove it failed.
+
+On a definite, retryable abort, repeat the checks as well as the writes. A retry can legitimately find the actor busy.
 
 ## Why a prepared writer may have to wait
 
@@ -63,7 +65,7 @@ Dock has the same evidence in both cases. It must recover the decision. Until th
 
 ## Is splitting by studio worth the cost?
 
-I’d first try to keep Cedar and Dock together so both crews can book locally. Suppose the company has already tuned its queries and moved suitable reports to read-only copies. Here’s an invented estimate of the remaining storage work in the same peak minute.
+Dock has to wait for another writer because we put its stage and the actor’s diary on different machines. I’d first try to keep Cedar and Dock together so both crews can book locally. Suppose the company has already tuned its queries and moved suitable reports to read-only copies. Here’s an invented estimate of the remaining storage work in the same peak minute.
 
 | Studio | Work units |
 |---|---:|

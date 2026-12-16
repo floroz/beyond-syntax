@@ -46,15 +46,17 @@ If most reads need this guarantee, you could wait for East to **apply** each edi
 
 Suppose East is caught up and the page still says Leeds. A cache can reuse an old answer without running the query. Or a slow reply from before the save can arrive after a newer one. Routing the next query correctly solves neither problem.
 
-Suppose we want the promise to survive reloading the page or switching devices. Before confirming a save, the service records the highest revision this editor has saved for profile 27. It updates that record and the edit together on the primary. When opening the page, the app reads that minimum from the primary with a fresh snapshot before showing any cached answer. In our example the minimum is 8.
+Suppose we want the promise to survive reloading the page or switching devices. Before confirming a save, the service records the highest revision this editor has saved for profile 27. It updates that record and the edit together on the primary. When reopening the page after the York edit, the app reads that minimum, 8, from the primary with a fresh snapshot before showing any cached answer.
 
-Here’s the check inside the page for profile 27. All versions here belong to the same history. A save acknowledgment can raise the minimum while the page is open.
+Now follow the tab that stayed open throughout the edit. Start with a minimum of 7. The app calls `onSave` as soon as the save succeeds, before showing *Saved*. Here `render` replaces the city text on screen. All versions belong to one history.
 
 ```ts
-let saved = 8
+let saved = 7
 
 function onSave(rev: number) {
-  saved = Math.max(saved, rev)
+  if (rev <= saved) return
+  saved = rev
+  render("Checking…")
 }
 
 function showCity(
@@ -67,18 +69,24 @@ function showCity(
 }
 
 showCity("Leeds", 7)
+onSave(8)
+showCity("Leeds", 7)
 showCity("York", 8)
 ```
 
-The question mark makes the revision optional. The first check rejects missing revisions. The Leeds reply fails the second check and leaves the screen alone. The York reply calls `render` with `"York"`.
+The screen shows **Leeds**, then **Checking…** as the save raises the minimum to 8. The late Leeds reply is too old, so the waiting message stays. The York reply passes and the screen shows **York**. The question mark makes the revision optional. A reply with no revision fails the first check in `showCity`.
 
-Now imagine a save of revision 9 followed by a late acknowledgment for 8. Calling `onSave(9)` and then `onSave(8)` leaves the minimum at 9. Both replies above would be rejected. Whenever the minimum rises, replace older text with the verified save result or a waiting message. Ignoring a reply won’t clear old text.
+Now imagine a save of revision 9 followed by a late acknowledgment for 8. Calling `onSave(9)` and then `onSave(8)` leaves the minimum at 9. Neither 7 nor 8 could now replace the waiting message. If no verified answer arrives in time, switch to an unavailable message.
 
 An open phone page won’t hear the laptop’s save acknowledgment. For an account-wide promise, check the latest saved minimum on each refresh too. That extra primary lookup may cost as much as fetching the city itself. For this small profile I’d take the fresh primary read. For a large page assembled from many cached fields, checking one small revision may be worth it.
 
 ## When a higher number misleads
 
-After a failure, West takes over with the log only through 819. It records two unrelated edits at 820 and 821. West’s position is now higher than the one you saved. Your city is still Leeds. Verify that a new primary preserves the history containing your edit before trusting its numbers. A profile revision reused for a different edit has the same problem.
+After a failure, West takes over with the log only through 819. It records two unrelated edits at 820 and 821. West’s position is now higher than the one you saved. Your city is still Leeds. Even the record of your minimum could be missing.
+
+Suppose the save receipt identifies the York edit as `E52`. The service can check the new primary’s retained history for that exact edit to profile 27. West’s new 820 fails. East, after applying the original 820, has the matching edit. Until the service verifies that the active history includes E52, it should report the update unavailable. Reusing the number 8 for another edit would fool a revision check too.
+
+A second device may have no receipt at all. Before resuming account-wide reads, recover the acknowledged edits and their saved minimums from a surviving source, such as East’s durable log here. If you can’t establish which edits survived, keep those reads unavailable.
 
 Even on one history, read-your-writes has limits. Suppose a colleague withdraws an assistant’s access after the assistant’s last save. A copy containing that save can still grant access. A permission check that must reflect every completed withdrawal needs a stronger guarantee.
 

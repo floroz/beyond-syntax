@@ -90,7 +90,7 @@ Had A also stored a term 4 entry on both A and C, the play’s term 3 would lose
 
 ## What the station pays for agreement
 
-Suppose C goes offline just after voting for B, while A is still isolated. B won the election, yet it can’t commit the no-op or confirm a new show. Even a fresh answer to “Is eleven still free?” needs more evidence. In Raft’s read procedure the leader first commits an entry in its term, checks with a majority that it still leads for this read and waits until its calendar reflects the required entries.
+Return to the station’s election in term 9. Suppose C goes offline just after voting for B, while A is still isolated. B won the election, yet it can’t commit the no-op or confirm a new show. Even a fresh answer to “Is eleven still free?” needs more evidence. In Raft’s read procedure the leader first commits an entry in its term, checks with a majority that it still leads for this read and waits until its calendar reflects the required entries.
 
 I’d pay the wait for another server on each booking to keep a confirmed slot through a takeover. Progress requires a majority able to communicate long enough to elect a leader and copy entries. During a longer outage the station can still take tentative requests if producers understand they may be refused.
 
@@ -100,7 +100,7 @@ When reviewing a takeover, ask **what exactly do the voters store?** If they agr
 
 ---
 
-*Sources.* The radio station is fictional. The [worked Raft election](../../../../research/extensions/distributed.md#consensus-and-elections) is a constructed sequence with three fixed voters. The [older-entry counterexample](../../../../research/extensions/distributed.md#a-booking-in-the-replicated-log) uses five voters. [GitHub's 2018 incident](../../../../research/investigations/recovery.md#what-could-the-responder-defend-at-github) involved a controller election and unreplicated database writes. It gives no evidence that Raft lost a committed entry.
+*Sources.* The radio station is fictional. The [worked Raft election](../../../../research/extensions/distributed.md#consensus-and-elections) is a constructed sequence with three fixed voters. The separate term 2–5 example adapts the [five-voter counterexample](../../../../research/extensions/distributed.md#a-booking-in-the-replicated-log) to three voters. [GitHub's 2018 incident](../../../../research/investigations/recovery.md#what-could-the-responder-defend-at-github) involved a controller election and unreplicated database writes. It gives no evidence that Raft lost a committed entry.
 
 [Distributed Systems](../README.md) · [Full sequence · Fencing stale writers →](../fencing-stale-writers/lesson.mdx)
 

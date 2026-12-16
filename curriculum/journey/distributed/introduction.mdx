@@ -13,7 +13,7 @@ const seat =
 
 The app waits for the railway to answer. In this example the call returns `"12A"`. The railway booked the seat, but the original confirmation got lost on its way back. You can show the passenger seat 12A and leave the booking alone.
 
-Now try the same lookup on a slower network. It returns `null`, meaning the railway had no seat recorded for T7 when it looked.
+Rewind to the tap. This time the booking request takes longer to arrive. The same lookup returns `null`, meaning the railway had no seat recorded for T7 when it looked.
 
 <details>
 <summary>Could the passenger still end up with a ticket?</summary>

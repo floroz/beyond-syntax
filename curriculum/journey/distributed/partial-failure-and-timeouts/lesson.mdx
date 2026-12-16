@@ -2,7 +2,7 @@
 
 “Shall I tap again?” A buyer has tapped her card for the last lemon cake at a Saturday market. After two seconds your till offers *Try again*. That button starts a separate €18 payment. If the first one goes through as well, the buyer pays €36.
 
-A **timeout** tells you when the till stopped waiting. The payment company can still be working on the charge. That’s **partial failure** in a distributed system. The till, the connection and the payment service can each fail while the others keep working.
+A **timeout** tells you when the till stopped waiting. A three-second payment can miss a two-second deadline even when everything works. The till can’t tell that delay from a lost reply. In a distributed system, the till, the connection or the payment service can fail while the others keep working. That’s **partial failure**.
 
 ## One tap, two clocks
 
