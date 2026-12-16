@@ -6,10 +6,10 @@ The first three lessons deal with taking turns. The last two follow a piece of m
 
 | Lesson | Question |
 |---|---|
-| 1. [Event loops, threads and processes](execution-models.md) | Where can a second task run, and which state will it see? |
-| 2. [Atomicity and locks](atomic-check-and-claim.md) | Which steps must appear indivisible to a competitor? |
-| 3. [Contention and deadlock](contention-and-deadlock.md) | Can any of the waiting operations make progress? |
-| 4. [Borrowed memory and retention](borrowed-memory.md) | How long will a value stay valid, and what will it keep alive? |
-| 5. [Cancellation and cleanup](cancellation-and-cleanup.md) | When can a resource be reused after a timeout? |
+| 1. [Event loops, threads and processes](execution-models/lesson.md) | Where can a second task run, and which state will it see? |
+| 2. [Atomicity and locks](atomic-check-and-claim/lesson.md) | Which steps must appear indivisible to a competitor? |
+| 3. [Contention and deadlock](contention-and-deadlock/lesson.md) | Can any of the waiting operations make progress? |
+| 4. [Borrowed memory and retention](borrowed-memory/lesson.md) | How long will a value stay valid, and what will it keep alive? |
+| 5. [Cancellation and cleanup](cancellation-and-cleanup/lesson.md) | When can a resource be reused after a timeout? |
 
 [← Software Architecture and Design](../architecture/README.md) · [Full sequence](../README.md) · [Data Systems →](../data/README.md)

@@ -6,10 +6,10 @@ Start with one operation. Then consider a rule used in several places, a depende
 
 | Lesson | Question |
 |---|---|
-| 1. [API contracts](api-contracts.md) | Which result does a successful response guarantee? |
-| 2. [Module boundaries and coupling](module-boundaries.md) | Which changes should require callers to edit their code? |
-| 3. [Library compatibility](library-compatibility.md) | How can an upgrade change behavior without changing a call site? |
-| 4. [Asynchronous handoffs](asynchronous-handoffs.md) | What has to happen before you can reply and finish work later? |
-| 5. [Process and service boundaries](service-boundaries.md) | What would a separate process or an independent release buy? |
+| 1. [API contracts](api-contracts/lesson.md) | Which result does a successful response guarantee? |
+| 2. [Module boundaries and coupling](module-boundaries/lesson.md) | Which changes should require callers to edit their code? |
+| 3. [Library compatibility](library-compatibility/lesson.md) | How can an upgrade change behavior without changing a call site? |
+| 4. [Asynchronous handoffs](asynchronous-handoffs/lesson.md) | What has to happen before you can reply and finish work later? |
+| 5. [Process and service boundaries](service-boundaries/lesson.md) | What would a separate process or an independent release buy? |
 
 [Full sequence](../README.md) · [Concurrency and Execution →](../concurrency/README.md)
