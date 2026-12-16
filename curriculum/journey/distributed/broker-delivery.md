@@ -23,7 +23,7 @@ For a third run, enclose the check for 41, the addition and the advance in a sin
 
 Bookmark first leaves **($0, 42)**. The replacement opens at 42 and never sees the lunch. That's **at most once** processing here. An entry can be missed.
 
-Addition first leaves **($20, 41)**. The replacement reads 41, adds another $20 and saves 42. Finance sees **$40**. Delaying the bookmark update gives **at least once** processing if retries continue and eventually succeed. Now we have to make repeating the work safe.
+Addition first leaves **(\$20, 41)**. The replacement reads 41, adds another \$20 and saves 42. Finance sees **\$40**. Delaying the bookmark update gives **at least once** processing if retries continue and eventually succeed. Now we have to make repeating the work safe.
 
 ## What should survive a restart?
 
@@ -31,7 +31,7 @@ I'd store the next offset in the report database. In one transaction check that 
 
 **Lose the database's reply just as the worker asks it to commit.** Which pairs could the replacement find? For each pair, decide whether to add the lunch.
 
-With ($0, 41), read the lunch again and do the work. With ($20, 42), leave it alone. Both recover to **($20, 42)**. The program can read the approval twice while the report gets an **exactly-once effect** for position 41.
+With (\$0, 41), read the lunch again and do the work. With (\$20, 42), leave it alone. Both recover to **(\$20, 42)**. The program can read the approval twice while the report gets an **exactly-once effect** for position 41.
 
 Every advance now costs a database transaction, and recovery depends on that database. If workers can overlap during a handover, give the new worker a fresh ownership number in the store and check it in the same transaction. Otherwise an old worker can keep writing.
 
@@ -39,22 +39,34 @@ Every advance now costs a database transaction, and recovery depends on that dat
 
 Finance sends approval L7 from position 41 again at 58. At 59 comes L8, another genuine $20 lunch. **Choose what identifies a lunch. How much will these entries contribute together with 41?** Ignore unrelated expenses between them.
 
-<details>
-<summary>Interactive experience · Two lunches, three approvals</summary>
-
-Reset to an empty report. Show 41 and 58 with expense ID L7 and 59 with L8, each worth $20. Select one row per position, amount or expense ID. Feed the three entries to the local report in order. Mark the row each approval creates or finds, and move the bookmark past every processed entry even when the total holds still. Show 42 through 57 as a group processed before 58, outside the lunch subtotal. Allow a rewind to compare which lunches actually got counted.
-
-</details>
-
 Position checks let all three entries through for $60. Grouping by amount collapses tomorrow's lunch into today's for $20. I'd keep one row per approved expense ID and sum those rows. At 58 the worker finds L7 and moves on. L8 brings the total to $40.
 
 Insert the row before advancing the bookmark. A repeat finds the same row even if a crash separated the two writes. Investigate different details under the same ID. Keep the row for as long as a repeat can arrive.
 
 ## Optional · Two ways a bookmark can mislead
 
-**A fast second worker.** Within one ordered list, called a partition, suppose the first task is still on 41 while another finishes 42. Saving 43 would skip the expense after a crash. Advance only past the uninterrupted stretch of completed work. Until 41 finishes, keep 41 as the restart point and make anything already written for 42 safe to repeat.
+### What if 59 finishes first?
 
-**A successful send.** Suppose the worker publishes an instruction for payroll on the same broker instead. Where does its promise end? A broker such as Kafka can save the output message and the workers' shared bookmark in one transaction. Even a successful commit gets you only as far as a published instruction. Payroll still has to act.
+Start with L7 on the report and the bookmark at 58. The worker now runs two tasks on the same ordered list, called a **partition**. The task handling 58 pauses before touching the report. The one handling 59 finishes. The report still keeps just one row per expense ID.
+
+**Save 58 or 60 as the next read, then crash.** Draw the two report rows and fill in the ones that survive. Resume at the bookmark and finish the list. Now swap the order of the two approvals so that 58 carries L8 and 59 repeats L7. Does the same bookmark still work?
+
+<details>
+<summary>Interactive experience · Place the bookmark when 59 finishes first</summary>
+
+Start with L7 from position 41 already counted and everything through 57 complete. Give 58 and 59 separate task rows. Pause 58 and finish 59. Let the reader place the bookmark before the gap or beyond both entries. On restart erase the tasks, leaving only the saved bookmark and report rows.
+
+Step through the remaining entries. Trace each lunch on the report back to the position that added it. Mark any skipped entry even if the total looks right. Replay the same choice with the approvals swapped, then try the other bookmark. Use a fixed local list ending at 59 and show only the two lunches in the subtotal.
+
+</details>
+
+With L8 at 59, both lunches already appear on the report when the worker dies. Saving 60 skips a repeat of L7. The **\$40** total looks right. Swap the approvals and the same shortcut leaves the report at **\$20**. Nobody will go back for L8 at 58.
+
+Keep the bookmark at 58 in both runs. Repeating 59 costs a lookup, and each lunch still counts once. The bookmark belongs at the first unfinished entry. Once both tasks finish, move it to 60.
+
+### A successful send
+
+Suppose the worker publishes an instruction for payroll on the same broker instead. Where does its promise end? A broker such as Kafka can save the output message and the workers' shared bookmark in one transaction. Even a successful commit gets you only as far as a published instruction. Payroll still has to act.
 
 In Kafka this assumes durable records, a stable transactional producer identity across restarts and readers configured for `read_committed` so they skip aborted instructions. After an abort, restore the saved position before continuing. A lost commit reply needs recovery of that transaction's outcome.
 

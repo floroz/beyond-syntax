@@ -65,7 +65,7 @@ The arcade wants transfers on unrelated cards to keep moving. Try one lock for t
 <details>
 <summary>Interactive experience · Change the order of the locks</summary>
 
-Pin the debit and credit instructions above the kiosks. Switch the rule and reorder only the lock requests below them. Step from the first pause and watch what West holds while it waits and when the third receipt prints.
+Pin the debit and credit instructions above the kiosks. Start with all locks free. Choose one arcade lock or a lock per card in number order. Pause East as soon as it takes its first lock. Let West and the third kiosk each run as far as they can. Check who holds what and whether the third receipt prints before East resumes.
 
 Reset to a fresh pair for the nightly job. Alternate requests, then let the reader reorder the correction's locks and replay. Use the same browser rules for ownership and wait arrows in every run.
 

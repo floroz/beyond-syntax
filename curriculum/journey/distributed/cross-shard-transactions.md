@@ -34,11 +34,11 @@ Only Cedar and Dock share an actor. Everyone works on the same lot. Assume no tr
 **Which studios would you put on each writer?** Try to keep the actor's diary local to both crews. If you have to split them, leave as much spare room as possible on the busier machine. How much extra work could Cedar's writer take on for the shared diary before you have to change the plan?
 
 <details>
-<summary>Interactive experience · Fit four studios onto two writers</summary>
+<summary>Interactive experience · How much can the shared diary cost?</summary>
 
 Start two 100-unit bars with the report's 12 units already on each. Assign whole studios by name. Recalculate both loads and spare capacities after every move. Draw the shared actor's route between Cedar and Dock whenever their writers differ. Let the reader keep one placement visible while testing another.
 
-Once the reader chooses a split, add an optional 13 units to Cedar's writer. Mark any work beyond 100 and allow the reader to take that cost away. This browser calculation sums fictional peak loads. The added cost is a sensitivity test, with no measured coordination cost available.
+Once both writers are within capacity, ask the reader to mark the largest diary cost they think will fit. Add the extra work to Cedar's writer one unit at a time. Pin the last affordable cost beside the first overload, with Dock's spare capacity visible in both. Let the reader move a studio and test the same cost again. The browser sums fictional peak loads. The actual cost of sharing the diary still needs measuring.
 
 </details>
 
