@@ -1,0 +1,79 @@
+.refund-counter {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 4cqw, 26px);
+  max-width: 480px;
+  margin: auto;
+  padding: 22px 4%;
+  color: #303258;
+}
+.refund-slip {
+  background: #fffefa;
+  padding: 14px 6% 20px;
+  text-align: center;
+  font-size: 15px;
+  border-top: 4px solid #494b78;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 6px) no-repeat,
+    conic-gradient(from 135deg at top, transparent 90deg, #000 0) bottom / 12px 6px repeat-x;
+}
+.refund-slip > svg {
+  width: min(100%, 144px);
+  margin: 8px auto;
+}
+.refund-slip > span {
+  display: block;
+  font-weight: 650;
+}
+.refund-rule {
+  background: #e5e6ff;
+  color: #33378b;
+  font: 500 15px/1.5 var(--mono);
+  margin: 12px auto 0;
+  padding: 6px 0;
+  border-radius: 6px 6px 0 0;
+  position: relative;
+}
+.refund-offer {
+  background: #3f439c;
+  color: white;
+  padding: 6px 0;
+  border-radius: 0 0 6px 6px;
+  font-weight: 650;
+}
+.refund-total {
+  position: relative;
+  border-top: 1.5px dashed #8386a8;
+  margin-top: 14px;
+  padding-top: 9px;
+  font-weight: 700;
+  font-size: 18px;
+}
+.refund-total[data-excess='true'] .rel-arrival > span:last-child {
+  color: #963d19;
+  background: #ffecd6;
+}
+.refund-slip .rel-flight {
+  left: 50%;
+  margin-left: -29px;
+  top: 3px;
+  width: 58px;
+  color: #272950;
+  background: #ffdf89;
+  border: 1px solid;
+  font: 500 14px/1.6 var(--mono);
+  --from-y: -66px;
+  --to-y: 2px;
+  z-index: 1;
+}
+@container (max-width:370px) {
+  .refund-slip {
+    font-size: 14px;
+  }
+  .refund-total {
+    font-size: 16px;
+  }
+  .refund-rule {
+    font-size: 13px;
+  }
+}

@@ -27,6 +27,8 @@ const message = await testSignup({
 
 The code `"cy"` means Welsh. We get “Welcome to Canton” in English. The branch is right and the signup succeeded. Checking the selection rule reveals the fault. The new sender uses English for everyone. I’d stop the release, fix the selection and test both languages through delivery before trying again.
 
+<Illustration id="private-welcome" />
+
 ## A smaller rollout can miss the first warning
 
 Replay the same faulty release without the private test. Number the minutes from 0. Only the tenth person in minutes 1, 4, 5 and 8 asks for Welsh. Everyone else asks for English. For this comparison, messages arrive immediately and a checker reports any wrong language at the end of that minute.
@@ -36,6 +38,8 @@ When the alarm arrives, the team freezes expansion. It takes one more full minut
 Switch everyone at minute 0 and the first wrong message goes out in minute 1. Everyone in minute 2 still uses the new sender. All ten want English. By minute 3 the old version is back. **One reader got the wrong message.**
 
 Now start with one signup in ten and expand to everyone at the start of minute 3. **Which Welsh readers get the wrong message before the team can stop it?**
+
+<Exercise id="warning-minute" title="Move the expansion and count affected signups" />
 
 The old sender handles the Welsh signup in minute 1. The first warning comes at the end of minute 4. The reader in minute 5 gets the wrong message too. The new sender reached fewer people early on, yet **two** readers got the wrong language. Expanding at minute 6 would catch the defect in minute 8 and affect one reader. These counts depend on the arrival order.
 

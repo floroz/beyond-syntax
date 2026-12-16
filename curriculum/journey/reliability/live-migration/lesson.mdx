@@ -29,6 +29,8 @@ The first slice takes the last song and the second takes everything before it. T
 
 Now suppose the copier saves that order and crashes before marking edit 42 complete. **What plays first if the copier runs the same move again?**
 
+<Illustration id="repeated-move" />
+
 Moving C, A, B a second time gives **B, C, A**. A listener who made one edit hears B. In this design I’d save the new order, edit ID and result together in one database transaction. Either all survive the crash or none do. On replay, finding the same edit with the same details lets the copier use the saved result and skip the move. A fresh edit with a different ID can legitimately move B.
 
 ## How much work fits in 15 seconds?
@@ -44,6 +46,12 @@ In this rehearsal, five seconds of the pause go to stopping writers, verifying t
 I’d keep the old database serving and choose a quieter window. Check how long it can retain the growing log. If that history runs out, plan for a fresh snapshot.
 
 Suppose instead the snapshot finishes 20 seconds earlier with the same 1,800 changes waiting. You clear another 120 before the rush. Now 240 remain at 08:04, so the pause takes eight seconds plus five. I’d consider that **13-second** plan if rehearsals show that saving again works under the rush of waiting edits and there’s time to reopen the old side if a check fails.
+
+Move the pause through the first minute of the rush. **How long does the earlier start buy you before the pause runs over?**
+
+<Exercise id="pause-window" title="Compare both snapshot times against the 15-second limit" />
+
+The earlier plan hits the limit at 08:04:10. Ten more seconds of arrivals add 60 changes to the 240 waiting, using all the available copying time.
 
 ## Verify the last edit you can trust
 

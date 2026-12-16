@@ -29,6 +29,8 @@ Now look at the scarf and coat. The shop has a receipt for the €30 scarf refun
 
 **What would the old checkout offer for the coat under a fresh request?**
 
+<Illustration id="refund-offers" />
+
 It gets the very same inputs and offers €100. If accepted, that brings the shopper’s total to **€30 + €100 = €130**. Protection against a repeat of S8 doesn’t help. The coat is a different request.
 
 A payment company that caps refunds at the original charge could refuse the €100. The shopper would still be waiting for €70. Either way, copying every receipt perfectly leaves yesterday’s rule unable to choose the right amount. Restoring yesterday’s database could erase S8 from the shop’s records while the shopper keeps the €30.
@@ -56,6 +58,8 @@ A build can pass all five trials and still pay too much. Each trial starts with 
 The shop sent the coat refund under request C9 and lost the connection. The shopper asks another till to try again. A program that subtracts only confirmed payments sees €100 − €30 = €70 available.
 
 **How much can you safely send under a new ID while C9 is unresolved?** If C9 fails permanently, a new €70 payment brings the customer to €100. If C9 succeeds too, the total reaches **€170**.
+
+<Exercise id="second-till" title="Try the coat refund at a second till" />
 
 For this order **zero is available for a fresh request**, even though the shopper may still be owed €70. Check today’s dispatch records against the payment company’s records. Can the fallback see that C9 might still pay? If the frozen till sent it without leaving a pending refund, reserve the €70 now while new refunds are paused. Keep affected orders paused wherever you can’t establish what was sent.
 

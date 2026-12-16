@@ -23,6 +23,8 @@ Start now and a pass gets customers spending again at **07:52:50**. That’s 45 
 
 **Would you start the test with that margin?** Follow the same clock through a failure. The test ends at 07:52:35. You decide to return by 07:52:55. Another 70 seconds puts breakfast at **07:54:05**.
 
+<Exercise id="breakfast-deadline" title="Move the start and compare three reopening times" />
+
 I’d abandon this attempt now. Spending works again at 07:53:20, at the cost of scheduling another move. For the next attempt, count back from the promise. Reserve 90 seconds to decide and return, so testing must finish by 07:52:30. A 45-second test must **start by 07:51:45**. If you rehearse the same checks in 35 seconds, starting at 07:51:50 leaves five seconds even on failure. I’d proceed only if that covers the remaining uncertainty.
 
 ## Find the writers that routing misses
@@ -37,6 +39,8 @@ await issuer.sendVoucher(
 ```
 
 In this example the first call returns `false` if the database refuses the write. The job ignores that result and still calls the separate voucher issuer. Both calls succeed unless you block them.
+
+<Illustration id="voucher-job" />
 
 Block only the old database write. The customer gets a voucher **and** still has 500 points to spend on breakfast. Block only the voucher and the old database shows zero while the new one shows 500. Returning to the old side would cost the customer their points.
 

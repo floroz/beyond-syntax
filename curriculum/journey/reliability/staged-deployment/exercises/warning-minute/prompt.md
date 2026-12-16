@@ -1,0 +1,5 @@
+# When does the first bad welcome arrive?
+
+After the worked immediate-switch example, let the learner move the planned expansion between minutes 0 and 8 and switch between a faulty Welsh translation and a failure on every new signup. Start at minute 3 with the Welsh fault. Each row has ten ordered envelopes. Mark the tenth in minutes 1, 4, 5 and 8 as Welsh. Distinguish the old sender, new sender and affected messages with an outline, fill and cross. Show the alarm and one full minute of delay, then route all to the old sender. An alarm freezes any future expansion.
+
+Compare the affected count against immediate expansion in words alongside the chart. The Welsh fault affects readers in minutes 4 and 5 by default, just minute 8 for expansion at 6 and just minute 1 if expanded immediately. Universal failure affects two during a canary and twenty on immediate expansion. Use a labeled keyboard slider and pressed buttons, announce outcomes, keep all ten rows visible and preserve the explanation without animation on a 320 px screen.

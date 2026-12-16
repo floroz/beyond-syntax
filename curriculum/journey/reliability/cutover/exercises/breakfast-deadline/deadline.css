@@ -1,0 +1,110 @@
+.breakfast-clock {
+  padding: 14px 5%;
+  background: #f6f6fc;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.breakfast-key {
+  display: flex;
+  align-items: center;
+  gap: 4px 14px;
+  flex-wrap: wrap;
+}
+.breakfast-key span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.breakfast-key span:before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: var(--part);
+  border-radius: 3px;
+}
+.breakfast-check {
+  --part: #5457c7;
+}
+.breakfast-decision {
+  --part: repeating-linear-gradient(130deg, #fbd68b 0 4px, #b68740 4px 6px);
+}
+.breakfast-open {
+  --part: #328579;
+}
+.breakfast-axis {
+  position: relative;
+  margin-top: 14px;
+  font: 500 13px/1.5 var(--mono);
+  color: #3e4061;
+}
+.breakfast-axis strong {
+  position: absolute;
+  left: 83.3333%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.breakfast-track {
+  border-top: 1px solid #d5d6e5;
+  margin-top: 8px;
+  padding: 10px 0 4px;
+}
+.breakfast-track > div:first-child {
+  display: flex;
+  column-gap: 8px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.breakfast-track b {
+  color: #116253;
+}
+.breakfast-track b[data-late='true'] {
+  color: #923610;
+}
+.breakfast-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 14px;
+  background: #e2e4f2;
+  margin: 13px 0 10px;
+}
+.breakfast-line > span {
+  height: 100%;
+  background: var(--part);
+  transition: width 150ms ease-out;
+}
+.breakfast-line i {
+  position: absolute;
+  left: 83.3333%;
+  height: calc(100% + 17px);
+  border-left: 2px dashed #242445;
+  filter: drop-shadow(1px 0 0 white);
+}
+.breakfast-line svg {
+  position: absolute;
+  transform: translateX(-50%);
+  bottom: 1px;
+  width: 24px;
+  transition: left 150ms ease-out;
+}
+.breakfast-math {
+  font-size: 13px;
+  color: #494b63;
+}
+@container (max-width:375px) {
+  .breakfast-clock {
+    font-size: 13px;
+    padding: 12px 4%;
+  }
+
+  .breakfast-line svg {
+    width: 20px;
+  }
+  .breakfast-track {
+    margin-top: 5px;
+    padding: 6px 0 2px;
+  }
+  .breakfast-key {
+    gap: 4px 8px;
+  }
+}

@@ -1,0 +1,118 @@
+.till-register {
+  color: #25264a;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #b5b6d2;
+  background: #f7f7ff;
+}
+.till-display {
+  padding: 14px 5%;
+  background: #303162;
+  color: white;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  justify-content: space-between;
+}
+.till-display span {
+  color: #ffe49e;
+  font: 500 15px/1.5 var(--mono);
+}
+.till-account {
+  padding: 12px 4% 18px;
+  font-size: 14px;
+}
+.till-limit {
+  margin-left: 58.82353%;
+  transform: translateX(-50%);
+  width: max-content;
+  font: 500 13px var(--mono);
+}
+.till-limit:after {
+  content: '';
+  display: block;
+  margin: 4px auto 8px;
+  width: 2px;
+  height: 7px;
+  background: #1f2043;
+}
+.till-case + .till-case {
+  border-top: 1px dashed #acacc8;
+  margin-top: 12px;
+  padding-top: 12px;
+}
+.till-case > div:not(.till-rail) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.till-case b {
+  font-weight: 600;
+}
+.till-rail {
+  display: flex;
+  background: linear-gradient(to right, #e2e4fa 58.82353%, #fce9df 58.82353%);
+  position: relative;
+  margin: 9px 0;
+  height: 36px;
+  font-size: 14px;
+  overflow: hidden;
+  border-radius: 5px;
+}
+.till-rail span {
+  width: 17.64706%;
+  display: grid;
+  place-items: center;
+  background: #363771;
+  color: white;
+  font-weight: 650;
+}
+.till-rail .till-original {
+  background: #545bc4;
+  width: 41.17647%;
+}
+.till-rail .till-fresh {
+  width: 41.17647%;
+  background: #ffda85;
+  color: #372707;
+  animation: till-pay 0.38s ease-out;
+}
+.till-rail i {
+  position: absolute;
+  height: 100%;
+  left: 58.82353%;
+  border-left: 2px dashed #21234d;
+  filter: drop-shadow(1px 0 0 white);
+}
+.till-case [data-over='true'] {
+  color: #933619;
+}
+@keyframes till-pay {
+  from {
+    transform: translateX(80%);
+    opacity: 0;
+  }
+}
+@container (max-width:380px) {
+  .till-account {
+    font-size: 13px;
+  }
+  .till-case > div:first-child {
+    align-items: start;
+    flex-direction: column;
+  }
+  .till-display {
+    flex-direction: column;
+    align-items: start;
+  }
+  .till-display span {
+    font-size: 14px;
+  }
+}
+
+.till-register .till-display strong {
+  color: white;
+}
