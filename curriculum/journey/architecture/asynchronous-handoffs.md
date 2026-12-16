@@ -36,16 +36,16 @@ In both designs only one sender works on each record at a time. Both search for 
 
 A payslip arrives at 0 ms and a donation statement at 200 ms. Each commit takes 10 ms. Sending starts immediately and the provider takes 100 ms to accept. Ignore the duration of local completion writes and browser replies, but keep them in order.
 
-**Pick a reply point for the 50 ms target.** Draw a line at 310 ms, just after the second acceptance and before the portal records it. Stop the whole program there. Which replies reached the browser? How many receipts will the portal find pending? Then move the stop to just before the second send. Would you make the same recovery decision?
+**Pick a reply point for the 50 ms target.** Draw a line at 310 ms, just after the second acceptance and before the portal records it. Stop the whole program there. Which replies reached the browser? How many receipts will the portal find pending?
 
 <details>
 <summary>Interactive experience · Stop between acceptance and proof</summary>
 
 Lay out browser, portal and provider tracks on one clock. Choose the reply point and step through both uploads. Mark each browser deadline relative to arrival. Show events at the same millisecond in order. Freeze after the second provider acceptance and before the local write. Compare reply times with the other design from a clean start.
 
-Replay with the stop at 210 ms, after the second commit and any immediate browser reply, just before sending. At restart put the two local stores side by side, hiding the provider tracks. At 500 ms either leave the row pending in both runs or resend it in both. Reveal the provider tracks and step to 600 ms. Compare distinct acceptances with the portal's proof for each file.
+Replay with the stop at 210 ms, after the second commit and any immediate browser reply, just before sending. At restart put the two local stores side by side, hiding the provider tracks. At 500 ms either leave the row pending in both runs or resend it in both. Reveal the provider tracks and step to 600 ms. Compare distinct acceptances with the portal's proof for each file. Rewind to restart and try the same action with the provider remembering mail IDs.
 
-Use a local event sequence with the times above. For recovery, the fictional provider returns its prior acceptance for the same mail ID and identical body within 24 hours. The browser sends no real mail. Reset clears both histories.
+Use a local event sequence with the times above. Initially the fictional provider accepts every send as new. With memory on, it returns its prior acceptance for the same mail ID and identical body within 24 hours. The browser sends no real mail. Reset clears both histories.
 
 </details>
 
@@ -55,7 +55,11 @@ Now count the pending rows. The first receipt came off the list at 110 ms. The s
 
 ## Would you send it again?
 
-Move the stop back to just before the second send. The portal still has the same pending row. This time the provider has accepted only the first receipt. Skip the row and the second receipt is still unsent at 600 ms. Send again without protection against duplicates and the later stop could lead to two copies.
+Run it again and stop at 210 ms, after the second commit and any immediate reply, just before sending. Keep only the portal's records from each restart. Cover the times and the provider's history. Assume the provider treats every send as new.
+
+**Can you tell which run needs another send?** Pick one action for both runs at 500 ms. Leave the row alone or send again. Uncover the provider's history and count how many times it will have accepted the second receipt by 600 ms.
+
+The portal has the same pending row in both runs. Leave it alone and the earlier stop leaves the second receipt unsent. Send again and the later stop gives the provider two copies.
 
 Suppose the provider remembers completed requests for 24 hours. An identical request with the same mail ID gets the original acceptance back. **Repeat the pending request at 500 ms. What will each side know at 600 ms?**
 
@@ -65,7 +69,9 @@ After 24 hours that protection may be gone. If a duplicate matters, stop automat
 
 ## Would you keep the worker?
 
-I'd use it for the 50 ms target. It saves 100 ms on the first reply. Give it a 400 ms delay before it picks up the payslip receipt and the browser still sees *Saved* at 10 ms. Acceptance moves to **510 ms**. Watch how long the oldest receipt has been waiting and decide who handles stuck ones.
+Try the payslip alone. The worker now waits 400 ms after commit before it picks up the receipt. **When does the browser see *Saved*? When does the provider accept?** Which clock would warn you if the worker stopped altogether?
+
+I'd use the worker for the 50 ms target. The browser still sees *Saved* at 10 ms, saving 100 ms on the first reply. Acceptance moves to **510 ms**. Watch how long the oldest receipt has been waiting and decide who handles stuck ones.
 
 Suppose every successful reply now has to include the provider's message ID. The browser has to wait for acceptance even if a worker does the sending. I'd try the direct call again for simplicity. With these timings either design needs a longer deadline. If the call times out, show the file as saved and the receipt as unconfirmed.
 

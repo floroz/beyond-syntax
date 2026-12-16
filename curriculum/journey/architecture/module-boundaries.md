@@ -8,7 +8,7 @@ Both routes call the same function. How could a change to the break rule reach o
 
 The timecard has one saved stretch of calls, 14:00–15:00. The supervisor wants to add 15:10–15:40. No one else is editing the card.
 
-Yesterday the call center only flagged overlapping stretches. Today operators need **at least 15 minutes off the phones** between stretches. Every minute worked must still appear on the timecard, even when it triggers a warning.
+Yesterday the call center only flagged overlapping stretches. One stretch could start the minute another ended. Today operators need **at least 15 minutes off the phones** between stretches. Every minute worked must still appear on the timecard, even when it triggers a warning.
 
 Consider two ways to organize the code.
 
@@ -36,7 +36,7 @@ Try a different request. The supervisor wants *All clear* changed to *No break i
 
 A reviewer suggests keeping the list and sharing a constant called `BREAK_MINUTES`. Set it to 15. When checking for overlap, treat the saved stretch as if it ended at 15:15.
 
-**Try an earlier stretch ending at 13:45, then move it one minute later.** Where should the operator's rest end? Which of these six entries would the old importer approve by mistake? Which would the proposed shortcut miss? Try each on a fresh copy of the 14:00–15:00 card.
+**Try an earlier stretch ending at 13:45, then move it one minute later.** Where should the operator's rest end? For each entry below, mark the actual gap or overlap on a fresh copy of the 14:00–15:00 card. Which entries would the old importer approve by mistake? Can you find one the shortcut would approve too?
 
 | Before the saved hour | During or touching it | After it |
 |---|---|---|
@@ -48,7 +48,7 @@ A reviewer suggests keeping the list and sharing a constant called `BREAK_MINUTE
 
 Keep the saved hour fixed. Use minute buttons to shift the earlier half hour. Draw required rest as a separate band after each worked stretch. Switch between extending the saved finish alone and checking the gap whichever stretch comes first. Mark any minute where required rest runs into work.
 
-Run the six entries independently through yesterday's importer and the chosen check. Open any disagreement to see the intervals behind it. Keep the total minutes worked separate from the rest bands. Compute with whole minutes in the browser, resetting the proposal between examples.
+Run the six entries independently through yesterday's importer and the chosen check. Let the reader open any pair of results, including two approvals, to compare them with the actual gap or overlap. Keep the total minutes worked separate from the rest bands. Compute with whole minutes in the browser, resetting the proposal between examples.
 
 </details>
 

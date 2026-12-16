@@ -18,7 +18,9 @@ Send the request and decode the reply.
 
 The supplier issues a fresh card for every purchase request, even an exact repeat. For this test, a fake supplier issues the first card and returns a success status with the unreadable body. If asked again, it issues another card and sends a readable code. The shop allows at most one retry.
 
-**Choose an observation to add to the test.** Would you count requests sent, cards issued or codes visible at checkout? Predict each count for one click. How much will the shop owe?
+For this UTF-8 reply, give the 2.26.0 error one label, *JSON decoding error*. The 2.27.0 error carries **both** labels, *JSON decoding error* and *general Requests error*.
+
+**Choose an observation to add to the test.** Would you count requests sent, cards issued or codes visible at checkout? Trace one click per version down the handlers. Predict all three counts and the bill. Could your chosen count look right while the shop overpays?
 
 <details>
 <summary>Interactive experience · Trace one click into the supplier's books</summary>
@@ -27,11 +29,9 @@ Start with the two passing tests beside the ordered handlers. Pin the reader's c
 
 Open the supplier's ledger next to checkout. Each issuance adds a card and £25. Each readable reply adds a visible code. Keep all three counts beside the chosen observation. Reset both ledgers for a replay.
 
-Use the recorded error classifications below in a local browser simulation. The successful responses, shop and supplier are fictional. No Python package runs and no purchase leaves the page.
+Use the two sets of error labels above in a local browser simulation. The successful responses, shop and supplier are fictional. No Python package runs and no purchase leaves the page.
 
 </details>
-
-To trace it on paper, give the old error one label, *JSON decoding error*. Give the new error **both** labels. Read down the handlers and stop at the first match.
 
 With 2.26.0, the general handler lets the error pass. The decoding handler stops the purchase after one request. The shop owes **£25 for one card** and has no readable code. Someone needs to recover it.
 
@@ -55,7 +55,7 @@ Imagine the test only used the middle row. Even a check of the first handler wou
 
 A reviewer proposes moving the decoding handler first. Try the upgraded checkout with that edit. Then let the supplier issue the first card and lose the reply entirely. The shop sees a general Requests error with no body to decode.
 
-The same client also looks up prices. The supplier permits one immediate refresh after a failed price lookup. **Would you let the client retry both operations?** Set a limit for each caller and decide what the fake supplier should count in each case.
+The same client also looks up prices. Lose the first price reply too. A lookup issues no card and the supplier permits one immediate refresh. **Would you let the client retry both operations?** Set a limit for each caller and decide what the fake supplier should count in each case.
 
 <details>
 <summary>Interactive experience · Lose the reply after the sale</summary>
@@ -70,7 +70,9 @@ Putting the decoding handler first stops the extra purchase for `oops`. Lose the
 
 I'd have the client keep the reference chosen before sending, the status if one arrived and whether it could read the body. That gives each caller a little more recovery code. For a failed price lookup I'd allow the permitted refresh and expect **two requests**. A rate limit may require waiting. For either purchase failure I'd expect **one request** and use the reference to trace the sale. Keep the case open until someone can account for the card.
 
-If the supplier guarantees that repeating the same reference returns the original card, a second request can recover its code. Now I'd check for **two requests and one issuance**. Counting only the requests would miss the very guarantee that made the retry safe.
+Now the supplier guarantees that repeating the same reference returns the original card. Try the lost purchase reply again. **Which test count would you keep at one?**
+
+I'd retry with the same reference to recover the code and check for **two requests and one issuance**. Counting only the requests would miss the very guarantee that made the retry safe.
 
 ---
 

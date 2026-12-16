@@ -21,7 +21,7 @@ Select the reference to trace back to the record that produced it. Let the reade
 
 July is on the statement. The support reference proves there's a case for an agent to open. At noon billing still saw the instruction to charge you.
 
-The receipt is honest. It also leaves you unable to spend the money safely. That's a reason to change the operation behind the button.
+*Request received* is honest. It also leaves you unable to spend the money safely. That's a reason to change the operation behind the button.
 
 An **API contract** tells a caller what it can count on when an operation returns a particular result. Here the app is the caller. Even if support opens a case every single time, the app still needs an answer from whoever controls the charge.
 
@@ -31,7 +31,9 @@ The team gives the app and support a direct line to billing. You can ask it to s
 
 Billing processes one decision at a time for this account. Both the renewal program and the cancellation operation use the same record. Billing saves the result under a reference the caller chooses before sending. The caller can look it up later.
 
-**Send each kind of request at 12:02, starting fresh each time. Which one answers the question you had at 11:59?** Then put the July cancellation and the July charge together at noon. Try each order. Cross out the reply and decide what the app can print before and after a lookup.
+**Send each kind of request at 12:02, starting fresh each time.** Write down what happens to July and August. Which request answers the question you had at 11:59 without changing the other month?
+
+Now put the July cancellation and the July charge together at noon. Try each order and write down the statement entry. **What can the app print if it looks up the reference before billing saves the result and finds nothing?** Let billing finish, lose the cancellation reply and look again. When would you make the other purchase?
 
 <details>
 <summary>Interactive experience · Put two decisions on the noon clock</summary>
@@ -48,7 +50,7 @@ At 12:02 the next unpaid renewal is **August**. You could get a genuine cancella
 
 At noon the first decision matters. If billing records the cancellation first, the renewal program sees it and skips July. If the renewal program records the debit first, the cancellation returns *July already charged*. This policy gives priority to processing order. A business that promises to honor every tap received before noon must also account for timely requests still waiting to run.
 
-Losing the reply changes what the app knows. Billing may already have cancelled July. An early lookup can come back empty while the request is still in progress. Keep *Checking July renewal* on screen until a result arrives and arrange follow-up if it stays unclear.
+Losing the reply changes what the app knows. An early lookup can come back empty in either order. Keep *Checking July renewal* on screen until a result arrives and arrange follow-up if it stays unclear. I'd spend the money only once the lookup says *July cancelled*.
 
 I'd ask billing directly about a specific month when someone needs to spend the money now. That puts billing outages in the customer's way. For changes decided at a monthly review, I'd keep the support queue. It can take requests while billing is down, provided someone finishes each case and tells the customer.
 

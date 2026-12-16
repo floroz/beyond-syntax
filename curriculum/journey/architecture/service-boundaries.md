@@ -47,7 +47,7 @@ Start fresh with two running processes and an empty queue. A template bug stops 
 
 Ten invoices arrive each hour. After the fix the renderer can finish 30 PDFs an hour. Ignore replacement time.
 
-**Choose B or C and try to deploy the repair.** How many extra jobs will be waiting when the freeze ends? How many of the next hour's 30 slots can you spend on that backlog?
+**Choose B or C and try to deploy the repair.** Count the waiting jobs at hour 24. How many of the next hour's 30 slots can you spend on that backlog while keeping up with new arrivals? When will the queue be empty again? Try the other release policy with the same two processes.
 
 <details>
 <summary>Interactive experience · Spend the first hour after the freeze</summary>
@@ -62,9 +62,11 @@ Use invented whole-hour rates and an empty starting queue for each browser repla
 
 Under B the repair has to wait. Under C you can replace the renderer while the original invoicing program keeps running. That's **independent deployment**. Even a team that produces a single build can get it if the two roles may run different versions.
 
-Under C the repaired renderer can keep up from the first hour. Under B the wait adds 24 × 10 = **240 PDFs**. New invoices still use ten of the 30 slots each hour. The remaining 20 clear those extra 240 in **12 hours**. A renderer that can finish only ten an hour never catches up.
+Under C the repaired renderer can keep up from the first hour. Under B the wait adds 24 × 10 = **240 PDFs**. New invoices still use ten of the 30 slots each hour. The remaining 20 clear those extra 240 in **12 hours**, at hour 36. A renderer that can finish only ten an hour never catches up.
 
-That delay could justify independent deployment for even one urgent fix a year. If an emergency exception lets you make the repair today, the case gets weaker. Look at actual blocked fixes and deadlines before taking on the work of tracking live versions and testing which ones can safely run together.
+Suppose the team can get an emergency exception to release both roles at hour zero. **How many hours would C save now?** Would you still pay for tracking live versions and testing which ones can safely run together?
+
+With the exception, either plan can start clearing jobs immediately. I'd look at actual blocked fixes and deadlines. Even one urgent fix a year could justify independent deployment if the freeze really does hold.
 
 ## Optional · Can you undo just half a release?
 
