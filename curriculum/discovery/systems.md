@@ -4,6 +4,8 @@
 
 ## Six disciplines
 
+[Follow the full topic progression and research gaps](topics/README.md) or use the overview below to compare the disciplines.
+
 Read down the table in journey order. Start with one service and decide what its callers can count on. Put that promise under pressure one change at a time. Reliability is a design concern from the beginning. Operating a system through an incident comes last because it draws on every earlier decision.
 
 The percentages divide editorial effort across the collection. They express where to invest in explanation, cases and interaction. A difficult simulation might take more effort than several short explorations. The percentages say nothing about how often engineers encounter a problem or how long a learner should spend here.
