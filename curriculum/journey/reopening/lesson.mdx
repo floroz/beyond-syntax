@@ -27,6 +27,8 @@ A background job is about to retry Ash. While you check what the job will send, 
 
 The gateway log shows it blocked a second copy of Ash, the same ID and the same 70 bundles. Park that retry to keep a worker free for the newsroom. The first copy was already past the gateway.
 
+<Illustration id="gateway-shift" />
+
 ### Can the old sender handle a split order?
 
 A teammate has the old software from before split orders running against a copy of the current database. Its health checks pass. Try its next decision on the sponsor’s order in isolation. Here’s the old rule in TypeScript. An open order still has work outstanding. The test passes in today’s order, including the runs the old rule never reads.
@@ -75,6 +77,8 @@ The print operator calls. “I searched for Ash and found nothing. Can I make up
 
 The printer lists only completed runs. Ash might still be on its way.
 
+<Exercise id="print-ledger" title="How much room is left on the order?" />
+
 Imagine the new 90 succeed. If Ash never prints, Pine plus the 90 makes 120. If Ash also prints, the printer makes **190**. Both histories fit the same empty search.
 
 Count every run that could still print against the order. That leaves **120 − 30 − 70 = 20** bundles we could safely add in either history. That’s a limit on new work. Only 30 are confirmed, so the sponsor is still waiting for news about 90.
@@ -90,6 +94,8 @@ Five rounds have finished on schedule. River is among the 20 verified files. Rev
 The sports desk has a final score for River. The editor would like to include it if all 24 editions can still launch together. You can defer it to the next update. If you accept, approving the score takes one worker and one connection for 40 seconds. **As soon as approval finishes, River 37 becomes ineligible.** Only then can you start a 40-second build of River 38.
 
 Maintenance takes one connection offline, leaving three and the same four workers. There are 100 seconds to cutoff, enough for two full rounds. Which jobs would you start now? Would you still take the score with just two connections?
+
+<Exercise id="river-desk" title="Which editions can launch at six?" />
 
 With **three connections**, take the score. Approve it alongside Harbour and Market. At 05:58, start River 38 alongside Hill and Park. All 24 are ready at **05:58:40**, with 20 seconds to spare.
 
@@ -109,7 +115,7 @@ The editor wants a publication list. The incoming engineer needs to know what’
 >
 > **Duty engineer** — At 06:00, check the six workers last seen waiting at 05:54. Protect capacity for the next digital update. Test the replacement sender and gateway together. Tell the print desk by 06:15 whether a limited send can go ahead.
 
-If you took the score with two connections, change the first instruction. Launch the 22 verified editions. Start Hill and Park now. Both can finish at 05:59:20, after cutoff. The night editor will check their revisions and report back at 06:00 with a new publication plan.
+If you approved in the first round with two connections and built Harbour and Market, change the first instruction. Launch the 22 verified editions. Start Hill and Park now. Both can finish at 05:59:20, after cutoff. The night editor will check their revisions and report back at 06:00 with a new publication plan.
 
 ## After launch · Reopen for one run
 
@@ -120,6 +126,8 @@ How would you let one request through while stopping the other and the 120 from 
 In the corrected sender, every writer takes the same lock on the order. Inside a transaction, acquire that lock, then read the runs in a **fresh view** that includes everything committed while you waited. A snapshot from before the wait could still show 20 free. If you can’t get a current view, abort and retry.
 
 Check what’s free, then save the reservation with its ID and quantity. Hold the lock through commit. Only committed runs can be sent.
+
+<Illustration id="order-lock" />
 
 The next operator sees the first reservation and finds zero available. Keep one record per order and run ID. A completion notice marks that record printed. Pine’s 30 count once even if the notice comes twice. Only free up a run’s quantity if the printer rules out both past and future printing for that ID.
 
@@ -137,7 +145,7 @@ At your next handover, name one action you’d let through, the evidence that su
 
 ---
 
-*Further reading.* The [rollback comparison](../../../research/knowledge/return.md), [uncertain external operations](../../../research/knowledge/commitment.md#after-the-reply-disappears) and [resource schedules](../../../research/knowledge/capacity.md#the-cost-of-lending-an-idle-place) support separate parts of the reasoning. The print contract and build times are assumptions for this exercise.
+*Further reading.* The [rollback comparison](../../../research/knowledge/return.md), [uncertain external operations](../../../research/knowledge/commitment.md#after-the-reply-disappears), [a fresh read under a shared lock](../../../research/knowledge/authority.md#both-requests-can-be-legitimate) and [resource schedules](../../../research/knowledge/capacity.md#the-cost-of-lending-an-idle-place) support separate parts of the reasoning. The print contract and build times are assumptions for this exercise.
 
 [Full sequence](../README.md) · [Short route](../month.md#week-4--operating-and-recovering-a-service)
 
