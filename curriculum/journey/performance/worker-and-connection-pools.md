@@ -2,16 +2,7 @@
 
 You open the greenhouse dashboard to see how cold it got overnight. Three charts start loading. A second later the temperature panel says *Timed out*. You check the machine that draws the charts. Its processor is barely busy.
 
-Before you ask the database to start another copy, **use *Try again* to look up the original job.** What would you need to see to justify a second query?
-
-<details>
-<summary>Interactive experience · Look behind the timed-out panel</summary>
-
-Freeze a fictional refresh at second 1. Put the temperature job ID on the panel and on a separate server timeline. *Try again* looks up that ID in the browser’s saved event list. Open the matching row, mark where the panel stopped waiting and let the reader step to the connection release at second 4. Show the saved result under the same ID. Rewind to the timeout without submitting a second query.
-
-</details>
-
-At second 1 the temperature query still has three seconds to run. The server saves the chart under its original job ID even if you leave. I’d show *Still running* and let the panel fetch the saved chart when it’s ready. A fresh query would compete with two other charts for a scarce resource.
+You press *Try again*. Should the panel follow the original job or put a fresh query at the end of the list?
 
 ## What a chart needs
 
@@ -23,7 +14,24 @@ The dashboard and the overnight summary share a **connection pool** of three reu
 
 Both chart workers start free. They ask for connections in chart order and keep their jobs while waiting. Each chart needs a connection for four seconds including cleanup. Saving a chart and releasing its worker take no extra time. Assume the database can run even four connected queries together at that speed.
 
-**Borrow one worker or enable a fourth connection. When will the controller have the light chart?** Draw one line for each chart. Mark when a worker takes it and when the query can begin. Which mark does your purchase move?
+The server log at second 1 shows the temperature query still running. It will save the chart under its job ID even if you leave. The panel can look up that ID for free.
+
+**When could you see the temperature chart under each version of *Try again*?** If the panel follows a fresh job, give it a fourth line below the three original charts. Mark when each job can get a worker and a connection.
+
+<details>
+<summary>Interactive experience · Try again while the first query runs</summary>
+
+Freeze the refresh at second 1. Match the panel’s job ID to the worker and connection still held on the server. Choose whether the panel follows the original ID or queues a second temperature job and waits for that ID. Keep the original three jobs in order on both paths.
+
+Step to the first releases and then to the panel’s result. Show which chart each worker picks up, both temperature save times if applicable and the extra time spent holding a connection. Compare the two paths from the same timeout using the fixed durations above in the browser. Reset to second 1.
+
+</details>
+
+Temperature and humidity each have three seconds left to run. At second 4 their workers can pick up light and the extra query together. The original chart is ready at **4**, the fresh one at **8**. Starting again costs four seconds of connection time and makes you wait four seconds longer. I’d show *Still running* and fetch the original chart.
+
+## Can we get light to the controller on time?
+
+Rewind to zero with just the three original charts. **Would you borrow one worker, enable a fourth connection or save the money?** Mark when a worker takes light and when its query can begin. Which mark does each purchase move?
 
 <details>
 <summary>Interactive experience · Follow light from the waiting list to the database</summary>

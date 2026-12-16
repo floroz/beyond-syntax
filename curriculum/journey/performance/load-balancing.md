@@ -40,12 +40,14 @@ Count how many replies each machine still owes. Include jobs waiting locally and
 
 Send new work to the machine with the **fewest outstanding requests**. If the counts tie, use the machine whose turn it would be under the original alternating schedule. That’s B for odd previews and A for even ones, regardless of earlier choices. Assume counts are current and free to collect.
 
-**Choose a rule for all twelve clicks. Would you pay to track counts if saves took three seconds each?** Start at zero for each run. Keep a tally by machine, crossing out a job only when it appears. Look for the first click the rules send to different machines and the last save the sheet can afford to wait behind.
+**Which rule would you use for the twelve clicks?** Start at zero and tally the images each machine owes up to click 4. Cross out a job only when it appears. Does counting send preview 4 where you wanted it?
+
+Now let each save take **three seconds**. Start again and stop at the first click the rules send to different machines. Can that preview still make its deadline on the faster machine? Mark out three-second saves from second 2 to the sheet’s deadline at 20. How many previews can go ahead of the sheet?
 
 <details>
 <summary>Interactive experience · Replay twelve clicks against the sheet deadline</summary>
 
-Lay out two copies of the gallery on the same clock, one per rule. Start with the sheet on slow A. At each click, finish any saves and resizes, show each machine’s outstanding replies by image number and reveal where each rule sends the new preview. Let the reader jump to *First different dispatch*, *Sheet ready to save* and *Sheet due*. Follow an image across both runs by selecting its number.
+Lay out two copies of the gallery on the same clock, one per rule. Start with the sheet on slow A. At each click, finish any saves and resizes and show each machine’s outstanding replies by image number. Pause at click 4 for the reader to predict the dispatch before revealing it. Let the reader jump to *First different dispatch*, *Sheet ready to save* and *Sheet due*. Follow an image across both runs by selecting its number.
 
 Change saves from one to three seconds. Redraw both histories from zero, aligning the shared storage rows at second 20. Mark how many complete saves can fit before the sheet must start. Let the reader compare the deadline of the first rerouted preview with its actual display time. Keep a list of dispatches, save order and timely previews. Use the same local queue rules through the last save, with a reset to one-second saves.
 
@@ -81,7 +83,7 @@ Here’s the full replay. Every job runs to completion, including late ones. A h
 
 I’d pay to track counts if the machines often differ in speed and saves keep up. With slow storage I’d keep round robin here and investigate the shared queue. Check that the right pictures arrive and the sheet is complete. A machine returning errors quickly can look wonderfully idle.
 
-One last experiment before rolling it out. Keep one-second saves and a slow A, but let **B** take the sheet first and alternate from there. Round robin now delivers five previews on time and counting delivers six. The gain shrinks from five to one. Try different starting orders, image costs and delays in updating the counts before you count on that gain.
+One last experiment before rolling it out. Keep one-second saves and a slow A, but let **B** take the sheet first and alternate from there. That also switches the tie rule to A for odd previews and B for even ones. Round robin now delivers five previews on time and counting delivers six. The gain shrinks from five to one. Try different starting orders, image costs and delays in updating the counts before you count on that gain.
 
 ---
 

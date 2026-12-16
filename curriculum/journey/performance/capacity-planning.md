@@ -20,9 +20,9 @@ On an ordinary evening the forum passes a test at 12,000 operations per second. 
 
 Maintenance can overlap the rush. Assume lower rates of the same mix pass too. A separate restore drill suggests that in six months the forum will hold so much data that bringing it back from backup will take longer than promised. The expansion addresses both problems.
 
-**Book the expansion today or next month. Which evening does the old database have to survive?** Try 8% monthly growth, then 12%. We don’t know how likely either forecast is. Assume smooth compound growth, 30-day months and a steady mix of reads and posts.
+**Could you wait a month? Would starting today be enough?** Try 8% monthly growth, then 12%. We don’t know how likely either forecast is. Assume smooth compound growth, 30-day months and a steady mix of reads and posts.
 
-On paper, draw four boxes for the work and mark the restore limit at month six. Multiply today’s peak by 1.08 or 1.12 once per month until the expansion finishes. Which test result would you use to decide whether you can wait?
+On paper, draw four boxes for the work and mark the restore limit at month six. Multiply today’s peak by 1.08 or 1.12 once per month. Circle the last evening on the old database for each booking. Which test result would you compare with those two peaks?
 
 <details>
 <summary>Interactive experience · Book four months before the first limit</summary>

@@ -67,16 +67,20 @@ For a real release, match requests recorded at the edge of the site to starts an
 
 ## Can we give up the extra machine?
 
-Suppose you can pause work on the graphic halfway through and resume from the same standings at no cost. Run it from 0 to 40 ms and again from 500 to 540 ms. What’s the longest a player waits for a rank?
+Suppose you can pause work on the graphic halfway through and resume from the same standings at no cost. Run the first half from 0 to 40 ms. The broadcast team would like the graphic as soon as possible.
+
+**Would you start the second 40 ms pass at 50 ms or 500 ms?** Count how many ranks you can return between passes. When did the oldest player still waiting at the start of the second pass ask for a rank? Follow that player through to a reply.
 
 <details>
 <summary>Interactive experience · Cut the broadcast graphic in two</summary>
 
-On a fresh tournament timeline, offer one uninterrupted block or two 40 ms passes beginning at 0 and 500 ms. Keep total graphic work fixed. Step to the end of each pass and the next empty queue. Trace the oldest waiting player in each group against their own deadline, then compare the longest latency and the graphic’s ready time. Use the same local calculation with free pause and resume. Reset restores the single block.
+On a fresh tournament timeline, offer one uninterrupted block or two 40 ms passes with the second beginning at 50 or 500 ms. Keep total graphic work fixed. Pause just as the second pass begins, after any reply and arrival at that instant. Trace the oldest waiting player against their own deadline. Compare the number of timely ranks, longest latency and graphic’s ready time across runs. Use the same local calculation with free pause and resume. Reset restores the single block.
 
 </details>
 
-The first reply takes **42 ms**, the longest wait in the run. Each following player gains 3 ms until the queue clears, well before the second pause. The pattern repeats. All 200 make it and the graphic is ready at 540 ms. I’d try this version if the graphics code can really yield halfway through.
+Resume at 50 ms and only five players have had a turn. Player 6 asked at 25 ms and gets a reply at 92 ms. That’s **67 ms**. Each following player gains 3 ms, so players 6 through 11 miss out. The graphic is ready at 90 ms, but only 194 ranks arrive on time.
+
+Wait until 500 ms and the first queue has long since cleared. The oldest player waiting has just arrived. Their reply takes **42 ms**, matching the first player for the longest wait. All 200 make it and the graphic is ready at 540 ms. I’d try this version if the graphics code can really yield halfway through.
 
 ## What if the next request needs the previous reply?
 

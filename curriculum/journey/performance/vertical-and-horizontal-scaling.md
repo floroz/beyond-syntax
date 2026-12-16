@@ -16,29 +16,31 @@ Upgrading the writer is **vertical scaling**, or scaling up. Adding application 
 
 Two test fleets, A and B, report identical rates at the vans. Each sends 100 readings a second and gets 60 acknowledgments back. You can ask for one more count inside the service.
 
-**Count the signature checks completed in a second. Where would you spend the money if you counted 100? What if you counted 60?** Mark where the 40 extra readings wait in each case, before the check or after it. Each quote doubles the capacity of the stage it pays for.
+The signature counter reads 100 per second in A and 60 in B. **Where do the 40 extra readings wait in each fleet?** Mark the growing queue. In B, can you tell yet whether the writer could handle 100?
 
 <details>
 <summary>Interactive experience · Find forty missing acknowledgments</summary>
 
-Open on twin fleet reports with matching send and reply counts and the same two quotes. Keep the stage capacities covered. Let the reader open the signature counter, then step through a second of steady traffic. Follow each group of readings from the vans through checking, writing and the standby copy. Match outstanding trips in the service to the same IDs still held on the vans. Erase a local reading only after both copies are durable.
+Open on twin fleet reports with the send, check and reply counts above. Keep the stage capacities covered. Let the reader mark where the queue will grow, then step through a second of steady traffic. Follow each group of readings from the vans through checking, writing and the standby copy. Match outstanding trips in the service to the same IDs still held on the vans. Erase a local reading only after both copies are durable.
 
-Reveal the tested rates below and apply one quote per fleet. Compare successive seconds of backlog growth against the original reports. Keep input fixed at 100/s and display the maximum rate separately from actual replies. Each quote starts a fresh run, without erasing any backlog in the original history.
+Reveal the tested rates below and apply one quote per fleet. Choose an empty start or let the old fleet run for a minute first. In the latter case carry the 2,400 waiting trips forward in their original queue. Keep input fixed at 100/s and display the maximum rate separately from actual replies. Compare the queue after one and two more minutes. Restore the chosen starting queues before switching quotes.
 
-Use a local browser calculation with the fictional rates below. Pass the smaller of available work and stage capacity through each stage per second, ignoring startup delay. Keep a readable record of arrivals, checks, replies and changes in both queues. Reset to the unopened reports.
+Use a local browser calculation with the fictional rates below. Pass the smaller of available work and stage capacity through each stage per second, ignoring startup delay. Keep a readable record of arrivals, checks, replies and changes in both queues. Reset to the original reports.
 
 </details>
 
-In A all 100 readings reach the writer each second. Only 60 come out. The other 40 join the queue for writes. In B just 60 reach the writer and it saves every one. The queue grows before the signature checks.
+In A all 100 readings reach the writer each second. Only 60 come out. The other 40 join the queue for writes. In B just 60 reach the writer and it saves every one. The queue grows before the signature checks. A writer that tops out at 60 would look exactly the same here as one that can do 120.
 
 For every 40 trips added to a queue, the vans retain those same 40 readings. Counting those copies again would double the apparent backlog.
 
 Here’s what the separate capacity tests found. Each rate assumes enough work to keep that stage busy. We’ve removed a redundant lookup and allowed for the daily fleet summary. Trips are independent, work divides evenly and preparation overlaps earlier writes. The standby can keep up.
 
-| Test | Each application machine | Writer, including standby | Fleet ceiling with bigger writer | Fleet ceiling with four application machines |
-|---|---:|---:|---:|---:|
-| A | 60/s | 60/s | **120/s** | 60/s |
-| B | 30/s | 120/s | 60/s | **120/s** |
+| Test | Each application machine | Writer, including standby |
+|---|---:|---:|
+| A | 60/s | 60/s |
+| B | 30/s | 120/s |
+
+**Pick a quote for each fleet.** Double the capacity of the stage you buy. How many readings can get through both stages each second? If 100 keep arriving, how long will it take to clear a backlog of 2,400?
 
 In A, doubling the two machines’ combined checking rate from 120 to 240 leaves a writer that can still save only 60. I’d upgrade the writer. In B a bigger writer would spend even more time waiting for something to save. I’d add application machines.
 
@@ -50,7 +52,7 @@ In a real fleet I’d time the actual checks too. If workers spend most of their
 
 The database allows 24 application connections after reserving enough for the summary and maintenance. Each application machine keeps a pool of up to eight connections ready for reuse. Today that’s at most 16. Prepared readings wait outside the pool until the writer can take them. Each then holds a connection until both copies are safe.
 
-**Set a connection limit for each of B’s four machines. Can a fifth join during deployment?** The quotes assume each connection stays busy for 50 ms per reading. Try 300 ms. How many seconds of connection time do 100 readings need now?
+**Set the same limit on all four of B’s machines. Could a fifth join during deployment without the pools claiming more than 24 connections between them?** The quotes assume each connection stays busy for 50 ms per reading. Try 200 ms. Can the four machines still keep up under the limit you’d use for five?
 
 <details>
 <summary>Interactive experience · Divide 24 connections among the machines</summary>
@@ -70,6 +72,8 @@ To keep up, each of the four machines must handle 25 readings a second. At 50 ms
 | 50 ms | 25 × 0.05 = 1.25 |
 | 200 ms | 25 × 0.20 = 5 |
 | 300 ms | 25 × 0.30 = 7.5 |
+
+At 200 ms, four connections per machine would let the four machines finish only **80/s** between them. Five connections each could cover 100/s, but a fifth machine with the same allowance could take the total to 25. I’d plan how to redistribute the connections during deployment.
 
 At 300 ms the fleet needs 30 connection-seconds every second. Even sharing all 24 perfectly caps the fleet at **24 ÷ 0.30 = 80 readings a second**. I’d reopen both quotes and find out what’s keeping those connections busy.
 

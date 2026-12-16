@@ -42,14 +42,16 @@ The rule about what the service lets in is **admission control**. Here it caps t
 
 Start over with earliest deadlines first. The planner knows both places are free at zero. It can try every pending job once a second from arrival through its last possible start, or send only when it knows a place is free. At each tick, release completions before attempts. Refusals take no time and guarantee the job never started.
 
-**Choose a send rule. How many calls buy you a route and a complete map?** Mark attempts beside each job at seconds 0 through 5. Would you keep the same rule if free-place notices took a second to arrive?
+**Choose a send rule. How many calls buy you a route and a complete map?** Mark attempts beside each job at seconds 0 through 5.
+
+Now delay free-place notices by a second. Callers still get results as soon as jobs finish. Under the notice rule, the planner can make one instant check for vacancies instead of waiting for word. **When would you spend that check?** Cross out any later notices for vacancies you’ve already counted. Follow the last batch through to its deadline.
 
 <details>
 <summary>Interactive experience · Watch a vacancy notice arrive</summary>
 
 Start an independent replay at zero, with the six jobs in arrival order and a row for each second. Choose periodic attempts or free-place notices. For each tick, reveal completions, notices received, attempts and replies in order. Separate refusals from starts in the running totals and align both schedules by job ID.
 
-Delay notices by one second and stop at *Places released*. At 4 compare actual vacancies with the planner’s last known count. In the notice run, offer one instant check at 4. Each vacancy it finds allows one submission. Count the check separately and ignore later notices for releases the check already covered. Step to *Route due*. Use the fixed local job calendar above. Keep the tick record available for stepping backwards and reset each comparison to zero.
+Delay notices by one second. In the notice run let the reader mark a second for the check or skip it. Check after releases and notices, before attempts. Each newly discovered vacancy allows one submission. Count the check separately and ignore later notices for releases the check already covered. Compare actual vacancies with the planner’s last known count at second 4. Follow both the route and the map through their deadlines. Use the fixed local job calendar above. Keep the tick record available for stepping backwards and reset each comparison to zero.
 
 </details>
 
