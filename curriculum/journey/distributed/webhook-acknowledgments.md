@@ -12,7 +12,7 @@ You've checked the sender's signature and verified which repository and branch t
 
 Event `e51` announces push `p8` of revision B to the release branch. Allow enough time for any of the short saves and a reply within two seconds. As soon as the host receives HTTP 200, your server dies. By the time the replacement starts, the branch points to A again.
 
-**Choose the earliest moment you'd send 200. Then put yourself in the replacement worker's chair. Which surviving record tells you what to build?** On paper, cross out the host's delivery and everything in memory. Try a job in memory, a saved event ID alone, a receipt and pending job committed together, or a saved build result.
+**Choose the earliest moment you'd send 200. Then put yourself in the replacement worker's chair. Which surviving record tells you what to build?** Try a job in memory, a saved event ID alone, a receipt and pending job committed together, or a saved build result. On paper, cross out everything in memory. Cross out the host's delivery only if the reply arrived in time. Otherwise leave a retry due.
 
 <details>
 <summary>Interactive experience · Recover the build after the reply</summary>
@@ -52,7 +52,7 @@ If a separate runner accepted a job just before your worker died, check with the
 
 ## Turn off every notification for five minutes
 
-At the start of the outage the branch points to revision A. At the end it points to A again. Suppose the host has exhausted its retries. **Can a scan of the current branches tell you how many builds you missed?**
+At the start of the outage the branch points to revision A. At the end it points to A again. Suppose the host has exhausted its retries. **Can a scan of the current branches tell you how many builds you missed?** Sketch two histories that would give you the same scan but leave you owing different numbers of builds.
 
 | What happened during the outage | Builds owed | Revision a mirror should show |
 |---|---:|---|

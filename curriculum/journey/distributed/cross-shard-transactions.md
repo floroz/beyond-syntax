@@ -31,7 +31,7 @@ A **shard** holds part of the data. You have two servers, each responsible for w
 
 Only Cedar and Dock share an actor. Everyone works on the same lot. Assume no travel time, so one scene can start at the exact moment another ends.
 
-**Which studios would you put on each writer?** Try to keep the actor's diary local to both crews. If you have to split them, leave as much spare room as possible on the busier machine.
+**Which studios would you put on each writer?** Try to keep the actor's diary local to both crews. If you have to split them, leave as much spare room as possible on the busier machine. How much extra work could Cedar's writer take on for the shared diary before you have to change the plan?
 
 <details>
 <summary>Interactive experience · Fit four studios onto two writers</summary>

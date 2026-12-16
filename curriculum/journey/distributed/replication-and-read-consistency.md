@@ -8,26 +8,36 @@ You try the new setup on your own profile. You change “Based in Leeds” to �
 
 ## Where did the edit go?
 
-The original database, the **primary**, shows York. Your refresh went to its copy, a **replica** called East. Follow the numbered list of changes the primary sends to East. This list is the **log**. The instruction to change your city ends at position 820.
+The original database shows York. Your refresh went to the copy called East. East has two jobs. It saves the numbered instructions it receives to disk. Then it works through them in order, updating the profiles people can read.
 
-East has written through 820 to disk. It's only applied changes through 818 to the profiles that visitors can read. Applying those instructions in order is called **replay**. Your query takes a **snapshot**, a view of the profile at one instant, and keeps that view until it finishes.
+When the site says *Saved*, East has your edit on disk. Here's where it is in the list.
 
-**Let the site show *Saved* when East confirms 820 is on disk. In which order would you take the snapshot and apply through 820?** Predict the city the query returns if both steps happen before the answer reaches you. Swap them and check again. Which order is still possible if *Saved* has to wait for East to apply the edit?
+- Through 818, East has updated the profiles. Yours says Leeds.
+- 819 changes someone else's profile.
+- 820 changes your city to York.
+
+Each refresh reads the profile as it stood when the query began. **Start a refresh, let East apply both waiting changes, then deliver the answer.** Write down the city on East and the city on your screen. Now move just the start of the query to after East applies 820. What changes?
 
 <details>
 <summary>Interactive experience · Freeze a profile while East catches up</summary>
 
-Put East's live Leeds profile above two numbered strips, *On disk* through 820 and *Applied* through 818. Mark the York instruction at 820. Choose whether the site acknowledges the save on disk receipt or on application. Light up *Saved* only when the chosen condition holds. The editor can refresh as soon as that notice appears.
+Put East's live Leeds profile above two numbered strips, *On disk* through 820 and *Applied* through 818. Mark the York instruction at 820. In the first run light up *Saved* as soon as East confirms 820 is on disk. The editor can refresh as soon as that notice appears.
 
-Offer *Take snapshot* and *Apply through 820*. Pin a copy of the profile with its snapshot position as replay advances the live strip. Deliver the answer from that copy, then allow another refresh. Rewind to change the order or the acknowledgment rule. This local sequence uses one log and fresh queries with no cache. Show any extra wait on the save itself.
+Offer *Start refresh* and *Apply through 820*. Pin a copy of the profile and its position at the start of the query. Leave it beside East's live profile as East catches up. Ask which city will arrive before delivering the answer from the pinned copy. Allow another refresh once East catches up.
+
+After the first result, rewind to change the order or make *Saved* wait for East to apply 820. Keep the refresh unavailable until the notice appears and show any extra wait on the save itself. This local sequence uses one log and fresh queries with no cache.
 
 </details>
 
-Take the snapshot first and the answer is **Leeds at 818**. Even if East shows York by the time the query finishes, the query is still reading its earlier view. Apply through 820 first and a new snapshot shows **York**. The time between a change on the primary and its appearance on the copy is one form of **replication lag**.
+Both times East ends up showing York. The first refresh still returns **Leeds at 818**. The view it keeps for the life of the query is its **snapshot**. Start the query after 820 and the snapshot shows **York**.
+
+The original database is the **primary**. East is a **replica**. The primary sends East a numbered list of changes called a **log**. Working through those changes in order is called **replay**. The delay between a change on the primary and its appearance on the copy is one form of **replication lag**.
 
 What did waiting for the disk receipt buy? East already has the instruction if it needs to restart. It still has work to do before that instruction affects a query. With **asynchronous replication**, the primary can acknowledge the save without waiting even for the receipt.
 
-Wait for East to confirm application instead and the next fresh query there can see the edit. Every save now depends on East, even if the illustrator never refreshes. If East stops answering, saves can stall.
+**Move the *Saved* notice to the moment East confirms it has applied 820.** Can a refresh begun on East after that notice still return Leeds? What if East stops applying changes but keeps saving them to disk?
+
+The next fresh query there can see the edit. But now every save waits for replay on East, even if the illustrator never refreshes. A stalled replay can leave the illustrator waiting with the edit safely on both disks.
 
 ## Who needs to wait?
 

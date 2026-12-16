@@ -27,9 +27,11 @@ Addition first leaves **($20, 41)**. The replacement reads 41, adds another $20 
 
 ## What should survive a restart?
 
-I'd store the next offset in the report database. In one transaction check that the offset is still 41, add $20 and advance to 42. If the check fails, discard the whole attempt. Always resume from this database.
+I'd store the next offset in the report database. In one transaction check that the offset is still 41, add $20 and advance to 42. Both changes survive together or neither does. If the check fails, discard the whole attempt. Always resume from this database.
 
-Lose the commit reply and two pairs are possible. With ($0, 41), read the lunch again and do the work. With ($20, 42), leave it alone. Both recover to **($20, 42)**. The program can read the approval twice while the report gets an **exactly-once effect** for position 41.
+**Lose the database's reply just as the worker asks it to commit.** Which pairs could the replacement find? For each pair, decide whether to add the lunch.
+
+With ($0, 41), read the lunch again and do the work. With ($20, 42), leave it alone. Both recover to **($20, 42)**. The program can read the approval twice while the report gets an **exactly-once effect** for position 41.
 
 Every advance now costs a database transaction, and recovery depends on that database. If workers can overlap during a handover, give the new worker a fresh ownership number in the store and check it in the same transaction. Otherwise an old worker can keep writing.
 

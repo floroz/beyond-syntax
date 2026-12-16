@@ -64,7 +64,7 @@ There are **20** spare calls across all workers. The checks leave **15** for ret
 
 At hour 23 after the earliest possible send, a job can wait two hours in the queue. It might reach the processor at hour 25, after the key has gone. I'd stop automatic sends and give the charity's payments team the open case to match against processor records.
 
-An early retry can arrive *first*. Suppose it reaches the processor at hour 1 and starts the clock. **Mark the end of guaranteed protection. What might the processor do when the original arrives at hour 26?**
+An early retry can arrive *first*. Send the original at hour 0 and hold it in transit. The retry reaches the processor at hour 1 and starts the clock. **Mark the end of guaranteed protection. How many charges are possible if the original arrives at hour 24, 25 or 26?** Compare a processor that forgets the key the moment it can with one that keeps it throughout.
 
 <details>
 <summary>Interactive experience · Follow a payment that arrives a day late</summary>

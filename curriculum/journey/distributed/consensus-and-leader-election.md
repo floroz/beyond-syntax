@@ -6,30 +6,31 @@ There are three servers behind the site. A confirmed the concert and can still t
 
 ## Put yourself in B's chair
 
-Each server keeps a numbered list of requests called a **log**. Once a request's place in that list is settled, or **committed**, no future leader may remove it. Different servers can learn the news at different times.
+It takes two votes to lead the station's three servers. C has voted for itself. It sends you the number of the election round it's running in and a description of the last booking request it has on disk.
 
-Each server **applies** the settled requests in order to build its schedule. A show gets the airtime only if no part of it overlaps another show. The station saves the answer against the request ID before replying.
+| What you can see at B | Election round | Last request on disk | Written in round |
+|---|---:|---|---:|
+| B's own records | 7 | 41 · concert | 7 |
+| C's request for a vote | 8 | 40 | 6 |
 
-That agreement on a common sequence is **consensus**. The station uses a protocol called **Raft**. One server, the leader, proposes the order. The three servers can crash and messages can go missing, but they follow the rules and keep their logs and election records through a restart.
+Both lists have the same request 40, written in round 6. Both schedules include the same decisions through 40. B hasn't heard whether the concert is settled. Its calendar still shows the hour as free.
 
-Each election starts a numbered round called a **term**. The entry `41/7` is instruction 41, written by the leader of term 7. Two votes win. Each server adopts any higher election term it hears about and can vote once per term, including for itself. A voter refuses a candidate whose log trails its own. Compare the **term of the last entry** first. On a tie, compare entry numbers.
+Move to any higher election round you hear about. You have one vote per round. Refuse a candidate whose list trails yours. Compare the rounds in which the last requests on disk were written. If those match, compare the entry numbers. A candidate level with you can have your vote.
 
-All three servers have applied the same decisions through 40. B is in term 7 and has the concert at `41/7` on disk. Its last known commitment is 40. C votes for itself in election term 8 and asks B for a vote. C reports a last entry of `40/6`.
-
-**Which two numbers decide B's vote?** Write down B's new election term and its answer to C. Does B need to hear from A about the concert before voting?
+**Which round are you in now? Can you give C the deciding vote?** Underline the two numbers that settle the vote. Try covering up the concert because you haven't heard back from A. Would the same check still protect the band?
 
 <details>
 <summary>Interactive experience · Open C's ballot at server B</summary>
 
-Show only B's log, commitment and calendar beside C's ballot. Separate the ballot's election term from the last entry's term and index. Let the reader pick the fields to compare and predict B's answer. Process the higher election term, then apply the voting rule. Underline the decisive comparison and record the actual vote separately from the prediction.
+Show B's records through 40 and the extra concert request beside C's ballot. Separate the election round from the last entry's round and number. Let the reader pick the fields to compare and predict B's answer. Process the higher election round, then apply the voting rule. Underline the decisive comparison and record the actual vote separately from the prediction.
 
-Reveal A's log and the path of its confirmation to the producer. Trace which entries had two copies and where the commit notice vanished. Keep an imagined vote for C outside the legal sequence. Model three fixed voters and scripted deliveries entirely in the browser.
+Let the reader hide the unconfirmed entry on B and compare the two lists again. Keep this imagined vote for C outside the legal sequence. Reveal A's log and the path of its confirmation to the producer. Trace which entries had two copies and where the commit notice vanished. Model three fixed voters and scripted deliveries entirely in the browser.
 
 </details>
 
-B moves to election term **8** and refuses the vote. C's last entry comes from term **6**, behind B's **7**. The election term tells B which round it's in. It can't make C's log any newer.
+B moves to round **8** and refuses the vote. C's last entry comes from round **6**, behind B's **7**. Cover up the concert and both lists end at 40 in round 6. C could win with no record of the booking.
 
-Now look at all three disks.
+The station uses **Raft**. An election round is a **term**. Each server keeps a numbered list called a **log**. Read `41/7` as entry 41, written by the leader of term 7. Now look at all three disks.
 
 | Server | Last entries on disk |
 |---|---|
@@ -37,7 +38,13 @@ Now look at all three disks.
 | B | `40/6` · `41/7` concert |
 | C | `40/6` |
 
-A knew the concert was on A and B. It committed the entry, checked the hour and said yes. B missed the commit notice. Its vote protected a binding promise even with that message missing.
+A knew the concert was on A and B. That settled its place in the log. Once an entry is **committed**, no future leader may remove it. B missed the commit notice. Its vote protected a binding promise even with that message missing.
+
+Agreement on a common sequence is **consensus**. One server, the leader, proposes the order. The three servers can crash and messages can go missing, but they follow the rules and keep their logs and election records through a restart.
+
+Each server **applies** the committed requests in order to build its schedule. A show gets the airtime only if no part of it overlaps another show. The station saves the answer against the request ID before replying.
+
+All three servers had applied the same decisions through 40. A went on to apply 41, found the hour free and told the producer yes.
 
 After losing contact, A added a request for gardening from 11 to noon. The concert ends at 11 sharp. The hour fits, but A has only one copy. Here a leader needs two copies of a **current-term** entry to advance commitment by counting copies. That settles all the entries before it too.
 
