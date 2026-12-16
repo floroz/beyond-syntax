@@ -1,53 +1,67 @@
 # Paging and incident response
 
-A taxi driver gets an offer for a pickup at the station. By the time the phone lights up, the offer has expired. It's the only offer the dispatch service sent in the last minute. Should someone get out of bed?
+A taxi driver’s phone lights up with an offer for a station pickup. The offer has already expired. It’s the only one dispatch sent in the last minute. Should that wake the engineer on call?
 
-A **page** interrupts the engineer on call. A ticket can wait until morning. In this invented dispatch system, the engineer can switch to a spare group of computers that sends offers through a working route. Both groups must check the same live dispatch record so a driver can't accept a ride someone else has already taken.
+A **page** interrupts someone now. A ticket can wait for the next shift. To decide which one to send, work out what the engineer can still change by the time they’ve responded.
 
-A page at the end of minute 1 gives the engineer all of minute 2 to make the switch. It saves any offers that would have arrived late from minute 3 onward. Nothing rescues an expired offer.
+## Count the offers a switch can save
 
-## Try a rule on four nights
+Imagine dispatch has two ways to deliver offers to drivers’ phones. The usual route sometimes stalls. An engineer can divert new offers to a spare route. Both routes use the same live dispatch record, which allows only one driver to claim each ride.
 
-The phone shows whether an offer arrived before it expired. A separate gauge shows every sending computer busy in minute 1 on nights A and C, then never again. Dispatch has verified that the spare route works and sees current assignments. You can page at most once per night.
+In this rehearsal, phones report expired offers immediately. The alert checks the reports at the end of each minute. It takes one full minute to reach the engineer and complete a safe switch. Assume the spare can handle all the traffic and every subsequent offer arrives on time.
 
-**Set tonight's rule before seeing the rest of the shifts.** Page when every computer is busy, on the first expired offer, or after two consecutive minutes with expiries. What would make an extra interruption worth it?
+Take a six-minute stall. One offer expires every minute. A page at the end of minute 1 leaves the engineer switching routes throughout minute 2. The first two offers are lost. **Four can still be saved**, in minutes 3 through 6.
 
-<Exercise id="night-pages" title="Test a paging rule across four nights" />
+Here’s the calculation in TypeScript. Each number in the list counts offers that would expire in that minute if nobody intervened.
 
-The table shows expiries **without a switch**. D has no offers at all in minutes 2, 4 and 6. Every other zero means offers arrived on time.
+```ts
+const expired = [
+  1, 1, 1, 1, 1, 1
+]
+const pageMinute = 1
+const switchMinutes = 1
 
-On paper, circle the minute that triggers a page and cross out the following minute while the engineer switches routes. Total the expiries to the right of that pair. Those are the offers you save. Try a second rule on the same nights and mark which drivers benefit from the extra wake-ups.
+const saved = expired.slice(
+  pageMinute + switchMinutes
+)
+```
 
-| Night | Minute 1 | 2 | 3 | 4 | 5 | 6 |
+The call to `slice(2)` skips two completed minutes. It leaves `[1, 1, 1, 1]`. Add those counts to get four offers. Wait for a second minute with expiries before paging and only three remain.
+
+## Compare the wake-ups with the benefit
+
+The table counts expired offers on four separate shifts without intervention. Dispatch also tracks whether every sending computer is busy. That happens only in minute 1 of A and C. On D only three offers go out, one each in minutes 1, 3 and 5. **No offers go out** in minutes 2, 4 and 6. Every other zero means drivers received offers in time.
+
+| Shift | Minute 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---:|---:|---:|---:|---:|---:|
 | A · Station rush | 0 | 0 | 0 | 0 | 0 | 0 |
 | B · Brief stall | 2 | 0 | 0 | 0 | 0 | 0 |
-| C · Persistent stall | 1 | 1 | 1 | 1 | 1 | 1 |
-| D · Quiet | 1 | 0 | 1 | 0 | 1 | 0 |
+| C · Long stall | 1 | 1 | 1 | 1 | 1 | 1 |
+| D · Quiet station | 1 | 0 | 1 | 0 | 1 | 0 |
 
-On C, all three rules eventually wake someone. The busy gauge and the first expiry both trigger in minute 1. They save minutes 3 through 6. Waiting for the second bad minute saves only 4 through 6.
+**Try paging on the first expiry. Then require two consecutive minutes with expiries.** Allow one page per shift. Which drivers benefit from the extra interruptions?
 
-On D, every offer expires. The gaps keep resetting the consecutive-minute rule. Paging on the first expiry saves minutes 3 and 5. On B, the same rule wakes someone after the entire problem has passed.
+The first expiry wakes someone on B, C and D. On B both offers have already expired and the problem clears by itself. On C the switch saves four. On D it saves the offers in minutes 3 and 5. That’s **three pages for six offers**.
 
-Would you trade **two extra wake-ups for three more timely offers**? That's the move from consecutive minutes to first expiry. One interruption on C saves three offers under the stricter rule. Three interruptions on B, C and D save six under the faster rule. The busy gauge wakes someone on A and C for four saves, all on C.
+Waiting for consecutive minutes gives **one page for three offers**, all on C. At the quiet station every single offer expires, yet the gaps keep resetting the rule. A minute without demand gives us no evidence of recovery.
 
-I'd take the first expiry if those station pickups justify the two interruptions. Waiting for two expiries within five minutes sounds like a compromise. Try it on B. Both expiries happen in minute 1, so you still wake someone. C now triggers in minute 2 and D in minute 3. That's still three pages, now for four saves. Before adopting a rule, replay it over enough shifts to include longer stalls and quieter stations.
+I’d spend the two extra wake-ups for three more offers if losing one strands a passenger after the last train. If dispatch can reliably find another driver in seconds, I’d wait for persistence and investigate isolated misses during the day. Check that trade over many shifts, including the quiet ones.
 
-## Answer the phone
+## When an earlier warning earns its keep
 
-A useful page might say “Station offers expired before display from 01:12. Check the spare route and divert a few offers.” Verify the spare can see current assignments. Watch display times on real phones and spare capacity before shifting more. Stop if both groups are straining the same database. Give dispatch a time for the next update and put someone in charge of finding drivers for the missed pickups.
+Paging when all computers are busy gives two pages here. One wakes someone for a healthy rush on A. The other saves four offers on C. The busy warning misses D entirely.
 
-What if the phones go silent? Check whether any offers went out and whether the reporting system itself is working. Send a scheduled test to a dedicated device, isolated from real rides. Count it separately. A working test phone in town can still miss a failure confined to the station.
+Now suppose the switch takes four minutes. In a longer rush, the computers fill up in minute 1. Queued work still reaches drivers in time until minute 3, then four offers expire each minute through minute 8.
 
-## Optional · A slower response
+A warning in minute 1 lets the engineer finish switching at the end of minute 5, saving **12 offers**. Waiting for the first expiry in minute 3 saves only the four in minute 8. I’d add the busy warning where that lead time reliably buys us an intervention. Keep watching phones for failures that leave the computers idle.
 
-In a separate simulation of six ten-minute periods, a switch takes **two full minutes** after a page. Paging on the first expiry saves 20 offers. Two expiries in five minutes save 19 and spare one fruitless page. Now the trade is one interruption for one offer.
+## Give the responder a safe action
 
-Here the busy signal trips when at least 90% of sending computers are busy. With two minutes to switch it also saves 20 offers. Look at one of the six periods. The busy signal trips in minute 1. Four offers expire each minute from 3 through 8. **If the switch takes four minutes, how many offers does each signal save in that period?**
+A useful page might say “Station offers expired before display from 01:12. Check the spare route and divert a few offers.” Verify that the spare sees current assignments. Watch real display times and spare capacity before moving more traffic. Stop if both routes are straining the same database. Ask dispatch to cover the missed pickups and agree when you’ll update them.
 
-Draw a new strip. After a warning in minute 1 the switch occupies minutes 2 through 5. After an expiry in minute 3 it occupies 4 through 7. The early warning saves minutes 6 through 8, or **12 offers**. Paging on the first expiry saves only minute 8, or **four**. Across all six periods the busy signal saves 12 to seven for the first expiry. All its benefit came from that one early warning.
+If the phones go silent, check how many offers dispatch sent. Send a test offer to a dedicated device outside the real ride pool to check delivery and reporting. A test phone in town can still miss a fault at the station.
 
-Measure how long it takes to reach someone, diagnose the fault and finish the switch. For a daily burst that ends before help can arrive, assign work during the day to handle tomorrow's burst.
+Before adding a page, replay it with the time your team actually takes to respond. If the same short burst ends before anyone can help, give someone the daytime job of preventing tomorrow’s burst.
 
 <Editorial>
 

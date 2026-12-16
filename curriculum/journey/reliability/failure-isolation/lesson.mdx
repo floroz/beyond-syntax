@@ -1,64 +1,75 @@
 # Failure isolation and circuit breakers
 
-You open your cloud drive to find a spreadsheet. The file list spins. Across town, four people are trying to buy more storage. The company that takes their payments has stopped answering.
+You open your cloud drive to find a spreadsheet. The file list spins. Four other customers are buying more storage, and the company that takes their payments has stopped answering.
 
-How did a problem buying space make it impossible to see the files you already own?
+Listing files needs no payment information. The two jobs do share a pool of workers. **Failure isolation** means arranging those shared resources so one stalled operation leaves the others enough capacity to finish. Where would you put a limit to keep files available?
 
-Four workers handle both jobs. Each worker does one thing at a time. At the start of a minute, four purchases arrive just ahead of two requests for file lists. A payment holds a worker for two minutes before the worker gives up waiting. A list takes one minute and must finish in that minute. It needs no payment information. Everything else has room.
+## A timeout comes too late for the first rush
 
-## Who gets a worker?
+Imagine four workers, each able to handle one job at a time. At the start of a minute, four purchases arrive just ahead of two requests for file lists. A list takes one minute and must finish by the end of that minute. A worker waiting for payment gives up after two minutes. Everything else has room.
 
-Write the six arrivals in order. The first four want to buy space. The last two just want their files. Try three ways of handling the same rush.
+All four workers start purchases. A minute later both lists are late. Another minute passes before the payment timeouts free the workers. Even then, any of the four buyers might have been charged. A missing reply tells us only that we stopped waiting.
 
-- Send every payment until the first timeout tells you to stop.
-- Check for a free payment slot **before** assigning a worker. Allow two calls at once and immediately refuse any extra purchases.
-- Do the same two-call check **after** assigning a worker. Keep the worker while its buyer waits for a slot.
+A **circuit breaker** watches for failures and stops sending new work to a dependency that looks unhealthy. Suppose ours opens on the first timeout. It can spare the *next* buyers that wait. Every worker was already occupied before it had a failure to act on.
 
-**Predict who sees their files at the one-minute deadline. Which buyers need a payment check when the first two minutes are up?** Count only calls already sent at that boundary, before admitting any waiting buyer.
+## Limit payments before they claim workers
 
-<Exercise id="payment-slots" title="Reserve workers for file requests" />
+A **concurrency limit** caps how many payments can occupy workers at once. Give the dispatcher two payment permits shared across the four workers. Each purchase must claim a permit immediately or get a definite refusal before dispatch.
 
-With no limit, all four payments start. By the time the first failure reaches you, both lists are late. Any of the four purchases might have gone through. A switch that stops further calls once failures accumulate is a **circuit breaker**. This one opens on the first timeout.
+Here’s the order in the dispatcher. `tryAcquire()` takes one free permit and returns `true`, or returns `false` immediately. Only `workers.charge` uses a worker.
 
-With the early check, two workers remain free and both lists finish. Two buyers get a definite “Purchase didn't start.” The other two need a payment check. That's a **concurrency limit** on payments.
+```ts
+async function buy(
+  id: string
+) {
+  if (!permits.tryAcquire()) {
+    return "not started"
+  }
+  try {
+    const result =
+      await workers.charge(id)
+    return result
+  } finally {
+    permits.release()
+  }
+}
 
-Move that same check inside the worker and the payment company still sees only two calls. Buyers three and four are waiting, each holding a worker. Both lists miss the deadline again. Look for every resource the jobs share. Even separate groups of workers can run out of shared database connections.
+const reply = await buy("P3")
+```
 
-## Let one buyer through
+The first two buyers each hold a permit when P3 arrives. P3 gets `"not started"`, as does P4. Their requests use no workers. The other two workers can finish both file lists on time.
 
-Return to the run with four timeouts. The open breaker refuses new payments for two more minutes, then tries one real purchase. It refuses the rest until that purchase succeeds or times out. A timeout restarts the wait. Success restores ordinary admission the next minute.
+For an admitted purchase, `await` keeps the permit until the local payment call finishes or times out. The `finally` block gives it back in either case. The provider may still be processing the charge.
 
-One trial succeeds. Four buyers arrive together the next minute. The payment company can now handle either one or two calls at once. You don't know which. Within its limit each call finishes in a minute. Sending a larger batch makes **every** call in the batch hang.
+**What if you move the limit inside the worker and wait for a permit there?** Count the calls the provider receives, then count the workers left for files.
 
-**Would you admit one, two or all four buyers? Keep your choice and try both possible limits. How many buyers get an upgrade, a definite refusal or an uncertain charge in each case?**
+The provider still sees only two calls. But P3 and P4 now hold workers while they wait. Both lists miss the deadline again. An immediate refusal inside a worker would release it promptly. The danger is holding a scarce resource while waiting for another.
 
-<Exercise id="payment-reopening" title="Set a payment limit after one successful trial" />
+## Use the breaker to avoid a second wave
 
-The trial proved the provider could handle one call at that moment. Admit one and you get one upgrade and three refusals in either case. Admit two and you refuse two. The other two get upgrades if capacity is two, uncertain charges if it's one. Admit all four and you have four more payments to investigate either way.
+Suppose two more buyers arrive just as the first two payments time out. The provider is still silent. With the limit alone, the dispatcher has two free permits and sends both purchases. Now four payments need investigation.
 
-I'd start with one if a missing reply could tie up a buyer's money for days. That costs a possible second sale. Increase traffic in small steps and watch for new timeouts. Count trial calls from all your servers together.
+With both controls, the first timeouts open the breaker before the next buyers arrive. It turns them away, leaving only two uncertain payments. I’d use both here because a missing reply could tie up a buyer’s money for days. The cost is refusing real purchases even if the provider recovers a moment later.
 
-## Optional · Follow all 42 purchases
+## How much traffic can one success justify?
 
-Here are the results of a simulation adapted to cloud storage. Each row handles the same traffic. A refusal happens before dispatch. *Unknown* means the payment company may still have charged the buyer.
+After two minutes open, our breaker lets one real purchase through as a trial. It succeeds. Four buyers arrive together the next minute. How many would you let through?
 
-| Policy | Timely lists out of 24 | Refused purchases | Confirmed payments | Unknown |
-|---|---:|---:|---:|---:|
-| Two-call limit | 24 | 22 | 16 | 4 |
-| Breaker | 12 | 24 | 10 | 8 |
-| Both | 24 | 25 | 15 | 2 |
+Suppose the provider has recovered enough to handle either one or two calls at a time. Within that limit, all calls succeed in a minute. In this example an oversized batch stalls **every** call in the batch. Some providers can instead reject just the excess.
 
-To reproduce it, number the minutes 0 through 11. Two lists and four distinct purchases arrive each minute, except minutes 2 through 4, with just two purchases each. Purchases go first. Nothing queues or retries. The provider can take zero starts in minutes 0–3, two in 4–7 and four thereafter. Successful calls take one minute. Oversized batches hold workers for two.
+- **Admit one.** One buyer gets storage and three get definite refusals at either capacity.
+- **Admit two.** Two buyers are refused. The other two get storage if capacity is two. If it’s one, both charges become uncertain.
+- **Remove the limit.** All four payments stall at either capacity. A pair of file requests arriving behind them would be stuck again.
 
-With both rules, the first two payments occupy workers in minutes 0 and 1. The breaker refuses payments in minutes 2 and 3, then lets one buyer through in minute 4. That avoids the second stalled batch the limit alone would admit in minute 2.
+The trial established that one call worked at that moment. I’d reopen with one permit, then increase gradually while watching timeouts across all servers. That costs a possible second sale. If the provider reliably rejects only excess calls before charging, I’d restore both permits sooner. A limit of two still leaves room for files.
 
-Compared with the limit alone, you have two fewer uncertain purchases to investigate, three more refusals and one fewer confirmed payment. I'd use both if uncertainty is costly. If buyers seldom come back after a refusal and the provider can resolve missing replies quickly, I'd lean toward the limit alone.
+## Keep responsibility for pending purchases
 
-## What the buyer sees
+Save a purchase reference before sending payment. After a timeout, show *Pending* with a time for the next update. Check that reference with the provider before charging again. A refusal on a retry says nothing about an earlier attempt.
 
-Save a purchase reference before sending payment. After a timeout, show *Pending* with a time for the next update. Keep existing files available. Check with the payment company before charging again. Turning away a retry tells you nothing about an earlier attempt.
+If a late charge arrives, apply the upgrade once or arrange a refund and tell the buyer. Releasing a worker settles none of that work.
 
-If a charge comes through after the offer expires, check whether you can still honor the price and apply the upgrade once. Otherwise arrange a refund and tell the buyer. Giving the worker back freed up the file list. Someone still owns the purchase.
+On your next review, follow a healthy request while another call stalls. Even separate worker pools can exhaust a shared set of database connections. Which resource does the healthy request need first, and can it still get one before its deadline?
 
 <Editorial>
 

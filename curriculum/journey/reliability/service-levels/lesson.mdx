@@ -1,60 +1,61 @@
 # Service levels and monitoring
 
-A shopper taps *Apply* on a €50 basket. The code is SAVE10. An engineer looking at the same purchase sees an 80 ms response. The shopper remembers waiting long enough to wonder about tapping again.
+A shopper taps *Apply* on a €50 basket. The checkout server takes 80 milliseconds to acknowledge the discount code. Three seconds after the tap, the price on screen finally drops to €40. Should that purchase go into this morning’s report as a fast checkout?
 
-The checkout team promises a correct price or a correct explanation for declining the code **within one second of the first tap**, at least **99%** of the time. A well-formed code that expired yesterday still deserves an answer. “We're too busy” leaves the price unsettled.
+That depends on the promise you’re monitoring. Suppose your team wants shoppers to know **what they’ll pay within one second of asking**. When the server replied, the screen still said *€50 · Checking…*. The shopper was deciding whether to tap again.
 
-## Which clock would you publish?
+## Time the decision the shopper needs
 
-Here's the shopper's receipt from a checkout rehearsal. The server takes 80 ms from receiving the request to replying “Got it.” At that instant the screen still says *€50 · Checking…*. The screen changes to *€40 · Applied* three seconds after the tap.
+For this checkout, start a clock on the shopper’s device at the first tap. Stop it when the screen shows a decision. A correct discount counts. So does a correct explanation that the code has expired. Either way the shopper knows the price. *Checking…* and *Try again later* both leave the question open.
 
-**Choose the two events that start and stop your measurement. What could you tell the shopper at the end of the 80 ms interval?**
+Here’s the record the app sends to the monitoring service when it displays the discount. The app assigned this request the ID C17 at the first tap.
 
-<Exercise id="receipt-timing" title="Choose when to start and stop the clock" />
+```ts
+const display = {
+  requestId: "C17",
+  code: "SAVE10",
+  priceCents: 4000,
+  elapsedMs: 3000
+}
+```
 
-The server can tell the shopper it received the request. The shopper still can't tell whether to pay €50 or €40. For this promise I'd time the first tap through the first definitive answer displayed, then check that answer against the basket and promotion rules in force at the time. Keep the server clock too. It can help locate the wait.
+The report matches C17 to the original basket and the promotion rules at the time. SAVE10 takes €10 off this basket. The amount is right, but 3,000 ms exceeds 1,000 ms, so C17 is a miss. Keep the 80 ms measurement too. It lets you investigate where the rest of the wait went.
 
-## Who gets into the morning report?
+If the shopper taps three more times while waiting, keep C17 and its original start time. Count the extra attempts when you measure server load. Giving each retry a fresh second would make a long wait look short. A change to the basket creates a new pricing question and gets a new ID.
 
-A separate device record captures every first tap from 08:00 to 08:30. All 200 valid submissions have passed their deadlines. The server acknowledged every request it accepted immediately.
+## Count everyone who asked
 
-| What the shopper saw | Submissions |
+A **service level indicator** is the measurement you report. Ours is the fraction of well-formed discount requests that get a correct, visible decision within one second. An expired code still qualifies. A **service level objective** sets the target. For this example the team chose **at least 99% in each half hour**, grouping requests by first tap.
+
+For a checkout rehearsal, a separate device log confirms 200 distinct requests from 08:00 up to 08:30. Every deadline has passed. The server accepted all but the one request it turned away when its queue filled.
+
+| Shopper’s experience | Requests |
 |---|---:|
-| The right discount within one second | 177 |
-| A correct explanation of why the code didn't apply, within one second | 19 |
-| *Checking…* followed by the right discount after three seconds | 2 |
-| *Try again later* because the queue was full | 1 |
-| *Checking…* followed by a gap in our records | 1 |
+| Correct discount in time | 177 |
+| Correct explanation in time | 19 |
+| Correct discount after three seconds | 2 |
+| Turned away because the queue was full | 1 |
+| Display record missing | 1 |
 
-The last shopper tapped three more times with the same code and basket. The server team offers a report covering only baskets with an accepted request. That leaves out just the shopper who saw *Try again later*.
+**Could the missing result change the verdict?** Try giving that shopper the best possible result. Then see what happens if you use only requests the server accepted.
 
-**Decide what to count. Would you call the morning a miss before finding the last shopper's result? Write down the best and worst scores the missing record permits.**
+We can verify 177 + 19 = 196 successes. With one unknown, the actual score lies between **196/200 and 197/200**, or 98% to 98.5%. We needed 198. The two late answers used up the entire allowance for misses. The full queue cost us one more.
 
-<Exercise id="basket-outcomes" title="Check the promise across 200 baskets" />
+The server accepted 199 requests. Its best possible score for timely decisions is 197/199, just under 99%. Filtering to accepted requests hides the shopper who couldn’t get in. Rounding that score to a whole percentage would hide the miss as well. Compare the counts against the target before rounding.
 
-Add the 177 prompt discounts and 19 prompt explanations. That gives 196 verified successes out of 200, or **98%**. The target allows two misses. We already have three. Even if the missing record turns up and shows a timely answer, 197 out of 200 gives us only 98.5%. Filtering to accepted requests would hide the shopper who got turned away.
+Keep the unknown visible. The shopper may have left or the app may have failed to send its record. If the first taps can disappear too, even our range depends on finding another way to establish how many people asked.
 
-Even the best result on the server team's report is **197/199**. That rounds to 99% on a dashboard showing whole percentages. Multiply 199 by 0.99 and you get 197.01. You need 198 successes.
+## Choose a window that reveals the harm
 
-The shopper who tapped four times gave us one decision to make. Keep one identifier and the original start time through all four attempts. Restarting the clock would reward the service for making someone ask again. Count attempts separately when measuring load. Changing the basket and asking for a new price starts a fresh clock.
+Suppose a different team reports weekly. It sees 100 requests a day. Seven miss on Sunday night and seven more the next morning. Every other request succeeds over those two weeks.
 
-## What to put on the dashboard
+Each Monday-to-Sunday report shows 693/700, exactly 99%. A seven-day window ending on that Monday includes both bursts and shows 686/700, or 98%. Each affected day scored just 93%. I’d keep the agreed reporting window and also look at shorter intervals during a sale. Show the counts alongside the percentages. An interval with no requests tells you nothing about checkout speed.
 
-The fraction we measured is a **service level indicator**. The target, including the population and time window, is a **service level objective**. I'd put the fraction beside the counts of late, refused and unknown outcomes.
+## When a receipt is enough
 
-A missing display record could mean the shopper closed the page or the reporting code broke. Investigate that basket even though the verdict is settled. If first taps can disappear too, we need another way to check the count of 200.
+For a rebate that staff review next week, I’d stop the first clock when the shopper sees a reference for a safely recorded claim. A receipt now lets them leave. I’d separately track whether each claim gets a decision by the promised date.
 
-Tomorrow's report shows 198 timely, correct answers out of 200. The other two shoppers used the same single-use code on separate orders. Both got the discount and a receipt saying *GIFT42 · redeemed*. **What would you suspend?**
-
-I'd suspend that code and investigate both purchases. Even counting both as failures, the team met its 99% target. The two receipts expose a separate promise the shop broke.
-
-## Optional · Move the boundary
-
-Take two weeks starting on a Monday, with 100 submissions a day. Seven fail late on the first Sunday and seven early the next morning. Everything else works. **What will two Monday-to-Sunday reports show?**
-
-Each week scores **693/700 = 99%**. A rolling seven days containing both bursts scores **686/700 = 98%**. Look at each affected day and you'll see 93%. Keep the agreed weekly report and a shorter view for people working through a sale.
-
-The shop now offers a rebate after staff inspect a purchase. A prompt acknowledgment that the shop has safely recorded the claim may be exactly what shoppers need today. Measure that separately and follow each claim through to its eventual decision. To choose a deadline for instant discounts, look at repeat taps, abandoned baskets and later purchases as waiting times change. Someone who got an answer in 80 ms tells you little about how long they'd have waited.
+For an instant discount, the shopper still needs a price before paying. To pick a real deadline, look at repeat taps, abandoned baskets and later purchases as waits vary. And keep separate checks for rules that must always hold. A shop could meet 99% and still redeem the same single-use code twice. Which failure would you investigate even on a day you met your target?
 
 <Editorial>
 

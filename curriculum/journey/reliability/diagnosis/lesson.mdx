@@ -1,68 +1,79 @@
 # Observability and diagnosis
 
-A ranger closes the Ridge Trail after a footbridge washes out. The park app says *Closed · revision 67*. A minute later a hiker opens the trail page and sees *Open · revision 66*. The hiker sends you a screenshot. You refresh the page. It says *Closed*.
+A ranger closes the Ridge Trail after a footbridge washes out. The park’s database records *Closed · revision 67*. A minute later a hiker opens the trail page and sees *Open · revision 66*. Nobody has reopened the trail. When you refresh the page, it says *Closed*.
 
-The database saved the closure before the hiker opened the page. Nobody reopened the trail. While you investigate, staff can check the current status directly with the ranger before letting anyone through. A line starts to form.
+Staff are checking with the ranger before letting anyone through. You need to find out which part of the app handed out an old answer so you can stop it happening again. **Observability** is the ability to answer questions like that from the evidence a running system leaves behind.
 
-## One minute until the records expire
+## Save the request that went wrong
 
-The ordinary log says the hiker's request succeeded in 22 ms. A support code in the screenshot lets you retrieve a detailed record of the work behind that request. It expires in a minute. You have time to save that record or run a fresh test against every server.
+The ordinary log says the hiker’s page loaded successfully on the server in 22 milliseconds. A support code in the screenshot links to a **trace**, a record of the work the service did for that particular request. The trace expires in a minute.
 
-The app can reuse an earlier answer from a **cache**, read from a database copy still catching up, or ask the database that recorded the closure. Even that last database can give an ongoing operation the same view it saw earlier.
+I’d save it before testing all the servers. The app can reuse a saved page from a cache or read from a copy of the database that’s still catching up. Either could have caught up by the time you ran a fresh test. The next visitor’s result tells you little about which path the hiker’s request took.
 
-**Save the original request or test every server? Which question could your choice answer? Give two explanations for the screenshot that a successful refresh could leave open.**
+Here the app starts two lookups together. It can send a cached page immediately while the database lookup prepares a fresh page for a later visitor. These are the only two possible sources. All the times below come from the same app server.
 
-<Exercise id="support-trace" title="Choose what to save before the code expires" />
-
-A refresh tells us what a new visitor might see. Both an old cache entry and a delayed copy could have caught up before we tested. I'd spend the minute saving the **trace**, the record that connects work across the service for one request.
-
-## Two reads, one reply
-
-On paper, draw a line at the instant the app finishes sending its answer. The app can reuse a saved page while a second lookup prepares a fresh one for the next visitor. All times below come from the app server.
-
-| Time | Recorded event |
+| Elapsed | Event in the hiker’s trace |
 |---:|---|
-| 0 ms | Start Ridge Trail page. |
-| 2 ms | Ask the cache and start a database lookup. |
-| 4 ms | Cache returns *Open · 66*. Entry created by request P3. |
+| 0 ms | Start the Ridge Trail request. |
+| 2 ms | Ask the cache and the database for trail status. |
+| 4 ms | Cache returns *Open · 66*, stored by an earlier request called P3. |
 | 22 ms | Finish sending *Open · 66* to the hiker. |
 | 29 ms | Database returns *Closed · 67*. |
 
-A colleague wants to wait for the database copy to catch up. **Which result could have supplied the hiker's page? Does this trace prove the cache ignored an instruction to discard revision 66?**
+The database answer arrived seven milliseconds after the server finished sending the page. Only the cache could have supplied the reply. A trace that simply listed both successful lookups would leave you guessing which answer the app used.
 
-The database answer came seven milliseconds too late to make the page. Of the two reads, only the cache could have supplied it. I'd bypass this cache for trail status and request a fresh view from the database that takes edits. Watch the extra load. Keep the entrance check in place. A trail can close between a fresh lookup and a hiker reaching the gate.
+I’d temporarily bypass this cache for trail status and take a fresh read from the database where the ranger saves edits. Check that it can handle the extra traffic. Keep the entrance check in place. A trail can close between a fresh lookup and a hiker reaching the gate.
 
-But we still haven't seen the cache ignore anything. Perhaps the instruction hadn't reached it yet. Or perhaps it arrived, the cache cleared the entry and an older request put it back.
+## One stale page, two different repairs
 
-## What should you record next time?
+When the ranger saves revision 67, the app sends each cache an instruction to discard older versions. Engineers call this **invalidation**. The trace tells us P3 put revision 66 in the cache. It doesn’t tell us when that cache acted on the instruction.
 
-The log budget will stretch to recording when the ranger's app **sent** the removal, or the sequence of actions on the cache that answered. Both of the following imagined histories start with P3 reading *Open · 66* just before the ranger saves the closure and sends the removal at 12:01:00. P3 finishes building its page at 12:01:30. The hiker asks at 12:02:00.
+Suppose P3 read revision 66 just before the ranger saved the closure. It took another 30 seconds to build the page. The hiker arrived a minute after the closure.
 
-**Choose what to record. How would you tell a late removal from an older request putting the page back? Which repair would you try first in each case?**
+**Would recording when the ranger’s app sent the instruction tell you what to fix?** Compare these two possible histories on the cache that answered. In both, the app sent the instruction at the instant the closure was saved.
 
-<Exercise id="cache-histories" title="Compare two histories behind the same screenshot" />
+| Order | Delayed instruction | Late write by P3 |
+|---|---|---|
+| First | P3 stores 66. | Cache removes versions below 67. |
+| Second | Hiker gets 66. | P3 stores 66. |
+| Third | Cache removes versions below 67. | Hiker gets 66. |
 
-Cover either column and see whether the other distinguishes the two cases.
+In the first history, investigate the delivery delay. The cache was still waiting to hear about 67 when it served the hiker. In the second, the cache did exactly what it was told. **P3 put the stale page back.** Faster delivery alone won’t fix that.
 
-| Removal sent by ranger's app | Actions on the cache that answered, in local order |
-|---|---|
-| 12:01:00 | Store P3's 66, serve 66 to the hiker, process removal for 67 |
-| 12:01:00 | Process removal for 67, store P3's 66, serve 66 to the hiker |
+I’d record the order of removals, writes and reads on each cache. Include the trail, cache instance, request ID and revision. Those let you link P3’s write to the hiker’s read without assuming that clocks on separate machines agree.
 
-I'd record the order in which the cache processes removals and stores replies. Include the trail, revision, request ID and cache instance. That lets you connect the hiker's read to P3 and the ranger's edit without relying on clocks on different machines to agree.
+## Stop an old write after removal
 
-In the first case, investigate delivery. Even a cache that remembers every removal can't act on one still in transit. In the second, pause P3, process the removal and then release P3. Have the cache remember a minimum revision of 67 after clearing the entry. Checking that minimum and storing the page must happen in one step. Otherwise a removal can slip between the check and the write. With the check in place P3 can't refill the entry, and the next visitor needs a fresh lookup.
+Give the cache a minimum acceptable revision for each trail. Processing the closure raises Ridge Trail’s minimum to 67 and clears any older entry. Keep that minimum even when the entry is empty, for as long as an older write could still arrive.
 
-This is the practical test of **observability** here. Can you tell which of two different repairs to try from the records the system leaves behind?
+Here’s the write rule for this one trail. The cache runs each operation to completion before processing the next one.
 
-## Optional · A different trace
+```ts
+let minimum = 67
+let cached: number | undefined
 
-This time the cache misses. The database supplies *Open · 66* in 18 ms. You can see that the database connection opened before the ranger closed the trail. What else do you need?
+function store(rev: number) {
+  if (rev < minimum) {
+    return false
+  }
+  cached = rev
+  return true
+}
 
-- **Which database answered?** A copy could have saved the closure to disk without applying it to the records a query can see. Check how far it had applied changes at the time of the read.
-- **When did the query choose its view?** Even on the original database, several reads can use one fixed view called a **snapshot**. A connection opened before the closure could still take a fresh snapshot afterward. Look for the step that fixed the view.
+const stored = store(66)
+```
 
-For a delayed copy, wait for the closure to be applied before taking a fresh snapshot. For an older snapshot on the original, start a fresh read there. If all you have is a successful refresh, the original cause remains unknown. Reproducing a failure shows it's possible.
+P3 gets `false`. The cache stays empty, so the next visitor needs a fresh lookup. The comparison and write must happen together. If P3 checks a minimum of 66, pauses while the cache processes 67 and then writes 66 anyway, you’ve recreated the bug.
+
+Try the same rule with the delayed instruction. The minimum is still 66 when P3 writes, so the cache accepts the page. I’d keep the direct read wherever even that delay is unacceptable.
+
+## Follow the evidence if the cache missed
+
+Suppose a different trace shows a cache miss and the database returning 66 before the reply. Check which database answered and when the query fixed its view of the data.
+
+A database copy can have the closure on disk while queries still see the old state. Check which changes the copy had applied at read time. Even on the database that took the edit, an ongoing transaction can reuse a **snapshot**, a view fixed before the closure. The age of the connection alone tells you neither fact.
+
+For the copy, wait for the closure to be applied and then take a fresh view. For the old snapshot, start a fresh read on the original database. When deciding what to record, name two explanations that call for different repairs. Which event would let you tell them apart after the system looks healthy again?
 
 <Editorial>
 
