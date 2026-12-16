@@ -1,113 +1,115 @@
 # Closing incident · Recovery under a deadline
 
-At 05:52 the night editor calls. “The photo we pulled is still in the river edition. The print contractor's stopped answering. Can we publish at six?”
+You’re the on-call engineer at a newspaper. The night editor needs 24 local editions ready for the morning launch. Each must carry the latest approved text and photos. The print desk owes a sponsor exactly 120 bundles of a separate insert. Order too few and the sponsor misses readers. Order too many and the newspaper pays for the excess.
 
-You run the software for a newspaper with 24 local digital editions. You're also on call for the jobs that send special print orders to a contractor. Those jobs started hanging after last night's release. They share machines with digital publishing. A teammate has yesterday's software running on a copy of the current database. All the health checks pass.
+The two desks share a pool of workers. Some build digital files from the newsroom database. Others send instructions to an outside printer, and several have stopped responding. Pausing everything would protect against fresh print orders while costing the newsroom its launch.
 
-Keep a shift log. After each call, write what can go ahead, what you're holding and which fact would change your mind. You have eight minutes on the newsroom clock. Take as long as you like on yours. The incident, timings and contractor's terms are fictional.
+Your job is to decide **what can safely resume**. In a partial recovery, you make that decision for each action. What can still happen because of work already sent? What would the next action change? Can it finish in time without taking resources another promise needs?
 
-## 05:52 · Decide what to stop
+This shift is fictional. The times, guarantees and choices belong to this newspaper. Take as long as you like.
 
-The editor forwards the offending file. It's a **preview** built from revision 36 of the river edition. The newsroom withdrew the photo and approved replacement text at revision 37. The current database has all approved edits. Only files built from the latest approved text and images may go live. You can withhold any edition independently.
+## 05:52 · Stop the next unsafe action
 
-The print order is for a separate, unchanged insert. The newspaper owes a sponsor **exactly 120 bundles**. Last night's release let operators split a job across several print runs. Here's the complete job log.
+> “That photo we pulled is still in River. And the printer’s gone quiet. Can we publish at six?”
 
-| Run | Bundles | Evidence |
-|---|---:|---|
-| Pine | 30 | The contractor confirms completion. |
-| Ash | 70 | The instruction went out. The connection closed without a reply. |
+The editor forwards a preview of the River edition. It was built from revision 36. You check the approved copy in the database. Revision 37 replaces the photo with text.
 
-The contractor prints a whole run or nothing, at most once per run ID. It accepts different IDs independently, with no limit per order. Yesterday's program sees an order as either complete or open. For an open order, it submits the original quantity under a fresh ID. This order is open.
+Pull the preview. It tells you exactly which file was wrong. The file that goes to readers is built separately and still needs checking. Keep River off the launch list until that file matches the latest approval. The editor can release each edition independently.
 
-You can close the operator console or block outgoing instructions at the gateway every worker must use. Either way you can still receive completion notices and ask about existing runs. There's a job waiting in the background.
+The insert never used the photo. Its problem is an unanswered order. Last night’s release let operators split one order across several print runs. The complete log for this order shows two instructions.
 
-**Give your first instruction.** Which file will you pull? Would you restore a backup, switch releases or leave the current system in place? Where will you put a hold, and how will you test it before the next job wakes up?
+- **Pine, 30 bundles.** The printer confirms completion.
+- **Ash, 70 bundles.** The instruction left the newspaper. The connection closed without a reply.
 
-<Exercise id="print-gateway" title="Test where to stop the queued print job" />
+A background job is about to try again. Closing the operator’s console leaves that job running. Every sender goes through the same gateway, so block outgoing print instructions there. Check the queued attempt against the gateway log. It was refused. Keep receiving completion notices and allow status inquiries. Ash was already past the gateway.
 
-### The editor's instruction
+### What would yesterday’s release send?
 
-Pull the preview and verify the actual publication file. We have evidence against one file. We still need the revision of the other. Keep the current database. A restore could put the photo back and lose our record of an instruction the contractor can still act on.
+A teammate has yesterday’s software running against a copy of the current database. Its health checks pass. Try its next decision on the sponsor’s order in isolation. Here’s the old rule in TypeScript. An open order still has work outstanding.
 
-Block outgoing print instructions at the gateway. A queued job doesn't need the console. Yesterday's healthy program could order another 120 despite Pine's confirmed 30. Leave inquiries and incoming notices running.
+```ts
+type Order = {
+  open: boolean
+  bundles: number
+}
 
-**Back on shift**, the operator verifies that a queued send stops at the gateway. No new order went out. Ash was already beyond the hold. The newsroom can keep preparing digital files. Can it finish them in time?
+function nextRun(order: Order) {
+  return order.open ? order.bundles : 0
+}
 
-## 05:54 · Will the files be ready?
+nextRun({ open: true, bundles: 120 })
+```
 
-The editor freezes the approved content. All 24 editions need a new build, including the river edition. Each build reads the approved revision, produces a file and verifies that the file matches it. This takes exactly 40 seconds with one worker and one database connection held throughout. Files are due by **05:59** for a scheduled **06:00** publication. Start immediately and assume no further changes for this forecast.
+The result is **120**. Yesterday’s sender gives that quantity a fresh run ID. Even if Ash never prints, completing this run alongside Pine would make 150. The old rule can’t use the partial completion recorded in the database.
 
-Six of ten workers are stuck on the contractor's read-only status checks for other jobs. They hold no database connections. Four workers remain free. You can borrow more workers immediately.
+Keep the current release with the gateway hold. Restoring last night’s backup from before the correction and both runs would erase the withdrawal and our record of Pine and Ash. The printer would still have any instructions it received.
 
-**How many workers would you borrow?** Draw one row per free connection and mark each finished file. Try four connections, then two. Tell the editor how many editions you can promise and which to delay if you run short.
+## 05:54 · Count the files that can finish
 
-<Exercise id="edition-builds" title="Schedule 24 builds before 05:59" />
+The editor freezes the copy. All 24 editions need fresh files by **05:59** to enter the **06:00** launch. A build reads the approved revision, makes a file and checks it against that revision. Assume exactly 40 seconds per build, holding one worker and one database connection throughout. A finished file can enter the launch list immediately.
 
-I'd borrow **no workers**. Four pairs finish four files every 40 seconds. Six rounds put the last file in at **05:58**, a minute early.
+Six of ten workers are still waiting for the printer to answer status inquiries on other jobs. They hold no connections. Reserve the four free workers and four available connections for builds. Start now, with no gaps between jobs.
 
-With two connections, even ten free workers can only run two builds at once. Five minutes hold seven full rounds and 20 seconds of an eighth. That's **14 editions** by cutoff. Finishing all 24 would take eight minutes. Ask which ten can wait. If the editor insists on a single launch, warn them now that it will slip.
+Four pairs finish four files at 05:54:40. Six rounds of four take 240 seconds. Tell the editor to expect **all 24 by 05:58** if the copy and capacity hold.
 
-What if you counted 14 finishes in a rehearsal but had **four connections and only two free workers**? This time I'd borrow two. Borrowing one gets you to 21 files. The fourth worker can use the fourth connection and finish the job.
+Would you borrow workers if a rehearsal finished only 14 files in five minutes? Seven whole rounds fit, with 20 seconds left. That result tells you two builds ran at once. Check what kept a third from starting.
 
-**On shift**, four free workers and four connections started at 05:54. The river edition is among the first twenty.
+- With four workers and **two connections**, another worker would wait. Ask the editor which ten editions can go later.
+- With **two workers** and four connections, borrow two workers. One extra would get you to 21 files. Two restore the original forecast.
 
-## 05:56 · The search for Ash comes back empty
+## 05:56 · Account for the missing reply
 
-The operator looks up Ash on the contractor's website. The search covers completed runs only. An instruction that hasn't appeared yet can still run. The operator proposes a fresh run for 90 bundles as soon as the gateway reopens.
+The print operator calls. “I searched for Ash and found nothing. Can I make up the remaining 90 under a new ID?”
 
-**Write the sponsor's update.** How many bundles are confirmed, how many could still print and how many have never been requested? Work out the final deliveries if the new 90 succeed, once with Ash and once without.
+The printer lists only completed runs. Ash might still be on its way. The printer runs each ID at most once, in full or not at all. It treats different IDs independently and enforces no limit across the order.
 
-<Exercise id="print-allowance" title="Check whether another 90 bundles fit" />
+Imagine the new 90 succeed. If Ash never prints, Pine plus the 90 makes 120. If Ash also prints, the sponsor gets **190**. Both histories fit the same empty search.
 
-Pine accounts for **30 complete**, Ash for **70 uncertain**, leaving **20 untouched**. A repeated Pine notice adds nothing. The new 90 would bring the total to 120 if Ash never runs and **190** if it does. An empty search leaves both outcomes possible.
+Count every run that could still print against the order. That leaves **120 − 30 − 70 = 20** bundles we could safely add in either history. That’s a limit on new work. Only 30 are confirmed, so the sponsor is still waiting for news about 90.
 
-Ask the contractor to match the order, run ID and quantity. Confirmation of Ash leaves 20 owed. Proof that Ash failed and can never run frees its 70 too. Until then, 20 fit either way. The gateway remains closed. Record **zero new sends**.
+Ask the printer to match the order, run ID and quantity. Confirmation of Ash leaves 20 to order. Proof that Ash never ran and can never run frees all 90. Until we can enforce the limit even when two people act at once, keep the gateway closed to new runs.
 
-## 05:57:20 · One more correction
+## 05:57:20 · Price a late correction
 
-Five rounds of four have finished. The river file matches revision 37 and the photo is gone. Harbour, Market, Hill and Park still need builds. The editor wants to add a late sports score to the river edition. You may decline. As soon as approval finishes, the river file without the score becomes ineligible.
+Five rounds have finished on schedule. River is among the 20 verified files. Revision 37 has no photo. Harbour, Market, Hill and Park still need builds.
 
-Approval takes one worker and one connection for 40 seconds. Rebuilding the river file takes another 40 seconds and must start **after** approval. The editor can replace the file instantly. There will be no further changes.
+The sports desk has a final score for River. The editor would like to include it if all 24 editions can still launch together. You can defer it to the next update. If you accept, approving the score takes one worker and one connection for 40 seconds. **As soon as approval finishes, River 37 becomes ineligible.** Only then can you start a 40-second build of River 38.
 
-Maintenance takes one connection offline just before the next builds start. **Would you accept the score?** Write down what starts now and at 05:58. Try again if maintenance takes two connections. Pick one schedule to hand over and name every edition you would withhold.
+Maintenance takes one connection offline, leaving three and the same four workers. There are 100 seconds to cutoff, enough for two full rounds. Which jobs would you start now? Would you still take the score with just two connections?
 
-<Exercise id="score-update" title="Fit the score update into the build schedule" />
+With **three connections**, take the score. Approve it alongside Harbour and Market. At 05:58, start River 38 alongside Hill and Park. All 24 are ready at **05:58:40**, with 20 seconds to spare.
 
-Only two complete rounds fit in 100 seconds. With three connections I'd approve the score alongside Harbour and Market, then rebuild river alongside Hill and Park. All 24 are ready at **05:58:40**. Save approval for the second round and the earliest replacement arrives at **05:59:20**. The previously verified river file can no longer go live.
+Order matters. Approve in the second round and River 37 drops off the list at 05:58:40. Its replacement can finish only at **05:59:20**. Even with the other 23 files ready, River misses the launch.
 
-With two connections I'd decline and build the four outstanding editions. If I spend two of those four places approving and rebuilding river, I can finish just two other builds. Choosing Harbour and Market leaves **22 eligible files** and two calls to make, one to Hill and one to Park.
+With **two connections**, defer the score. The four remaining builds use all four places across the two rounds. Spending two places on the score would leave room for just two of those builds. Choose Harbour and Market and you launch **22**, including the updated River. Hill and Park have to wait.
 
-## 05:58:40 · Hand over the shift
+## 05:58:40 · Hand over the promises
 
-Ash is still missing from search. Nobody has checked the six stuck workers again. **Use your chosen schedule.** Give the editor a publication list and the incoming team a handover. Who owns each outstanding job? When will they report back, even if nothing changes? What evidence would let them lift each hold?
+The editor wants a publication list. The incoming engineer needs to know what’s still on hold, who will check it and when they’ll report back even if nothing changes. Here’s the handover for the three-connection schedule with early approval.
 
-<Exercise id="desk-handover" title="Prepare the handover for the next desk" />
-
-### One handover · Lost two connections, declined the score
-
-> Publish all 24 verified files at six. River excludes the withdrawn photo. The sports editor will add the score to the next update.
+> **Night editor** — Launch all 24 at 06:00. River 38 includes the score and excludes the photo. Verify what readers actually receive at launch.
 >
-> Keep outgoing print jobs paused. The print operator will ask the contractor whether Ash ran or could still run, then update the sponsor by 06:15 even if the answer is still missing. Pine accounts for 30, Ash could add 70 and we still owe at least 20.
+> **Print operator** — Keep new sends paused. Pine printed 30. Ash could add 70. We sent nothing else. Match Ash with the printer and update the sponsor by 06:15 even if the answer is still missing.
 >
-> At 06:00 the duty engineer will confirm publication, check how many of the six workers are still stuck and report available capacity to the print operator by 06:15. Keep the queue paused if it could delay the next digital update. Test the replacement program against this order before authorizing a send.
+> **Duty engineer** — At 06:00, check the six workers last seen waiting at 05:54. Protect capacity for the next digital update. Test the replacement sender and gateway together. Tell the print desk by 06:15 whether a limited send can go ahead.
 
-**What if you accepted the score with only two connections?** If you built Harbour and Market alongside the score work, replace the first paragraph with this one.
+If you took the score with two connections, change the first instruction. Launch the 22 verified editions. Start Hill and Park now. Both can finish at 05:59:20, after cutoff. The night editor will check their revisions and report back at 06:00 with a new publication plan.
 
-> Publish 22 editions at six, including River with the new score. Hold Hill and Park. The night editor will start both builds at 05:58:40 and report back at 06:00. They can finish at 05:59:20, too late for the cutoff. Check both files against the approved revisions and agree a new publication time with the desk before releasing them.
+## After launch · Reopen for one run
 
-### A release that understands split orders
+The incoming engineer finds a release that understands split orders. Ash is still unresolved. Two operators each request the last 20 bundles. In a rehearsal, both read 20 available before either saves a run. Both get a fresh ID. If everything prints, that’s **30 + 70 + 20 + 20 = 140**.
 
-The duty engineer finds an intermediate release. It counts pending runs against the order limit. Two operators each ask it for the untouched 20 at the same instant.
+How would you let one request through while stopping the other and yesterday’s queued 120?
 
-**Try to overspend the order.** Write both operators' steps down to the moment each records a new run. Which checks would let you reopen while Ash is still unresolved?
+Make every change to this order take the same lock. Within one database transaction, check the remaining quantity, reserve it and save the run ID and quantity together. Hold the lock through commit. The next operator reads the committed reservation and finds zero available. A repeated Pine notice updates the same run, so it can’t add another 30.
 
-<Exercise id="bundle-reservations" title="Let two operators reserve the last 20 bundles" />
+Test on a copy. Race the two requests again. Edit a delivery note and check that the reservation survives. Replay the old job against the gateway. A blanket hold stops both the old 120 and the reserved 20. Require an exact match to the authorized order, run ID and quantity so only the reserved instruction can pass.
 
-If both operators read 20 before either writes, both can spend it. That's up to **140 bundles** with Ash. Make the check, reservation and run record indivisible. The second operator then finds zero free. Verify the run records survive unrelated edits, duplicate notices count once and an old job can no longer bypass that decision.
+Once the duty engineer verifies every sender uses that gateway and there’s capacity for a send, recheck the live order under the lock. If the same 20 are free, reserve them under a new ID and authorize just that run. Keep its reservation through a lost reply. If Ash later proves impossible, only its 70 become available. If Ash completes, there’s nothing more to allocate.
 
-Test the gateway on a copy. A blanket hold will stop both yesterday's 120 and a properly reserved 20. Can you let the 20 through while still stopping the 120?
+The print operator still owes the sponsor a delivery check. Keep each run on the handover until the printer accounts for it and the sponsor receives the agreed quantity.
 
-Once every sender is controlled, capacity is safe and the operator has rechecked the live log, reserve the untouched **20** under a new recorded ID and authorize that run alone. Ash can remain unresolved. After that reservation, confirmation of Ash leaves zero free. Definitive failure frees only 70. Keep the new run on the handover until the contractor accounts for it. Permission to send still leaves the sponsor waiting for delivery.
+At your next incident, try handing over one decision in a sentence. *We can resume this action because we checked ____. We’re holding that one until ____ checks ____ at ____.* If you’re tempted to fill the first blank with “the service is healthy,” try yesterday’s sender against today’s order.
 
 <Editorial>
 
