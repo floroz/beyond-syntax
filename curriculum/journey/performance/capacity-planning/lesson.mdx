@@ -68,11 +68,11 @@ Both event peaks fit the ordinary 12,000 test. The next evening is one thirtieth
 
 ## A saving today can grow with traffic
 
-Two changes each save 300 operations per second today. One removes a repeated lookup from a fraction of page views. The other cuts a fixed 300 operations per second from a background scan. Suppose either can ship immediately without delaying the expansion.
+Keep the same forecast for total demand before savings. Two changes each save 300 operations per second today. One removes a repeated lookup from a fraction of page views. The other cuts a fixed 300 operations per second from a background scan. Suppose either can ship immediately without delaying the expansion.
 
 **Which change covers the thirteen-day gap?** Use 12% growth, set the event aside and compare the last evening of month four.
 
-- **Fewer lookups per page.** The saving grows with page views. Start at 6,100 and multiply by 1.12 four times. That’s about **9,598** operations per second.
+- **Fewer lookups per page.** Assume page views and the saving both grow by 12% a month. Start at 6,100 and multiply by 1.12 four times. That’s about **9,598** operations per second.
 - **A cheaper background scan.** Grow the original 6,400 first, then subtract 300. That leaves about **9,771** operations per second.
 
 Only the first fits, by less than two operations per second before rounding. I’d look for a wider margin and rerun the test with the new mix of queries, the digest and maintenance together.
@@ -81,7 +81,7 @@ Only the first fits, by less than two operations per second before rounding. I�
 
 Suppose a better query gets today’s peak down to 5,000, growth holds at 8% and the event is covered. The same calculation puts 9,600 operations per second **8.48 months** away.
 
-A restore drill adds another date to the calendar. In six months the forum will hold so many posts that restoring a backup will take longer than promised. Cheaper lookups leave just as much data to restore. The planned expansion addresses both limits.
+A restore drill adds another date to the calendar. At month six, restoring all the posts from backup will just meet its deadline. After that, a restore will take too long. Cheaper lookups leave just as much data to restore. The planned expansion addresses both limits.
 
 That gives us six months, so four months of work leave **two months to decide**. I’d review in one month with a month in hand. Before postponing any expansion, check what the old system must still do on the last day of a retry. A faster query can buy time only until the next limit takes over.
 

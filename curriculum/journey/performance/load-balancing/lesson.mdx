@@ -8,7 +8,7 @@ Taking turns, called **round robin**, gives each server half the clicks. In this
 
 At second 0, server A starts a contact sheet, a grid showing every photo. It’s due at second 20. A new preview request arrives every second from 1 through 12. Preview 4 means the one requested at second 4. Each preview should appear within four seconds of its click.
 
-Each server works on one image at a time in the order it receives them. A is running slowly. It needs 12 seconds for the sheet and three for a preview. B needs just one second per preview.
+Each server works on one image at a time in the order it receives them. A is running slowly. It needs 12 seconds for the sheet and three for a preview. B needs one second per preview and would take four seconds for a sheet.
 
 Both servers send their finished images to the same database. It saves one image at a time, taking one second each. A server can start the next resize immediately, but the viewer sees the image only after the save.
 
@@ -50,7 +50,9 @@ The result is `"B"`. At second 2, `chooseServer(1, 1, "A")` returns `"A"`. A she
 
 **Which rule would you use for all twelve clicks?** Keep the sheet on A. Break ties in favor of B for odd clicks and A for even ones, regardless of earlier choices. Count any replies at the instant of a click before routing it. The database saves images in order of arrival, breaking ties by the earlier request. Even late work runs to completion.
 
-With one-second saves, counting sends every preview from 3 through 12 to B. Eleven of twelve appear on time. Round robin sends every even click behind the sheet, so only six make it. The sheet appears at 13 either way. I’d use the counts here.
+At second 5, preview 3 appears and preview 4 starts saving. B owes just that one reply. A still owes the sheet and preview 2. So B gets click 5 too. With one-second saves, B can finish a reply at each new click, while A still owes two even at second 12, when the sheet starts saving.
+
+That’s why counting sends every preview from 3 through 12 to B. Eleven of twelve appear on time. Round robin sends every even click behind the sheet, so only six make it. The sheet appears at 13 either way. I’d use the counts here.
 
 ## Faster resizing can delay another image
 
@@ -73,7 +75,7 @@ Only preview 1 appears on time under either rule. Even the second save finishes 
 
 With both servers healthy, each takes one second per preview and four per sheet. Both rules then deliver eleven timely previews with fast saves and just one with slow saves. Tracking every reply buys little when the servers keep pace with each other.
 
-Even the order of the first jobs matters. Put the sheet on B, keep A slow and restore one-second saves. A now takes odd clicks under round robin and wins ties on those clicks when counting. Round robin delivers five timely previews and counting delivers six. The gain shrinks from five previews to one.
+Even the order of the first jobs matters. Put the sheet on B, keep A slow and restore one-second saves. A now takes odd clicks under round robin and wins ties on those clicks when counting. At second 11, A still owes previews 5, 7 and 9. B owes only 10. Counting sends preview 11 to B, where it appears at 14 instead of 20 on A. It’s due at 15. That single rescue brings the timely count from five to six.
 
 Before switching rules, replay different arrival orders and image sizes. Check how fresh the counts are and whether an apparently idle server is returning errors quickly. Compare correct previews delivered within four seconds **and** complete sheets delivered by their own deadline. A count of images per server can’t tell you who waited.
 

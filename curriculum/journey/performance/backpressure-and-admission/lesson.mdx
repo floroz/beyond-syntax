@@ -40,7 +40,9 @@ const next = waiting
   .slice(0, free)
 ```
 
-All four waiting jobs can still finish if started now. Sorting by deadline puts the two addresses first, so `next` contains **both addresses**. They run from 4 to 5. The remaining batches run from 5 to 9. The cyclist gets directions, and the map is ready a second early.
+All four waiting jobs can still finish if started now. Sorting by deadline puts the two addresses first, so `next` contains **both addresses**. This code only chooses candidates. The planner removes jobs from `waiting` as the service accepts them and records any that expire before they start.
+
+The addresses run from 4 to 5. The remaining batches run from 5 to 9. The cyclist gets directions, and the map is ready a second early.
 
 Each of those last batches waited **five seconds** in the planner. Measure from the job’s original arrival, even if it spends the whole wait upstream of the service.
 
@@ -69,7 +71,9 @@ If you could check for free places just once, when would you do it?
 
 I’d check at **second 4**, when I expect the first two batches to finish. Assume the check is instant and identifies the releases it covers. Send both addresses then. Ignore the two notices at 5 for releases already counted. The addresses finish at 5, and their notices arrive at 6. The last batches run from 6 to 10, exactly on time. That costs six submissions and one check.
 
-This works because the durations are predictable and the check is fast. Measure notification delay and the cost of rejected calls before choosing a retry schedule. A timeout is a different signal from a definite refusal. If the first attempt might have taken effect, check its outcome before repeating it.
+Here we know exactly when each job will finish. If we’re allowed to rely on that schedule alone, we can set timers for 4 and 5 and skip the check. When durations vary, a check tells us whether a place really is free. If the batches run late, even an instant check can’t rescue the route.
+
+Measure notification delay and the cost of rejected calls before choosing a retry schedule. A timeout is a different signal from a definite refusal. If the first attempt might have taken effect, check its outcome before repeating it.
 
 ## Recognize when no order can work
 

@@ -31,7 +31,7 @@ These rates assume independent trips, even distribution and servers that can che
 
 ## More servers share the same connection budget
 
-The writer allows 24 application connections after reserving space for maintenance and a daily summary. Each application server keeps a pool of reusable connections. It borrows one when a write starts and returns it when both copies are safe. Prepared readings wait outside the pool.
+The writer allows 24 application connections after reserving space for maintenance and a daily summary. Each application server keeps a pool of reusable connections. It borrows one when a write starts and returns it when both copies are safe. Prepared readings wait outside the pool. Both price quotes assume each write holds its connection for 50 milliseconds.
 
 Two servers with a limit of eight each can open 16 connections. Four could ask for 32. Lowering the limit to six fits exactly, until a deployment brings up a fifth server before retiring an old one.
 
@@ -44,7 +44,7 @@ Multiply the rate per second by the seconds each reading holds a connection. For
 | 50 milliseconds | 25 × 0.05 = 1.25 |
 | 200 milliseconds | 25 × 0.20 = 5 |
 
-At 50 milliseconds, the time assumed in both quotes, four connections leave room to spare. At 200 milliseconds each connection can serve only five readings a second. Four servers with four connections each can finish at most **80 a second**. I’d test redistributing the allowance as servers come and go.
+At 50 milliseconds, four connections leave room to spare on average. At 200 milliseconds each connection can serve only five readings a second. Four servers with four connections each can finish at most **80 a second**. I’d test redistributing the allowance as servers come and go.
 
 At 300 milliseconds even sharing all 24 perfectly gives only `24 ÷ 0.30 = 80` readings a second. I’d investigate what keeps the connections busy before signing either quote.
 
@@ -58,7 +58,7 @@ Now let **20 vans send together every 200 milliseconds**. The average is still 1
 
 The first two checks finish together at 16⅔ milliseconds. The writer starts one immediately and the other at 25. Replies arrive at 66⅔, 75, 83⅓, 91⅔ and exactly 100 milliseconds. The sixth is late.
 
-The last write starts at 175 milliseconds. By the time the next batch’s first checks finish at 216⅔, the writer can start again, even though the last reply is still due at 225. Each of 50 batches gets five timely replies. That’s **250 out of 1,000**.
+There are 19 gaps between the first and twentieth starts. The last write starts at `16⅔ + 19 × 8⅓ = 175` milliseconds. By the time the next batch’s first checks finish at 216⅔, the writer can start again, even though the last reply is still due at 225. Each of 50 batches gets five timely replies. That’s **250 out of 1,000**.
 
 For B, deal each batch to the four servers in turn. Each check takes 33⅓ milliseconds. The writer still starts one write every 8⅓ milliseconds. The first reply comes at 83⅓, leaving room for just two more by the deadline. That’s **150 out of 1,000**. With readings 10 milliseconds apart, each of B’s servers has 40 milliseconds between readings. Both purchases pass with all 1,000 replies on time under evenly spaced sends. I’d approve neither for the bursts.
 

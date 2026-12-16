@@ -72,7 +72,7 @@ I’d show *Still running* and follow the original ID. When sizing a pool, keep 
 
 The greenhouse also sends readings to a partner. Twelve senders can each hold one web request at a time. Each call takes exactly 500 ms. All senders start free and 300 deliveries come due over ten seconds. None gets dropped.
 
-How many are still waiting to start at the ten-second mark? Each sender can finish at most twenty calls. That leaves at least 60 unfinished, of which at most twelve can be in flight. **At least 48 are still waiting to start.** For the exact count, subtract the number of actual starts from 300. Late arrivals could leave senders idle early on.
+How many are still waiting just after any completions and new starts at second 10? Each sender can finish at most twenty calls. That leaves at least 60 unfinished, of which at most twelve can be in flight. **At least 48 are still waiting to start.** For the exact count, subtract the number of actual starts from 300. Late arrivals could leave senders idle early on.
 
 Sustaining 30 deliveries a second at half a second each would occupy fifteen senders on average. Before adding three, check how many calls the partner can serve together. If the partner can handle only twelve, the next three might spend their time waiting at the other end.
 
