@@ -4,19 +4,19 @@ import './invoices.css'
 const frames = [
   {
     label: 'First save',
-    text: 'Each setup has saved invoice 1 and its PDF request in a separate database. A solid outline encloses one running process.',
+    text: 'Each solid outline holds one process. Both setups have saved invoice 1 and its PDF request.',
   },
   {
     label: 'Load logo',
-    text: 'Both renderers read the same logo from invoice 1. Its PDF request stays in the database until the PDF is ready.',
+    text: 'Each renderer loads the logo from invoice 1. The PDF request stays in the database.',
   },
   {
     label: 'Crash',
-    text: 'The logo kills the process running the renderer. Only the web server in its own process survives. Invoice 1 is safe in each database.',
+    text: 'The renderer takes its whole process down. Only the web server in its own process survives.',
   },
   {
     label: 'Second save',
-    text: 'The first setup has no web server to accept invoice 2. In the second, the surviving web server saves it. Now two PDFs are waiting there.',
+    text: 'Only the surviving web server saves invoice 2. Its database now has two PDFs waiting.',
   },
 ]
 
@@ -89,7 +89,7 @@ function Role({
   return (
     <>
       <path
-        d={exited ? `M${x} 117v21` : `M${x} 103v35`}
+        d={exited ? `M${x} 114v12` : `M${x} 103v23`}
         stroke={exited ? '#a8a9c5' : '#484eba'}
         strokeWidth="2"
       />
@@ -114,26 +114,26 @@ function Role({
 function Ledger({ saved }: { saved: boolean }) {
   return (
     <>
-      <rect x="11" y="142" width="262" height="90" rx="7" fill="#b4b8f5" />
-      <rect x="7" y="138" width="262" height="90" rx="7" fill="#fffefa" />
-      <path d="M7 166h262M142 166v62" stroke="#9d9fbd" />
-      <path d="M7 197h262" stroke="#bdbed2" strokeDasharray="3 4" />
-      <text x="138" y="157">
+      <rect x="11" y="130" width="262" height="50" rx="7" fill="#b4b8f5" />
+      <rect x="7" y="126" width="262" height="50" rx="7" fill="#fffefa" />
+      <path d="M142 126v50" stroke="#9d9fbd" />
+      <path d="M7 151h262" stroke="#bdbed2" strokeDasharray="3 4" />
+      <text x="138" y="119">
         Database
       </text>
       {[1, 2].map((number) =>
         number === 1 || saved ? (
           <g key={number} className={number === 2 ? 'inv-arrived' : undefined}>
-            <text x="65" y={156 + 31 * number}>
+            <text x="65" y={118 + 25 * number}>
               Invoice {number}
             </text>
-            <text x="206" y={156 + 31 * number} fill="#393db0">
+            <text x="206" y={118 + 25 * number} fill="#393db0">
               PDF waiting
             </text>
           </g>
         ) : null,
       )}
-      <g transform="translate(121 182)">
+      <g transform="translate(121 138)">
         <Logo />
       </g>
     </>
@@ -146,7 +146,7 @@ function Setup({ split, step }: { split: boolean; step: number }) {
   return (
     <div>
       <strong>{split ? 'Two processes' : 'One process'}</strong>
-      <svg viewBox="0 0 280 237" aria-hidden="true">
+      <svg viewBox="0 0 280 185" aria-hidden="true">
         <Process x={7} width={split ? 130 : 266} exited={crashed && !split} />
         {split && <Process x={143} width={130} exited={crashed} />}
         <Role renderer={false} exited={crashed && !split} saving={saving} />
@@ -171,7 +171,7 @@ function Setup({ split, step }: { split: boolean; step: number }) {
 
 export default function Illustration() {
   return (
-    <Sequence title="The same crash with one process and with two" frames={frames}>
+    <Sequence title="Which web server survives?" frames={frames}>
       {(step) => (
         <div className="inv-pair">
           <Setup split={false} step={step} />

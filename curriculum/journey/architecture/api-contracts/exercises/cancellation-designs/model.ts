@@ -20,7 +20,9 @@ export function investigate(design: Design, tap: Tap, link: Link) {
   const decision = cancelled ? 'July cancelled' : 'July already charged'
   const timeout = link !== 'reachable'
   const reason = !delivered
-    ? 'The request never reaches billing. Its noon job still runs. The app sees only a timeout.'
+    ? tap === '11:59'
+      ? 'The request never reaches billing. Its noon job still runs. The app sees only a timeout.'
+      : 'Billing already charged July at noon. The request never reaches billing, so the app sees only a timeout.'
     : timeout
       ? cancelled
         ? 'Billing cancels July before noon. Only the reply is lost. The app sees the same timeout as if its request had never arrived.'

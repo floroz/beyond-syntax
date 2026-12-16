@@ -71,11 +71,17 @@
   font: 500 13px/1.5 var(--mono);
 }
 @container (max-width: 390px) {
+  .arch-sequence > figcaption {
+    padding-block: 10px;
+  }
   .arch-commentary {
-    padding: 14px;
+    padding: 10px 14px;
+  }
+  .arch-transport span {
+    margin-right: 10px;
   }
   .arch-transport {
-    margin-inline: 6px;
+    margin: 0 6px 6px;
     gap: 0;
   }
 }

@@ -64,6 +64,8 @@ test('every architecture lesson explains first, supports skipping and has access
     const first = body.locator('.journey-illustration, .journey-exercise').first()
     await expect(first).toHaveClass('journey-illustration')
     await expect(first.getByRole('figure')).toBeVisible()
+    await expect(first.getByRole('button', { name: 'Start over' })).toBeDisabled()
+    await expect(first.getByRole('button', { name: 'Next step' })).toHaveText('Next')
     await expect(
       body.locator('.journey-exercise').first().getByRole('button').first(),
     ).toBeVisible()

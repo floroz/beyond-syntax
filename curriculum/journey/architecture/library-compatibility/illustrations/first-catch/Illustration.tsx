@@ -6,7 +6,7 @@ import './trace.css'
 const frames = [
   {
     label: 'One click',
-    text: 'In each run the supplier has already issued A41. The reply says “oops” where checkout needs a code.',
+    text: 'In both runs the supplier issued A41. Checkout gets “oops” instead of a code.',
   },
   {
     label: 'One exception',
@@ -14,15 +14,15 @@ const frames = [
   },
   {
     label: 'First check',
-    text: 'The Requests handler misses in 2.26.0. In 2.27.0 it catches the exception, so Python skips the JSON handler.',
+    text: 'Only 2.27.0 matches Requests. Python skips the JSON handler in that run.',
   },
   {
     label: 'Recovery',
-    text: 'The JSON handler saves the reply in 2.26.0. In 2.27.0 the shop’s Requests handler sends another purchase.',
+    text: 'The shop saves the reply in 2.26.0. Its Requests handler buys again in 2.27.0.',
   },
   {
     label: 'Supplier’s bill',
-    text: 'The older checkout holds one £25 sale for review. The newer one shows B72, but the shop pays £50 for A41 and B72.',
+    text: 'The old checkout holds one £25 sale. The new one shows B72 but owes £50 for both cards.',
   },
 ]
 

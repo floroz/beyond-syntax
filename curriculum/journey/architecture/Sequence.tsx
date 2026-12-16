@@ -75,10 +75,10 @@ export function Sequence({ title, frames, children }: Props) {
         ))}
       </div>
       <div className="arch-transport" role="group" aria-label="Illustration playback">
-        <button onClick={toggle}>
+        <button onClick={toggle} disabled={reduced && step === 0}>
           {last || reduced ? (
             <>
-              <RotateCcw /> Replay
+              <RotateCcw /> {reduced ? 'Start over' : 'Replay'}
             </>
           ) : playing ? (
             <>
@@ -97,7 +97,7 @@ export function Sequence({ title, frames, children }: Props) {
           {step + 1} of {frames.length}
         </span>
         <button aria-label="Next step" onClick={() => seek(step + 1)} disabled={last}>
-          <ChevronRight />
+          {reduced && 'Next'} <ChevronRight />
         </button>
       </div>
     </figure>

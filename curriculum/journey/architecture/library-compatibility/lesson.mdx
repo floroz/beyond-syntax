@@ -39,9 +39,9 @@ A test that catches the JSON error on its own passes in both versions. It tells 
 
 ## A small input can take a different path
 
-The extra sale is a prediction about this fictional shop. The change in error categories comes from offline tests of the released Python packages. Those tests constructed replies with status 429, meaning *too many requests*. The shop gets a success status. In both cases the code goes straight to decoding the body, without first acting on the status.
+The shop’s bill is fictional. We can check the change in handlers against offline tests of both releases. The tests used status 429 (*too many requests*). Like the shop, they decoded the body without acting on the status first.
 
-The tests used Python’s standard decoder and, separately, an alternative called `simplejson`. In each run the JSON handler named the error class of the decoder Requests actually used. With the general Requests handler first, these were the handlers that ran.
+Here’s the first handler that ran with Requests first. Python’s standard decoder and an alternative called `simplejson` gave the same results when the JSON handler matched the decoder in use.
 
 | Reply body | Text encoding | 2.26.0 | 2.27.0 |
 |---|---|---|---|
@@ -49,9 +49,9 @@ The tests used Python’s standard decoder and, separately, an alternative calle
 | `oops` | Unset | JSON | JSON |
 | `bad` | Unset | JSON | Requests |
 
-Why does the middle row agree? With no encoding set and more than three bytes to read, the newer release could guess the encoding. For the four bytes in `oops`, that path let the decoder’s own error escape unchanged. The three bytes in `bad` took the path that added the Requests category.
+An upgrade test using the middle row would miss the change. With no encoding set, 2.27.0 tried to guess it for bodies longer than three bytes. The four bytes in `oops` took a path that passed the decoder’s error through unchanged. The three bytes in `bad` took the path that added the Requests category.
 
-Even a test of the actual handler order could miss the change if it left the encoding unset. I’d reproduce the failure with a synthetic reply that preserves the relevant bytes and encoding, leaving real gift card codes out of the test.
+I’d test with a synthetic reply that preserves the relevant bytes and encoding. That keeps real gift card codes out of the test.
 
 ## A retry needs a guarantee
 
@@ -71,11 +71,11 @@ I’d retry once using the **same reference** while that guarantee holds. If the
 
 With the guarantee in place, if the first request never arrived, the supplier issues the card now. If the first sale went through, the supplier sends the original code again. A new reference would describe a new purchase.
 
-Swap the handlers, then lose the reply after the sale. Try reopening the order with its saved reference, `R1`. What changes when the supplier guarantees one card per reference?
+Swap the handlers, then lose the reply after the sale. *Retry with saved R1* shows what happens when checkout reopens the order and uses its original reference. Turn on the supplier’s guarantee, then try a new reference. Which card does checkout show?
 
 <Exercise id="reopen-order" title="Trace one order through checkout and the supplier’s bill" />
 
-Lose the reply after a sale, restart checkout and reopen the same order. The test should now expect **two requests, one card issued and the original code at checkout**. A limit of one request would rule out the recovery we want.
+With the guarantee and the saved reference, a test that restarts checkout after a lost reply should expect **two requests, one card issued and the original code at checkout**. A new reference buys a second card. A limit of one request would rule out the recovery we want.
 
 ## Test the caller’s next action
 

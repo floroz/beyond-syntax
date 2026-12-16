@@ -43,7 +43,8 @@ test('a reader can compare replies, charges and a later lookup by keyboard on a 
   await expect(scene.getByText('July charged')).toBeVisible()
   await scene.getByRole('button', { name: 'Previous step' }).press('Enter')
   await expect(scene.getByText('July scheduled')).toBeVisible()
-  await scene.getByRole('button', { name: 'Replay' }).press('Enter')
+  await scene.getByRole('button', { name: 'Start over' }).press('Enter')
+  await expect(scene.getByRole('button', { name: 'Start over' })).toBeDisabled()
   await expect(scene.getByText('No case yet')).toBeVisible()
 
   const exercise = page.locator('#exercise-cancellation-designs')

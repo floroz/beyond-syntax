@@ -143,24 +143,34 @@
 }
 @container (max-width: 514px) {
   .lc-run {
-    padding: 14px 5%;
+    padding: 8px 5%;
   }
   .lc-checks {
     padding-left: 7px;
   }
   .lc-checks > div {
-    height: 52px;
+    height: 44px;
     justify-content: center;
     flex-direction: column;
     padding: 0;
   }
   .lc-cursor {
-    top: 30px;
+    top: 26px;
   }
   .lc-cursor[data-second='true'] {
-    top: calc(100% - 30px);
+    top: calc(100% - 26px);
+  }
+  .lc-packet {
+    height: 83px;
+  }
+  .lc-bill {
+    padding: 5px 0;
+  }
+  .lc-action {
+    margin-block: 4px;
   }
   .lc-error {
+    height: 70px;
     padding-left: 0;
     font-size: 13px;
   }
