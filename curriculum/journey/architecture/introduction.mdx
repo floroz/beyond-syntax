@@ -11,7 +11,7 @@ await sendInvitation("D7")
 await deleteDraft("D7")
 ```
 
-Here `"D7"` identifies the draft. The first `await` means the screen reaches the second line only if the send succeeds. It gets no other information back.
+Here `"D7"` identifies the draft. In this app, `sendInvitation` rejects its promise on failure and resolves it without a value when the provider accepts the request. The first `await` waits for that answer. Only on acceptance does the screen call `deleteDraft`.
 
 Our current provider takes a copy of the message before replying. The screen can safely delete D7. The replacement accepts just the ID. Later, it uses that ID to fetch the message from our app. By then the second line may have deleted the only copy.
 

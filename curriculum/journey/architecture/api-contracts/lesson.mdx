@@ -32,7 +32,7 @@ When the customer selects July, keep the unique ID of that renewal with the requ
 - **Record a request with support.** `openCase("R7")` returns a reference for follow-up. July may still be charged.
 - **Ask billing to cancel July.** `cancelRenewal` checks and updates the same record the noon job uses.
 
-Here’s the public signature of the billing call and how the app uses it. The type `Decision` lists the two answers the app can get back. The `Promise` means the app has to wait for one of them or handle a failure.
+Here `declare` describes the billing call without showing its implementation. The type `Decision` lists the two answers the app can get back. The `Promise` means the app has to wait for one of them or handle a failure.
 
 ```ts
 type Decision =

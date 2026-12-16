@@ -53,12 +53,13 @@ I’d keep the order of the locks separate from the customer’s instruction. Fo
 
 ```ts
 function lockOrder(
-  from: number,
-  to: number
+  source: number,
+  destination: number
 ): [number, number] {
-  return from < to
-    ? [from, to]
-    : [to, from]
+  if (source < destination) {
+    return [source, destination]
+  }
+  return [destination, source]
 }
 
 lockOrder(27, 14)
