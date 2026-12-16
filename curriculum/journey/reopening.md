@@ -80,9 +80,11 @@ Only two full rounds fit in the remaining 100 seconds. With three connections, a
 
 You started with four connections, lost two to maintenance at 05:57:20 and declined the score. All 24 files are verified. Ash is still missing from search. Before reading on, give the editor a publication decision and the incoming team a handover. Who owns each outstanding job? Which evidence would let them change course?
 
-> Publish all 24 verified files at six. The river edition excludes the withdrawn photo. The sports editor will add the score to the next update. Keep outgoing print jobs paused. The print operator will ask the contractor for the final disposition of Ash and update the sponsor by 06:15. Pine accounts for 30, Ash could add 70 and we still owe at least 20.
+> Publish all 24 verified files at six. The river edition excludes the withdrawn photo. The sports editor will add the score to the next update. Keep outgoing print jobs paused. The print operator will ask the contractor whether Ash ran or could still run, then update the sponsor by 06:15 even if the answer is still missing. Pine accounts for 30, Ash could add 70 and we still owe at least 20.
 >
-> The duty engineer will test the replacement program against this order. Try two simultaneous requests for the remaining 20, a repeated completion, a late answer for Ash and an old job waking up. Check that the program preserves the run records through unrelated edits. Before opening the gateway, verify that only the corrected program can send and that draining the queue leaves capacity for publication.
+> At 06:00 the duty engineer will confirm publication, check how many of the six workers are still stuck and report available capacity to the print operator by 06:15. Keep the queue paused if it could delay the next digital update.
+>
+> The duty engineer will test the replacement program against this order. Try two simultaneous requests for the remaining 20, a repeated completion, a late answer for Ash and an old job waking up. Check that the program preserves the run records through unrelated edits. Before opening the gateway, verify that only the corrected program can send.
 
 What if an intermediate release already understands split orders and passes those checks? **Would you have to wait for Ash before sending anything?**
 
