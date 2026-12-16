@@ -1,0 +1,172 @@
+.lc-lab {
+  container-type: inline-size;
+}
+.lc-lab select {
+  border-radius: 6px;
+  border: 1px solid #9395b3;
+  background: var(--white);
+  color: #272953;
+  font-size: 15px;
+  min-height: 42px;
+  padding: 0 6px;
+  cursor: pointer;
+}
+.lc-lab select:focus-visible {
+  outline: 3px solid #666bee;
+  outline-offset: 2px;
+}
+.lc-failure,
+.lc-edit,
+.lc-promise,
+.lc-edit button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lc-failure {
+  font-weight: 600;
+}
+.lc-failure select {
+  font-weight: 450;
+}
+.lc-edit {
+  margin-top: 10px;
+  justify-content: space-between;
+  font-size: 14px;
+}
+.lc-edit button {
+  min-height: 44px;
+  font-weight: 620;
+  gap: 5px;
+  color: #3035b4;
+}
+.lc-edit button:hover {
+  text-decoration: underline;
+}
+.lc-handlers > div {
+  display: grid;
+  min-height: 54px;
+  grid-template-columns: 1fr 0.8fr 1.5fr;
+  align-items: center;
+  background: #f6f6f4;
+  border-left: 3px solid transparent;
+  padding: 6px 12px;
+  color: #585867;
+}
+.lc-handlers > div[data-ran='true'] {
+  border-color: #474ad8;
+  background: #eeeefe;
+  color: #252858;
+}
+.lc-handlers > div > span:first-child {
+  font-weight: 650;
+}
+.lc-handlers > div > span:nth-child(2) {
+  font-size: 14px;
+}
+.lc-handlers > div > span:last-child {
+  padding-left: 11px;
+}
+.lc-promise {
+  cursor: pointer;
+  padding-block: 14px;
+  font-weight: 550;
+}
+.lc-promise input {
+  min-width: 19px;
+  height: 19px;
+  margin: 0;
+}
+.lc-ledger {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: center;
+  margin-bottom: 16px;
+  background: #f9f8f1;
+  border-block: 1px solid #aaaaba;
+  color: #272953;
+  font-size: 14px;
+}
+.lc-ledger th,
+.lc-ledger tfoot td {
+  padding: 10px 0;
+  font-weight: 650;
+}
+.lc-ledger th:nth-child(2) {
+  width: 39%;
+}
+.lc-ledger tbody tr {
+  height: 76px;
+  border-top: 1px solid #cccde5;
+  font: 500 1em/1.5 var(--mono);
+}
+.lc-ledger td > svg {
+  display: block;
+  width: min(96px, 98%);
+  margin: auto;
+}
+.lc-reused {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #32367f;
+}
+.lc-ledger tfoot {
+  border-top: 2px dashed #aaabc4;
+}
+.lc-ledger tfoot td:nth-child(2) {
+  font-size: 20px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lc-ledger tbody tr {
+    animation: lc-issue 360ms ease-out backwards;
+  }
+  .lc-ledger tbody tr + tr {
+    animation-delay: 230ms;
+  }
+  @keyframes lc-issue {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+}
+@container (max-width: 430px) {
+  .lc-failure {
+    display: grid;
+    gap: 4px;
+  }
+  .lc-edit {
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+  .lc-edit button {
+    font-size: 14px;
+  }
+  .lc-handlers > div {
+    grid-template-columns: 1fr auto;
+    gap: 4px;
+    padding: 8px;
+  }
+  .lc-handlers > div > :last-child {
+    grid-column: 1/-1;
+  }
+  .lc-handlers > div > span:last-child {
+    padding-left: 0;
+  }
+  .lc-ledger {
+    font-size: 13px;
+  }
+  .lc-ledger th:nth-child(2) {
+    width: 36%;
+  }
+  .lc-ledger tbody tr {
+    height: 64px;
+  }
+  .lc-reused {
+    flex-direction: column;
+    gap: 0;
+  }
+}

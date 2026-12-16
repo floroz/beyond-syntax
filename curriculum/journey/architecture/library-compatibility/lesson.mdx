@@ -29,6 +29,8 @@ One exception can belong to both categories. That’s what changed between two r
 
 Follow one click in each version. Suppose the supplier sends a readable code on any second attempt.
 
+<Illustration id="first-catch" />
+
 In the older version the exception doesn’t match the Requests handler. The JSON handler saves the reply for investigation and stops checkout from retrying. The shop has **one £25 card and no readable code**. Someone has to recover it.
 
 After the upgrade the first handler sends another purchase. Checkout shows the code from the second card. **The shop owes £50.** Requests classified the error. The shop’s own recovery code spent the extra £25.
@@ -68,6 +70,10 @@ Now suppose the supplier guarantees one card per reference, even if requests ove
 I’d retry once using the **same reference** while that guarantee holds. If the supplier forgets old references or can issue two cards while the first request is in flight, check those limits before retrying. When in doubt, keep the order open for review.
 
 With the guarantee in place, if the first request never arrived, the supplier issues the card now. If the first sale went through, the supplier sends the original code again. A new reference would describe a new purchase.
+
+Swap the handlers, then lose the reply after the sale. Try reopening the order with its saved reference, `R1`. What changes when the supplier guarantees one card per reference?
+
+<Exercise id="reopen-order" title="Trace one order through checkout and the supplier’s bill" />
 
 Lose the reply after a sale, restart checkout and reopen the same order. The test should now expect **two requests, one card issued and the original code at checkout**. A limit of one request would rule out the recovery we want.
 
