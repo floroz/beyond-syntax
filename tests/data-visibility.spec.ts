@@ -13,7 +13,7 @@ test('the six revised data lessons are readable in sequence with every activity 
 }) => {
   test.setTimeout(90_000)
   await page.goto(intro)
-  await expect(page.locator('.intro-body .mdx-table tbody tr')).toHaveCount(2)
+  await expect(page.locator('.intro-body .mdx-table tbody tr')).toHaveCount(3)
   const links = page.locator('.intro-lessons a')
   await expect(links).toHaveCount(6)
   const entries = await links.evaluateAll((nodes) =>
@@ -88,6 +88,12 @@ test('only committed runs reach Friday and a waiting insert can still succeed', 
   await expect(result).toContainText('Only 92')
   await press(lab, 'Bench only')
   await expect(result).toContainText('Both inserts succeed')
+  await press(lab, 'Commit 92')
+  await expect(result).toContainText('92 gets a green light first')
+  await expect(lab.getByText('81 · Off')).toBeVisible()
+  await press(lab, 'Commit 81')
+  await expect(result).toContainText('double-booked for 30 minutes')
+  await press(lab, 'Start over')
   await press(lab, 'Commit 81')
   await press(lab, 'Commit 92')
   await expect(result).toContainText('double-booked for 30 minutes')

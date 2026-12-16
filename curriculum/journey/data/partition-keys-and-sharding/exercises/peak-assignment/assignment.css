@@ -17,6 +17,19 @@
 .peak-assignment .peak-count button:not(.button) {
   flex: 0 0 46px;
 }
+.peak-glance {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  color: #155747;
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.peak-glance[data-over='true'] {
+  color: #89371c;
+}
 .peak-key {
   display: flex;
   align-items: center;

@@ -98,7 +98,14 @@ The lab buys a second meter. Technicians want to pick either one up when a test 
 
 One bench needs a meter from 09:00 to 09:30 and another from 09:30 to 10:00. A third wants one for the entire hour. Both existing runs overlap the request, yet the third bench can keep one meter while the others hand off the second at 09:30.
 
-Move the first finish to 09:31. Demand now peaks at three from 09:30 to 09:31. The scheduler must check **peak simultaneous use**. Count runs active at 09:00, including those starting then. Process later changes before 10:00, counting finishes before starts at a tie. Add the proposed run to the peak and compare with capacity.
+Move the first finish to 09:31. Compare the minute from 09:30 to 09:31 in each schedule.
+
+| First run ends | Meters in use | With the new run |
+|---|---:|---:|
+| 09:30 | 1 | 2 |
+| 09:31 | 2 | 3 |
+
+That single minute rules out the second schedule. The scheduler must check **peak simultaneous use**. Count existing runs active at 09:00, including those starting then. Process later changes before 10:00, counting finishes before starts at a tie. Add the proposed run to the peak and compare with capacity.
 
 ### Lock the pool before reading the calendar
 

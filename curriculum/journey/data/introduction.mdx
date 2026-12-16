@@ -16,10 +16,11 @@ The same €24 could mean €14 and €10. Even if you know those two prices, yo
 |---|---|---:|
 | 73 | A | 14 |
 | 73 | B | 10 |
+| 74 | B | 16 |
 
 </div>
 
-The damaged book bears sticker B. Here’s the question the returns screen sends to the database in SQL, a language for working with tables.
+The damaged book bears sticker B. Order 74 also has a B, so the sticker alone could lead to a €16 refund. Here’s the question the returns screen sends to the database in SQL, a language for working with tables.
 
 ```sql
 SELECT euros_paid

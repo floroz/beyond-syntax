@@ -16,6 +16,7 @@ export default function Exercise() {
     weights.reduce((sum, work, i) => sum + (assignment[i] === writer ? work : 0), 0),
   )
   const busiest = Math.max(...loads)
+  const busiestWriter = loads.indexOf(busiest) + 1
   const total = weights.reduce((sum, n) => sum + n, 0)
   const heaviest = Math.max(...weights)
 
@@ -41,6 +42,12 @@ export default function Exercise() {
             {count}
           </button>
         ))}
+      </div>
+      <div className="peak-glance" data-over={busiest > capacity}>
+        {busiest <= capacity
+          ? `All fit · busiest writer uses ${busiest} of ${capacity}`
+          : `Writer ${busiestWriter} · ${busiest} of ${capacity} · ${busiest - capacity} over`}
+        {heaviest > capacity && <span>Coast alone is {heaviest - capacity} over.</span>}
       </div>
       <div>
         <strong>Choose a writer for each warehouse</strong>
@@ -102,7 +109,7 @@ export default function Exercise() {
           'Every writer fits. Each warehouse has its own writer.'
         ) : (
           <>
-            Writer {loads.indexOf(busiest) + 1} is {busiest - capacity} over.{' '}
+            Writer {busiestWriter} is {busiest - capacity} over.{' '}
             {heaviest > capacity
               ? 'Even alone, Coast needs 115 units. Moving it can’t remove the last 15 units of overload.'
               : writers < warehouses.length

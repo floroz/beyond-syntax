@@ -48,8 +48,8 @@ export default function Exercise() {
   return (
     <>
       <div>
-        Both checks found no runs. The scheduler for 81 writes first. Try each database rule from
-        the start.
+        Both checks found no runs. The scheduler for 81 writes first. With only the bench rule,
+        either scheduler can finish first.
       </div>
       <div className="exercise-controls lab-protection" role="group" aria-label="Database rule">
         {['Bench only', 'Bench + meter'].map((rule, i) => (
@@ -84,10 +84,7 @@ export default function Exercise() {
         <button disabled={decision !== 'open'} onClick={() => setDecision('rollback')}>
           Roll back 81
         </button>
-        <button
-          disabled={decision === 'open' || failed || finished}
-          onClick={() => setFinished(true)}
-        >
+        <button disabled={waiting || failed || finished} onClick={() => setFinished(true)}>
           Commit 92
         </button>
         <button onClick={reset}>Start over</button>
@@ -100,9 +97,11 @@ export default function Exercise() {
             : finished
               ? decision === 'commit'
                 ? 'Both get green lights. The different benches pass the only check on competing inserts. The meter is double-booked for 30 minutes.'
-                : 'Only 92 gets a green light. Rolling back 81 removed both its run and its approval.'
+                : decision === 'open'
+                  ? '92 gets a green light first. The bench rule lets it commit while the writes for 81 are still private.'
+                  : 'Only 92 gets a green light. Rolling back 81 removed both its run and its approval.'
               : decision === 'open'
-                ? 'Both inserts succeed on different benches. Neither approval is final. Finish 81 first in this trial.'
+                ? 'Both inserts succeed on different benches. Neither approval is final. Try committing either run first.'
                 : decision === 'rollback'
                   ? meter
                     ? '81 gives up its claim. The waiting insert for 92 succeeds and its scheduler drafts the approval. Commit 92 to make both writes final.'
