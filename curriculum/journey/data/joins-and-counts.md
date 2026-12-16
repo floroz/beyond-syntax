@@ -13,11 +13,26 @@ The label keeps three lists. One names every release, including ones still in pr
 | Tin | 47 | Drifter | 240 | Yes | Lei |
 | Fog | 53 | Low Sun | 150 | No | None yet |
 
-The catalog needs one line per release showing the number of published tracks, their combined running time and the number of writing credits on those tracks. Keep Fog in the catalog even if there's nothing to play. **Write the three lines you'd expect, including all three numbers for each release.** Keep them handy to check the fixes.
+The catalog needs one line per release showing the number of published tracks, their combined running time and the number of writing credits on those tracks. Keep Fog in the catalog even if there's nothing to play.
+
+**Mark the published track IDs that belong on each release. Write the three numbers you'd expect beside each list. Keep the IDs handy, even when the numbers agree.**
 
 ## How long is a row?
 
-A **join** pairs records from two lists. Here each published track pairs with every credit that has its track ID. A **left join** also keeps a track with no matching credit, leaving a blank on the right. For Ink that produces these rows.
+A **join** pairs records from two lists. Here each published track pairs with every credit that has its track ID. A **left join** also keeps a track with no matching credit, leaving a blank on the right.
+
+**Rebuild Ink's running time from those pairs. Write the track ID beside every length you add. Try dropping the blanks, then try counting each different duration once. Which fix would you trust if a third writer claimed a credit on Blue Room?**
+
+<details>
+<summary>Interactive experience · Rebuild the single from catalog rows</summary>
+
+Keep the six-minute playback strip above the three catalog lists. First let the reader mark the published IDs for each release and enter expected totals. Then unfold Ink's track cards into track–writer pairs. Lay one segment per resulting row under the playback strip. Label each segment with its source ID, duration and writer or blank. Selecting a segment locates the recording on the original strip.
+
+Switch between keeping blanks, dropping them and counting distinct IDs and distinct durations separately. On each switch, show which contributions survive in each total. Add a third writer to 31 without touching the audio. Recompute the strips and counts from the local catalog, with undo for the new credit.
+
+</details>
+
+With blanks kept, you get three rows.
 
 | Track ID | Seconds | Writer |
 |---|---:|---|
@@ -27,22 +42,28 @@ A **join** pairs records from two lists. Here each published track pairs with ev
 
 There's the extra three minutes. The first track's length traveled with each credit. Counting track IDs would also give three tracks.
 
-A colleague tries two fixes.
+Drop the blank and you get two tracks and 360 seconds. You could ship that fix on the strength of the playback test. Now read your list of IDs aloud. **31, 31.** This kind of match, an **inner join**, lost Sketch entirely. Add a third writer and the single grows back to nine minutes.
 
-1. Drop rows with no writer. Count the remaining track IDs and add up the seconds.
-2. Keep every row. Count each different track ID once and add each different **duration** once.
-
-**Which change gives the right track count and running time for Ink? What happens if a third writer gets a credit on Blue Room?**
-
-The first fix gives two tracks and 360 seconds. Look at the IDs. Both are 31. This kind of match, an **inner join**, lost Sketch entirely. Add a third writer and the single grows back to nine minutes.
-
-The second gives two tracks and only 180 seconds. Both recordings happen to last exactly three minutes. Removing duplicate numbers throws away a genuine contribution.
+Count distinct IDs and you get two tracks. Add distinct durations and you get only 180 seconds. Both recordings happen to last exactly three minutes. Removing duplicate numbers throws away a genuine contribution.
 
 ## Count the credits while you still know the track
 
-For a printed list of writers, you want a row for each credit. For the catalog, you want each track to bring its duration to the sum exactly once. **Group** the credits first, putting all credits with the same track ID together and counting them. Now 31 brings a single number, 2.
+For a printed list of writers, you want a row for each credit. For the catalog, you want each track to bring its duration to the sum exactly once. You can **group** records by a shared value and replace each group with a count. At what point do you know enough to do that?
 
-Start with every release. Match its published tracks, then attach those grouped counts. Here are all the rows before the final addition.
+**Return to the original credits. Choose which records to group and what to group them by. Build one line per release, including Fog. What information would you lose if the label then asked for a launch invitation list?**
+
+<details>
+<summary>Interactive experience · Assemble the catalog and the guest list</summary>
+
+Restore the four tracks and three credits. Let the reader start from releases or published tracks and attach either individual credits or credit counts grouped by track. Show the rows after each match, with a blank cell for a missing partner. Fold those rows by release. Expand any total to check the contributing IDs against the reader's list.
+
+Try counting all rows or only present track IDs. Move the publication check between the match and a filter applied afterward. Connect each choice to the corresponding line of the optional query below. For invitations, open the credit list before grouping and set aside one invitation per writer ID. All matches and counts use the four catalog rows above and their listed credits.
+
+</details>
+
+Start with the credit list. Put Lei and Kit together under track 31 and write down 2. Under 47 write 1. There's no entry for 32, so keep its length when you come to the match.
+
+Now take every release, match its published tracks and attach those grouped counts. Here are all the rows before the final addition.
 
 | Release | Track ID | Seconds | Credit count |
 |---|---|---:|---:|
@@ -61,7 +82,7 @@ Each dash is a missing value, called `NULL` in SQL. Fog has one row here because
 
 Check that each expected release appears exactly once, then compare every column.
 
-Now the label wants to invite every credited writer to a launch. **Can you get the guest count from those three lines?** Adding the credits gives three, but Lei appears on both Ink and Tin. You need two invitations. Count distinct writer IDs across the whole selection before you lose them in the totals.
+Those three lines can't tell you how many invitations to print. Adding the credits gives three, but Lei appears on both Ink and Tin. You need two invitations, one for Lei and one for Kit. Count distinct writer IDs across the published tracks before you lose them in the totals.
 
 ## Optional · Read the query in pieces
 

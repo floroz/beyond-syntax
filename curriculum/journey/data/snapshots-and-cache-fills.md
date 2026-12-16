@@ -4,7 +4,7 @@ At 09:00 a yellow raincoat costs £80. At 09:02 you cut the price to £60. The s
 
 **Yellow raincoat · £80**
 
-By the time a colleague looks, the price is £60 everywhere. You want to catch the next failure. What should the service record?
+By the time a colleague looks, the price is £60 everywhere. You're adding a record of what happened to each page request. **Which facts would you want beside that £80 to explain where it came from?** Keep your list and test it against three ways the shop could have shown you the old price.
 
 ## Start with the price that came back
 
@@ -12,46 +12,77 @@ The shop numbers changes to each product in order. The £80 price was revision 4
 
 The shop keeps frequently requested prices in a **cache**, a place to reuse answers without looking them up again. When a price is missing from the cache, that's a **miss**. The service fetches the price from a database, then saves the reply in the cache. After a price change it sends a message to clear the old entry. That's **invalidation**.
 
-An engineer suggests waiting for the cache to confirm it has cleared the entry before showing *Saved*. **Will that guarantee the sale price on your next visit?** Try the new rule against these events. The cache starts empty. There's no further edit.
+An engineer suggests waiting for the cache to confirm it has cleared the entry before showing *Saved*. A shopper already has a lookup in progress. The cache starts empty. There's no further edit.
 
 | Time | What happens |
 |---|---|
 | 09:01:58 | A shopper misses the cache. The database reads £80 at revision 41. |
 | 09:01:59 | The reply stalls on its way back to the service. |
 | 09:02:00 | The database commits £60 at revision 42. The cache confirms it has cleared the entry. You see *Saved*. |
-| 09:02:01 | The shopper's reply arrives. The service saves it in the empty cache. |
+| 09:02:01 | The shopper's reply reaches the service. It normally saves any reply in the cache. |
 
-Compare two visits at 09:02:02. One uses the cache. The other goes straight to the database for a fresh read.
+**At 09:02:02, open the page twice. What revision comes from the cache? What does a fresh read on the database that accepted your edit return?** On paper, give the delayed reply its own column beside the database and cache.
+
+<details>
+<summary>Interactive experience · Hold a price reply across the sale</summary>
+
+Draw separate lanes for the database, replies in transit, the cache and the editor's page. Pause the shopper's reply with its price, revision and original read time attached. Step through the change, the clear and its acknowledgment. Release the reply, then open both reads at 09:02:02. Trace each price back to the event that supplied it.
+
+Rewind and deliver the reply just before the clear instead. Show a miss as a fresh lookup. Let the reader choose which event details to retain, then inspect the two page histories with only those details visible. The browser replays the invented events for this one product, with no background requests.
+
+</details>
 
 The cache serves £80 while the database returns £60. At the instant the message arrived there was nothing to clear. The cache forgot it had ever heard about 42. For this failure you'd want the returned revision, whether the page used a cached answer and the order of the original lookup, invalidation and insertion.
 
 ## Check again before saving?
 
-A colleague proposes asking the database whether 41 is still current just before putting it in the cache. Try pausing that code for one second. Where would you pause it to get the same wrong answer?
+A colleague proposes asking the database whether 41 is still current just before putting it in the cache. **Where could you pause that code to get the same wrong answer? What should the cache remember after the product itself has been evicted to make room?**
+
+<details>
+<summary>Interactive experience · Empty the cache and send the old reply again</summary>
+
+Split the proposed repair into a freshness question and a later insertion. Place the price change and clear before, between or after those steps. Compare the database answer at check time with the value actually stored.
+
+Reset with an empty value slot and a separate minimum revision. Choose whether a clear forgets everything or raises that minimum, removing any older value at the same instant. For the latter policy, accept a fill in one step only if it meets both the minimum and any current entry. Step through message 42 and a fill of 42. Evict the value, choose whether to retain the minimum, then deliver message 41 and the old reply. Show the comparison each time, including why a message can only raise the minimum.
+
+In a separate local trial, show *Saved* as soon as the database commits. Delay message 42 until after the editor's visit. Keep the saved revision visible beside what the cache knows.
+
+</details>
 
 Pause it **after** it gets a yes. Save 42 and clear the entry. Resume the code and it still puts 41 back.
 
 Instead, when the message for 42 arrives, have the cache remember 42 as the lowest acceptable revision and remove anything older in one operation. A late message for 41 must leave that minimum alone. Every incoming reply must equal or beat both the remembered minimum and the current entry. Make that comparison and insertion indivisible so an invalidation can't slip between them.
 
-Even when the cache makes room by evicting the raincoat, it needs to keep the minimum until every older reply is harmless. If a reply could arrive arbitrarily late, that can mean keeping the minimum indefinitely. And there's still a gap between the price change and the arrival of its message.
+Even when the cache makes room by evicting the raincoat, it needs to keep the minimum until every older reply is harmless. If a reply could arrive arbitrarily late, that can mean keeping the minimum indefinitely. If we show *Saved* at commit, the editor can still visit before the message arrives. Waiting for the acknowledgment closes that gap for the editor but makes the save depend on the cache.
 
 For a handful of editors I'd bypass the cache after a save and read a fresh price from the database that accepted it. If that becomes expensive, carry 42 from the save outside the disposable cache. Check the revision on every route back to the editor. If a reply is older or unversioned, wait for a suitable copy or try a fresh authoritative read within the page's time budget. If neither works, tell the editor the updated price couldn't be verified.
 
 ## What if the page missed the cache?
 
-The same £80 can come straight from a database. Capture **which database answered and when it took its view of the data**. These two alternatives call for different fixes.
+The same £80 can come straight from a database. A **snapshot** fixes which changes a query sees. A **standby** is a second database that applies a log of changes sent by the main database.
 
-**An older view on the main database.** Queries grouped into one transaction can share a **snapshot**, a fixed view of the data. In PostgreSQL's Repeatable Read mode, suppose the first query in a transaction looked up the price at 09:01. That query established its snapshot. A different transaction published the sale at 09:02. The first transaction can still read £80 on the very machine that accepted £60. Compare it with a new transaction there, bypassing caches for both. Knowing only when the old transaction began leaves open when it first took its snapshot.
+**Take two more £80 receipts. One came from a transaction whose first query ran at 09:01. The other came from a standby that had received the sale but was still applying earlier changes. Which fact on each receipt would tell you when to try again?**
 
-**A second database catching up.** The shop can send reads to a standby, a copy of the main database. The standby receives a log of changes in order. It may have the price change on disk and still be busy applying earlier changes. Record the last change that particular standby had applied when the query took its snapshot. Compare its position with the price change in the same log. Once the copy has applied the change, take a fresh snapshot there.
+<details>
+<summary>Interactive experience · Open the receipt for an old price</summary>
+
+Begin with two identical pages. Bypass the cache for every read. Open the original read to reveal its database and snapshot time. On the main database, choose between repeating a query in the same fixed view and starting afresh. On the standby, mark the sale on the log and advance separate received and applied positions. Take a new snapshot on either side of the applied marker crossing the sale.
+
+Compare each returned revision with the editor's minimum of 42. Hide the original receipts and repeat once both routes are current. Use independent local histories. The log shows event order, with no assumed replication speed.
+
+</details>
+
+**An older view on the main database.** In PostgreSQL's Repeatable Read mode the first price query at 09:01 established the transaction's snapshot. A different transaction published the sale at 09:02. The first transaction can still read £80 on the very machine that accepted £60. Start a new transaction there and take a fresh snapshot after the sale. Knowing only when the old transaction began leaves open when it first took its snapshot.
+
+**A second database catching up.** Record the last change that particular standby had applied when the query took its snapshot. Compare its position with the price change in the same log. Receiving the sale puts it on the standby's to-do list. Once the copy has applied the change, take a fresh snapshot there.
 
 A successful reproduction shows how the old price *could* have appeared. If nobody recorded the original read, seeing £60 everywhere later won't tell you which path failed.
 
 ## When keeping an older view helps
 
-The merchandising report counts products by price band. In a one-product test it counts items over £70 just before the cut and items at or below £70 just after. **How many raincoats appear in the total if both queries use the latest price?**
+The merchandising report counts products by price band. In a one-product test it counts items over £70 just before the cut and items at or below £70 just after. **Write the coat's ID in each band it qualifies for. What happens if both queries use the latest price? Try again with one snapshot for the whole report.**
 
-Two. The coat qualified once at £80 and once at £60. One query over both bands, or two queries sharing one fixed snapshot, counts it once.
+The report counts one coat twice. It qualified once at £80 and once at £60. One query over both bands, or two queries sharing one fixed snapshot, counts it once.
 
 The report may trail by a minute. A snapshot current through 09:01:20 is 40 seconds old when the report finishes at 09:02:00. **Can you serve it from cache at 09:02:25?** The report has spent just 25 seconds in the cache, but its view of the data is **65 seconds** old. It's already over the limit.
 

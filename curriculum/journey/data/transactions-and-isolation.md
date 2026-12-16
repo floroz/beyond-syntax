@@ -12,26 +12,50 @@ The database already prevents overlapping runs on the same bench. To approve a t
 
 The run and the approval belong together. Each scheduler puts the availability check and both changes in one **transaction**. A commit makes both changes final and a rollback undoes both. A green light goes out only after commit.
 
-Here's what the scheduler does when two copies run at once. Each reads a fixed view of the database from its first check. If both try to change the same existing row, one has to give way. There is no separate database rule for the meter yet.
+Friday's calendar is empty. Two requests come in.
 
-| Step | Bench beside the door | Bench by the sink |
+| Submission | Bench | Needs the meter |
 |---|---|---|
-| 1 | Checks 14:00–15:00. Meter free. | |
-| 2 | | Checks 14:30–15:30. Meter free. |
-| 3 | Adds run 81 and approves submission 81. Commits. | |
-| 4 | | Adds run 92 and approves submission 92. Tries to commit. |
+| 81 | Beside the door | 14:00–15:00 |
+| 92 | By the sink | 14:30–15:30 |
 
-**Which row would force the second copy to stop?** Then try the checks one at a time, letting the first finish before the second starts.
+Each copy sees the runs committed by the time of its first check. Its view stays fixed for that transaction. If both try to change the same existing row, one has to give way. The database has no separate rule for the meter yet.
 
-The two copies wrote different runs and different approvals. Under the rules above, both can commit. For half an hour someone will be standing at a bench holding a loose cable.
+**Let both copies check before either commits. Write down what each sees and which rows it changes. Can you reproduce the finished calendar by running one request from start to finish, then the other? Try both orders.**
 
-Run them one at a time, in either order, and the second check sees a busy meter. The fixed views gave each copy a sound reason to approve its own test. Together the approvals break the rule. This pattern is called **write skew**. The rule that gave each transaction a fixed view and prevented competing changes to the same row is called **snapshot isolation**.
+<details>
+<summary>Interactive experience · Schedule two benches on one cable</summary>
+
+Set two blank bench calendars beside a single meter socket. Choose which scheduler checks first, then whether to finish its work or switch desks. Each check pins a copy of the committed runs visible to that desk. Base the approval on that copy alone. Show the proposed run and approval together in pencil until commit makes them final or rollback removes both.
+
+Align the completed calendars on a common clock. Select any minute to see the IDs asking for the cable. Save that result beside two fresh trials in which one desk finishes before the other starts. Compare the sets of green lights. The browser tracks only these requests, their fixed views and the stated rules for conflicting changes.
+
+</details>
+
+Both early checks see an empty calendar. The first copy inserts run 81 and updates submission 81. The other inserts run 92 and updates submission 92. No row appears on both lists of changes, so both can commit. From **14:30 to 15:00** someone will be standing at a bench holding a loose cable.
+
+Finish 81 first and the next check finds the meter busy. Finish 92 first and the same thing happens to 81. Neither order can explain two green lights.
+
+This pattern is called **write skew**. Each decision makes sense in the view that produced it. The decisions change different rows and together break a rule. The fixed views and protection against competing writes to the same row are features of **snapshot isolation**.
 
 ## A repair you can test
 
-I'd put the meter ID on every run that needs one. Have the database reject overlapping spans for the same meter, just as it does for the same bench. That adds an index to maintain, a lookup structure that helps the database find competing runs. It also covers runs added by a bulk import.
+Put the meter ID on every run that needs one. Have the database reject overlapping spans for the same meter, just as it does for the same bench. This kind of rule is called an **exclusion constraint**.
 
-Try both endings. If run 81 is still undecided, 92 may wait. Commit 81 and 92 needs another time. Roll back 81 instead and, with no other changes, 92 should get the meter. A scheduler that gives up forever at the first hint of competition fails that second test.
+**Leave 81's run written but uncommitted. Let 92 try to add its run. What should happen to 92 if you commit 81? What if you roll it back?**
+
+<details>
+<summary>Interactive experience · Hold the cable while 81 decides</summary>
+
+Replay the two early checks with the meter rule enabled. Pause on the second insert. Show 92's original view next to the database's check for a competing claim, including the unresolved span for 81. Keep each light off until its own request commits.
+
+Choose how 81 finishes, then advance 92 through the check and its own outcome. Rewind to the pending insert and take the other branch. Model a database that waits here, with no other arrivals or timeouts. Keep the bench rule in both branches.
+
+</details>
+
+Run 92 can wait for 81. Commit 81 and 92 needs another time. Roll back 81 and, with no other changes, 92 can go ahead. A scheduler that gives up forever at the first hint of competition fails that second test.
+
+I'd use this rule for one meter. There's an extra index to maintain, a lookup structure that helps the database find competing runs. In return, the rule also covers runs added by a bulk import.
 
 ## Two more ways to protect the meter
 
@@ -41,13 +65,22 @@ Suppose you can't add the overlap rule for the meter. Keep the bench rule and tr
 
 In PostgreSQL at the Read Committed isolation level, issue a **new query after acquiring the lock** to check the runs. If 81 committed, 92 sees it and must find another time. If 81 rolled back, 92 sees a free meter. A fixed view of the data, or snapshot, taken before the wait can still hide a committed run after the lock is yours. The queue is simple, though a long Friday import can delay a check for next Tuesday.
 
-**Let the database reject an unsafe order.** Use serializable transactions for every participating check and change. Successful decisions must have an explanation in which they ran one at a time. If the database cancels an attempt to preserve that guarantee, repeat the whole decision, starting with the reads. Retrying just the write would reuse the old answer. If 81 committed first, a fresh check for 92 finds it busy. If 81 rolled back, 92 can go ahead.
+**Let the database reject an unsafe order.** Use serializable transactions for every participating check and change. Successful decisions must have an explanation in which they ran one at a time. Either attempt might be canceled to preserve that guarantee. Repeat the whole canceled decision, starting with the reads. Retrying just the write would reuse the old answer. If 81 committed, a fresh check for 92 finds it busy. If 81 rolled back, 92 can go ahead.
 
 ## The lab buys a second meter
 
 The meters are interchangeable. Technicians now want to pick one up when a run starts, leaving the choice open until then. Three benches share the pair.
 
 The first bench needs a meter from 09:00 to 09:30 and the second from 09:30 to 10:00. A run releases its meter the instant it ends. **Can the third bench run a test from 09:00 to 10:00? What if the first test ends at 09:31?**
+
+<details>
+<summary>Interactive experience · Hand over a meter at half past nine</summary>
+
+Start a new morning with two meter slots and the first two runs. Place the proposed hour below them. Step between times when demand changes, listing the active bench IDs beside the slots. At a shared boundary, release ending runs before admitting arrivals. Show the proposed peak and the exact spans above capacity, even when the booking would be refused.
+
+Shift the first run's end between 09:30 and 09:31 and inspect that minute again. Compute demand from these three intervals alone, with instant handovers and no assignments fixed in advance.
+
+</details>
 
 Originally, yes. Give one meter to the third bench for the hour. The first bench can hand the other meter to the second at 09:30. After the edit, all three would need power measurements from 09:30 to 09:31.
 

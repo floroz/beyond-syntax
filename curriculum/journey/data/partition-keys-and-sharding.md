@@ -1,6 +1,13 @@
 # Partition keys and sharding
 
-A warehouse has one blue tent left. A camping shop takes an order online just as a hiking shop takes one over the phone. Today both orders go to the same database. It checks the stock, deducts a unit and records the sale together. The second buyer waits for the outcome.
+Two shops submit order slips at the same time.
+
+| Slip | Shop | Ships from | Item |
+|---|---|---|---|
+| 61 | Camping, online | Coast | One blue tent |
+| 62 | Hiking, by phone | Coast | One blue tent |
+
+Coast has one blue tent left. Today both orders go to the same database. It checks the stock, deducts a unit and records the sale together. The second buyer waits for the outcome.
 
 At peak times orders are starting to miss their deadlines. The team wants to give each shop its own database before the summer sale. Under that plan, which database gets to say who bought the tent?
 
@@ -8,21 +15,41 @@ At peak times orders are starting to miss their deadlines. The team wants to giv
 
 Call the database that accepts changes to a set of records its **writer**. Splitting the records into groups with independent writers is **sharding**. The value that decides where a record goes is its **partition key**. With shop ID as the key, each shop can keep its own orders together.
 
-Suppose the shops end up on different writers. Both start with an accurate copy of the stock count. They can accept an order when their own count is positive and send stock updates to each other afterward.
+Every order ships from one warehouse. Warehouses have separate stock and never borrow from each other. You can route an order by shop or by warehouse. Each writer starts with an accurate count for the stock it can sell. It accepts a sale if its own count is positive and sends any updates to other writers afterward.
 
-**What does each writer record if both sales finish before either update arrives?** What count would you expect to see locally if you went looking for the mistake?
+**Choose a key and hold back the updates. Process both slips, then count the tents dispatch owes. Try the other key. Where would you look for all of the camping shop's orders if it also sells goods from Hill?**
 
-Each writer records one sale and a remaining count of zero. You won't find a negative count on either machine. You'll find two customers expecting the same tent.
+<details>
+<summary>Interactive experience · Route two orders for the last tent</summary>
+
+Set the slips above two writers and a dispatch shelf holding one tent. Choose shop or warehouse. Draw each slip's route to the writer that can approve it, placing different shops on separate writers in the shop trial and Coast and Hill apart in the warehouse trial.
+
+Hold messages between writers, pick which sale goes first and step through both attempts. Each writer finishes one stock check, deduction and order record together before taking another request. Reveal its remaining count and accepted IDs. Open dispatch to match committed slips to physical units, then trace a shop history lookup across both warehouses.
+
+Reset the local model to one tent for each routing choice. Each writer makes its own decisions. There is no shared stock service in this trial.
+
+</details>
+
+Route by shop and the camping writer records 61 against its copy of the stock. The hiking writer records 62 against its own copy. Both counts read zero. The first place you'll see the shortage is dispatch, with two committed slips and one tent. Delivering an update now can't take back a promise already made.
 
 You could make both writers ask a common stock service to decide, then arrange for the stock change and the sale to succeed or fail together across the two systems. That adds another place an order can wait or fail.
 
-Here every order ships from one warehouse. Warehouses have separate stock and never borrow from each other. **Which key would send both tent buyers to the same writer while letting other sales proceed elsewhere?**
-
-I'd try **warehouse ID**. An order and all the stock it needs now reach the same writer. Finding all orders for one shop may take calls to several writers.
+Route by **warehouse ID** and both slips arrive at Coast's writer. If 61 gets there first, 62 finds zero left. The camping shop now has to ask both Coast and Hill for its order history. I'd accept that extra work here to keep the stock decision in one place.
 
 ## Before moving the orders
 
-A slow order tells you little about which work to move. Imagine three different findings from the busiest minute.
+A slow order tells you little about which work to move. Imagine three different findings from the busiest minute. In one case a stock report dominates reads. In another, deleting old orders stalls new ones. In the third, sales alone overwhelm the writer.
+
+**For each finding, pick the first change you'd test. Which one gives you a reason to split who can approve sales?**
+
+<details>
+<summary>Interactive experience · Trace the work behind a late order</summary>
+
+Choose a finding and start with one writer. Highlight which requests still reach it after narrowing the report, sending reads to a copy, retiring a local history partition or moving a warehouse to another writer.
+
+For the copy, send a delayed report back to the writer. For history, place a live hold from 23:30 to 00:30 across a midnight boundary. Choose which records to retain and run a sale at 00:15. Trace which records the sale can still check. Reset between findings. Trace only these example requests and holds in the browser. The exercise makes no timing predictions.
+
+</details>
 
 **The stock report uses most of the storage reads.** Suppose the report fetches every stock record just to list the tents at Coast warehouse. Ask the database for those rows alone. If it still reads every record to find them, try an index, an ordered lookup by warehouse and product type. Replay the busy minute. Do you get the same list with fewer reads? Do orders meet their deadlines once you include the cost of maintaining the index?
 
@@ -38,7 +65,18 @@ Be careful with the split date. Suppose an unpaid cart holds the last tent from 
 
 In the same peak minute, three warehouses each need 60 units of the resource that runs out first. Each writer can safely supply 100 units per minute. Assume costs add up unchanged and a warehouse must stay whole. These are illustrative numbers.
 
-**Can you assign the three warehouses to two writers? How many writers would you buy if you could choose the assignment?**
+**Assign Coast, Valley and Hill to two writers. Write down the busiest writer's load after each move. How many writers would you buy if you could choose the assignment?**
+
+<details>
+<summary>Interactive experience · Fit whole warehouses onto the writers</summary>
+
+Start with three 60-unit warehouse cards and two empty columns marked at 100. Choose a named destination for each card. Show each writer's total, any excess above the line and the unassigned work. Keep the system total beside the busiest writer. Add a third column and choose the placements again.
+
+Switch to a separate summer minute with Coast at 115, Valley at 65 and Hill at 60. Try four writers, then five. Leave cards whole and let the reader inspect every assignment. The browser sums these invented loads for one minute at a time, with identical capacity and no added cost for moving work.
+
+</details>
+
+Here's one attempt.
 
 | Writer | First attempt | Load |
 |---|---|---:|
@@ -47,9 +85,9 @@ In the same peak minute, three warehouses each need 60 units of the resource tha
 
 Move Valley to the second writer and the overload follows it. Two writers offer 200 units against a demand of 180, yet whichever one takes two warehouses needs 120. Three writers can take one warehouse apiece. A hash, a function that turns each key into a placement, can still put two on the same writer. Inspect the map it produces.
 
-## Optional · One warehouse gets the summer contract
+## One warehouse gets the summer contract
 
-Coast now needs 115 units out of a total 240 in the peak minute. With four writers the average falls to 60. Would a fifth help?
+Start a new peak minute. Coast needs 115 units, Valley 65 and Hill 60. With four writers the average falls to 60. With five it falls to 48. **Can any placement keep every writer within 100?**
 
 Someone still has to take all 115. This uneven concentration of work is called **skew**. For equal writers, two quick checks give a lower bound on the busiest writer's load.
 
