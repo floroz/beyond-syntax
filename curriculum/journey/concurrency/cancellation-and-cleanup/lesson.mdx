@@ -20,11 +20,15 @@ The driver can deliver fewer bytes than requested. It promises to stop accessing
 
 The drum track now has **piano on the left and drums on the right**. The writes happened three milliseconds apart. Returning the array let the pool give it to the drums while the piano driver could still write.
 
+<Illustration id="late-write" />
+
 ## A cancellation request can lose the race
 
 Asking this driver to cancel sends a request. The read can still succeed before the driver acts on it. Only its final report of success, failure or completed cancellation guarantees that it has finished with the array.
 
 **Keep the timing and change just the return at 50 ms.** If the piano reader holds on to its rental, what reaches the mixer? Would requesting cancellation at 50 ms make the early return safe?
+
+<Exercise id="rental-lifetime" title="Which channels reach the mixer?" />
 
 With the first rental still in use, the pool supplies a separate array for the drums. At 54 ms the piano reader copies its three valid bytes into its own six-byte frame array. It can now return the piano rental. At 55 ms the mixer copies a complete drum frame. The drums can return their rental then. Even if you ask for cancellation at 50 ms, the write at 54 ms is still possible. An early return is still unsafe.
 

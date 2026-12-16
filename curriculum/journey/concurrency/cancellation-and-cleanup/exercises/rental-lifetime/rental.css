@@ -1,0 +1,129 @@
+.journey-exercise .rental-policy {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+}
+.journey-exercise .rental-policy button:not(.button) {
+  padding: 7px;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.rental-policy label {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 14px;
+}
+.rental-policy input {
+  margin: 0;
+  min-width: 18px;
+  height: 18px;
+}
+.rental-take {
+  font-size: 14px;
+  text-align: center;
+  container-type: inline-size;
+}
+.rental-rule,
+.rental-line,
+.rental-columns,
+.rental-track {
+  display: grid;
+  grid-template-columns: clamp(64px, 23cqi, 106px) 1fr;
+  max-width: 475px;
+  margin: auto;
+  align-items: center;
+}
+.rental-rule {
+  background: #343765;
+  color: white;
+  padding: 8px 0;
+  border-radius: 5px;
+  line-height: 1.4;
+}
+.rental-rule b,
+.rental-line span:first-child:not([data-source]) {
+  font: 500 13px/1.5 var(--mono);
+}
+.rental-request {
+  margin: 6px 0 12px;
+  color: #303591;
+  font-size: 13px;
+}
+.rental-columns {
+  grid-template-columns: clamp(64px, 23cqi, 106px) 1fr 1fr;
+}
+.rental-line {
+  margin-block: 8px;
+}
+.rental-line + .rental-line {
+  margin-bottom: 16px;
+}
+.rental-line b {
+  display: block;
+  font:
+    600 14px/1.5 DM,
+    sans-serif;
+}
+.rental-channels,
+.rental-track {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+.rental-channels span {
+  padding: 8px 0;
+  border: 1px solid #8787ab;
+  border-radius: 5px;
+  background: var(--white);
+  font-weight: 550;
+}
+.rental-take [data-source='Piano'] {
+  background: #d6d8ff;
+  color: #292d8b;
+  border-color: #464ba6;
+}
+.rental-take [data-source='Drums'] {
+  background: #ffe5ba;
+  color: #753610;
+  border-color: #b26330;
+}
+.rental-track {
+  margin-top: 9px;
+  font-weight: 550;
+}
+.rental-track [data-source] {
+  margin-top: 4px;
+  padding: 8px 0 5px;
+  border: 1px solid;
+  border-radius: 6px;
+}
+.rental-track svg {
+  display: block;
+  margin: auto;
+  width: 94%;
+  height: 36px;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rental-track svg {
+    animation: rental-sweep 0.65s ease-out;
+  }
+  .rental-request {
+    animation: rental-sweep 0.35s ease-out;
+  }
+}
+@keyframes rental-sweep {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
