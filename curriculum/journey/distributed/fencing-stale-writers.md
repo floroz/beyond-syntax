@@ -1,34 +1,52 @@
-# Fencing stale writers · Can the former leader still issue a room pass?
+# Fencing stale writers
 
-At 08:59 the reservation servers elect B in term 9. Their booking log is intact. A separate pass service accepts instructions from the desk leader. Assume issuing a pass means activating it in that service’s durable records. Every door checks those records. A message from the old leader A, sent in term 7, is still on its way. The last pass issued was in term 6. Term 8 had no leader.
+The 17:26 to Bath has moved to platform 4. A message telling passengers to go to platform 2 is still making its way to the departures board.
 
-The desk wants this rule. **Once the handover is declared complete, every new pass must come from the current leader.** A pass handed out in error can be used immediately. Replacing it later won't undo an entry.
+Your station has just switched control of the board from one computer to another. The old computer sent the message while it was in charge. The new one knows about platform 4. If the board flashes up *Platform 2* for thirty seconds, people will start walking.
 
-## Pause the new leader
+The board starts with no platform showing for Bath. The station wants a simple rule. **Once the handover is complete, the old computer must never be able to put a new message on the board.**
 
-A proposal attaches a verifiable grant to each instruction, numbered here by the winning term. A bare election number would let even a losing candidate claim authority. Starting with a maximum of 6, in one durable operation the pass service accepts a term higher than its stored maximum, records that term and issues the pass. For now each leader sends just one instruction, with a different request ID.
+## Try the smaller fix
 
-Declare the handover complete at the election. Keep B paused. Deliver A's message. Does anyone get a pass? Then rewind and deliver B's message first. Decide whether you'd ship this rule based on the **first** pass in each run.
+Each time a computer wins control, it gets a signed grant with a higher number. The old computer has grant 16. Round 17 had no winner. The new computer has grant 18. Only a winner gets a valid grant.
 
-## Compare the records at the door
+The board remembers the highest grant it has seen on a message. The last update came from grant 15. The proposal is to accept any valid grant at least that high and save the new maximum along with the change to the board. The board does both in one operation that survives a restart.
 
-| Arrival order after declared handover | Remember only the largest term seen | Install B's authority before completing the handover |
-|---|---|---|
-| A, then B | 7 beats 6. A issues a pass. 9 beats 7. B issues one too. | A is refused. B issues a pass. |
-| B, then A | 9 beats 6. B issues a pass. A loses to 9. | B issues a pass. A is refused. |
+Declare the handover complete as soon as the new computer wins. Each computer sends just one update for Bath.
 
-Both runs of the first design finish with 9 on disk. A test that examines only that number misses an unauthorized pass. Before B's first message, the recipient sees precisely what it would see if A were still the leader. A unique message ID can't help because A's message has never arrived before.
+**Pause the new computer. Deliver the old message, then let the new one through. What does the first passenger see?** Swap the order and try again.
 
-**Fencing** gives the destination a way to exclude an old owner. In this design the service already has A’s grant 7 installed, even though A has issued no passes. Install B’s grant 9 before declaring the transfer complete there. Make installation and pass issuance take turns against the same durable record. Each issuance must match the installed authority at the instant it takes effect. Checking the leader first and calling the pass service later leaves room for a transfer between those steps.
+| Arrival order | First update | Second update | Maximum at the end |
+|---|---|---|---:|
+| Old, then new | 16 beats 15. Platform 2 appears. | 18 beats 16. Platform 4 appears. | 18 |
+| New, then old | 18 beats 15. Platform 4 appears. | 16 loses to 18. Platform 4 stays up. | 18 |
 
-This changes when the desk can announce success. If the pass service is unreachable, keep the transfer pending. A can still act until installation. B must account for passes issued in that interval. A rule requiring exclusion from the instant of election would instead need the election and effect to share an enforceable order, or old authority to be disabled in advance.
+Both runs finish with the right platform and the right number on disk. A test that checks only the end would miss the passengers on the stairs.
 
-## Make the successor do some work
+Until the board hears about 18, a message carrying 16 looks exactly as it would if the old computer were still in charge. Even a perfect record of previously seen message IDs wouldn't help. This is the first time that message has arrived.
 
-Drop A's message altogether. B's first pass must work without waiting for 7 or 8. B's second legitimate pass also carries 9, so compare for **equality** with the installed term and handle repeat request IDs separately. Now replay an old **installation** of 7 after 9. A blind overwrite would reopen the door to A. Accept only trusted advances, treat a repeat of the same installation as a no-op and preserve the record through restart. If A takes office again, give it a fresh term so a forgotten message from its earlier tenure still loses.
+## Give the board a say in the handover
 
-Would you pay this coordination cost for a replaceable lobby display? If it's acceptable to show yesterday's count until a newer update arrives, a durable maximum on **display revisions** can suffice. Include an order for updates within a term. The display can tolerate the intermediate result that the door cannot.
+I'd separate two facts on the board. The last message it showed came from 15. The computer entitled to change it has grant 16, installed when that computer took over.
 
-*Evidence.* The pass service is fictional. The [takeover comparison](../../../research/investigations/conflicts.md#two-different-meanings-of-a-takeover) covers both arrival orders and the danger of reusing authority. The [two-order check](../../../research/extensions/distributed.md#bounded-checks) enumerates accepted commands under both rules. It assumes the destination enforces each comparison atomically.
+To transfer control, install grant 18 **at the board** before announcing that the handover is complete. Make installation and updates take turns against the same durable record. As each update takes effect, require its grant to equal the installed one. This way of excluding a former writer is called **fencing**.
 
-[Distributed Systems](README.md) · [Next, can two venues approve independently? →](cross-shard-transactions.md)
+Now even if the new computer never sends a platform update, the old message loses to 18. Checking who owns the board on another server and then sending the update would leave time for a handover between the check and the display.
+
+The price shows up when the board is unreachable. The handover stays open. Grant 16 can still act until installation, so the successor needs to check what appeared in the meantime. If the station requires exclusion from the instant of election, the election and display changes must share an enforceable order, or the station must disable the old grant in advance.
+
+Here the guarded write is the instant the board changes. If a separate screen can play queued messages later, the screen needs to enforce the rule too.
+
+## Optional · Three ways to break the fix
+
+- **Tighten the original test to “strictly greater.”** A 16 arriving first still beats 15. Now let the new computer post two valid changes under 18. The second loses to its own first update.
+- **Deliver an old installation of 16 after 18.** A blind overwrite would give the old computer its power back. Install only trusted advances, make a repeat of the same installation harmless and keep the installed grant through restarts. If the old computer wins again, issue a fresh number.
+- **Deliver two updates from the current computer in reverse order.** Both carry 18. Give updates within that grant their own order, and use request IDs to recognize repeats.
+
+Would you require a handover at every screen for a display of yesterday's passenger count? If an older count is acceptable until the latest one arrives, remembering the highest display revision seen can be enough. Include the order of changes within a grant. That cheaper rule lets a new count replace an old one without letting the old one come back.
+
+---
+
+*Sources.* The station display is hypothetical. The [two arrival orders](../../../research/extensions/distributed.md#bounded-checks) were checked with one command per grant and atomic comparisons. The test used 6, 7 and 9 in place of 15, 16 and 18. A [separate six-order check](../../../research/extensions/review/distributed.md#independent-checks) added a second valid command under 9. The [takeover analysis](../../../research/investigations/conflicts.md#two-different-meanings-of-a-takeover) explains the distinction. These are models, with no live display or election involved.
+
+[Distributed Systems](README.md) · [Full sequence · Cross-shard transactions →](cross-shard-transactions.md)

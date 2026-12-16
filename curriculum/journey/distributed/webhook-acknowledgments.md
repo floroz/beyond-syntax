@@ -1,36 +1,55 @@
-# Webhook acknowledgments · Who has the last copy?
+# Webhook acknowledgments
 
-The payment provider calls your service when a deposit settles. That incoming HTTP request is a **webhook**. Bea's €40 arrives after another customer has already secured the room. The desk owes a refund. A successful response lets this provider stop sending the event. Without one it retries for a limited time.
+Your team wants a test build for every push to the release branch. Even a change that gets backed out a minute later gets a build. When a developer asks what broke, you want the result for the exact code they pushed.
 
-The endpoint has verified the sender and matched the account, payment and amount. Assume a restart destroys memory and preserves committed database records.
+The repository host sends your service an HTTP request whenever it accepts a push. That's a **webhook**. Your service has two seconds to answer. A successful response lets the host stop trying. Otherwise it tries again for a limited time.
 
-## Put the success response somewhere
+A build takes six minutes.
 
-A worker can take minutes to arrange a refund. The provider waits two seconds. Pick the earliest point where you'd return success. Then unplug the server immediately after that response reaches the provider.
+## Where would you put the HTTP 200?
 
-1. The endpoint puts the event on an in-memory queue.
-2. The database records the event identifier as “seen.”
-3. One database transaction saves the verified event and a pending review that a restarted worker can find.
-4. The provider has accepted the refund and the desk has saved its reference.
+You've checked the sender's signature and verified which repository and branch the event belongs to. A restart wipes the server's memory. Committed database records survive. An event ID alone can't retrieve a push. The host keeps the code available by revision for the whole recovery period.
 
-## Inspect the restart
+**Choose the earliest point where you'd send success.** If the host hears back in time, assume your server dies on the next line. What will tell a replacement worker which code to build?
 
-At the first point, both sides can now have zero work queued. Bea still needs €40. At the second, a repeated event might even be suppressed as a duplicate while no worker has the information or instruction needed to act.
+1. You put the job on a queue in memory.
+2. You save just the event ID in a database table of events you've seen.
+3. You save the event and a pending build in one database transaction.
+4. You finish the build and save its result.
 
-I'd reply at the third point. Keep the data needed to recover the decision, including who owes what to whom. A worker scans outstanding reviews after restart. It checks for an earlier credit or dispute before recording a refund to send. Keep the case open through settlement or an agreed remedy. If the database reply disappears, withhold success until you can verify the commit. A retry that finds the durable review can receive success even while the refund is pending. Compare the desk’s open deposits with the provider’s records independently, because delivery attempts eventually end.
+At step 1 both queues can empty at once. The host retires its copy and the restart wipes yours. Step 2 is sneakier. A copy sent again might hit the “already seen” check and get thrown away. Nobody has a job to run.
 
-Waiting until the fourth point can also preserve the work. But the sender may already have retried while the first worker was busy. The earlier reply buys time at the cost of a durable queue and someone watching its oldest case.
+I'd answer at step 3. Save the repository, branch, push ID, exact revision and build instructions with the pending job. A worker looks for unfinished jobs after every restart. Building the latest tip of the branch could test an entirely different change.
 
-**Lose just the response.** Now the same event arrives twice. A unique event identifier recorded with the pending work admits one review for that delivery stream. Two distinct events can still describe the same settlement. Give the refund its own stable identity tied to the obligation, and prevent two reviewers from creating it twice. Two legitimate partial refunds against one payment need different identities. A worker crashing after sending one still faces an [uncertain remote result](partial-failure-and-timeouts.md).
+If the database goes quiet just as you commit, check whether the transaction went through. Withhold success until you can verify the work is safe. A later delivery that finds the saved job can get a 200 while the build is still running.
 
-**Reverse the order.** A refund completion arrives before a delayed copy of the deposit event. A worker that treats the last arrival as the latest state reopens a settled debt. Match both records to the obligation and check its current status before authorizing any new payment.
+At step 4 the result is safe, but the two-second window closed five minutes and 58 seconds ago. The host may already have sent several more copies. Answering earlier costs you a durable queue and someone to notice when its oldest job has been waiting too long.
 
-## Could we just refresh the guest list?
+## The same push arrives three times
 
-At 08:55 the room is empty. At 09:00 it's empty again. In one history nothing happened. In another the desk confirmed a guest at 08:56 and canceled at 08:59.
+You commit the job. The response gets lost. The host sends event `e51` again, then another notification, `e64`, about the same push. In this example both contain push ID `p8`.
 
-Which subscriber can recover by fetching the complete 09:00 schedule? A current guest list can, if it drops deleted entries and preserves changes arriving during the refresh. An auditor promised a record of each decision needs zero entries in one history and two in the other. Recover those transitions from a journal or report a gap. The empty room supplies no evidence that the two decisions ever happened.
+Which identifier should be unique in the build queue?
 
-*Evidence.* The service contract and example are fictional. [Mail and webhook receipts](../../../research/investigations/uncertain.md#who-may-discard-the-last-copy) explain the handoff. [Rebuilding a mirror](../../../research/investigations/recovery.md#is-reconstructing-today-enough) tests the limit of refreshing current state.
+A unique receipt for `e51` handles its redelivery. To keep `e64` from starting a second job, make the repository and push ID unique together for the promised build. Record the receipt and create or find that job in the same transaction. Two real pushes can point to the same revision, so the revision alone would throw away work.
 
-[Distributed Systems](README.md) · [Next, what does saving a queue position guarantee? →](broker-delivery.md)
+Suppose the build finishes before a delayed notification arrives. Look up the job's current result and leave it complete. If a separate build runner accepted the job just before your worker died, check with the runner using the saved job ID. One row in your queue can't tell you how many times another machine started the build.
+
+## Turn off every notification for five minutes
+
+At the start of the outage the branch points to revision A. At the end it points to A again.
+
+| What happened during the outage | Builds owed | Revision a mirror should show |
+|---|---:|---|
+| Nobody pushed. | 0 | A |
+| Someone pushed B, then restored A in a second push. | 2 | A |
+
+A complete refresh can repair a mirror that only needs the current branches. Include deleted branches and preserve changes arriving during the refresh. Even finding revision B in the repository can't prove the release branch ever pointed to it.
+
+For the build service I'd compare the job list against an independent history of accepted pushes before that history expires. Recover missing jobs from it, or report a gap if the history is unavailable. The host eventually stops retrying. A team that only wants a build of the current tip can instead scan for changes periodically and treat the webhook as a way to start sooner.
+
+---
+
+*Sources.* [Mail receipts and Stripe webhooks](../../../research/investigations/uncertain.md#who-may-discard-the-last-copy) illustrate how responsibility passes to a receiver. The [branch histories](../../../research/investigations/recovery.md#is-reconstructing-today-enough) are a thought experiment. The IDs, delivery rules and code retention here are assumptions about the fictional host.
+
+[Distributed Systems](README.md) · [Full sequence · Broker delivery and consumer offsets →](broker-delivery.md)

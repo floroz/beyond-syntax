@@ -1,33 +1,47 @@
-# Partial failure and timeouts · Has the customer paid?
+# Partial failure and timeouts
 
-At 08:57 Bea asks for Studio 4 from 10:00 to 11:00. The desk saves her request and gives her a receipt promising a decision. A confirmation would give her exclusive use from 10:00 up to 11:00. The desk requires a €40 deposit before it will confirm.
+“Shall I tap again?”
 
-The clerk sends the payment request. After two seconds the terminal stops waiting. A second clerk checks the provider's list of completed payments. Nothing. Assume the list is perfectly current.
+You're trying out the till you built for a Saturday market. There's one lemon cake left. The seller has boxed it up, the buyer has tapped her card for €18 and the till has spent two seconds waiting for the payment company. Now it offers a big green button marked *Try again*.
 
-**Finish the conversation.** Bea has to catch a bus. Can she count on the room? Should she try her card again? Write the sentence you'd want the clerk to say. Then decide which record must survive when the clerk closes the terminal.
+The button starts a separate €18 payment. The seller opens the payment company's list of completed charges. It's empty. Give that list every advantage. It's perfectly up to date at the instant she looks.
 
-## Run the same morning three times
+**Would you leave the button enabled?** Try to tell a story in which the buyer taps again, both payments go through and the list was right all along.
 
-The desk saved Bea's reference, agreed amount, payment request identifier and permission to send before contacting the provider. It has no recorded reply. A timeout is a decision by one participant to stop waiting. The other participant has a separate clock and can still be working. This is **partial failure**. A working terminal can lose its conversation with a working provider.
+## Two seconds according to whom?
 
-| What happened out of sight | At the timeout | What the completed list can show a moment later |
-|---|---|---|
-| The message was lost on the way out. | No charge | Empty |
-| The provider finished before the timeout. The reply was lost. | Paid | Bea's payment |
-| The provider accepted the request and is still processing it. | Undecided | Empty, then a charge after the clerk looks away |
+The till sets a **timeout**. At two seconds it stops waiting for an answer. The company processing the payment can carry on. Even when both machines work, a message between them can go missing. One part of the system can fail while the rest keeps going. That's **partial failure**.
 
-The timeout alone fits all three. The perfect lookup rules out the second history at the time of the lookup. It leaves two. A second, unrelated payment can rescue the lost request and double-charge Bea in the third history. In a system whose list lags, even the second history can look empty.
+Run the sale three times. Each time the till reaches its deadline without an answer.
 
-I'd tell Bea, “We have your request. The room is still unconfirmed. Please keep this reference and hold off on paying again. I'll check with payments and call you by 09:15.”
+| Where the first payment got to | What the seller sees when she checks |
+|---|---|
+| The request disappeared on the way out. | An empty list |
+| The company charged €18 before the deadline. The reply disappeared on the way back. | One charge |
+| The company took the request and is still working on it. | An empty list |
 
-## Which promise expires at 09:15?
+The check rules out the middle row. In the last row the first payment could finish just as the seller turns the screen back to the buyer. A second tap can bring the total to €36. If the list itself takes time to catch up, even the middle row could look empty.
 
-The desk hasn't held the room. Someone else could get it. Keep the unresolved payment linked to Bea's request in durable storage, with the payments team responsible for matching the provider's evidence and a due time for the call. At 09:15 the clerk owes an update even if the payment is unresolved. The receipt still needs a decision. If the deposit arrives while Bea still wants the booking, check and claim the room in one transaction. Refuse if another active confirmation overlaps. If Bea has withdrawn or the desk refuses, a late charge means the desk owes her a refund under this agreement. Track the refund separately until resolved.
+I'd replace the button with *Check payment* and show the original sale reference. A check can find a payment. It can't collect €18 if the first request never arrived.
 
-Waiting costs Bea certainty and could cost her the room. A temporary hold would buy time at the expense of other customers. Even if that hold expired at 09:15, the provider could still finish at 09:16.
+## Someone else wants the cake
 
-**Check the opposite answer.** Suppose the provider reports a final decline for Bea's exact request and guarantees no outstanding attempt can complete. There was only one dispatch. Now the clerk can report that this deposit failed and offer a new attempt with Bea's agreement. A deadline alone could never supply that evidence.
+The stall only hands over paid orders. It promises to follow up on every sale it starts and to return the money if the buyer withdraws before collection or the stall can't supply the cake. It's 11:45. The buyer can come back in fifteen minutes.
 
-*Evidence.* This desk is fictional. The [payment histories](../../../research/investigations/uncertain.md#two-histories-and-a-third-possibility) are deductions. A [seller reported a second apparent charge](../../../research/investigations/uncertain.md#a-decision-someone-actually-faced), but the account cannot establish which messages or settlements occurred.
+The seller could keep the box under the counter for her. That buys fifteen minutes to investigate and might cost a sale to the next person in line. I'd take that risk here.
 
-[Distributed Systems](README.md) · [Month · day 14](../month.md#week-3--work-leaves-the-process) · [Next · Day 15 · can we safely try again? →](retries-and-idempotency.md)
+> I'll keep this for you until noon. Your payment is still in doubt. Please keep this slip and hold off on tapping again. I'll have an update for you at noon.
+
+**At noon the seller still has no answer. She releases the cake and sells it to someone else. What can she close on the till?**
+
+The hold can end. The payment still needs an answer. If the charge arrives at 12:01, the stall owes the first buyer €18. It owes the same if she changed her mind while waiting. If she still wants the cake and it's available when payment comes through, the till must check and assign that last box in one operation so two sellers can't both promise it.
+
+I'd save the sale reference, amount, permission to charge and payment request ID before sending anything. Keep unresolved sales through a restart, with an owner and a time to contact the buyer. Match the company's records against each open sale. Track any refund separately until the buyer gets her money or agrees to another remedy. The noon update can be as simple as arranging the next call.
+
+Now suppose the company identifies the only request the till sent, reports a final decline and guarantees it can never complete. If the cake is still available and the buyer still wants it, I'd offer another tap. That's evidence the timer couldn't give us.
+
+---
+
+*Sources.* The market sale is fictional. The [three possible payment histories](../../../research/investigations/uncertain.md#two-histories-and-a-third-possibility) are a thought experiment. A [Square seller reported an apparent second charge](../../../research/investigations/uncertain.md#a-decision-someone-actually-faced) after checking an empty account view. The report leaves the message sequence and final settlements unknown.
+
+[Distributed Systems](README.md) · [Route map](../month.md#week-3--measuring-waits-and-reasoning-across-machines) · [Full sequence and short route · Retries and idempotency →](retries-and-idempotency.md)

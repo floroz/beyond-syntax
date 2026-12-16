@@ -1,41 +1,73 @@
-# Cross-shard transactions · Can two venues promise the same instructor?
+# Cross-shard transactions
 
-The desk's booking table has outgrown one writer. The team has already moved unrelated tables, tuned the expensive queries and sent eligible reports to replicas. In the busiest minute, bookings alone still need 148 units of storage work. A writer can safely handle 100 with recovery protection in place.
+Two film crews need the same actor on Friday. Cedar wants a scene from 14:00 to 15:00. Dock wants a voice recording from 14:30 to 15:30. Both stages are free. The actor can do either job, and the crews would like an answer before they hire the extras.
 
-A **shard** owns part of the data and accepts writes for that part. Two writers are available. Each venue stays whole. A company report needs a fixed 12 additional units on **each** writer during the peak. Treat the invented costs as additive for this first pass.
+A single scheduling database can make the crews take turns. Check the stage and the actor's diary together, then put the shoot on both calendars or neither. Once a crew gets a yes, both are theirs for the hour.
 
-| Venue | North | West | South | East |
+Your team wants to give each studio its own piece of the database. Cedar and Dock could then write at the same time. **Give both studios a perfectly current copy of the actor's empty diary. Can they still promise the actor to both crews?**
+
+Let both read before either writes. Each finds a free stage and a free actor. Each can now add a different shoot to its own records. Discovering the clash at lunch leaves you with two sets of extras.
+
+## Can we keep those two studios together?
+
+The company has tuned its queries, moved unrelated tables and sent suitable reports to read-only copies. That still leaves 148 units of storage work in the busiest minute. A database server accepting writes can safely handle 100 with recovery protection in place.
+
+A **shard** holds part of the data and accepts writes for that part. You have two writers for the shards. Each studio has to stay whole. A company report costs an extra 12 units on **each** writer during the peak. Treat the work as additive for now.
+
+| Studio | Cedar | Dock | Hill | Mill |
 |---|---:|---:|---:|---:|
-| Peak booking work | 58 | 46 | 26 | 18 |
+| Work in the same peak minute | 58 | 46 | 26 | 18 |
 
-North and West share their only instructor, Sam. A class at either venue needs exclusive use of a room and Sam for the same interval. Assume back-to-back classes need no travel time. South and East have their own instructors.
+Only Cedar and Dock share an actor. Everyone works on the same lot. Assume no travel time, so one scene can start at the exact moment another ends.
 
-**Draw a map.** Can you keep every decision local and both writers under 100? If you split North and West, try approving a North class from 10:00 to 11:00 and a West class from 10:30 to 11:30 at the same time.
+**Which studios would you put on each writer?** Try to keep the actor's diary local to both crews. If you have to split them, leave as much spare room as possible on the busier machine.
 
-## A map that fits the machines
+Cedar and Dock together need at least `58 + 46 + 12 = 116`. Even a third identical writer couldn't fit that pair on one machine. Two splits fit the initial budget.
 
-North and East cost `58 + 18 + 12 = 88`. West and South cost `46 + 26 + 12 = 84`. Another feasible split, North with South, reaches 96 on one writer and 76 on the other. I’d start with 88 and 84 for the extra room on the busiest writer. Keeping Sam’s venues together would cost at least `58 + 46 + 12 = 116`. A third identical writer cannot make that pair fit on one.
+| First writer | Work | Second writer | Work |
+|---|---:|---|---:|
+| Cedar + Hill | 96 | Dock + Mill | 76 |
+| Cedar + Mill | 88 | Dock + Hill | 84 |
 
-Now give each writer a fresh copy of Sam's empty calendar. Each checks a different room, reads “free” and commits. Even if the copies were perfectly current at both reads, Sam is due in two places at 10:30. Reconciling after lunch forces the desk to break a confirmation.
+I'd test the second split first. It leaves 12 units free on the busier writer. We still have to pay for a way to share the actor.
 
-## Stall West halfway through
+## One diary, two writes
 
-Try putting Sam's master calendar on North. West asks North to reserve Sam, then books the room locally. Cut the link after North commits. A free room in West can now coexist with an unavailable instructor. Reverse the order and you can sell a room without its instructor. Releasing a partial claim later can be reasonable for an explicitly temporary hold. Here the desk requires a single binding outcome for both records.
+Keep the actor's diary on Cedar's writer. Dock claims the actor there, then claims its stage locally. Drop the connection after the first claim. The actor can lose an hour of work while the stage remains free. Reverse the writes and the crew can get a stage with nobody to record.
 
-I'd test a store that supports a **serializable transaction across shards**. Every approval checks the room and Sam's overlapping claims and writes both reservations in that transaction. Atomic commitment gives the participants a common outcome. Serializable execution requires the result to match some one-at-a-time order. Whichever class comes second must encounter the first. On a retryable conflict, repeat the checks. An adjacent class starting exactly at 11:00 can follow the North class.
+Temporary holds that expire might suit a company willing to leave a shoot provisional. These crews need one binding answer. I'd test a database that can run a transaction across both shards, with two guarantees.
 
-Consider **two-phase commit**. Each writer can promise it is ready, recording that promise durably and holding the necessary resources. A coordinator needs every promise to commit. It records one decision and distributes it. Lose the reply to West after it promises. North might already have committed, or the coordinator might have aborted before hearing from North. West sees the same silence in both cases. Guessing either answer can split the booking. Until the outcome is known, keep West's request unresolved and recover the same decision. Issue a confirmation only after verified success.
+**Atomic commitment** gives both writers the same outcome. Either both claims stick or neither does.
 
-Remeasure both writers after moving Sam’s work. If the move and coordination add 13 units to North’s writer, it reaches 101 and fails despite 16 spare units on the other writer. Time the extra exchanges and blocked requests against the desk’s deadline before approving this map.
+**Serializable execution** makes the result fit some one-at-a-time order. Every crew has to check all overlapping active claims on both the actor and the stage inside the transaction that adds the shoot. Otherwise even two perfectly atomic transactions could both read “free” and add separate rows.
 
-## Who can still work?
+Run Cedar first. Dock finds the actor busy at 14:30. Run Dock first and Cedar loses instead. Move Dock's start to 15:00 and both can succeed. If the database definitely aborts an attempt because of a retryable conflict, repeat the checks as well as the writes. If the answer went missing, recover the original decision by request ID before trying again.
 
-During the stall, try an East booking. Its records are independent of West, but if requests waiting on West occupy every shared worker, East still queues. Reserve capacity for independent work and repeat the test. If West’s data is unreachable, wait for it before calling the company report complete. A partial report must disclose the gap.
+## Optional · Dock has promised to go ahead
 
-Next season North grows to 72. Even pairing North with the smallest venue costs 102. Put North alone and the other three cost `46 + 26 + 18 + 12 = 102`. No two-writer map fits. A third writer could take East, provided the move finishes in time. When North alone exceeds 88, even a dedicated writer with the report fails.
+One way to get a common outcome is **two-phase commit**. First a coordinator asks both writers to prepare. Each writer that agrees saves its promise durably and holds the resources it needs. Then the coordinator records one decision and distributes it. Committing requires both promises.
 
-If the venues permanently assign separate instructors, local transactions on the original map become attractive. If a larger protected writer can carry the full booking table through the next review and recovery rehearsal, compare that cost before taking on cross-shard failures. Until the peak and interrupted transaction both pass, this is a proposal to test.
+Dock has promised. Now it hears nothing. Consider two possible evenings.
 
-*Evidence.* These venues and units are fictional. The [two-phase commit example](../../../research/extensions/distributed.md#when-two-writers-must-agree) separates a common decision from protection against concurrent approvals. The [placement investigation](../../../research/investigations/placement.md#can-the-proposed-owners-carry-it) covers work per writer and coordinated commits. The [staffing comparison](../../../research/investigations/conflicts.md#when-two-different-rooms-must-compete) and [isolation example](../../../research/investigations/placement.md#isolation-can-justify-a-split-on-an-idle-fleet) explain why the capacity calculation is insufficient.
+- Cedar never prepared. The coordinator recorded an abort.
+- Cedar prepared. The coordinator recorded a commit and told only Cedar before the connection failed.
 
-[Distributed Systems](README.md) · [Next, which paths can stay open? →](../reliability/README.md)
+**What could Dock safely decide after ten minutes of silence?**
+
+A local commit would split the first decision. A local abort would split the second. Dock has to recover the coordinator's decision. Until then, it may hold locks that other crews need. Keep the request open and wait for verified success before confirming the shoot. This protocol alone gives no upper bound on the wait.
+
+## Optional · Will the split last a season?
+
+Start with 88 and 84. Suppose moving the diary and coordinating shoots add 13 units to Cedar's writer. It reaches **101**. The other writer's 16 spare units can't help. Measure those costs and time a stalled transaction against the crews' deadline before accepting the split.
+
+During the stall, try a Mill shoot. It needs nothing from Dock, but it can still queue if every shared worker is waiting for Dock. Reserve some workers for independent jobs and try again. A company report that can't reach Dock has to wait or say which figures are missing.
+
+Next season Cedar grows to 72. Its smallest possible partner brings the total to `72 + 18 + 12 = 102`. Put Cedar alone and the other three need `46 + 26 + 18 + 12 = 102`. No two-writer split fits. A third writer could take Mill, leaving loads of 84, 84 and 30 before coordination, if the move finishes in time. Once Cedar exceeds 88, even a writer of its own runs out of room with the report.
+
+If the studios hire separate casts, the original split can use local transactions. If a larger single writer can handle the full peak through the next review and pass a recovery rehearsal, price that option too. It lets the crews keep taking turns in one database.
+
+---
+
+*Sources.* The studios are fictional. The [placement and overlap checks](../../../research/extensions/review/distributed.md#independent-checks) used invented costs and minute intervals, adapted here to film shoots. The [two-phase commit example](../../../research/extensions/distributed.md#when-two-writers-must-agree) explains why agreement and serial execution matter separately. The [placement investigation](../../../research/investigations/placement.md#can-the-proposed-owners-carry-it) covers load and [shared workers](../../../research/investigations/placement.md#isolation-can-justify-a-split-on-an-idle-fleet). The figures give no measured transaction times.
+
+[Distributed Systems](README.md) · [Full sequence · Service levels and monitoring →](../reliability/service-levels.md)

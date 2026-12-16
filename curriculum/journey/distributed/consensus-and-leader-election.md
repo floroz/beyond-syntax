@@ -1,41 +1,72 @@
-# Consensus and leader election · The fastest replica wants the job. Can it keep Jo's room?
+# Consensus and leader election
 
-Jo holds confirmation X for Studio 4 from 10:00 until 11:00. A network break cuts server A off from B and C. The clerk can still reach A. The website can reach B and C. C notices trouble first and asks to take over. Its calendar shows Studio 4 as free.
+A community radio station has promised the Sunday ten o'clock hour to a live concert. The producer has already told the band. Five minutes later the station's scheduling site shows the hour as free.
 
-These servers run **Raft**, a protocol for agreeing on a sequence of decisions despite crashes and delayed messages. Here the voters store the booking log itself. The membership stays fixed, durable records survive restarts and every room decision goes through that log. Each server applies committed commands in order, recording each request identifier and its result. An approval grants exclusive use for the requested interval. Check every active confirmation for overlap, allowing a new class to start at the previous end. The servers can fail or lose contact but follow the protocol.
+There are three servers behind the site. The one that confirmed the concert can still talk to the producer, but it has lost contact with the other two. One of those two wants to take over. The gap at ten comes from that server's own copy. It hasn't checked the hour with anyone else.
 
-## Cast B's vote
+**What would you want the third server to check before it votes?**
 
-A log is a numbered list of commands. Each has a position, or *index*, and the election round, or *term*, of the leader that wrote it. Here `41/7` means position 41 from term 7. All three share the same first 40 entries.
+## The last page of each schedule
 
-| Voter | Last durable entries just before C campaigns |
+The station's servers keep a numbered list of instructions called a **log**. They agree on which part of the list is settled, or **committed**. Each runs the settled instructions in order to build its schedule. An instruction to put a show on air succeeds only if no part of it overlaps another show. The station saves the answer against the request ID before replying.
+
+That agreement on a common sequence is **consensus**. The station uses a protocol called **Raft**. One server, the leader, proposes the order. The servers can crash and messages can go missing, but all three follow the rules and keep their logs and election records through a restart.
+
+Each election starts a numbered round called a **term**. The entry `41/7` is instruction 41, written by the leader of term 7. All three servers agree through `40/6`.
+
+| Server | Last entries on disk |
 |---|---|
-| A, leader in term 7 | 40/6, 41/7 X, 42/7 Y |
-| B | 40/6, 41/7 X |
-| C | 40/6 |
+| A, leader in term 7 | `40/6` · `41/7` concert · `42/7` gardening |
+| B | `40/6` · `41/7` concert |
+| C, first to call an election | `40/6` |
 
-A stored X on A and B in term 7, committed it, applied the room check and confirmed Jo. B might not yet have learned that X committed. After the break, A alone appended Y, a request for the following hour.
+A got the concert onto A and B, committed it, checked the hour and said yes. B missed the message announcing the commit. The decision is binding even though B has yet to learn that it is. After losing contact, A added a request for a gardening show from 11 to noon. The concert ends at 11 sharp, so the two shows could run back to back.
 
-A majority here is two. A voter can grant one vote per term, including to itself. It compares the candidates' logs by **last entry term first, then index**. It refuses a candidate whose log trails its own. For this exercise a leader can commit an entry from its current term once a majority has stored it. That also commits the earlier prefix. It cannot simply count copies of an older-term entry to make the same decision.
+Three rules decide the next few minutes.
 
-**C votes for itself in term 8.** Should B give it the second vote? Can A confirm Y while the election runs? Sketch the next two entries you want C to hold before it helps answer booking requests.
+1. Two votes win. Each server can vote once per term, including for itself.
+2. A voter refuses a candidate whose log trails its own. Compare the **term of the last entry** first. If tied, compare the entry number.
+3. A leader can commit an entry from its own term when two servers have stored it. That settles all the entries before it too.
 
-## Follow the surviving majority
+**C votes for itself in term 8. Does B give it the second vote? Can A say yes to gardening while the vote is in progress?**
 
-B has an entry from term 7. C's last entry comes from term 6. B learns of term 8 and refuses. A new election number does nothing to improve C's log. A can still hear the clerk, but it has only one copy of Y. It must withhold confirmation even though Y doesn't overlap X.
+B moves to election term 8 and refuses. C's last entry is still from term 6. B has one from term 7. Meanwhile A has one copy of the gardening request. A free hour and a working connection to the producer still leave it one copy short.
 
-B starts term 9 and votes for itself. C can vote for B. C refuses an append that assumes it already has 41/7. B backs up to the last matching entry, 40/6, and sends C the missing X and a new entry at 42/9 that makes no booking change, called a **no-op**. When B and C have stored that entry, B commits through 42 and applies the sequence. Tell C of the commit so it can apply it too. Both calendars now include Jo. B can now commit a competing request at 43/9 for a class starting at 10:30. Applying the command records a refusal because X already occupies the room. A committed decision can be a “no.”
+## How B gets the concert back on screen
 
-When the network heals, A learns the newer term and steps down. The logs differ at position 42. A replaces its uncommitted Y with B's 42/9 and receives 43/9. Y may still be wanted. A caller with no final answer can check its stable request identifier and resubmit through the current leader if appropriate. A lost reply alone would never prove a command was overwritten.
+B starts term 9 and votes for itself. C can vote for B. Now B leads, with the concert on disk and no word from A about whether it was ever confirmed.
 
-**Let C vote, then cut its link before it stores anything new.** B has won the election, yet cannot commit 42 alone. Even a question like “Is the next hour free right now?” needs care. In Raft’s read procedure B first commits an entry in its term, checks with a majority that it still leads for this read and waits until it has applied the required decisions. A past election win cannot answer for the present.
+B tries to append entry 42 on C. C objects because it lacks the preceding entry `41/7`. B backs up to the last match at `40/6` and sends two entries.
 
-## Change who holds the records
+| Entry | What C stores |
+|---|---|
+| `41/7` | The concert request |
+| `42/9` | An instruction that changes nothing on the schedule, called a **no-op** |
 
-Why did two out of three matter? Any pair that could elect a leader includes a member of the pair that stored X. Here B's log check prevents the stale candidate from winning. If all three become isolated, none can commit new bookings. Progress requires enough voters to communicate long enough to elect and replicate.
+Why spend an entry doing nothing? B can count two copies of an entry from **its own term**. That lets it commit through 42 even without A's message. B applies the concert request, tells C how far it committed and C applies it too. Both schedules now show the concert.
 
-Now give the three voters only a directory of database addresses. They can unanimously appoint C's database and still have no copy of X among them. Stop old writers and reconcile the binding bookings before reopening. If a separate shared store already enforces every booking decision and survives the handoff, the election can simply choose who schedules the work. The price of putting bookings through the replicated log is waiting for other machines on the write path. The directory alone buys no such protection.
+Try adding a phone-in from 10:30 to 11:30. B and C commit the request at `43/9`. Running it records a refusal. Half an hour belongs to the band.
 
-*Evidence.* This [Raft trace](../../../research/extensions/distributed.md#consensus-and-elections) is a constructed execution. In [GitHub's 2018 incident](../../../research/investigations/recovery.md#what-could-the-responder-defend-at-github), a controller election and missing database changes were separate facts. The desk's log is a different design.
+When A reconnects it learns about term 9 and steps down. It replaces its uncommitted gardening entry with `42/9` and accepts `43/9`. Imagine if A had told the gardener yes on the strength of its own copy. The station would now have a promise missing from every schedule.
 
-[Distributed Systems](README.md) · [Next, what happens to the former leader's messages? →](fencing-stale-writers.md)
+A producer who never heard back can look up the original request ID and resubmit it through B if the show is still wanted. An earlier success whose reply went missing should return the saved answer.
+
+## Optional · Cut the link one message earlier
+
+Let C vote for B, then disappear before storing anything new. Can B commit entry 42? Can it answer “Is eleven still free right now?”
+
+B won, but it can't get the second copy. With no communicating pair, everyone waits. Progress needs a pair that stays connected long enough to elect and copy entries. For a fresh read, Raft's procedure first establishes a committed entry in the leader's term, checks with a majority that it still leads for this read and waits until it has applied the required decisions.
+
+Any two voters here include someone from the pair that stored the concert. B's log check makes that overlap useful. There's a subtle limit across several elections. [Raft's five-server example](../../../research/extensions/distributed.md#a-booking-in-the-replicated-log) shows how a later leader could count three copies of an older entry and still lose it to a rival with a newer last entry. That's why B uses a current-term entry to establish the settled prefix.
+
+## What do the voters actually store?
+
+Imagine the three servers only keep a directory saying which scheduling database is in charge. They could agree unanimously to use C's database and have no record of the concert between them.
+
+Before reopening, stop old writers and recover the binding schedule. If a separate shared database already preserves and enforces every decision through a handover, electing a scheduler can be enough. Putting every programme through the replicated log costs a wait for another machine on each write. It buys protection for the decisions carried in that log.
+
+---
+
+*Sources.* The radio station is fictional. The [worked Raft election](../../../research/extensions/distributed.md#consensus-and-elections) is a constructed sequence with three fixed voters. [GitHub's 2018 incident](../../../research/investigations/recovery.md#what-could-the-responder-defend-at-github) involved a controller election and unreplicated database writes. It gives no evidence that Raft lost a committed entry.
+
+[Distributed Systems](README.md) · [Full sequence · Fencing stale writers →](fencing-stale-writers.md)
