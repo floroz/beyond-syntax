@@ -59,4 +59,4 @@ Give the desk your three answers. A good answer can change the order of reopenin
 
 **Trace the reasoning.** The [fallback checks](../../research/knowledge/return.md), [uncertain payment histories](../../research/knowledge/commitment.md#after-the-reply-disappears) and [resource schedules](../../research/knowledge/capacity.md#the-cost-of-lending-an-idle-place) support separate parts of this exercise. They supply no measured recovery time for this fictional venue.
 
-[Back to the journey](README.md)
+[Back to the journey](README.md) · [Month · day 20](month.md#week-4--operate-the-service-people-already-depend-on)

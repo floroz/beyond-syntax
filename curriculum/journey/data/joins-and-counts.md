@@ -69,4 +69,4 @@ There are three registrations and two people. Deduplicate guest IDs across the s
 
 *Evidence.* This fictional ledger comes from a [worked SQL comparison](../../../research/extensions/data.md#occupancy-totals). The [result-check examples](../../../research/knowledge/evidence.md#what-a-passing-comparison-missed) motivate comparing missing and repeated rows as well as totals.
 
-[Data Systems](README.md) · [Next, compare the cost of the same answer →](indexes-and-query-plans.md)
+[Data Systems](README.md) · [Next, compare the cost of the same answer →](indexes-and-query-plans.md) · [Month · day 8](../month.md#week-2--keep-one-database-honest)

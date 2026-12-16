@@ -38,4 +38,4 @@ Reopen the split if the remaining write load outgrows that margin or if halls mu
 
 *Evidence.* The halls and service obligations are fictional. The [placement models](../../../research/knowledge/sharding.md#can-this-layout-possibly-work) and [independent recomputation](../../../research/review/placement.md#independent-recomputation) supply the numerical examples. [Alternatives on one writer](../../../research/investigations/placement.md#hold-the-promise-fixed) distinguish the changes above.
 
-[Data Systems](README.md) · [Continue through the journey →](../README.md)
+[Data Systems](README.md) · [Next, which work is late? →](../performance/README.md)

@@ -45,4 +45,4 @@ If each host supplies a number, pass that fact to the common rule from a trusted
 
 *Evidence.* The venue is fictional. Tests of the [paired edits](../../../research/extensions/architecture.md#module-boundaries) compare where the rule lives. [Shared validation](../../../research/investigations/dependencies.md#where-sharing-stops) shows how real callers can share a finding and still act differently.
 
-[Software Architecture and Design](README.md) · [Next, a library upgrade changes which handler runs →](library-compatibility.md)
+[Software Architecture and Design](README.md) · [Next, a library upgrade changes which handler runs →](library-compatibility.md) · [Month · day 2](../month.md#week-1--what-did-the-caller-get)

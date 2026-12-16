@@ -16,4 +16,4 @@ A **receipt** promises review. A **confirmation** grants exclusive use of a room
 
 A second process starts with its own empty list and its own locks. Both can now grant a temporary hold on R for 10:00–11:00. Even perfect coordination within each process leaves the other one free to act. Before either clerk confirms the booking, where will both writers have to make the same check?
 
-[All six disciplines](../README.md) · [Continue to Data Systems →](../data/README.md)
+[← Software Architecture and Design](../architecture/README.md) · [All six disciplines](../README.md) · [Data Systems →](../data/README.md)

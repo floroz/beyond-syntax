@@ -19,4 +19,4 @@ Start with one database. Say which two claims it must never accept together. Sho
 
 Take the remaining report and booking traffic into **Performance and Scalability** to measure which work delays confirmations. **Distributed Systems** returns to decisions spanning writers. **Reliability and Production Engineering** covers moving and recovering the live service.
 
-[All six disciplines](../README.md) · [Data Systems topic map](../../discovery/topics/data.md)
+[← Concurrency and Execution](../concurrency/README.md) · [All six disciplines](../README.md) · [Performance and Scalability →](../performance/README.md)

@@ -31,4 +31,4 @@ At hour 23 a queue can take two hours to drain. Would you still enqueue a blind 
 
 *Evidence.* The numbers and provider are invented. The [restart investigation](../../../research/investigations/uncertain.md#follow-one-purchase-across-a-restart) examines a specific API where even an error can be replayed. The [withdrawal review](../../../research/review/effects.md#uncertain-effects) separates local permission from remote cancellation.
 
-[Distributed Systems](README.md) · [Next, when can the provider stop calling? →](webhook-acknowledgments.md)
+[Distributed Systems](README.md) · [Next, when can the provider stop calling? →](webhook-acknowledgments.md) · [Month · day 15](../month.md#week-3--work-leaves-the-process)

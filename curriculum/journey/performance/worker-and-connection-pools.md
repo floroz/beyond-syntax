@@ -41,4 +41,4 @@ Even with perfectly packed work, each sender can finish only twenty calls in ten
 
 *Evidence.* [Slack's 2021 incident](../../../research/investigations/capacity.md#a-decision-with-incomplete-information) documents waiting threads alongside falling CPU use. The [resource accounting](../../../research/investigations/capacity.md#find-what-the-next-admission-spends) explains the calculation. Neither account supplies these desk or partner timings.
 
-[Performance and Scalability](README.md) · [Next, decide which work may start →](backpressure-and-admission.md)
+[Performance and Scalability](README.md) · [Next, decide which work may start →](backpressure-and-admission.md) · [Month · day 11](../month.md#week-3--work-leaves-the-process)

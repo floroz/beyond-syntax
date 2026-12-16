@@ -1,5 +1,30 @@
 # Beyond Syntax · curriculum
 
+**[Start the systems journey](journey/README.md)** · [Follow a four-week route](journey/month.md) · [Try the closing incident](journey/reopening.md)
+
+A customer asks for the last room. What should the service promise in its first reply? What has to keep working to honor that promise when two people ask at once, a payment goes missing or a release goes wrong?
+
+The current curriculum follows those decisions through **41 lessons and a closing incident** in six disciplines. Choose a discipline for a problem you're facing, or use the journey to browse the full sequence. The percentages describe the intended share of editorial effort. They do not set lesson counts or time limits.
+
+| Discipline | Share | Start with this question |
+|---|---:|---|
+| 1 · [Software Architecture and Design](journey/architecture/README.md) | 15% | Which code is allowed to promise a room? |
+| 2 · [Concurrency and Execution](journey/concurrency/README.md) | 10% | What can a second request do while the first one waits? |
+| 3 · [Data Systems](journey/data/README.md) | 15% | Where can all writers agree, and what will the report count? |
+| 4 · [Performance and Scalability](journey/performance/README.md) | 15% | What keeps useful work from finishing on time? |
+| 5 · [Distributed Systems](journey/distributed/README.md) | 20% | What can you promise about work that continues elsewhere? |
+| 6 · [Reliability and Production Engineering](journey/reliability/README.md) | 25% | What can stay open, and which promises still need repair? |
+
+The [36 original topic groups](discovery/topics/README.md) become 41 lessons where one comparison would hide a second decision. In distribution, acknowledging a webhook differs from advancing a consumer's position, and electing a leader differs from stopping a former writer. In production, copying live data, switching owners and rolling back each get a separate test. So do restoring records and reconciling outstanding work.
+
+The [evidence register](../research/extensions/README.md) records what each comparison can support today. These are lesson designs awaiting trials with practicing engineers. The route and the time it takes remain untested.
+
+---
+
+## Earlier curriculum · seven disciplines
+
+The following index preserves the previous sequence, lesson IDs and release proposal for reference. Its estimates and numbering apply only to that edition.
+
 **53 decisions across seven disciplines** · The proposed first release covers the 19 decisions in 01 and 05.
 
 Begin with a failure you can describe. What should have happened, which rule would have prevented the failure, and how would you know the rule held? Each brief asks you to choose, trace the consequences and try again when one fact changes.

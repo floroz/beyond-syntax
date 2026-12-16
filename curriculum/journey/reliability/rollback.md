@@ -37,4 +37,4 @@ Reserve the full 70 until R3 is resolved. Zero is safely available for a new sen
 
 *Evidence.* The releases are fictional. See [the downgrade comparison](../../../research/knowledge/return.md) and [what a missing payment reply permits](../../../research/knowledge/commitment.md#after-the-reply-disappears).
 
-[Reliability](README.md) · [Next, the writer goes silent →](failover.md)
+[Reliability](README.md) · [Next, the writer goes silent →](failover.md) · [Month · day 18](../month.md#week-4--operate-the-service-people-already-depend-on)

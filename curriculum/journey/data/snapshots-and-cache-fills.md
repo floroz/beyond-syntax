@@ -38,4 +38,4 @@ Now suppose the door attendant must honor a cancellation that committed before e
 
 *Evidence.* These are fictional alternatives, adapted from the [reviewed histories and cache counterexample](../../../research/review/placement.md#0508--three-histories-and-a-failed-remedy). No production incident is attributed to any of them.
 
-[Data Systems](README.md) · [Next, decide where writes belong →](partition-keys-and-sharding.md)
+[Data Systems](README.md) · [Next, decide where writes belong →](partition-keys-and-sharding.md) · [Month · day 12](../month.md#week-3--work-leaves-the-process)

@@ -34,4 +34,4 @@ Replace Ben's start with 11:00. Both should succeed. A room lock may delay Ben n
 
 *Evidence.* The times and eligibility rule are invented. [Forced interleavings](../../../research/extensions/concurrency.md#temporary-holds) test one slot per room. The [interval rule](../../../research/knowledge/authority.md#both-requests-can-be-legitimate) extends that case.
 
-[Concurrency and Execution](README.md) · [Next, a transfer needs two locks →](contention-and-deadlock.md)
+[Concurrency and Execution](README.md) · [Next, a transfer needs two locks →](contention-and-deadlock.md) · [Month · day 4](../month.md#week-1--what-did-the-caller-get)

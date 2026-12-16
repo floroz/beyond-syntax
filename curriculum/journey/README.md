@@ -1,12 +1,26 @@
 # From one reservation to a service in production
 
-A customer asks for the last room. Your service replies in 80 milliseconds. The customer books a train. What, exactly, have you promised?
+A customer asks for the last room. Your service replies in 80 milliseconds. The customer buys a train ticket. What, exactly, have you promised?
 
 Follow that promise from a single function to a live incident. Before each worked answer, pick a design and write down one result you expect to see. Then change one fact. **What would make you switch?**
 
+## Pick a way in
+
+- **[Follow the service for four weeks](month.md).** Take twenty selected decisions from the first customer reply to the incident at the desk.
+- **[Browse every lesson](#the-full-sequence).** Start with a question you have today or read each discipline in order. The cases restate the assumptions needed to enter there.
+- **Trace one symptom.** Stop once you have a defensible decision. If it depends on an assumption you can't verify, take the next question with you.
+
+| The immediate problem | The first check | Where the same symptom can lead |
+|---|---|---|
+| Two customers got the last room | [Can one handler suspend between checking and claiming?](concurrency/atomic-check-and-claim.md) | [Which rule reaches the importer too?](data/records-and-room-conflicts.md) |
+| The database is “too slow” | [Read the plan for the actual query](data/indexes-and-query-plans.md) | [Find the resource still occupied](performance/worker-and-connection-pools.md) before [dividing write ownership](distributed/cross-shard-transactions.md). |
+| My saved change vanished | [Separate a late cache fill from an old snapshot](data/snapshots-and-cache-fills.md) | [Check the answering replica](distributed/replication-and-read-consistency.md) and [reconstruct the failed read](reliability/diagnosis.md). |
+| We lost a reply | [Can the local reader still touch its buffer?](concurrency/cancellation-and-cleanup.md) | [Could a remote charge still settle?](distributed/partial-failure-and-timeouts.md) The evidence needed to resume is different. |
+| A bad release is live | [Check which traffic actually saw it](reliability/staged-deployment.md) | [Test the fallback on state that now exists](reliability/rollback.md) before [reopening the desk](reopening.md). |
+
 ## The service you'll meet
 
-A desk clerk and a self-service client accept requests. A receipt means someone owes the customer a decision. A confirmation reserves a room for an interval, including its start and excluding its end. Two confirmations for the same room must never overlap. A service target for answering promptly allows some late answers. It gives nobody permission to sell a room twice.
+A desk clerk and a self-service client accept requests. A receipt means someone owes the customer a decision. A confirmation reserves a room for an interval, including its start and excluding its end. Two active confirmations for the same room must never overlap. A service target for answering promptly allows some late answers. It gives nobody permission to sell a room twice.
 
 Each case changes a few conditions. Some rooms need an instructor. Some bookings need deposits. An importer may write directly to the same store. Figures belong to the case that states them. Carry the promises and the questions forward, and check the new assumptions before reusing a calculation.
 
@@ -67,8 +81,26 @@ A provider can finish after you stop waiting. A replica can answer without the l
 7. [Fencing stale writers](distributed/fencing-stale-writers.md) · What if the former leader writes first?
 8. [Cross-shard transactions](distributed/cross-shard-transactions.md) · Which bookings still need one decision?
 
+### 6 · [Reliability and Production Engineering](reliability/README.md)
+
+A release changes the refund rules while bookings are still arriving. Decide whether to intervene, what can stay open and how to prove a repair worked.
+
+1. [Service levels and monitoring](reliability/service-levels.md) · Does a timely receipt count?
+2. [Alerting and incident response](reliability/paging.md) · Would waking someone help?
+3. [Observability and diagnosis](reliability/diagnosis.md) · Why did a cancellation vanish?
+4. [Isolation, circuit breakers and degradation](reliability/failure-isolation.md) · Can the desk outlast a payment stall?
+5. [Staged deployment](reliability/staged-deployment.md) · Did the canary run a refund?
+6. [Live migration](reliability/live-migration.md) · Can the copy catch up?
+7. [Cutover](reliability/cutover.md) · How late can we turn back?
+8. [Rollback](reliability/rollback.md) · How much would yesterday's release refund?
+9. [Redundancy and failover](reliability/failover.md) · Which standby can take bookings?
+10. [Disaster recovery](reliability/disaster-recovery.md) · How much should we restore?
+11. [Reconciliation](reliability/reconciliation.md) · Which obligations expire first?
+
 ## At the end of the month
 
 [The desk opens in eight minutes. Which bookings can you honor?](reopening.md) puts a stale room list, a delayed refund and an attractive rollback in the same incident. Give the desk a specific answer, name what would change it and leave an owner for every unresolved promise.
 
 The cases are original exercises. Where a result comes from a real test or production account, the lesson distinguishes it from the invented situation. These are lesson designs. Their pacing and usefulness for practicing engineers still need learner testing.
+
+[Curriculum and earlier edition](../README.md) · [Evidence and remaining questions](../../research/extensions/README.md)

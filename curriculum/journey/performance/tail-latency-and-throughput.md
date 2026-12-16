@@ -50,4 +50,4 @@ Here the waiting client models the work. Fast delivers 183 timely decisions out 
 
 *Evidence.* The [independent replay](../../../research/review/observation.md#measurement--keep-the-warning-condition-the-rollout) checks the two arrival mechanisms on a different schedule. The desk timings here are calculated examples.
 
-[Performance and Scalability](README.md) · [Next, locate the wait →](worker-and-connection-pools.md)
+[Performance and Scalability](README.md) · [Next, locate the wait →](worker-and-connection-pools.md) · [Month · day 10](../month.md#week-2--keep-one-database-honest)

@@ -28,4 +28,4 @@ A separate kiosk database contains only yesterday's published map. Every copy is
 
 *Evidence.* This drill and its targets are invented. [The recovery investigation](../../../research/investigations/recovery.md#can-this-backup-repair-this-unit) describes restore boundaries and cases where related records complicated real recoveries.
 
-[Reliability](README.md) · [Next, the queue is shrinking and time is running out →](reconciliation.md)
+[Reliability](README.md) · [Next, the queue is shrinking and time is running out →](reconciliation.md) · [Month · day 19](../month.md#week-4--operate-the-service-people-already-depend-on)

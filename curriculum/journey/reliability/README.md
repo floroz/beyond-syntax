@@ -1,4 +1,4 @@
-# 6 · Reliability and Production Engineering
+# Reliability and Production Engineering
 
 At 08:30 the desk has a line of customers. Your service is answering every request. The clerk says nobody is getting a room. Start with what each caller actually received. By the end of the shift you'll have to tell the clerk which promises still hold after a failed release.
 
@@ -26,4 +26,4 @@ The desk issues a **receipt** when it owes someone a review. A **confirmation** 
 
 **[The desk opens in eight minutes. Which bookings can you honor?](../reopening.md)** Bring the decisions together in one morning incident. Give the clerk an answer now and name the evidence that would change it.
 
-[← Distributed Systems](../distributed/README.md) · [The full journey](../README.md)
+[← Distributed Systems](../distributed/README.md) · [All six disciplines](../README.md) · [Closing incident →](../reopening.md)

@@ -34,4 +34,4 @@ Send the plan bytes and rendering options. Return the image with a request ident
 
 *Evidence.* The desk and rendering exercise are fictional. [Execution measurements](../../../research/extensions/concurrency.md#execution-models) describe the controlled workload. The times and thread behavior apply to that setup.
 
-[Concurrency and Execution](README.md) · [Next, two handlers see a free room →](atomic-check-and-claim.md)
+[Concurrency and Execution](README.md) · [Next, two handlers see a free room →](atomic-check-and-claim.md) · [Month · day 3](../month.md#week-1--what-did-the-caller-get)

@@ -36,4 +36,4 @@ If the venues permanently assign separate instructors, local transactions on the
 
 *Evidence.* These venues and units are fictional. The [placement investigation](../../../research/investigations/placement.md#can-the-proposed-owners-carry-it) covers work per writer and coordinated commits. The [staffing comparison](../../../research/investigations/conflicts.md#when-two-different-rooms-must-compete) and [failure review](../../../research/review/placement.md#0509--preserve-the-decision-narrow-two-claims) explain why the capacity calculation is insufficient.
 
-[Distributed Systems](README.md) · [All six disciplines](../README.md)
+[Distributed Systems](README.md) · [Next, which paths can stay open? →](../reliability/README.md)

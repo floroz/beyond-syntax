@@ -56,4 +56,4 @@ An index containing every value needed by this query could supply the sum withou
 
 *Evidence.* The [query-plan experiment](../../../research/extensions/data.md#query-plans) records the data generator, counter definitions and limitations. The [Buttondown account](../../../research/investigations/placement.md#hold-the-promise-fixed) describes several changes together, so its reported improvement cannot isolate the effect of this index.
 
-[Data Systems](README.md) · [Next, decide which answers can be reused →](snapshots-and-cache-fills.md)
+[Data Systems](README.md) · [Next, decide which answers can be reused →](snapshots-and-cache-fills.md) · [Month · day 9](../month.md#week-2--keep-one-database-honest)

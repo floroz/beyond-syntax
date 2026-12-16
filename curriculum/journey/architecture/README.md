@@ -18,4 +18,4 @@ Try removing a boundary you chose. Which customer promise breaks, which test has
 
 Even with one function responsible for every decision, two callers might both get past its first line before either finishes. Next, let the desk place a **temporary hold** while it checks a request. The hold lasts at most as long as one running process. Can two handlers in that process both claim the same room?
 
-[All six disciplines](../README.md) · [Continue to Concurrency and Execution →](../concurrency/README.md)
+[All six disciplines](../README.md) · [Concurrency and Execution →](../concurrency/README.md)
