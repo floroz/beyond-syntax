@@ -8,7 +8,7 @@ How much of that change would it take to keep the bookkeeper working?
 
 ## Pull the plug on the renderer
 
-Saving an invoice puts the invoice and a request for its PDF in the same database. The bookkeeper can keep working while the PDF is still due. There's one copy of the app taking saves and no standby.
+Saving an invoice puts the invoice and a request for its PDF in the same database. The request stays there until the PDF is ready. The bookkeeper can keep working while the PDF is still due. There's one copy of the app taking saves and no standby.
 
 The bug kills the entire **process**, the running instance of the program that loads the logo. The machine and database stay up. The team can start the very same build twice, once to handle invoices and once to render PDFs. It can also change the rules about what gets released together.
 
@@ -28,13 +28,13 @@ The longer list is good news for the bookkeeper. It means a second invoice made 
 
 ## Try a different failure
 
-Keep both programs running. Give another database connection an exclusive lock that blocks both reading the PDF requests and writing invoices. Neither operation is allowed to wait.
+Run the test again without the crash. Give another database connection an exclusive lock that blocks both reading the PDF requests and writing invoices. Neither operation is allowed to wait.
 
 Now the renderer can't fetch 71 and the bookkeeper can't save 72 in **any** plan. If the real incident began when PDF workers took all the database connections, I'd limit their share and test invoice saves under load. A separate release still needs a connection. Losing the whole machine could take both processes down too.
 
-## A patch you can't ship
+## A release freeze
 
-There's a stronger reason to consider C. Imagine a template bug stops every PDF and the fix is ready. It can read all existing jobs. Invoicing releases are frozen for another day, with no exceptions. Customers need their PDFs today.
+Imagine a template bug stops every PDF and the fix is ready. It can read all existing jobs. Invoicing releases are frozen for another 24 hours, with no exceptions. Customers need their PDFs today. **Which plan lets you ship the fix in time?**
 
 Under B the repair has to wait. Under C you can replace the renderer while the original invoicing program keeps running. This is the benefit of **independent deployment**. Even a team that produces a single build can get it if the two roles may run different versions.
 
@@ -48,7 +48,7 @@ That delay could justify independent deployment for even one urgent fix a year. 
 
 An invoice used to have a single logo. Now a customer needs two. The app will replace the stored `logo` field with a list called `logos`. The renderer reads the stored instructions when it starts each job.
 
-Consider three jobs still waiting after a rollout goes wrong.
+The team rolls back the invoicing app after an update goes wrong. Three jobs are still waiting. **Which jobs can the original renderer finish? Which can a renderer that expects only lists finish?**
 
 | Invoice | App that saved it | Fields the renderer finds |
 |---|---|---|
@@ -56,7 +56,9 @@ Consider three jobs still waiting after a rollout goes wrong.
 | 84 | Updated | `logos` |
 | 85 | Original, after rollback | `logo` |
 
-Rolling back the renderer too leaves 84 unreadable. A reader that understands only lists strands 83 and 85. First release a renderer that accepts both forms. Check that every running renderer has it before letting the app write lists. Keep support for single logos until the last old job has cleared and no supported rollback can create another. As soon as a list is stored, the original renderer becomes an unsafe rollback target.
+Rolling back the renderer too leaves 84 unreadable. A reader that understands only lists strands 83 and 85.
+
+First release a renderer that accepts both forms. Check that every running renderer has it before letting the app write lists. Keep support for single logos as long as old jobs can run again or a supported rollback can create more. As soon as a list is stored, the original renderer becomes an unsafe rollback target.
 
 Even a joint release has to read yesterday's jobs. If nearly every update needs both roles to move together, I'd consider joining the releases again. Keeping two processes still protects the bookkeeper from that logo crash.
 

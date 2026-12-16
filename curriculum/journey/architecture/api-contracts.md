@@ -25,7 +25,9 @@ An **API contract** tells a program what it can count on when it calls an operat
 
 ## Give the button a stronger answer
 
-Suppose customers need to decide on the spot whether they can afford a different subscription. I'd give both the app and support a way to ask billing directly to stop a **specific renewal**. That last detail matters. By 12:02 the next unpaid renewal could already be August.
+Suppose customers need to decide on the spot whether they can afford a different subscription. The team proposes asking billing directly to *stop the next renewal*. **If the request reaches billing at 12:02, which month will it stop?**
+
+By then the next unpaid renewal could already be August. I'd give both the app and support a way to ask billing to stop a **specific renewal** so the answer still tells the customer what happened to July.
 
 For this account, billing finishes one decision before starting another. It saves the outcome under a reference the caller picks before sending the request. Both the renewal program and the cancellation operation respect the same record.
 
@@ -40,7 +42,7 @@ That uncertainty is the cost of depending on billing for an immediate answer. Fo
 
 ## Did the faster app help?
 
-The team sets a target of **99 decisions within one second for every 100 requests**. In one batch all 100 support references come back in 80 milliseconds. Only 98 customers get a definite answer in the first second.
+The team sets a target of **99 decisions within one second for every 100 requests**. The timer stops when the app displays *July cancelled* or *July already charged*. In one batch all 100 support references come back in 80 milliseconds. Only 98 customers get a definite answer in the first second.
 
 Would you mark the release a success? Try a second batch where all 100 decisions arrive on time, but two people who were told *July cancelled* get charged for July.
 

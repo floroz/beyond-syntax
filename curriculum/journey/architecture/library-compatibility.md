@@ -30,17 +30,17 @@ The test still passes because the decoding handler could catch the error in isol
 
 ## The four bytes that mattered
 
-The handler change is real. A local experiment constructed a response with status 429 and called the library's JSON decoder. It kept the handler order fixed. These were the first matches.
+The handler change is real. A local experiment used a constructed response with status 429 (too many requests). The shop gets a success status, but in both cases the code goes straight to decoding the body. The table shows which handler matched first in the shop's order.
 
 | Body | Text encoding | Requests 2.26.0 | Requests 2.27.0 |
 |---|---|---|---|
-| `oops` | UTF-8 | JSON decoder | Requests |
-| `oops` | Unset | JSON decoder | JSON decoder |
-| `bad` | Unset | JSON decoder | Requests |
+| `oops` | UTF-8 | JSON error | General Requests error |
+| `oops` | Unset | JSON error | JSON error |
+| `bad` | Unset | JSON error | General Requests error |
 
 Why does one fewer letter matter? With no encoding set and more than three bytes, the newer release could guess the encoding and decode `oops` along a different path. That path let the original error escape unchanged. The shorter body went through the code that gave the error its second category.
 
-A test suite using only the middle row would have cleared the upgrade. The experiment made no network requests. The extra purchase follows from the shop's recovery code.
+Even a test that checked the first handler would have missed the change with only the middle row. The experiment made no network requests. The extra purchase follows from the shop's recovery code.
 
 ## What I'd put in the upgrade test
 
@@ -53,14 +53,8 @@ The same client also looks up card prices. It's safe to refresh a price once whe
 
 If the supplier later guarantees that repeating the same purchase reference returns the original card, a retry under that guarantee could recover the missing code. Keep counting requests and add a check that only one card was issued.
 
-## Optional · A usable reply with a warning
-
-A product importer can load a price list with an unknown field and warn the operator. An editor must stop on the same field so a typo can't slip through. What should their shared decoder return?
-
-Give both callers the usable data and the field warning. A single success flag loses one of those facts. Test a genuinely unreadable file too. Neither caller should proceed without usable data.
-
 ---
 
-*Sources.* The [released-package tests](../../../research/review/interfaces.md#results-from-released-packages) used Python 3.12.12 and two JSON decoders. The [decoding paths](../../../research/investigations/dependencies.md#a-second-path-through-the-same-public-call) explain the different matches. The examples assume no custom decoding callbacks. The shop is fictional. [Kubernetes validation modes](../../../research/investigations/dependencies.md#where-sharing-stops) inspired the importer exercise.
+*Sources.* The [released-package tests](../../../research/review/interfaces.md#results-from-released-packages) used Python 3.12.12 and two JSON decoders. The [decoding paths](../../../research/investigations/dependencies.md#a-second-path-through-the-same-public-call) explain the different matches. The examples assume no custom decoding callbacks. The shop is fictional.
 
 [Software Architecture and Design](README.md) · [Full sequence · Asynchronous handoffs →](asynchronous-handoffs.md)

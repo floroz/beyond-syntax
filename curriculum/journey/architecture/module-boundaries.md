@@ -17,7 +17,7 @@ Consider two possible designs. A developer changed the check the form uses. The 
 | `stretchesFor(operator)` returns the recorded times | Compare the new stretch with every recorded one and display any warning |
 | `checkBreaks(operator, stretch)` returns any violation it finds | Display the finding in their own format |
 
-**Which design could produce the disagreement?** In each design, count how many checks need editing. Then suppose the supervisor wants the form's *All clear* label changed to *No break issues*. How many checks need editing for that?
+**Which design could produce the disagreement?** Starting from the old rule, count how many checks you'd have to edit in each design to enforce the new rule everywhere. Then suppose the supervisor wants the form's *All clear* label changed to *No break issues*. How many checks need editing for that?
 
 In the first design the form sees a ten-minute break. The importer sees two stretches that don't overlap. Both interpretations fit the same list. You need to change two checks.
 
@@ -48,11 +48,11 @@ Three answers change. Keep the form label in a separate test, and check that the
 
 ## Who should act on a warning?
 
-Suppose managers want the form to ask for a reason before saving a short break, while a bulk upload should save every row and send one report. A shared function that refuses to save would make the importer's job harder. Keep the finding common and let each caller decide how to collect the explanation. A chart that simply draws the day's activity can still use the list.
+Suppose managers want the form to ask for a reason before saving a short break, while a bulk upload should save every row and send one report. A shared function that refuses to save would make the importer's job harder. Keep the finding common and let each caller decide what to do about it. A chart that simply draws the day's activity can still use the list.
 
 If the policy applies to the whole week, run the check over Monday's entries too. Two stretches already recorded back to back leave no break. Flag them for review. Changing tomorrow's form can't give anyone yesterday's rest.
 
-## Optional · Turn the examples into one test
+## Optional · Check the gap in either direction
 
 Write a stretch as `[start, end)`. It includes the start and stops just before the end. For two positive stretches `[a, b)` and `[s, e)`, measured in minutes, either one can come first. They have enough separation when **`e + 15 ≤ a` or `b + 15 ≤ s`**. Equality gives exactly the required break. Set the required break to zero and the only remaining problem is overlap. Two stretches overlap when each starts before the other ends. That catches a stretch entirely inside another one, even when their start times differ.
 

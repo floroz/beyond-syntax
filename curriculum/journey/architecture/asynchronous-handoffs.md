@@ -34,9 +34,9 @@ Two files arrive 200 ms apart. Saving each file and its email record takes 10 ms
 | 210 ms | The portal saves the statement and starts sending its receipt. |
 | 310 ms | The provider accepts the second receipt. The program stops before recording that fact. |
 
-**How many times did the browser see *Saved* in each design? How many pending records will the portal find when it restarts?**
+**Which design would you choose for the 50 ms target?** For each design, mark when the browser sees *Saved* and count the pending records the portal will find on restart.
 
-The synchronous handler replied once, at 110 ms. The second connection broke before the reply. The worker design got both replies out, at 10 ms and 210 ms. Both files are safe in either design. Neither design has increased the number of receipts the sender can handle per second.
+The synchronous handler replied once, at 110 ms. The second connection broke before the reply. The worker design got both replies out, at 10 ms and 210 ms, **10 ms after each arrival**. Both files are safe in either design. Each send still takes 100 ms.
 
 Both versions find **one pending receipt**. The provider has already accepted two. The portal only has proof of one.
 
