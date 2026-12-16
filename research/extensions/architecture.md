@@ -54,6 +54,12 @@ The outstanding count is committed obligations minus locally resolved ones. At 3
 
 **Choice under these assumptions.** The worker saves 100 ms of successful reply time for A. It makes no earlier delivery possible in this trace. With a 400 ms pickup delay, A would still get a reply at 10 ms while provider acceptance moves to 510 ms. A fast provider and infrequent sends can favor a bounded direct attempt that avoids regular queue pickup delay. On a timeout return the recorded booking status and keep the unresolved row. Deferred work is attractive when waiting consumes the caller's deadline or scarce request slots. It gives operators responsibility for ordinary pickup capacity, oldest outstanding age and catching up after downtime. Both designs require recovery, a limit on retries and someone to handle unresolved cases. No production arrival rates, delivery deadlines or failure frequencies were measured.
 
+### Restart check
+
+**Observed locally, 16 December 2026.** A [paired process test](#mail-restart-probe) changes the timings above to test the ordering independently. A child commits a booking and pending mail together. A second SQLite file stands in for a provider that remembers every key. An imposed 50 ms wait precedes each acceptance. Both designs send from the same process, either before replying or just afterward. The controller measures the first booking from dispatch to receipt of the reply on a local pipe. Process startup is excluded. Ten runs of each design on CPython 3.9.6 with SQLite 3.54.0 gave median reply times of **55.13 ms direct** (52.27–57.08) and **0.50 ms deferred** (0.43–0.74). The imposed wait explains the direction. These times supply no estimate of real provider or queue latency.
+
+On the second booking B, the child exits either immediately before sending or immediately after the provider commits, before clearing the pending row. Run each cut five times per design. B's reply reached the controller in every deferred run and no direct run. A fresh process always found two bookings and one pending mail, with one provider acceptance before the send or two after it. Replaying B once left two acceptances and zero pending rows in all 20 runs. Both files survived process exit. This test assumes an immutable message per ID, serial dispatch and indefinite duplicate suppression. It does not cover a machine crash, key expiry, pickup under load or lost inbox delivery.
+
 ## Separate deployment
 
 **What changed in practice?** Segment initially saw retries for one slow destination delay healthy destinations. Per-destination queues and services isolated that backlog. With over 140 services, shared changes and load spikes in lightly used destinations became expensive to manage. The team later consolidated destination handling, reporting simpler rollouts and fewer pages for those spikes. It also acknowledged that a defect could now crash processing for unrelated destinations [Segment]. The team changed routing, test traffic, dependencies and repository layout as well. This history supports reasons to reconsider a split. It cannot price a second process for one small application.
@@ -194,4 +200,64 @@ for mode in ('embedded', 'joint', 'separate'):
         for p in {app, mail}:
             stop(p)
         db.close()
+
+### Mail restart probe
+
+Run this independent block with assertions enabled in the same environment. Each run uses a fresh temporary directory. The controller checks both replies and exit status 17. On restart the first argument becomes the expected number of provider acceptances before recovery. The worker takes its next booking only when the previous send finishes, so this measures response order without increasing sender capacity.
+
+```python
+import os, sqlite3, statistics, subprocess, sys, tempfile, time
+worker = """
+import os, sqlite3, sys, time
+mode, cut = sys.argv[1:]
+desk = sqlite3.connect("desk")
+provider = sqlite3.connect("provider")
+def counts():
+    return [db.execute("select count(*) from "+table).fetchone()[0]
+            for db,table in [(desk,"booking"),(desk,"pending"),(provider,"accepted")]]
+def send(key):
+    if key=="B" and cut=="before": os._exit(17)
+    time.sleep(.05)
+    with provider:
+        provider.execute("insert or ignore into accepted values (?)", (key,))
+    if key=="B" and cut=="after": os._exit(17)
+    with desk:
+        desk.execute("delete from pending where id=?", (key,))
+if cut=="restart":
+    assert counts()==[2,1,int(mode)]
+    for key, in desk.execute("select id from pending").fetchall(): send(key)
+    assert counts()==[2,0,2]
+    sys.exit(0)
+desk.executescript("create table booking(id text primary key);"
+                   "create table pending(id text primary key);")
+provider.execute("create table accepted(id text primary key)")
+for key in ("A","B"):
+    print("ready", flush=True)
+    assert input()==key
+    with desk:
+        desk.execute("insert into booking values (?)", (key,))
+        desk.execute("insert into pending values (?)", (key,))
+    if mode=="deferred": print(key,flush=True)
+    send(key)
+    if mode=="direct": print(key,flush=True)
+"""
+print(sys.version.split()[0],sqlite3.sqlite_version)
+for mode in ("direct","deferred"):
+    times=[]
+    for cut in ("before","after")*5:
+        with tempfile.TemporaryDirectory() as d:
+            cmd=[sys.executable,"-B","-c",worker]
+            with subprocess.Popen(cmd+[mode,cut],cwd=d,text=True,
+                                  stdin=subprocess.PIPE,stdout=subprocess.PIPE) as p:
+                for key in ("A","B"):
+                    assert p.stdout.readline().strip()=="ready"
+                    start=time.monotonic()
+                    print(key,file=p.stdin,flush=True)
+                    reply=p.stdout.readline().strip()
+                    if key=="A": times.append((time.monotonic()-start)*1000)
+                    assert reply==(key if key=="A" or mode=="deferred" else "")
+                assert p.wait()==17
+            subprocess.run(cmd+["1" if cut=="before" else "2","restart"],cwd=d,check=True)
+    print(mode, min(times),statistics.median(times),max(times))
+```
 ```
