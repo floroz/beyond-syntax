@@ -1,0 +1,77 @@
+# Which decisions can the evidence support?
+
+**16 December 2026** · [Engineering knowledge base](../knowledge/README.md) · [Earlier critical review](../review/README.md)
+
+A schedule that's cheap to read can be expensive to correct. A worker that handles every request can still leave customers waiting too long. Each row below names the narrower comparison that the available evidence can actually defend. Open the linked case for the assumptions, contrary examples and reading notes.
+
+## Reading the record
+
+The starting inventory had **18 supported decisions, 12 partial and 6 gaps**. “Supported” meant a defensible comparison under stated assumptions. “Partial” meant an important condition or rival was missing. A “gap” lacked the decisive comparison. These were judgments about the available work, not ratings of the fields.
+
+The second judgment distinguishes a **retained** reviewed conclusion from a **demonstrated** result in a bounded experiment or a **derived** result from a contract, schedule or model. **Open** identifies a material comparison we still lack. A derived counterexample can disprove a guarantee. A count from an invented arrival schedule cannot estimate how frequently the failure occurs in production.
+
+## Software architecture and design
+
+| Decision | Before | Now | Where the result stops |
+|---|---|---|---|
+| API responsibility | Supported | **Retained.** [Approval can reserve a room where a receipt only records intent](../investigations/conflicts.md#what-did-the-organizer-obtain). | The workplace must establish whether callers can wait for approval. |
+| Module boundaries | Partial | **Open.** Who changes the cleanup rule and who formats a desk view? | Compare the affected callers and tests for each edit. |
+| Shared client compatibility | Supported | **Retained.** [The first matching error handler changed across tested releases](../review/interfaces.md#results-from-released-packages). | Which caller actually retried needs its own trace. |
+| Direct or deferred mail | Partial | **Open.** Can both designs survive a restart? | Hold the receipt promise fixed and count outstanding mail. |
+| Separate deployment | Gap | **Open.** Does splitting off a mailer protect bookings? | Keep the handoff fixed and distinguish a worker crash from a shared-store failure. |
+
+## Concurrency and execution
+
+| Decision | Before | Now | Where the result stops |
+|---|---|---|---|
+| Event loop, threads or processes | Gap | **Open.** What can overlap and which state is visible? | Run the same blocking, suspended and computing handlers across execution models. |
+| Local atomicity | Partial | **Open.** Which pause lets two promises escape? | Count successful claims and progress for unrelated work. |
+| Contention and deadlock | Partial | **Open.** Who holds the resource that would allow progress? | Identify a cycle and repeat under a shared order. |
+| Borrowing and retention | Supported | **Retained.** [A view can keep a backing array reachable](../investigations/lifetime.md#correct-values-can-retain-too-much). | Savings depend on which other references remain. |
+| Timeout and cleanup | Supported | **Retained.** [Reuse requires the last writer to release access](../review/interfaces.md#lifetime). Stream progress needs separate accounting. | Actual teardown and cancellation times remain unmeasured. |
+
+## Data systems
+
+| Decision | Before | Now | Where the result stops |
+|---|---|---|---|
+| Record ownership and constraints | Partial | **Open.** What is the smallest record callers can safely edit? | Compare the same move, cancellation and lookup in both representations. |
+| Transaction isolation | Supported | **Retained.** [A room constraint can coexist with a violated staffing limit](../review/effects.md#conflicting-claims). | Crash survival needs a named failure and durability tests. |
+| Join cardinality | Gap | **Open.** How many bookings and guests were actually counted? | Include empty rooms and bookings with zero and several guests. |
+| Indexes and plans | Gap | **Open.** When does a narrower search justify the index? | Measure the query shape, selectivity and cost of keeping the index current. |
+| Snapshots and cache fills | Supported | **Retained.** [A late fill and an old snapshot can each return the previous revision](../review/placement.md#0508--three-histories-and-a-failed-remedy). | A successful reread cannot identify the original path. |
+| Partition keys | Supported | **Retained.** [A hot key or overloaded combination can rule out a placement](../review/placement.md#independent-recomputation). | Passing one capacity bound cannot prove the next move feasible. |
+
+## Performance and scalability
+
+| Decision | Before | Now | Where the result stops |
+|---|---|---|---|
+| Tail latency and throughput | Supported | **Retained.** [Changing when arrivals come due can reverse a result](../review/observation.md#measurement--keep-the-warning-condition-the-rollout). | Recover the actual demand process before choosing a generator. |
+| Worker and connection pools | Supported | **Retained.** [Another worker can merely relocate a wait](../investigations/capacity.md#the-marginal-job-worked-through). | Sizing requires occupancy through release, even after abandonment. |
+| Admission and backpressure | Partial | **Open.** Which waits moved upstream? | Match a slowing producer against one that retries. |
+| Vertical or horizontal growth | Partial | **Open.** Which change helps under the same spending limit? | Compare application capacity and database growth under equivalent protection. |
+| Load balancing | Gap | **Open.** Does the routing decision improve timely outcomes? | Slow one instance, then constrain the shared store. |
+| Capacity planning | Supported | **Retained.** [A faster forecast can consume a whole retry window](../review/placement.md#independent-recomputation). | Validate the actual launch curve, maintenance and restore limits. |
+
+## Distributed systems
+
+| Decision | Before | Now | Where the result stops |
+|---|---|---|---|
+| Partial failure | Supported | **Retained.** [One timeout fits three remote states](../investigations/uncertain.md#two-histories-and-a-third-possibility). | Only joined records can establish what a provider actually did. |
+| Idempotent retries | Supported | **Retained.** [A retry after withdrawal can create the first charge](../review/effects.md#uncertain-effects). | Duplicate protection depends on provider scope, retention and concurrent attempts. |
+| Messaging and delivery | Partial | **Open.** Which output survives a crash around a saved position? | Compare a local output with a remote refund. |
+| Replication and consistency | Supported | **Retained.** [Receive, flush and replay support different conclusions](../review/placement.md#0508--three-histories-and-a-failed-remedy). | Verify the actual reader and fallback capacity. Seeing one's own edit does not establish current permission. |
+| Consensus and elections | Partial | **Open.** Can the elected owner preserve an acknowledged booking? | Trace votes, commit rules and delayed writes to another destination. |
+| Cross-shard transactions | Supported | **Retained.** [A split can separate claims on one scarce resource](../investigations/conflicts.md#when-two-different-rooms-must-compete). | Test cross-owner coordination during failure and compare moving whole table groups. |
+
+## Reliability and production engineering
+
+| Decision | Before | Now | Where the result stops |
+|---|---|---|---|
+| Service levels and monitoring | Partial | **Open.** Which requests count, and how long can people wait? | Compare the measurement boundary with customer outcomes. |
+| Paging policy | Gap | **Open.** Which alert leaves time to intervene? | Count missed incidents and needless calls during bursts and stalls. |
+| Incident diagnosis | Supported | **Retained.** [Original read evidence separates three stale histories](../review/placement.md#0508--three-histories-and-a-failed-remedy). | Later health establishes none of them. |
+| Isolation, breakers and degradation | Partial | **Open.** When does a circuit breaker improve on a hard limit? | Count displaced reads, rejected payments and overload during recovery. |
+| Staged deployment | Partial | **Open.** What did a quiet release actually exercise? | Compare direct and staged exposure with sparse and delayed work. |
+| Migration and rollback | Supported | **Retained.** [The first incompatible operation and the time needed to return both constrain rollback](../review/histories.md#migration). | Verify every old writer and time the failed opening too. |
+| Redundancy and failover | Supported | **Retained.** [A majority of controllers can lack acknowledged changes](../review/histories.md#recovery). | Prove history, exclusive authority, protection and capacity for the proposed opening. |
+| Recovery and reconciliation | Supported | **Retained.** [Restore can leave independent obligations outstanding](../investigations/recovery.md#can-this-backup-repair-this-unit). | Time the actual restore and reconcile partner records before evidence expires. |
