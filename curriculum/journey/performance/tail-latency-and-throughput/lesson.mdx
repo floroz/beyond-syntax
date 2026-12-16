@@ -17,6 +17,8 @@ Player 3 asks at 10 ms. On the old version, player 2 got a reply at 9 ms, so the
 
 On the new version, the graphic finishes at 80 ms. The first two replies go out at 82 and 84 ms. Player 3 gets a rank at 86 ms. That’s **74 ms waiting and 2 ms looking up the rank**. Even an instant lookup would be too late for this player.
 
+<Illustration id="player-three" />
+
 ## A benchmark that stops asking
 
 Your team’s speed test, or **benchmark**, reported an improvement from 143 to 184 ranks in one second. Here’s the part of the test that sends the requests. It runs inside an async function with the same 200 players in order.
@@ -63,6 +65,8 @@ The benchmark gives a different answer. After the first request the script sends
 | Players, new | 200 | 76 ms | 189 |
 
 Both versions deliver the graphic at 80 ms and return 200 ranks per second under tournament traffic. Only the old one gets at least 198 ranks back on time. **I’d keep the separate machine for this tournament.**
+
+<Exercise id="arrival-pattern" title="On the new version, who asks during the pause?" />
 
 ## Leave time for the queue to clear
 
