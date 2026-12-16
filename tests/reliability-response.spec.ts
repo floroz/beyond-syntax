@@ -93,10 +93,14 @@ test('skip each investigation and keep the selected edition through navigation',
 }) => {
   await page.goto('/preview/reliability/service-levels')
   for (const slug of ['paging', 'diagnosis', 'failure-isolation', 'staged-deployment']) {
-    await page.locator(`a[rel=next][href='/preview/reliability/${slug}']`).press('Enter')
+    const next = page.locator(`a[rel=next][href='/preview/reliability/${slug}']`)
+    await expect(next).toBeVisible()
+    await expect(page.locator('.arch-scene')).toBeVisible()
+    await next.press('Enter')
     await expect(page).toHaveURL('/preview/reliability/' + slug)
   }
   await page.locator('.version-switch a[href$="staged-deployment?version=original"]').click()
+  await expect(page.locator('[data-version=original] .mdx-body h1')).toBeVisible()
   await page.locator('[data-version=original] a[rel=prev]').press('Enter')
   await expect(page).toHaveURL('/preview/reliability/failure-isolation?version=original')
   await expect(
