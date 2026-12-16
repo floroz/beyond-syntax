@@ -2,7 +2,9 @@
 
 **41 independent lessons in six disciplines, plus a [closing incident](reopening.md).** Pick a question that came up at work, follow the [four-week selection](month.md) or read the whole sequence. Each lesson supplies its own problem, assumptions and worked answer.
 
-To get more out of a comparison, predict something you could check. Which handler runs? How many rows come back? When can the last request finish? Then test what happens when one condition changes.
+If you can follow a function call or a request and do basic arithmetic, you can start anywhere. The examples work on paper. Sections marked *Optional* let you explore a harder case or inspect the code behind a decision.
+
+As you read, predict something you could check. Which handler runs? How many rows come back? When can the last request finish? Then test what happens when one condition changes.
 
 ## The full sequence
 

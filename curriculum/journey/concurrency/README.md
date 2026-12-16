@@ -1,6 +1,6 @@
 # Concurrency and Execution
 
-Read a function from top to bottom and you can see what one invocation does. To see what two invocations can do, put a finger on a line where execution could pause. Who can run during that pause? Which values can they see or change?
+Read a function from top to bottom and you can see what one call does. To see what two calls can do, put a finger on a line where execution could pause. Who can run during that pause? Which values can they see or change?
 
 The first three lessons deal with taking turns. The last two follow a piece of memory past the point where its original user seems finished.
 
