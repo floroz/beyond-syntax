@@ -1,0 +1,215 @@
+.scaling-lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  container-type: inline-size;
+  --safe: #096653;
+  --wait: #964318;
+}
+.scaling-lab .sl-note {
+  font-size: 13px;
+  color: var(--muted);
+}
+.scaling-lab .sl-tail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.scaling-lab .sl-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.scaling-lab .sl-caption {
+  font: 500 12px/1.5 var(--mono);
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  color: #45496b;
+}
+.scaling-lab .sl-good {
+  color: var(--safe);
+}
+.scaling-lab .sl-wait {
+  color: var(--wait);
+}
+.scaling-lab .sl-light {
+  background: var(--white);
+  border-radius: 8px;
+  border: 1px solid #d6d7df;
+  padding: 12px;
+}
+.scaling-lab .sl-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.scaling-lab .sl-table :is(th, td) {
+  padding: 6px 3px;
+  text-align: right;
+  border-bottom: 1px solid #dcdee7;
+}
+.scaling-lab .sl-table :is(th, td):first-child {
+  text-align: left;
+}
+.scaling-lab .sl-table caption {
+  text-align: left;
+  font-weight: 650;
+  margin-bottom: 4px;
+}
+.scaling-lab .sl-table th[scope='row'] {
+  font-weight: 500;
+}
+.scaling-lab .sl-table tr[aria-current='true'] {
+  background: var(--tint);
+}
+.scaling-lab summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px;
+  padding-block: 10px;
+}
+.scaling-lab .exercise-controls {
+  gap: 7px;
+}
+.journey-exercise .scaling-lab .exercise-controls button:not(.button) {
+  padding: 7px 11px;
+}
+.scaling-lab .sl-van {
+  width: 46px;
+  height: 30px;
+  vertical-align: middle;
+  max-width: 100%;
+}
+.scaling-lab .sl-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.scaling-lab .sl-flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  position: relative;
+  text-align: center;
+  align-items: start;
+  gap: 2px;
+}
+.scaling-lab .sl-flow:before {
+  content: '';
+  position: absolute;
+  top: 17px;
+  left: 12%;
+  right: 12%;
+  border-top: 2px dashed #bbbfd6;
+}
+.scaling-lab .sl-station {
+  display: grid;
+  justify-items: center;
+  position: relative;
+  font-size: 12px;
+  gap: 4px;
+}
+.scaling-lab .sl-station > span:first-child {
+  background: #e8eaf4;
+  width: 100%;
+  max-width: 48px;
+  height: 36px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: #51546b;
+}
+.scaling-lab .sl-station[data-lit='true'] > span:first-child {
+  color: var(--primary);
+  background: #dedfff;
+}
+.scaling-lab .sl-station b {
+  font-size: 14px;
+}
+.scaling-lab .sl-tags {
+  display: flex;
+  gap: 2px;
+  justify-content: center;
+  width: 100%;
+  height: 13px;
+}
+.scaling-lab .sl-tags i {
+  width: 7px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--primary);
+  box-shadow: inset 0 -3px #0002;
+}
+.scaling-lab .sl-tags i[data-wait='true'] {
+  background: #bf6029;
+}
+.scaling-lab .sl-mark {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.scaling-lab .sl-mark button {
+  flex-grow: 1;
+}
+.scaling-lab .sl-record {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  padding: 8px 0 0;
+  border-top: 1px solid #d7d9e7;
+}
+.scaling-lab .sl-post {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.scaling-lab .sl-queue {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.scaling-lab .sl-track {
+  display: flex;
+  flex: 1;
+  background: #e8e9f4;
+  height: 10px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.scaling-lab .sl-track i {
+  background: var(--primary);
+}
+.scaling-lab .sl-queue b {
+  min-width: 3em;
+  text-align: right;
+}
+@container (max-width:550px) {
+  .scaling-lab .sl-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .scaling-lab .sl-table {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scaling-lab .sl-tags i,
+  .scaling-lab .sl-pop {
+    animation: sl-arrive 0.32s ease-out backwards;
+  }
+  .scaling-lab .sl-track i {
+    transition: width 0.32s;
+  }
+  @keyframes sl-arrive {
+    from {
+      opacity: 0;
+      transform: translateX(-6px);
+    }
+  }
+}
+.scaling-lab input[type='range'] {
+  width: 100%;
+  margin: 0;
+  min-height: 32px;
+  cursor: pointer;
+}
