@@ -1,39 +1,74 @@
-# Replication and read consistency · Can the receipt page say “pending” again?
+# Replication and read consistency
 
-At 09:00 the primary database commits Jo's confirmation at position 820. Jo opens the booking on another device. It says “pending.” A colleague checks the replica and finds position 820 safely on disk.
+Your directory of illustrators gets thousands of profile views for every edit. At peak times, illustrators wait to save their work while the database serves all those visitors. You add a **replica**, a second copy of the database that can answer profile queries. The original, called the **primary**, still takes every edit. Now the two machines can share the reads.
 
-A **replica** keeps another copy of the database. In this example the primary sends an ordered record of changes. A replica receives the bytes, saves them to durable storage, then **replays** them by applying the changes to the records a new query can see. Positions are comparable on the same uninterrupted history. Jo's devices can both retrieve the minimum position saved with the confirmation from a separate reliable session record.
+In this invented example, you try the new setup on your own profile. You change “Based in Leeds” to “Based in York.” The page says *Saved*. You refresh.
 
-## Choose a route for three readers
+“Based in Leeds.”
 
-Twenty milliseconds after the commit you have these readings. The data below is invented. Every query takes 10 ms after it starts. Allow no extra routing cost, bypass caches and open a fresh view at query start. East has spare read capacity.
+## Where did the edit go?
 
-| Database | Durable through | Applied through | More information |
+A fresh query on the primary shows “York.” The primary committed your edit and sent a record of it to the replica. The replica received the record and saved it to disk. It's still working through the changes ahead of yours.
+
+**Suppose the site had waited for the replica to confirm the record was on disk before showing *Saved*. What city could you see on refresh?**
+
+| You | Primary | Replica |
+|---|---|---|
+| Save “York” | Commits “York” | Still shows “Leeds” |
+| See *Saved* | Has heard back from the replica | Edit on disk, still shows “Leeds” |
+| Refresh | Shows “York” | Answers “Leeds” |
+| Refresh again after the replica catches up | Shows “York” | Answers “York” |
+
+At the first refresh, the replica has a durable record of the instruction to change the city. It still needs to **apply** that instruction to the profile that queries read. Applying the records in order is called **replay**.
+
+With **asynchronous replication**, the primary can tell you *Saved* without waiting for the replica. You could instead wait until the replica confirms it has applied the edit. A fresh query there would then see “York.” But every save now depends on that replica, even if the illustrator never refreshes. If it stops answering, saves can stall.
+
+## Who needs to wait?
+
+Ordinary visitors can live with a slightly older bio. As the editor, you want to see at least the change you just saved. If a coauthor has since corrected “York” to “Near York,” seeing that replacement is fine too. This promise is called **read-your-writes**.
+
+If edits are rare and the primary has room, I'd send the editor's refresh straight to the primary for a fresh read and let the replica handle visitors. What would it take to let the replica serve editors too?
+
+Imagine numbering the records in the primary's log of changes. Your save ends at position **820**. Before showing *Saved*, the service records 820 as your minimum in a separate account store. Every device can read the latest minimum there, even when the profile itself is out of date. On the same uninterrupted history, a replica that has applied everything through 820 qualifies. One at 818 needs more time.
+
+Wait for replay **before** the query takes its snapshot, the view of the data it will read. A snapshot taken at 818 can keep showing “Leeds” even if replay catches up while the query runs.
+
+## Which reads can you move?
+
+You've added a second replica. Here are the readings 20 ms after the save. All deadlines run from **now**. Each query starts with a fresh snapshot, bypasses caches and takes 10 ms. Ignore routing time.
+
+| Database | Saved to disk through | Applied through | Capacity and replay |
 |---|---:|---:|---|
-| Primary | 820 | 820 | Can start 12 extra reads immediately, then no more this second |
-| East replica | 820 | 818 | Applies through 820 in another 35 ms |
-| West replica | 819 | 819 | Next update time unknown |
+| Primary | 820 | 820 | 12 extra queries can start together now, then no more this second |
+| East | 820 | 818 | Applies 820 in 35 ms, plenty of room |
+| West | 819 | 819 | Next update unknown |
 
-Jo allows 60 ms from now and expects to see the confirmation or a later change. A second customer with the same minimum allows 25 ms. A planner can use a count up to a minute old and has evidence that East's applied view is only half a second old.
+You have 60 ms to return the editor's profile. A second request for the same edit has only 25 ms. A directory report can use data up to a minute old, and a separate measurement puts East's view half a second behind.
 
-**Assign each read.** Predict which complete within budget. Reset the scenario. Instead of one short-deadline customer, send 20 of them together. How many can you confidently serve?
+**Where would you send each request to leave as much room as possible on the primary?** Predict when each answer will arrive.
 
-## Spend the wait where it helps
+The report can start on East immediately and finish in 10 ms. The age measurement makes that choice possible. Two positions in a log could span a fraction of a second or an entire afternoon.
 
-Jo can wait on East for replay through 820, then start a fresh query. That takes 45 ms. Opening the query's view before the wait can preserve “pending” even when replay finishes. The shorter deadline buys only 15 ms of waiting. I'd go straight to the primary for that customer. The planner can use East immediately. A gap of two positions alone would tell us nothing about elapsed seconds.
+The editor's first request can wait for East and finish in **35 + 10 = 45 ms**. The shorter request has only **25 − 10 = 15 ms** to wait. I'd send it straight to the primary and finish in 10 ms. West is closer in the log, but we have no evidence it will be ready in time.
 
-For a burst of 20 short requests all arriving now, only **12** fit the stated fallback capacity. West might catch up, but there's no evidence it will do so in time. Keep a bounded wait for another eligible route or report a delay to the rest. If West instead guarantees replay by 15 ms and can start eight queries together then, all 20 can finish. At 16 ms those eight miss by 1 ms. Returning “pending” would contradict a confirmation the desk already issued.
+## Optional · What if 20 short requests arrive together?
 
-Seeing at least your own completed change is called **read-your-writes**. If Jo cancels at 821, seeing the cancellation instead of 820 is fine. If nearly every reader needs this guarantee, the service could wait for selected replicas to apply each change before replying to the writer. Writers now depend on those replicas. A read routed to a different copy still needs checking.
+Start again with all 12 extra reads available on the primary. Each of the 20 requests has the same minimum of 820 and needs its own query. How many answers can you promise in 25 ms?
 
-## Try to disprove your diagnosis
+Only **12**. Give West up to 15 ms to catch up for the other eight. If it can't start those reads by then, report that the updated profile is temporarily unavailable. Showing “Leeds” would break the promise.
 
-Suppose West takes over without ever receiving 820 and writes a different change at 821. The number passes the test even though Jo’s booking is gone. Verify the new history includes Jo’s commit before accepting its positions.
+Now suppose West can apply through 820 and start eight queries together by 15 ms. All 20 fit. Move those eight starts to 16 ms and they finish at 26 ms. If most reads need this guarantee and the primary routinely runs out of room, consider making saves wait for replay on selected replicas. You'd still have to route refreshes to those copies or check the others.
 
-Back on the uninterrupted history, a minute later all copies have caught up. Did replica lag cause Jo's original result? You need the answering server and its replay position when the query took its view. An earlier transaction snapshot or a late cache fill could have produced the same answer on the primary. [Trace those paths separately](../data/snapshots-and-cache-fills.md).
+## Optional · Where the position check falls short
 
-Now a colleague revokes a helper's document access at 821. The helper's remembered minimum is 820. Would East at 820 be safe for a new download? It passes the minimum while missing the withdrawal. A check begun after revocation must include that decision. If permission must hold at release, protect the release itself against a concurrent withdrawal. The extra coordination buys a different promise.
+**A minute later, every copy shows “York.”** What served “Leeds” at the time? Even the primary could have used a transaction with a snapshot from before the save. Or a slow request could have fetched “Leeds” before the edit, then put it back in the cache after the old entry was cleared. Record the returned version, cache path, answering database and replay position when the snapshot was taken. Bypass cached answers whose freshness you can't establish.
 
-*Evidence.* The [freshness investigation](../../../research/knowledge/freshness.md#locate-the-old-answer) distinguishes the three read paths. [Limits of a minimum revision](../../../research/knowledge/freshness.md#when-a-newer-number-is-insufficient) include changes by other people and a new primary missing part of the old history.
+**West takes over as primary.** Suppose it never received 820 and has since reached 821 with different changes. The number passes the test while your edit is missing. Verify that West's history includes your save before comparing positions.
 
-[Distributed Systems](README.md) · [Full sequence · which replica can take over? →](consensus-and-leader-election.md) · [Month · day 13](../month.md#week-3--work-leaves-the-process) · [Day 14 →](partial-failure-and-timeouts.md)
+**An illustrator withdraws an assistant's access at 821.** The assistant's last save was 820. A copy at 820 still grants access. A new permission check begun after the withdrawal must include the illustrator's decision too. If access must still hold when a private file is released, the service must also prevent a withdrawal from slipping between the check and the release.
+
+---
+
+*Sources.* [PostgreSQL replay and snapshots, Meta's cache example and Doug Terry on read-your-writes](../../../research/investigations/comparison/replica.md#evidence-checked-after-the-independent-returns) · [Limits of a minimum position](../../../research/knowledge/freshness.md#when-a-newer-number-is-insufficient) · [Timing calculation](../../../research/extensions/review/distributed.md#independent-checks). The timings and capacities are illustrative.
+
+[Distributed Systems](README.md) · [Full sequence · Consensus and leader election →](consensus-and-leader-election.md) · [Route map](../month.md#week-3--measuring-waits-and-reasoning-across-machines) · [Short route · Service levels and monitoring →](../reliability/service-levels.md)
