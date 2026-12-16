@@ -25,9 +25,11 @@ const message = await testSignup({
 })
 ```
 
-The code `"cy"` means Welsh. We get “Welcome to Canton” in English. The branch is right and the signup succeeded. Checking the selection rule reveals the fault. The new sender uses English for everyone. I’d stop the release, fix the selection and test both languages through delivery before trying again.
+The code `"cy"` means Welsh. We expect a Welsh greeting that names Canton. Check what arrives in the test inbox.
 
 <Illustration id="private-welcome" />
+
+We get “Welcome to Canton” in English. The branch is right and the signup succeeded. Checking the selection rule reveals the fault. The new sender uses English for everyone. I’d stop the release, fix the selection and test both languages through delivery before trying again.
 
 ## A smaller rollout can miss the first warning
 

@@ -48,7 +48,7 @@ const usual = 'M92 80 C125 80 114 36 154 36 H207 C237 36 225 80 263 80'
 const spare = 'M92 80 C125 80 114 125 154 125 H207 C237 125 225 80 263 80'
 export default function Illustration() {
   return (
-    <Sequence title="Which offer reaches the spare route first?" frames={frames}>
+    <Sequence title="The switch takes one full minute" frames={frames}>
       {(step) => {
         const count = step === 4 ? 6 : step
         const switched = step >= 3
