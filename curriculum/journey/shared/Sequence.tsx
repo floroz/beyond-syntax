@@ -13,7 +13,7 @@ type Props = {
 // Play once, when someone reaches the illustration. Stepping always presents
 // the settled frame so a reader can inspect a handoff without waiting for it.
 export function Sequence({ title, frames, children }: Props) {
-  const figure = useRef<HTMLElement>(null)
+  const playbackArea = useRef<HTMLSpanElement>(null)
   const [step, setStep] = useState(0)
   const [visible, setVisible] = useState(false)
   const [reduced, setReduced] = useState(
@@ -25,10 +25,10 @@ export function Sequence({ title, frames, children }: Props) {
 
   useEffect(() => {
     const observer = new IntersectionObserver(
-      ([entry]) => setVisible((entry?.intersectionRatio ?? 0) >= 0.45),
-      { threshold: 0.45 },
+      ([entry]) => setVisible((entry?.intersectionRatio ?? 0) >= 0.99),
+      { threshold: 0.99 },
     )
-    observer.observe(figure.current!)
+    observer.observe(playbackArea.current!)
     const query = matchMedia('(prefers-reduced-motion: reduce)')
     function change() {
       setReduced(query.matches)
@@ -62,8 +62,9 @@ export function Sequence({ title, frames, children }: Props) {
   }
 
   return (
-    <figure className="arch-sequence" ref={figure}>
+    <figure className="arch-sequence">
       <figcaption>{title}</figcaption>
+      <span className="arch-playback-area" aria-hidden="true" ref={playbackArea} />
       <div className="arch-scene" data-mode={mode === 'play' && !visible ? 'pause' : mode}>
         {children(step)}
       </div>

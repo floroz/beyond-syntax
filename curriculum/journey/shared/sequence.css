@@ -1,4 +1,5 @@
 .arch-sequence {
+  position: relative;
   container-type: inline-size;
   background: var(--white);
   border: 1px solid #d6d7df;
@@ -6,6 +7,16 @@
   margin-block: 24px;
   font-size: 15px;
   line-height: 1.5;
+}
+/* Wait for the caption, controls and much of the scene. The whole figure
+   needn't fit on a short screen for playback to begin. */
+.arch-playback-area {
+  position: absolute;
+  pointer-events: none;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  height: min(70%, 75dvh);
 }
 .arch-sequence > figcaption {
   font-size: 17px;
