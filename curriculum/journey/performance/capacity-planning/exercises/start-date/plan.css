@@ -5,6 +5,7 @@
 .planning-start {
   display: grid;
   grid-template-columns: 1fr auto;
+  row-gap: 6px;
   font-size: 14px;
 }
 .planning-start b,

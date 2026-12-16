@@ -58,7 +58,9 @@ That’s why counting sends every preview from 3 through 12 to B. Eleven of twel
 
 ## Faster resizing can delay another image
 
-Keep A slow and let each save take **three seconds**. Does counting still help? Watch what changes for preview 6, due at second 10.
+Keep A slow and let each save take **three seconds**. Does counting still help? Follow preview 6, due at second 10. If it gets to the database earlier, which other picture might have to wait?
+
+<Exercise id="save-order" title="What moves ahead of the contact sheet?" />
 
 At second 4 the database is still saving preview 1. B now owes previews 1 and 3. A owes the sheet and preview 2. With two apiece, both rules send preview 4 to A.
 
@@ -72,8 +74,6 @@ The sheet reaches storage at second 12 either way. Under round robin, preview 11
 | Fewest outstanding | 1, 3, 5, **6**, 7, 9 | 23 s |
 
 Only preview 1 appears on time under either rule. Even the second save finishes at 8, too late for preview 3, due at 7. Getting preview 6 to storage earlier makes the sheet late without delivering another preview on time. I’d keep round robin for this workload and investigate the shared save queue.
-
-<Exercise id="save-order" title="What moves ahead of the contact sheet?" />
 
 ## Check the result for each kind of work
 

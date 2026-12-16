@@ -68,7 +68,7 @@ function Reading({ confirmed }: { confirmed: boolean }) {
 
 export default function Illustration() {
   return (
-    <Sequence title="Fleet A · 10 trips per slip" frames={frames}>
+    <Sequence title="Fleet A · One second of arrivals · 10 trips per slip" frames={frames}>
       {(step) => (
         <div className="trip-flow" aria-hidden="true">
           {stages.map((name, row) => {

@@ -12,12 +12,12 @@ const frames = [
   {
     at: player.ask,
     label: '10 ms',
-    text: 'Player 3 asks. Two requests are ahead and the leaderboard is busy drawing the top ten.',
+    text: 'Player 3 asks at 10 ms. Their own clock starts at zero. Two requests are ahead while the leaderboard draws the top ten.',
   },
   {
     at: deadline,
     label: '60 ms',
-    text: 'Player 3 has waited 50 ms. The graphic still needs 20 ms, so even the first request is stuck.',
+    text: 'Player 3 has waited 50 ms and reached the deadline. The graphic still needs 20 ms, so even the first request is stuck.',
   },
   {
     at: ready,
@@ -83,14 +83,7 @@ export default function Illustration() {
           <div className="rank-follow" aria-hidden="true">
             <div className="rank-now">
               <Timer size={21} />
-              {at} ms
-              <span>
-                {at === player.reply
-                  ? 'Rank received'
-                  : at === player.start
-                    ? 'Looking up rank'
-                    : 'Player 3 waits'}
-              </span>
+              <span>Tournament clock</span> {at} ms
             </div>
             <div className="rank-lane">
               <div className="rank-line">
@@ -159,8 +152,8 @@ export default function Illustration() {
                 />
                 <i style={{ left: elapsed(deadline) * 100 + '%' }} />
               </div>
-              <span>Ask · 10 ms</span>
-              <strong style={{ left: elapsed(deadline) * 100 + '%' }}>Due · 60 ms</strong>
+              <span>0 ms</span>
+              <strong style={{ left: elapsed(deadline) * 100 + '%' }}>50 ms limit</strong>
             </div>
           </div>
         )

@@ -55,6 +55,10 @@ The first eleven miss. Once the queue clears, each lookup finishes before the ne
 
 We’ll use the nearest-rank method for the **99th percentile**, or **p99**. Multiply the number of replies by 0.99 and round up. Read the latency at that position in the sorted list. Here every request succeeds. In a list of 200, position 198 is the third slowest reply. On the new version that’s player 3’s **76 ms**.
 
+Keep the new leaderboard. If you switch from players to the script, will player 3 still miss the deadline? What do you expect to happen to p99?
+
+<Exercise id="arrival-pattern" title="How does the script change the waits?" />
+
 The benchmark gives a different answer. After the first request the script sends 183 more, every 5 ms from 85 through 995 ms. Each takes 2 ms. Position 183 of 184 is the second slowest reply, so p99 is **2 ms** despite the first pause.
 
 | First second | Ranks returned | p99 | Within 50 ms |
@@ -65,8 +69,6 @@ The benchmark gives a different answer. After the first request the script sends
 | Players, new | 200 | 76 ms | 189 |
 
 Both versions deliver the graphic at 80 ms and return 200 ranks per second under tournament traffic. Only the old one gets at least 198 ranks back on time. **I’d keep the separate machine for this tournament.**
-
-<Exercise id="arrival-pattern" title="On the new version, who asks during the pause?" />
 
 ## Leave time for the queue to clear
 

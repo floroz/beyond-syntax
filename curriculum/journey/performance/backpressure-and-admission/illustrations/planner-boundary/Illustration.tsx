@@ -32,7 +32,7 @@ function Shop({ id, sent }: { id: number; sent?: boolean }) {
 
 export default function Illustration() {
   return (
-    <Sequence title="Where the four jobs wait" frames={frames}>
+    <Sequence title="The queue the service can’t see" frames={frames}>
       {(step) => (
         <div className="bp4-boundary" aria-hidden="true">
           <div className="bp4-heading">

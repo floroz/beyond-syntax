@@ -96,19 +96,18 @@
 }
 .fleet-cursor {
   width: 1px;
-  height: calc(100% + 16px);
+  height: calc(100% + 31px);
   background: #65698f;
 }
 .fleet-chart input {
   display: block;
   width: calc(100% - var(--axis) + 16px);
-  margin: 0 0 0 calc(var(--axis) - 8px);
+  margin: 15px 0 5px calc(var(--axis) - 8px);
   height: 43px;
   cursor: ew-resize;
 }
 .fleet-ticks {
   margin-left: calc(var(--axis) - 8px);
-  margin-top: -6px;
 }
 .fleet-series line {
   transform-origin: 0 66.6667%;

@@ -24,7 +24,7 @@ export default function Exercise() {
     <div className="gh-lab">
       <div>
         Start with two chart workers and three connections. Try adding one of each, separately or
-        together.
+        together. Move the summary earlier only if the final sensor reading arrives sooner.
       </div>
       <div className="gh-choices">
         <button aria-pressed={worker} onClick={() => setWorker(!worker)}>

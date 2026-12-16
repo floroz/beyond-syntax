@@ -75,6 +75,9 @@ export default function Exercise() {
   const start = days / daysPerMonth
   const { end, demand, crossing, latest, margin } = booking(rate, start)
   const over = demand > maintenance
+  const lastDay = days + projectMonths * daysPerMonth
+  const latestDay = Math.floor(latest * daysPerMonth)
+  const lateBy = days - latestDay
   const date = days === 0 ? 'today' : 'in ' + days + (days === 1 ? ' day' : ' days')
   return (
     <>
@@ -102,7 +105,7 @@ export default function Exercise() {
       </label>
       <div className="planning-reading" role="status" aria-atomic="true">
         <div>
-          <b>Last evening · month {format(end, Number.isInteger(end) ? 0 : 2)}</b>
+          <b>Last evening · {Number.isInteger(end) ? `month ${end}` : `day ${lastDay}`}</b>
           <br />
           {format(demand)} operations per second, about {format(Math.abs(demand - maintenance))}{' '}
           {over ? 'above' : 'below'} the limit.
@@ -120,8 +123,12 @@ export default function Exercise() {
             </>
           ) : (
             <>
-              You can wait {Math.floor(latest * daysPerMonth)} whole days before starting. One more
-              day takes the plan past the limit.
+              Start by day {latestDay}.{' '}
+              {over
+                ? `Move the start ${lateBy} ${lateBy === 1 ? 'day' : 'days'} earlier to stay within the test limit.`
+                : lateBy === 0
+                  ? 'One more day would take this plan over the limit.'
+                  : `This plan leaves ${-lateBy} whole ${lateBy === -1 ? 'day' : 'days'} to spare.`}
             </>
           )}
         </div>

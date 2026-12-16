@@ -3,13 +3,14 @@
   background: #f4f4fb;
   border-radius: 8px;
   padding: 12px;
+  font-size: 13px;
 }
 .arrival-plot b {
   font-size: 14px;
 }
 .arrival-bars {
   position: relative;
-  margin: 12px 0 18px 24px;
+  margin: 12px 0 31px 24px;
   height: 158px;
   display: flex;
   cursor: pointer;
@@ -56,12 +57,15 @@
 .arrival-slot[data-current='true'] i {
   background: #4944bb;
 }
+.arrival-slot[data-current='true'] i[data-missed='true'] {
+  background: repeating-linear-gradient(135deg, #39349d 0 5px, #908cde 5px 7px);
+}
 .arrival-slot[data-current='true'] > span {
   color: #302ca6;
 }
 .arrival-plot input {
   display: block;
-  margin: 3px 0 -7px 24px;
+  margin: 0 0 -4px 24px;
   height: 44px;
   width: calc(100% - 24px);
   cursor: ew-resize;
@@ -71,11 +75,7 @@
   gap: 12px;
 }
 @container (max-width:370px) {
-  .arrival-slot:nth-child(odd):not([data-current='true']) > span {
-    visibility: hidden;
-  }
-  .arrival-slot:has(+ .arrival-slot[data-current='true']) > span,
-  .arrival-slot[data-current='true'] + .arrival-slot > span {
+  .arrival-slot:nth-child(odd) > span {
     visibility: hidden;
   }
 }

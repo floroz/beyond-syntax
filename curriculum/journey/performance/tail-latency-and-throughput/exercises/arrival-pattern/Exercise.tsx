@@ -14,6 +14,7 @@ export default function Exercise() {
   const { run } = workloads[workload]
   const { ask, start, reply, latency } = run.requests[selected - 1]!
   const { waiting } = checkpoint(run, 79)
+  const returned = checkpoint(run, 1000).done.length
   return (
     <>
       <div className="exercise-controls" role="group" aria-label="What triggers the next request?">
@@ -24,7 +25,8 @@ export default function Exercise() {
         ))}
       </div>
       <div className="arrival-plot">
-        <b>First {firstBatch} requests · latency in ms</b>
+        <b>Latency in ms · requests 1–{firstBatch}</b>
+        <div>Tap a bar or slide to inspect a request.</div>
         <div
           className="arrival-bars"
           aria-hidden="true"
@@ -68,20 +70,15 @@ export default function Exercise() {
           {start - ask} ms waiting + {reply - start} ms lookup.
         </div>
         <div className="exercise-result">
+          <div>First second · {returned} ranks/s</div>
           <b>
             {run.timely} of {run.requests.length} on time · p99 {run.percentile.latency} ms
           </b>
           <br />
           {workload === 'tournament' ? (
-            <>
-              All {waiting.length} requests are waiting before the graphic finishes. The first 11
-              miss the deadline.
-            </>
+            <>At 79 ms, {waiting.length} players are waiting. The first 11 miss the deadline.</>
           ) : (
-            <>
-              Only the first request waits for the graphic. The script sends the second at 85 ms,
-              after the pause.
-            </>
+            <>At 79 ms, only the first request is waiting. The script sends the second at 85 ms.</>
           )}
         </div>
       </div>

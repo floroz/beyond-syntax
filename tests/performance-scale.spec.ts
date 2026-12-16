@@ -79,7 +79,10 @@ test('the fourth print changes stations and the shared save order changes both d
   await expect(round).toContainText('Sheet at 20 s · on time')
   await expect(fewest).toContainText('Sheet at 23 s · late')
   await expect(fewest).toContainText('Save 11–14 s · 4 s late')
-  await expect(lab.getByRole('status')).toContainText('Counting moves 6 ahead of the sheet')
+  const overall = lab.getByRole('status', { name: 'All pictures' })
+  const picture = lab.getByRole('status', { name: 'Selected picture' })
+  await expect(overall).toContainText('Counting moves 6 ahead of the sheet')
+  await expect(picture).toContainText('Both miss the deadline.')
   await fewest.getByRole('button', { name: 'Preview 6, saved at 14 s' }).press('ArrowRight')
   await expect(fewest.getByRole('button', { name: /Preview 7,/ })).toBeFocused()
   await expect(round.getByRole('button', { name: /Preview 7,/ })).toHaveAttribute(
@@ -87,9 +90,10 @@ test('the fourth print changes stations and the shared save order changes both d
     'true',
   )
   await round.getByRole('button', { name: /Sheet,/ }).click()
-  await expect(lab.getByRole('status')).toContainText('Sheet · due at 20 s')
+  await expect(picture).toContainText('Sheet · due at 20 s')
+  await expect(picture).toContainText('Only round robin meets the deadline.')
   await lab.getByRole('button', { name: '1 second', exact: true }).click()
-  await expect(lab.getByRole('status')).toContainText(
+  await expect(picture).toContainText(
     'Round robin displays it at 13 s. Counting gives the same time.',
   )
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)

@@ -30,7 +30,7 @@
 .gh-summary {
   display: grid;
   cursor: pointer;
-  gap: 2px;
+  gap: 6px;
 }
 .gh-summary strong {
   white-space: nowrap;

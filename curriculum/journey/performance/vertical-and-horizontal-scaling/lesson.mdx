@@ -60,11 +60,22 @@ Each server checks one reading at a time in 16⅔ milliseconds. The writer can s
 
 Now let **20 vans send together every 200 milliseconds**. The average is still 100 a second. How many in the first batch hear back in time?
 
-The first two checks finish together at 16⅔ milliseconds. The writer starts one immediately and the other at 25. Replies arrive at 66⅔, 75, 83⅓, 91⅔ and exactly 100 milliseconds. The sixth is late.
+The first two checks finish together at 16⅔ milliseconds. The writer starts one immediately and the other at 25. After that, a write starts every 8⅓ milliseconds. Add 50 milliseconds to each start to find the reply.
+
+| Reading | Write starts | Reply arrives |
+|---|---:|---:|
+| 1 | 16⅔ ms | 66⅔ ms |
+| 2 | 25 ms | 75 ms |
+| 3 | 33⅓ ms | 83⅓ ms |
+| 4 | 41⅔ ms | 91⅔ ms |
+| 5 | 50 ms | 100 ms |
+| 6 | 58⅓ ms | 108⅓ ms |
+
+The fifth just makes the deadline. The sixth is late.
 
 There are 19 gaps between the first and twentieth starts. The last write starts at `16⅔ + 19 × 8⅓ = 175` milliseconds. By the time the next batch’s first checks finish at 216⅔, the writer can start again, even though the last reply is still due at 225. Each of 50 batches gets five timely replies. That’s **250 out of 1,000**.
 
-For B, deal each batch to four servers in turn, each allowed four connections. The first four checks finish together at 33⅓ milliseconds. Writes start at 33⅓, 41⅔, 50 and 58⅓ milliseconds. Add 50 for each write and only the first three replies meet the deadline. That’s **150 out of 1,000**. With readings 10 milliseconds apart, each of B’s servers has 40 milliseconds between readings. Both purchases pass with all 1,000 replies on time under evenly spaced sends. I’d approve neither for the bursts.
+For B, deal each batch to four servers in turn, each allowed four connections. The first four checks finish together at 33⅓ milliseconds. Writes start at 33⅓, 41⅔, 50 and 58⅓ milliseconds. Add 50 for each write. The first four replies arrive at 83⅓, 91⅔, 100 and 108⅓ milliseconds. Only three make it. That’s **150 out of 1,000**. With readings 10 milliseconds apart, each of B’s servers has 40 milliseconds between readings. Both purchases pass with all 1,000 replies on time under evenly spaced sends. I’d approve neither for the bursts.
 
 Before buying, replay the actual send times and follow every trip through its reply, including trips still waiting when the test ends. Check the daily summary still finishes, a repeated trip earns credit once and every confirmed trip survives the loss of the writer. A faster reply is valuable only if the van can safely erase its copy.
 

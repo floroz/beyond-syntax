@@ -99,8 +99,8 @@ export default function Exercise() {
   return (
     <div className="save-order">
       <div>
-        Each strip shows the database’s save order. Pick a photo in either strip or use the left and
-        right arrows. S is the sheet, due at 20 s.
+        Read each save queue left to right, row by row. Pick a photo or use the arrow keys. S is the
+        sheet, due at 20 s.
       </div>
       <div className="exercise-controls" role="group" aria-label="Time per save">
         <strong>Each save</strong>
@@ -110,9 +110,19 @@ export default function Exercise() {
           </button>
         ))}
       </div>
+      <div className="save-verdict" role="status" aria-label="All pictures" aria-atomic="true">
+        {seconds === 1
+          ? 'Counting raises timely previews from 6 to 11. Both rules deliver the sheet at 13 s.'
+          : 'Both rules deliver only one preview on time. Counting moves 6 ahead of the sheet, delaying it from 20 to 23 s.'}
+      </div>
       <Queue name="Round robin" jobs={round} selected={selected} select={select} />
       <Queue name="Fewest outstanding" jobs={fewest} selected={selected} select={select} />
-      <div className="exercise-result" role="status" aria-atomic="true">
+      <div
+        className="exercise-result"
+        role="status"
+        aria-label="Selected picture"
+        aria-atomic="true"
+      >
         <strong>
           {selected ? `Preview ${selected}` : 'Sheet'} · due at {a.due} s
         </strong>
@@ -120,9 +130,13 @@ export default function Exercise() {
           Round robin displays it at {a.display} s. Counting{' '}
           {a.display === b.display ? 'gives the same time.' : `displays it at ${b.display} s.`}
         </div>
-        {seconds === 1
-          ? 'Counting keeps B busy and rescues five previews. Both rules get the sheet in on time.'
-          : 'Counting moves 6 ahead of the sheet. Both rules miss 6’s deadline, and the extra save pushes the sheet to 23 s.'}
+        {a.display <= a.due
+          ? b.display <= b.due
+            ? 'Both meet the deadline.'
+            : 'Only round robin meets the deadline.'
+          : b.display <= b.due
+            ? 'Only counting meets the deadline.'
+            : 'Both miss the deadline.'}
       </div>
     </div>
   )

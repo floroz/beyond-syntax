@@ -3,6 +3,10 @@
   gap: 14px;
   container-type: inline-size;
 }
+.save-verdict {
+  color: #333a84;
+  font-weight: 580;
+}
 .save-strip {
   background: #f3f4fd;
   border-radius: 9px;
@@ -68,6 +72,10 @@
   color: #343994;
 }
 @container (max-width: 515px) {
+  .save-order {
+    gap: 10px;
+    font-size: 14px;
+  }
   .save-strip {
     padding: 9px;
     font-size: 14px;
