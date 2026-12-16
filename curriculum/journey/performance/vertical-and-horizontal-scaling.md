@@ -16,12 +16,12 @@ Here are two invented test results that could explain the 60 acknowledgments a s
 
 | Test | Each application machine | Writer, including the standby |
 |---|---:|---:|
-| A · Expensive writes | 60 readings/s | 60 readings/s |
-| B · Expensive signature checks | 30 readings/s | 120 readings/s |
+| A | 60 readings/s | 60 readings/s |
+| B | 30 readings/s | 120 readings/s |
 
-In this model two extra budget units per hour buy either a writer with double its current rate or two more identical application machines. The standby can already keep up. Readings are for independent trips, machines share the work evenly and preparation can continue while earlier writes finish.
+Either quote doubles the capacity of the stage it pays for. The standby can already keep up. Readings are for independent trips, machines share the work evenly and preparation can continue while earlier writes finish.
 
-**Pick an offer for each test. Where would you expect to find the extra 40 readings after a second at full speed?**
+**In each test, where are the extra 40 readings piling up every second? Which offer would you take to stop the backlog growing?**
 
 ## Two ways to finish 60
 
@@ -42,7 +42,7 @@ The database allows 24 application connections after reserving enough for the su
 
 Cap each machine at six and all four fit. That leaves nothing for a fifth machine starting up during a rolling update. It can also leave a busy machine waiting while its neighbours have spare connections. Sharing one pool across machines could help with uneven traffic at the price of another service to operate.
 
-Can six connections per machine carry the traffic? Each machine now handles 25 readings a second. Prepared readings wait outside the pool until the writer can take them. Each then holds a connection through the two durable writes.
+Can six connections per machine carry the traffic in B? To keep up, each of the four machines must handle 25 readings a second. Prepared readings wait outside the pool until the writer can take them. Each then holds a connection until both copies are safe. At 50 ms per reading, the 25 readings need 1,250 milliseconds of connection time every second. One connection alone can supply only 1,000.
 
 | Time holding a connection | Average connections needed per machine at 25/s |
 |---|---:|
@@ -51,6 +51,8 @@ Can six connections per machine carry the traffic? Each machine now handles 25 r
 | 300 ms | 25 × 0.30 = 7.5 |
 
 The quotes assume 50 ms. At 300 ms, even sharing all 24 connections perfectly would cap the fleet at **24 ÷ 0.30 = 80 readings a second**. I’d reopen both quotes and find out what’s keeping those connections busy.
+
+Before spending real money, replay the fleet’s actual sends, count refusals and verify the daily summary. Send the same trip twice and check the van gets credit once. In a failure drill, take the writer offline and check that every acknowledged trip survives. The rates above assume correct writes and no failures. Price any standby upgrade and measure disruption during the change too.
 
 ## Optional · The vans all send on the same clock
 
@@ -77,10 +79,8 @@ Follow even the last reading through its reply. A van that sent at 9.99 seconds 
 
 For evenly spaced readings both shortlisted offers pass. For the batches I’d sign neither. Test faster checks or shorter writes against the devices’ original clocks. Making vans wait in a queue before starting the timer would hide the delay.
 
-Before spending real money, replay the fleet’s actual sends, count refusals and verify the daily summary. Send the same trip twice and check the van gets credit once. In a failure drill, take the writer offline and check that every acknowledged trip survives. The timing model assumes correct writes and no failures. Price any standby upgrade and measure disruption during the change too.
-
 ---
 
-*Sources.* The [equal-cost comparison](../../../research/extensions/performance.md#vertical-or-horizontal-growth) and [deadline simulation](../../../research/extensions/performance.md#test-a-deadline-at-the-same-average-demand) supply the rates and timings adapted here. [Figma’s account](../../../research/investigations/placement.md#what-changed-at-figma) describes several changes together. The prices and doubling of the writer’s rate are assumptions.
+*Sources.* The [equal-cost comparison](../../../research/extensions/performance.md#vertical-or-horizontal-growth) and [deadline simulation](../../../research/extensions/performance.md#test-a-deadline-at-the-same-average-demand) supply the rates and timings adapted here. [Figma’s account of upgrading its writer](../../../research/extensions/performance.md#reading-notes) describes several changes together. The prices and doubling of the writer’s rate are assumptions.
 
 [Performance and Scalability](README.md) · [Full sequence · Load balancing →](load-balancing.md)

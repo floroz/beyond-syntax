@@ -16,9 +16,9 @@ Your script starts at zero, waits for each reply, then spends 3 ms preparing its
 
 Now try the schedule from the tournament. One player asks every 5 ms, starting at zero and ending at 995 ms. People keep asking while the graphic builds.
 
-**Just before the graphic finishes, how many players are waiting in each run of the new version? Will the third player in the tournament get an answer in 50 ms?**
+**Would you switch to the new version for the tournament?** Count how many requests are waiting in each run just before the graphic finishes. Can the third player in the tournament get an answer within 50 ms?
 
-## The queue the script never made
+## At the 80 ms mark
 
 The script has one request waiting. The tournament has **16**, from 0 through 75 ms. One more arrives at 80 ms, just as the first player gets a turn.
 
@@ -36,7 +36,7 @@ The old version has time to spare between players. Everyone gets a rank in 4 ms.
 
 ## How can the slow replies look so good?
 
-Sort all the reply times, shortest first. For the **99th percentile**, or **p99**, take the observation 99% of the way down the list, rounding the position up. That gives us a way to look near the slow end, the **tail**.
+Every request here gets a reply. Sort the latencies, shortest first. Multiply the number of requests by 0.99 and round up. That’s how many have to be on time. The latency at that position is the **99th percentile**, or **p99**, using this counting rule. It tells us about the slow end of the list, the **tail**.
 
 After the first 82 ms reply, the script sends every 5 ms from 85 through 995 ms. That gives the new version 183 more queries, each answered in 2 ms. Position 183 of 184 is the second slowest. It’s **2 ms**. In the tournament, position 198 of 200 is the third slowest. We’ve met that player. It’s **76 ms**.
 
@@ -57,9 +57,9 @@ Suppose you can pause work on the graphic halfway through and resume from the sa
 
 The first reply takes **42 ms**. Each following player gains 3 ms until the queue clears, well before the second pause. The pattern repeats. All 200 make it and the graphic is ready at 540 ms. I’d try this version if the graphics code can really yield halfway through.
 
-## When the script gets it right
+## What if the next request needs the previous reply?
 
-A broadcaster walks the standings one page at a time. Each page supplies the key needed to fetch the next. Processing a page takes 3 ms. There’s just one broadcaster and nobody else waiting.
+A broadcaster walks the standings one page at a time. Each page supplies the key needed to fetch the next. Assume fetching a page costs the server the same as looking up one rank. The broadcaster spends 3 ms processing each reply and wants as many pages as possible in a second, with at least 99% arriving within 50 ms of asking. Nobody else is waiting.
 
 Go back to the uninterrupted graphic. Now the script captures exactly what happens. It starts queries every 7 ms on the old version, from 0 through 994 ms. On the new one it starts at 0, then every 5 ms from 85 through 995 ms. The new version delivers **183 of 184** pages on time, above 99%, against 143 of 143. I’d take the extra pages if the broadcaster can tolerate that first pause.
 

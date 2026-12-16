@@ -16,7 +16,7 @@ The four months already include time for one failed attempt.
 
 The peak now costs **6,400 storage operations per second**. Opening one thread can cost several operations. This figure includes the moderators’ nightly digest, after moving some of its work earlier and making its busiest query cheaper. We’ve tested those savings together.
 
-On an ordinary evening the forum passes a test at 12,000 operations per second. During required maintenance the highest passing rate is **9,600**. At that rate at least 99% of requests get the right answer within 100 ms of arrival and the complete digest reaches moderators by midnight. Posts still survive the loss of one database machine. Higher rates tested during maintenance fail.
+On an ordinary evening the forum passes a test at 12,000 operations per second. During required maintenance the highest passing rate is 9,600. To pass, at least 99% of requests must get the right answer within 100 ms of arrival, the complete digest must reach moderators by midnight and posts must survive the loss of one database machine. Higher rates tested during maintenance fail.
 
 Maintenance can overlap the rush. Assume lower rates of the same mix pass too. A separate restore drill suggests that in six months the forum will hold so much data that bringing it back from backup will take longer than promised. The expansion addresses both problems.
 
@@ -26,9 +26,9 @@ Maintenance can overlap the rush. Assume lower rates of the same mix pass too. A
 
 Use **9,600**. Until you can keep maintenance clear of the peak, the forum has to handle both together.
 
-At 8%, next month’s peak is 6,912. A month later it’s about 7,465. Keep multiplying and you get the following peaks in storage operations per second.
+At 8%, next month’s peak is 6,912. A month later it’s about 7,465. Keep multiplying, rounding only for display. Once you know when demand reaches 9,600, subtract the four months of work to find the latest start. The last two columns use fractions of a month, worked out below.
 
-| Growth | Month 3 | Month 4 | Month 5 | Reaches 9,600 | Time left after four months of work |
+| Growth | Month 3 (ops/s) | Month 4 (ops/s) | Month 5 (ops/s) | Reaches 9,600 | Time available to delay the start |
 |---|---:|---:|---:|---:|---:|
 | 8% | 8,062 | 8,707 | 9,404 | 5.27 months | 1.27 months |
 | 12% | 8,992 | 10,071 | 11,279 | 3.58 months | −0.42 months |
@@ -39,7 +39,7 @@ If both forecasts are credible, I’d start now and arrange temporary relief bef
 
 ## An author agrees to a live Q&A
 
-The author can make one evening in month 3. Expect a peak **20% above** the ordinary forecast that night, with the same mix of work. The organisers say it barely changes the quarterly average.
+The author can make one evening exactly three months from now. Expect a peak **20% above** the ordinary forecast that night, with the same mix of work. The organisers say it barely changes the quarterly average.
 
 Would you commit to the date if it falls on a maintenance night?
 
@@ -71,7 +71,7 @@ Try a much better query. Suppose the forum gets down to 5,000 today, growth hold
 
 The smaller query leaves the amount of data to restore unchanged. Recovery still hits its limit in six months. You have two months before a four-month project has to start. I’d review in one month with a month in hand.
 
-Starting the work can mean testing whether the forum can keep a single writer. A separate copy serving the digest might buy time. Check how current the digest has to be, what it costs to keep the copy updated and how much work returns to the writer if the copy falls behind.
+Would moving the digest to a separate copy buy another month? Even if that took all the digest reads off the main database, you’d still have the same posts to restore. With the project still taking four months, I’d want a drill showing we can restore seven months’ worth of growth in time.
 
 ---
 

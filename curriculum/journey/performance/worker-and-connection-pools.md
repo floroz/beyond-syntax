@@ -12,9 +12,9 @@ Two **workers** take jobs from the list. Each worker handles one chart until it�
 
 There’s a second limit. The database offers three connections for queries to share, a **connection pool**. An overnight summary has its own worker and is using one connection until second 4. It’s due at second 6.
 
-Each chart needs one connection for exactly four seconds, including cleanup. The database can run all connected queries together at that speed. Saving the chart and returning the worker take no extra time. Both chart workers are free at second 0.
+Each chart needs one connection for exactly four seconds, including cleanup. Workers ask for connections in chart order and keep their jobs while they wait. The database can run all connected queries together at that speed. Saving the chart and returning the worker take no extra time. Both chart workers are free at second 0.
 
-**You have enough budget to borrow one worker or enable a fourth connection. Which would get the light chart saved by second 5?** The database could handle the extra connection at full speed.
+**You can afford to borrow one worker or enable a fourth connection. Would either get the light chart saved by second 5?** The database could handle the extra connection at full speed.
 
 ## Follow the light chart
 
@@ -45,17 +45,17 @@ Now I’d borrow the worker. On a night when the summary has to overlap, we’d 
 
 For the light chart, record when it arrived, when a worker took it, when that worker asked for a connection and when it got one. Keep going through query completion and the return of both resources. Those timestamps explain how the light chart took eight seconds in two different ways.
 
-Count the time a worker stays occupied, even while the processor is idle. Two workers held for four seconds cost **eight worker-seconds**. Borrowing a third to wait for a connection raises that to twelve. Divide by the four seconds observed and you get two workers occupied on average, or three. For jobs that run beyond the window, count the part of each hold inside it.
+Count just the chart workers during the first four seconds, even while the processor is idle. Two workers held for four seconds cost **eight worker-seconds**. Borrowing a third to wait for a connection raises that to twelve. Divide by the four seconds observed and you get two workers occupied on average, or three. For jobs that run beyond the window, count the part of each hold inside it.
 
 And the *Try again* button? At second 1 the temperature query still has three seconds to run. I’d have the button look up the original job ID and show *Still running* or the saved chart. Submitting a fresh query gives the database the same work twice.
 
 ## Optional · How many alerts are still waiting?
 
-The greenhouse also sends readings to a partner by webhook. Twelve senders can each hold one call at a time. Calls slow from 50 ms to 500 ms. Starting empty, 300 deliveries come due over ten seconds. None gets dropped.
+The greenhouse also sends readings to a partner by making a web request for each delivery. Twelve senders can each hold one call at a time. Calls used to take 50 ms. Now each takes exactly 500 ms. Start with all senders free and no backlog. Over ten seconds, 300 deliveries come due. None gets dropped.
 
 **Can you tell how many haven’t even started at the end of ten seconds?**
 
-Each sender can finish at most twenty calls. That leaves at least 60 unfinished, of which at most twelve can be in flight. **At least 48** are still waiting to start. For an exact count you’d need the arrival times and the calls still running.
+Each sender can finish at most twenty calls. That leaves at least 60 unfinished, of which at most twelve can be in flight. **At least 48** are still waiting to start. To find the exact count, subtract the number of calls that actually started from 300, including starts still waiting for a reply.
 
 At thirty deliveries per second, half a second each, you’d need fifteen senders just to cover the average. Find out how many simultaneous calls the partner can handle. If the partner only serves twelve at a time, three more senders might spend their time waiting at the other end.
 
