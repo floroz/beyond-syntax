@@ -1,0 +1,50 @@
+.tent-stock {
+  display: block;
+  width: min(100%, 430px);
+  margin: 12px auto;
+  fill: #282952;
+  stroke: #30335e;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.tent-stock text {
+  stroke: none;
+  text-anchor: middle;
+  font:
+    650 15px DM,
+    sans-serif;
+}
+.tent-stock .tent-result {
+  font: 500 14px var(--mono);
+  fill: #353793;
+}
+.tent-stock .tent-id {
+  font: 650 17px var(--mono);
+}
+.tent-travel {
+  opacity: 0;
+  animation: tent-claim 700ms ease-in both;
+}
+.tent-arrival {
+  animation: tent-change 260ms ease-out 700ms backwards;
+}
+@keyframes tent-claim {
+  from {
+    opacity: 0;
+    transform: translate(var(--tent-offset), -41px);
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+}
+@keyframes tent-change {
+  from {
+    opacity: 0;
+  }
+}

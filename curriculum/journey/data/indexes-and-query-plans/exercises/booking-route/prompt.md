@@ -1,0 +1,7 @@
+# Trace visits in two query plans
+
+Build a no-props default React exercise in `Exercise.tsx` beside this brief. Place it after the finance query in [the essay](../../lesson.mdx). Readers have traced adjacent desk index entries to table fees. Let them investigate whether examining fewer entries wins on the much wider report.
+
+Start with the finance index. Show the prior, selected and next visited entries on a paper strip, including room, booking ID and fee or rejection. Scrub or step through the selected route. Jump directly to its first room boundary or to a desk match. Let the reader switch between the two reports and the index and scan, returning to a meaningful position for each. Show how a scan visits every ID in order and how the index jumps back from ID 99901 to 2. Keep the report totals, full-route lookup count and paired warm medians distinct from the current visit. Highlight the active route and explain why the faster route changes.
+
+Compute visit details from the invented schedule locally. Replay the two paired measurements from the SQLite lab, without extrapolating or predicting timings. Check that the finance index visits 90,000 entries and makes 90,000 table lookups (19.455 ms), the desk index makes ten (0.0175 ms), and scans examine all 100,000 rows with fees already present (5.431 and 1.866 ms). Both routes must yield the same respective counts and sums. Offer native keyboard controls, readable labels and feedback, reduced motion and a 320 px layout.

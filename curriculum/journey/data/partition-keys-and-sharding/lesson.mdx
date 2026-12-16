@@ -40,6 +40,8 @@ Now give each shop a writer with its own copy of Coast’s stock. Both copies st
 
 **Hold back the updates until both orders finish. What does each statement return? How many tents does dispatch owe?**
 
+<Illustration id="stock-authority" />
+
 Camping changes one to zero and confirms 61. Hiking changes one to zero and confirms 62. Both statements returned a row containing zero. Neither had to wait because they changed different rows. Dispatch owes two tents and has one. Delivering the updates can’t undo either confirmation.
 
 You could still keep orders by shop if a common stock service decided who got the tent. Checkout would have to coordinate that claim with recording the order. What happens if the stock service grants a claim and the shop goes down before it saves the sale? You’d need a way to finish or release that claim safely.
@@ -70,6 +72,8 @@ Two writers offer 200 units for 180 units of work. Try this assignment.
 | 2 | Hill | 60 |
 
 **Move Valley to the second writer. Can you get both loads down to 100 or less?**
+
+<Exercise id="peak-assignment" title="Place whole warehouses in the peak minute" />
 
 Now the second writer needs 120. With three warehouses and two writers, someone always takes two warehouses. Three writers with one warehouse each can handle the peak.
 

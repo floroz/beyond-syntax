@@ -1,0 +1,111 @@
+.booking-route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  container-type: inline-size;
+}
+.booking-route .exercise-controls {
+  gap: 6px;
+}
+.booking-route .exercise-controls button:not(.button) {
+  padding: 8px 10px;
+  flex: 1;
+}
+.booking-tape {
+  background: #f3f4fd;
+  border: 1px solid #d5d7e9;
+  border-radius: 8px;
+  padding: 12px clamp(4px, 2cqw, 14px) 2px;
+  text-align: center;
+}
+.booking-tape > strong {
+  font-size: 14px;
+}
+.booking-line {
+  display: grid;
+  grid-template-columns: 1.14fr 0.86fr 1.14fr 1fr;
+  align-items: center;
+  font: 500 clamp(13px, 3.8cqw, 15px) var(--mono);
+  min-height: 38px;
+}
+.booking-line span + span {
+  border-left: 1px solid #dddde9;
+}
+.booking-line.booking-columns {
+  font:
+    620 14px DM,
+    sans-serif;
+}
+.booking-line[data-selected='true'] {
+  background: #4547ae;
+  color: white;
+}
+.booking-line[data-selected='true'] span + span {
+  border-color: #9193d9;
+}
+.booking-paper {
+  background: #fffdf7;
+  border: 1px solid #bcbdd7;
+  border-radius: 4px;
+  box-shadow: 0 3px #d5d6e8;
+}
+.booking-edge {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 38px;
+}
+.booking-scrub {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+}
+.booking-scrub button {
+  display: grid;
+  place-items: center;
+  color: var(--primary);
+  height: 44px;
+}
+.booking-scrub button:disabled {
+  color: #8e90ac;
+}
+.booking-scrub input {
+  padding: 0;
+  width: 100%;
+  margin: 0;
+  cursor: ew-resize;
+}
+.booking-jump {
+  min-height: 44px;
+  color: #363ca5;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.booking-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-block: 8px;
+  font-size: 14px;
+}
+.booking-times > span:first-child {
+  flex-basis: 100%;
+}
+.booking-times [data-chosen='true'] {
+  font-weight: 700;
+  color: #353a9c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .booking-line[data-selected='true'] span:last-child {
+    animation: booking-read 280ms ease-out;
+  }
+}
+@keyframes booking-read {
+  from {
+    transform: translateX(6px);
+    opacity: 0.2;
+  }
+}

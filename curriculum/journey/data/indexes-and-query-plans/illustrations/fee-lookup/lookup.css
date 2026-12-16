@@ -1,0 +1,34 @@
+.fee-lookup {
+  display: block;
+  width: min(100%, 450px);
+  margin: 14px auto;
+  fill: #27284e;
+  font: 500 14px var(--mono);
+  text-anchor: middle;
+}
+.lookup-key,
+.lookup-label {
+  font:
+    620 15px DM,
+    sans-serif;
+}
+.lookup-key {
+  font-size: 14px;
+}
+.lookup-link {
+  stroke-dasharray: 1;
+  animation: trace-booking 750ms ease-out backwards;
+}
+.lookup-read {
+  animation: collect-fee 240ms 750ms backwards;
+}
+@keyframes trace-booking {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes collect-fee {
+  from {
+    opacity: 0;
+  }
+}

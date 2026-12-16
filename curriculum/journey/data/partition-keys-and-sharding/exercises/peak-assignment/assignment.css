@@ -1,0 +1,159 @@
+.peak-assignment {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  container-type: inline-size;
+}
+.peak-assignment .exercise-controls {
+  gap: 6px;
+}
+.peak-assignment .exercise-controls button:not(.button) {
+  padding-inline: 10px;
+  flex: 1;
+}
+.peak-count strong {
+  margin-right: auto;
+}
+.peak-assignment .peak-count button:not(.button) {
+  flex: 0 0 46px;
+}
+.peak-key {
+  display: flex;
+  align-items: center;
+  min-height: 50px;
+  border-bottom: 1px solid #dddded;
+  gap: 4px;
+  font-size: 14px;
+}
+.peak-key:first-of-type {
+  margin-top: 5px;
+}
+.peak-key span {
+  flex: 1;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.peak-key i {
+  flex: 0 0 10px;
+  height: 18px;
+  border-radius: 2px;
+}
+.peak-key button {
+  width: clamp(31px, 12cqw, 52px);
+  height: 40px;
+  border-radius: 6px;
+  color: #303670;
+  border: 1px solid #a9abc3;
+  font-weight: 650;
+}
+.peak-key button[aria-pressed='true'] {
+  background: #4146af;
+  color: #fff;
+  border-color: #4146af;
+}
+.peak-key button:hover {
+  box-shadow: inset 0 0 0 2px #898dd9;
+}
+.peak-note {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.peak-plot {
+  position: relative;
+  padding-top: 24px;
+}
+.peak-limit {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.peak-limit span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: #8a381d;
+  font-size: 13px;
+  font-weight: 650;
+}
+.peak-limit::after {
+  content: '';
+  position: absolute;
+  top: 20px;
+  bottom: 0;
+  border-left: 2px dashed #933f23;
+  filter: drop-shadow(1px 0 white);
+}
+.peak-writer + .peak-writer {
+  margin-top: 10px;
+}
+.peak-total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  padding-block: 4px;
+}
+.peak-total > * {
+  background: var(--white);
+  position: relative;
+  z-index: 2;
+  padding-right: 5px;
+}
+.peak-total [data-over='true'] {
+  color: #89371c;
+  font-weight: 700;
+}
+.peak-track {
+  display: flex;
+  background: repeating-linear-gradient(-45deg, #f3f4fc 0 5px, #e6e7f3 5px 6px);
+  height: 34px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px #dedfee;
+}
+.peak-track > div {
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 650;
+  border-radius: 4px;
+  transition: width 300ms;
+  animation: peak-place 300ms ease-out;
+}
+.peak-track > div > span {
+  position: relative;
+  z-index: 2;
+  background: inherit;
+  padding-inline: 2px;
+}
+.peak-assignment [data-place='Coast'] {
+  background: #3f45a5;
+  color: #fff;
+}
+.peak-assignment [data-place='Valley'] {
+  background: #ffe098;
+  color: #4f3518;
+}
+.peak-assignment [data-place='Hill'] {
+  background: #afdcd8;
+  color: #18433b;
+}
+@keyframes peak-place {
+  from {
+    opacity: 0.25;
+    transform: translateY(-5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .peak-track > div {
+    animation: none;
+    transition: none;
+  }
+}
+.peak-assignment .exercise-result strong {
+  display: block;
+  margin-bottom: 5px;
+}

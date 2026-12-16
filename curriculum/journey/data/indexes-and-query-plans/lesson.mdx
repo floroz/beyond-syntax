@@ -33,13 +33,9 @@ The index groups entries by room and orders each group by start time. Each entry
 
 SQLite can go straight to room 7 at minute 30,000. That’s 500 hours in, so the booking ID is 500 × 100 + 7 = **50007**. The fee is missing from the index. SQLite uses 50007 to look it up in the table.
 
-| Start minute | Booking ID in the index | Fee in the table |
-|---:|---:|---:|
-| 30,000 | 50007 | 105 |
-| 30,060 | 50107 | 100 |
-| 30,120 | 50207 | 102 |
+<Illustration id="fee-lookup" />
 
-The next entry in the index is right beside the first. Its booking is 100 IDs away in the table. For the desk, ten trips to the table are cheap. SQLite chose the index and finished in a median **0.0175 ms**, against **1.866 ms** for a scan.
+The first fee is 105. The next entry in the index is right beside the first. Its booking, 50107, is 100 IDs away in the table and carries a fee of 100. For the desk, ten trips to the table are cheap. SQLite chose the index and finished in a median **0.0175 ms**, against **1.866 ms** for a scan.
 
 ## Count the trips back to the table
 
@@ -54,6 +50,8 @@ WHERE room BETWEEN 1 AND 90
 ```
 
 **Which plan would you choose for finance?** Count the fees SQLite has to fetch. Imagine following the index to the last hour for room 1, then starting over for room 2.
+
+<Exercise id="booking-route" title="Trace the visits for finance and the desk" />
 
 There are **90,000** bookings and the fees add up to **9,270,001**. SQLite chose the index again. Its planner estimated that the search would yield 1,408 rows. The actual number was about 64 times as large.
 
