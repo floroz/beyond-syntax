@@ -21,9 +21,13 @@ Suppose the planner sends the oldest jobs first. At second 4 it sends the last t
 
 For every job that misses its last possible start, the planner records a miss, stops trying and flags it for follow-up. Neither address ever appears in the service’s timing data.
 
+<Illustration id="planner-boundary" />
+
 ## Choose a pair that can finish in time
 
 A batch due at 10 can start as late as 6. An address due at 5 must start by 4. With two free places at second 4, would you split them between the map and the cyclist?
+
+<Exercise id="two-places" title="Who gets the two free places?" />
 
 An even split gets one coordinate back at 5. By then the other can’t finish on time. The last batch can take the free place from 5 to 9. The cyclist has a pin on the map and nowhere to go.
 

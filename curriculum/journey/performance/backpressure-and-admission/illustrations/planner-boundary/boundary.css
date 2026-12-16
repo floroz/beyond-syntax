@@ -1,0 +1,109 @@
+.bp4-boundary {
+  --pad: clamp(11px, 4cqi, 25px);
+  padding: 14px var(--pad) 0;
+  background: #f8f6ee;
+}
+.bp4-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 24px;
+  margin-bottom: 10px;
+}
+.bp4-heading span {
+  font: 500 14px/1.5 var(--mono);
+  color: #464875;
+}
+.bp4-stack {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  grid-auto-rows: 60px;
+}
+.bp4-space {
+  grid-column: span 2;
+  display: grid;
+  place-items: center;
+  border: 1px dashed #b6b7c8;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #595a66;
+}
+.bp4-ticket {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  border-radius: 8px;
+  background: var(--white);
+  border: 1px solid #d5c6aa;
+  box-shadow: 0 2px 0 #e4d7bf;
+  font-weight: 640;
+}
+.bp4-ticket svg {
+  color: #79451d;
+}
+.bp4-address {
+  border-color: #b8b9ef;
+  box-shadow: 0 2px 0 #d9d9f3;
+}
+.bp4-address svg {
+  color: #4147bf;
+}
+.bp4-address span {
+  display: block;
+  font-weight: 500;
+  font-size: 13px;
+  color: #404471;
+}
+.bp4-address[data-miss='true'] {
+  background: #ffede6;
+  border-color: #e2b299;
+  box-shadow: none;
+}
+.bp4-address[data-miss='true'] :is(svg, span) {
+  color: #943a1e;
+}
+.bp4-service {
+  margin: 18px calc(-1 * var(--pad)) 0;
+  background: #eaeafd;
+  border-top: 1px dashed #8488ad;
+  padding: 13px var(--pad) 18px;
+}
+.bp4-service .bp4-ticket {
+  border: 1px solid #989bdc;
+  box-shadow: 0 2px 0 #b9bce2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bp4-address {
+    animation: bp4-receive 430ms ease-out;
+  }
+  .bp4-ticket[data-sent='true'] {
+    animation: bp4-submit 700ms ease-in-out;
+  }
+}
+@keyframes bp4-receive {
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}
+@keyframes bp4-submit {
+  from {
+    transform: translateY(-126px);
+  }
+}
+@container (max-width: 370px) {
+  .bp4-boundary {
+    font-size: 14px;
+  }
+  .bp4-ticket {
+    gap: 5px;
+  }
+  .bp4-ticket svg {
+    width: 23px;
+  }
+  .bp4-heading span {
+    font-size: 13px;
+  }
+}

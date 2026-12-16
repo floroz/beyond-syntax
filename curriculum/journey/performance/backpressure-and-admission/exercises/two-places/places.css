@@ -1,0 +1,99 @@
+.bp4-lab {
+  display: grid;
+  gap: 14px;
+  container-type: inline-size;
+}
+.bp4-lane-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+.bp4-lane-title span {
+  font-size: 14px;
+  color: #484960;
+}
+.bp4-switch {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border-radius: 9px;
+  background: #f0f0f5;
+  padding: 3px;
+  gap: 3px;
+}
+.bp4-switch button {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #464965;
+  border-radius: 7px;
+  font-weight: 610;
+  border: 1px solid transparent;
+}
+.bp4-switch button svg {
+  width: 25px;
+}
+.bp4-switch button:nth-child(2) svg {
+  color: #754414;
+}
+.bp4-switch button:hover {
+  border-color: #9a9dc5;
+}
+.bp4-switch button[aria-pressed='true'] {
+  border-color: #4045af;
+  box-shadow: inset 0 0 0 1px #4045af;
+  background: var(--white);
+  color: #33389e;
+}
+.bp4-early {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  min-height: 36px;
+}
+.bp4-early input {
+  flex: none;
+  min-width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.bp4-streets {
+  display: block;
+  width: 100%;
+  border-radius: 9px;
+}
+.bp4-verdict strong {
+  display: block;
+  margin: 12px 0 4px;
+  color: #33378f;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bp4-directions {
+    stroke-dasharray: 1;
+    animation: bp4-draw-route 660ms ease-out;
+  }
+}
+@keyframes bp4-draw-route {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@container (max-width: 325px) {
+  .bp4-switch button {
+    font-size: 14px;
+    gap: 3px;
+  }
+  .bp4-switch button svg {
+    width: 21px;
+  }
+  .bp4-lane-title span {
+    font-size: 13px;
+  }
+  .bp4-lane-title strong {
+    font-size: 14px;
+  }
+}
