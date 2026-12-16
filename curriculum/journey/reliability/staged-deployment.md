@@ -1,33 +1,51 @@
-# Staged deployment · Did the canary run a refund?
+# Staged deployment
 
-A new worker processes partial refunds. You send one of every ten customers through it as a **canary**, a small initial release that lets you observe failures before expanding. Three minutes later the new version has handled three customers. No errors. The desk wants the release everywhere.
+You sign up for library alerts in Welsh. The welcome message should tell you, in Welsh, which branch you've chosen. The team has just changed how the service selects a translation.
 
-Ten different customers arrive each minute, numbered 1 through 10 in arrival order. The canary gets customer 1. Minutes start at 0. So far only customer 10 in minute 1 has asked for a partial refund. The old worker handled it.
+For the first three minutes, one signup in ten goes through the new version. This small initial release is called a **canary**. Three people have tried it. All three got the right message.
 
-**At minute 3, would you expand or hold for a relevant result?** After you choose, score both choices against a direct release at minute 0. The only other partial refunds come from customer 10 in minutes 4, 5 and 8. Every partial refund fails on the new version and succeeds on the old one. A failure is visible at the end of its minute. Detection freezes expansion immediately. Stopping the new version takes one additional full minute. Count affected customers under each policy.
+Before you send everyone through, you check the language breakdown. All three chose English, the default. The one Welsh signup went through the old version.
 
-## Walk the rare path
+**Would you expand now? If you wait, what result are you waiting for?**
 
-A direct release fails for customer 10 in minute 1. The new version still serves minute 2, then stops. **One customer** is affected.
+## Count the wrong messages
 
-The canary handles no partial refunds before expansion. Customer 10 in minute 1 is protected by the old version. Once everyone switches, the new worker mishandles refunds in minutes 4 and 5. **Two customers** are affected.
+Try your decision on this invented schedule. Ten different people sign up each minute, numbered 1 to 10 in arrival order. Minutes run from 0 through 9. The small release always takes person 1. Only person 10 in minutes 1, 4, 5 and 8 chooses Welsh. Everyone else chooses English.
 
-I'd hold expansion. Keeping the same sample indefinitely exposes nobody to this defect and teaches you nothing about refunds. The selection rule always misses customer 10. Run a known partial refund against an isolated provider first. Check the amount, the durable record and the result of a repeated job. For a live stage, identify eligible operations explicitly and limit exposure among them. Stop on any wrong amount. Keep an owner for any customer already affected.
+Now reveal the defect. The new version sends English to everyone. The old version works. A wrong language triggers an alert at the end of its minute. The team freezes expansion immediately, then needs one more full minute to stop new signups reaching that version.
 
-Change the defect so it affects *every* customer immediately. Direct release now exposes 20 people across minutes 0 and 1. The canary exposes two. A small stage buys protection when the changed path runs soon enough to stop expansion.
+**Predict how many people get the wrong message if you switch everyone at minute 0, expand at minute 3 or wait until minute 6.**
 
-## The request succeeds and the job fails later
+| Everyone switches at | First wrong message | Last minute on the faulty version | People affected |
+|---|---|---|---:|
+| Minute 0 | Minute 1 | 2 | 1 |
+| Minute 3 | Minute 4 | 5 | 2 |
+| Minute 6 | Minute 8 | 9 | 1 |
 
-Try a second release. Every new-version request creates a job that fails four minutes later. Once queued, a job survives a deployment halt. When does the first signal arrive? How many customers have work in danger by the time you stop?
+Expanding at minute 3 protects the first Welsh speaker. It also delays discovery until two Welsh signups arrive a minute apart. The second slips through while the team is stopping the release.
 
-The first failure appears at the end of minute 4. Intake stops at the start of minute 6. Direct deployment queues **60** affected jobs. Expansion at minute 3 queues three single jobs followed by three batches of ten, **33** in all. Holding the canary through the first result and through the halt limits that to **six**. At the halt, only the jobs from minutes 0 and 1 have run. If you can quarantine the other 31 staged jobs immediately, only two customers have experienced the failure so far. The other 31 are still owed an outcome. Preserve operation identities and check which sends have escaped before repairing the jobs.
+I'd hold expansion and send a Welsh test signup to an isolated inbox. Check the actual language and branch, the saved preferences and what happens if the same send runs twice. In live traffic, limit how many translated messages the new version can send and verify some before expanding. Waiting forever for person 1 to choose Welsh would teach us nothing on this schedule.
 
-## Before the next expansion
+Change just the defect. Every new signup now fails immediately. A direct switch affects 20 people in minutes 0 and 1. The small release affects **two**. Even the first signup can warn you in time.
 
-Record how many eligible requests were assigned, actually reached the version, ran the altered branch, finished their delayed work and produced verified customer outcomes. Compare the old version over the same period. Staging also costs time. A working fix would reach 27 fewer customers in those first three minutes. Watch the whole desk too. Both versions can slow down together when they share an overloaded database.
+## Signup succeeds. The message comes later.
 
-Now suppose the new receipt format breaks only an old checker. Mixing versions creates the failure. A single coordinated switch could avoid it only if no surviving consumer or delayed job needs the old format. Preparing compatible readers first lets you keep the small stage without depending on that assumption.
+In a separate trial, the new version schedules one message per signup. Every scheduled message fails four minutes later. Halting signups leaves those jobs in the queue. The alarm still arrives at the end of the minute in which a failure happens.
 
-*Evidence.* The [release simulation](../../../research/extensions/reliability.md#staged-deployment) uses invented schedules and deterministic faults. [Exposure checks](../../../research/investigations/migration.md#prove-who-can-still-act) and the [rollout review](../../../research/review/observation.md#measurement--keep-the-warning-condition-the-rollout) explain why three successful requests cannot certify the next group.
+**When will you stop new work? If you expand at minute 3, how many messages will have failed by then and how many are still waiting?**
 
-[Reliability](README.md) · [Next, copy a store while the desk is open →](live-migration.md)
+The first failure comes at the end of minute 4. Intake stops at the start of minute 6. By then you've scheduled one message in each of the first three minutes and ten in each of the next three, **33 in all**. Only the two from minutes 0 and 1 have run. If you can isolate the remaining **31** immediately, you can still repair them. Keep their identifiers and check which sends already left the system before trying again.
+
+A direct switch would have queued **60**. Holding the small release through the first result and the halt queues **six**. All of them eventually fail unless someone intervenes.
+
+## Optional · What does waiting cost?
+
+A good fix reaches 27 fewer people during a three-minute stage. Before spending that time, decide what you'll count. How many people selected a translation, reached the new code, ran the changed step and actually received the right alert? Compare with the old version over the same period. Watch total delivery time too. A database shared by both versions can slow them down together.
+
+Suppose the new version writes a language code the old sender can't read. Running them together creates the failure. A simultaneous switch can avoid it only if no old sender or delayed work needs the old format. Teaching every sender to read both formats first lets you test on a small group again.
+
+---
+
+*Sources.* The [simulated releases](../../../research/extensions/reliability.md#staged-deployment) and [checked exposure counts](../../../research/extensions/review/reliability.md#independent-checks-and-editorial-decisions) use fixed arrival orders and deterministic faults, adapted here to translations. [Google's guidance and Cloudflare's outage account](../../../research/extensions/reliability.md#reading-notes) describe limits of testing and sampling. The numbers here come from the simulation.
+
+[Reliability and Production Engineering](README.md) · [Full sequence · Live migration →](live-migration.md)

@@ -1,40 +1,50 @@
-# Paging · Would waking someone help?
+# Paging and incident response
 
-A **page** interrupts someone who can act now. A ticket leaves work for later. At a small venue a single late confirmation can make a whole minute look disastrous. At night a broken service might go minutes without a request.
+A taxi driver gets an offer for a pickup at the station. By the time the phone lights up, the offer has expired. It's the only offer the dispatch service sent in the last minute. Should someone get out of bed?
 
-You can switch the desk to a tested spare worker pool. A page at the end of minute 1 lets you finish the switch before minute 3. A page after minute 2 first helps minute 4. In this drill switching stops all subsequent misses caused by the stall. Allow at most one page per shift. The switch is safe only while both pools consult the same booking authority.
+A **page** interrupts the engineer on call. A ticket can wait until morning. In this invented dispatch system, the engineer can switch to a spare group of computers that sends offers through a working route. Both groups must check the same live dispatch record so a driver can't accept a ride someone else has already taken.
 
-## Spend one interruption
+A page at the end of minute 1 gives the engineer all of minute 2 to make the switch. It saves any offers that would have arrived late from minute 3 onward. Nothing rescues an expired offer.
 
-Read each row as a separate shift. The clerk has independently counted decisions missing their deadlines, whether or not a worker logged an error. The rows show what would happen without intervention. At each minute you can see only the past and present.
+## Try a rule on four nights
 
-| Shift | Minute 1 | 2 | 3 | 4 | 5 | 6 |
+The numbers come from drivers' phones and show how many offers would expire before display **without a switch**. On the quiet night, offers go out only in minutes 1, 3 and 5. Separately, a gauge shows every sending computer busy in minute 1 on nights A and C. It never shows that again.
+
+| Night | Minute 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---:|---:|---:|---:|---:|---:|
-| A busy but healthy opening | 0 | 0 | 0 | 0 | 0 | 0 |
-| A brief stall | 2 | 0 | 0 | 0 | 0 | 0 |
-| A continuing failure | 1 | 1 | 1 | 1 | 1 | 1 |
-| A quiet desk with a stuck worker | 1 | 0 | 1 | 0 | 1 | 0 |
+| A · Station rush | 0 | 0 | 0 | 0 | 0 | 0 |
+| B · Brief stall | 2 | 0 | 0 | 0 | 0 | 0 |
+| C · Persistent stall | 1 | 1 | 1 | 1 | 1 | 1 |
+| D · Quiet | 1 | 0 | 1 | 0 | 1 | 0 |
 
-The only reports of all workers being busy come in minute 1 of the first and third shifts. Choose a rule. Page on that saturation signal, on the first miss, or after misses in two consecutive minutes. Count preventable misses and interruptions that save nobody. Assume the aim here is saving future decisions. Someone must still follow up on the missed ones.
+**Which rule would you trust tonight?** Page when every computer is busy, on the first expired offer, or after two consecutive minutes with expiries. Read from left to right with at most one page per night. Count the offers saved and the interruptions that save none.
 
-## Replay the shifts
+On C, all three rules eventually wake someone. The first two catch minute 1 and save four offers. Waiting for minute 2 pushes the switch back a minute, saving three.
 
-- **Saturation** sends two pages. It rescues minutes 3–6 of the continuing failure and interrupts someone for a healthy opening. The quiet failure never fills the pool.
-- **First miss** sends three pages. It saves the same four decisions plus two at the quiet desk. The brief stall is over before help arrives.
-- **Two consecutive bad minutes** sends one page. It saves three decisions during the continuing failure. The gaps at the quiet desk suppress every page.
+D makes the bigger difference. Every offer expires. The gaps between offers keep resetting the consecutive-minute rule. Paging on the first expiry saves the next two.
 
-Compared with waiting for consecutive bad minutes, I'd take the first-miss rule if the extra two pages are worth three saved decisions. Would two misses within five minutes cut interruptions? It still pages on the brief stall, after minute 2 of the continuing failure and after minute 3 at the quiet desk. That's **three pages for four saves**. Paging on the first miss saves six for the same price.
+| Trigger | Nights paged | Offers saved | Pages that saved none |
+|---|---|---:|---:|
+| All computers busy | A, C | 4 | 1 |
+| First expiry | B, C, D | 6 | 1 |
+| Consecutive bad minutes | C | 3 | 0 |
 
-## Put someone on the other end
+I'd take the first expiry if three more timely offers justify two extra interruptions. Could we keep the protection and get more sleep by waiting for two expiries within five minutes? B has two in its first minute. C triggers in minute 2, D in minute 3. That's still **three pages**, now for **four saves**.
 
-A useful page says which decisions are late, when they began and what can still be done. Have the responder verify the spare pool, divert a bounded share, then check timely decisions at the desk and available capacity before sending more. Stop if both pools strain the same database. Give the clerk a next update and assign follow-up for the callers already missed.
+## Answer the phone
 
-If there are no submissions, the success fraction has no denominator. Check that the independent recorder itself is reporting. A scheduled test through the decision path can reveal a broken route before opening. Keep test bookings isolated and counted separately. A failure confined to one real venue may still escape that check.
+A useful page might say “Station offers expired before display from 01:12. Check the spare route and divert a few offers.” Verify the spare can see current assignments. Watch display times on real phones and spare capacity before shifting more. Stop if both groups are straining the same database. Give dispatch a time for the next update and put someone in charge of finding drivers for the missed pickups.
 
-## Change the evidence
+What if the phones go silent? Check whether any offers went out and whether the reporting system itself is working. Send a scheduled test to a dedicated device, isolated from real rides. Count it separately. A working test phone in town can still miss a failure confined to the station.
 
-In a [second replay with six different shifts](../../../research/extensions/reliability.md#paging-policy), the operator needs two full minutes after notification. The first-miss rule saves 20 deadlines and two misses in five minutes save 19. The latter avoids one needless interruption. A fast burst can end before any response. If the same short burst recurs daily, use a ticket to change capacity or automatic containment before tomorrow's opening.
+## Optional · A slower response
 
-*Evidence.* Both replays use invented traffic and assumed response times. A [real capacity incident](../../../research/investigations/capacity.md#a-decision-with-incomplete-information) also illustrates why a failing service can impair the usual alert route. Test that a page actually arrives.
+In a separate replay of six incidents and healthy periods, a switch takes **two full minutes** after a page. The first expiry saves 20 deadlines. Two expiries in five minutes save 19 and spare one fruitless page. Now the trade is one interruption for one deadline.
 
-[Reliability](README.md) · [Next, follow one stale answer →](diagnosis.md)
+At four minutes to switch, the busy signal wins there, 12 saves to seven for the first expiry. It can warn while offers are still arriving on time. Measure how long it takes to reach someone, diagnose the fault and finish the switch. For a daily burst that ends before help can arrive, assign work during the day to handle tomorrow's burst.
+
+---
+
+*Sources.* The [four-night exercise](../../../research/extensions/review/reliability.md#independent-checks-and-editorial-decisions) and [six-episode replay](../../../research/extensions/reliability.md#paging-policy) adapt different invented workloads. The latter uses a 90% busy threshold. During [Slack's 2021 outage](../../../research/investigations/capacity.md#a-decision-with-incomplete-information), usual alerts and dashboards were unavailable. Test that the page itself can get through.
+
+[Reliability and Production Engineering](README.md) · [Full sequence · Observability and diagnosis →](diagnosis.md)

@@ -1,37 +1,47 @@
-# Service levels · Does a receipt count?
+# Service levels and monitoring
 
-At 08:30 the application reports a perfect morning. Every accepted request got a receipt in less than a second. That receipt promises a decision. Only a confirmation grants the room. The clerk disagrees. Several customers are still on the phone waiting to learn whether they have a room.
+You type SAVE10 at checkout and tap *Apply*. The button changes to *Checking…* straight away. Three seconds later, the total drops by ten euros.
 
-For this shift the desk promised a **correct booking decision within one second for at least 99% of eligible requests**. Start at the first valid submission at the desk or self-service entrance, before admission to a worker. Finish when the caller receives the decision. A booking conflict backed by the schedule is a valid decision. A refusal because the service is busy leaves the question unanswered.
+The checkout team sees a response time of 80 milliseconds. You spent three seconds wondering whether to tap again. Both clocks work. Which one would you put on the team's dashboard?
 
-## Settle the disagreement
+## Settle the price
 
-A clerk's independent record covers the 200 distinct eligible requests first submitted between 08:00 and 08:30. Every deadline has passed. These groups are disjoint.
+In this invented shop, the team agrees to show a correct price or a correct explanation for declining a code **within one second of the first tap**, at least **99%** of the time. This morning's report covers valid submissions from 08:00 to 08:30. A well-formed code that expired yesterday still deserves an answer. “We're too busy” leaves the price unsettled.
 
-| What happened | Requests |
+A separate record on shoppers' devices shows 200 distinct submissions. The last deadline has passed. Every request the application accepted got an immediate acknowledgment.
+
+| What the shopper saw | Submissions |
 |---|---:|
-| Confirmed correctly within a second | 177 |
-| Correctly declined because the room was taken, within a second | 19 |
-| Receipt immediately, confirmation after three seconds | 2 |
-| Refused at the entrance because the queue was full | 1 |
-| Receipt immediately, no decision found | 1 |
+| The right discount within one second | 177 |
+| A correct explanation of why the code didn't apply, within one second | 19 |
+| *Checking…* followed by the right discount after three seconds | 2 |
+| *Try again later* because the queue was full | 1 |
+| *Checking…* followed by a gap in our records | 1 |
 
-Did the team meet the promise? Decide whether to investigate the missing result even if the percentage passes. What if the customer tried three more times with the same request ID?
+**Can you call the result now, or does it depend on that last shopper?** Suppose they tapped three more times with the same code and basket. How many chances did the team have to meet its promise to them?
 
-## Build a measure the clerk can check
+There are 196 verified successes out of 200, or **98%**. The target allows two misses. We already have three. Even if the missing record turns up and shows a timely answer, 197 out of 200 gives us only 98.5%.
 
-A **service level indicator** is the measured result. The **objective** is the target for a stated set of requests over a stated time. Here (177 + 19) / 200 gives **98% verified successes**. The target permits two misses. Three are certain and one result is unknown. The fast receipts explain how the application could report success while the desk fell short.
+The shopper who tapped four times gave us one decision to make. Keep one identifier and the original start time through all four attempts. Count the attempts separately when measuring the load on checkout. Changing the basket and asking for a new price starts a fresh clock.
 
-Join each original submission to its returned decision and time, then check the decision against the booking record at the moment it was made. Keep unmatched submissions visible. A missing reply record could mean lost telemetry. Count it as unverified, investigate the obligation and say how the uncertainty affects the reported result. Even proving the missing answer was correct and timely raises this shift only to 98.5%. Trace that receipt to a decision even on a day when the percentage passes.
+## What to put on the dashboard
 
-Keep the original start time through all three retries. They cost capacity and deserve their own count, but they represent one customer decision here. A new request for another room would have its own identity. Measure receipt delivery separately if the review desk also promises it.
+The fraction we measured is a **service level indicator**. The target, including the population and time window, is a **service level objective**. I'd put the fraction beside the counts of late, refused and unknown outcomes. Keep the 80 ms measurement too. A slow acknowledgment would help us narrow down where shoppers are waiting.
 
-## A target can pass during a serious failure
+Match each first tap to the first definitive answer displayed. Check it against the basket and promotion rules in force at the time. A missing display record could mean the shopper closed the page or the reporting code broke. Check what happened to that basket, even on a day when the score passes. If we also lose records of first taps, we need another way to check the count of 200.
 
-Tomorrow 198 of 200 requests receive correct, timely decisions. The other two receive incompatible confirmations for the same room and hour. Even excluding both from the success count, the percentage meets 99%. Stop conflicting allocations and account for both customers immediately. An allowance for missed deadlines can never authorize a double booking.
+Tomorrow, 198 shoppers get correct answers on time. Two others use the same single-use code and both complete their purchases with the discount. Even counting both as failures, we hit 99%. Would you let checkout keep accepting that code? I'd suspend it and investigate both purchases. The team met its timing target and broke its promise to honor each single-use code only once.
 
-Now move the same software to a venue that allocates rooms by lottery each Friday. A fast durable receipt may be exactly what applicants need on Monday. Measure that promise and separately follow every receipt to Friday's decision. Before adopting the one-second target anywhere, compare actual wait times with abandonment, repeated calls and travel decisions. Try the reporting window too. Suppose there are 100 requests a day, seven misses late Sunday, seven early Monday and no others. Each Monday-to-Sunday week scores 693 out of 700, exactly 99%. A rolling seven days containing both bursts scores 686 out of 700, or 98%. Keep the contractual report and inspect opening hours separately if those callers bear the failures.
+## Optional · Move the boundary
 
-*Evidence.* The shift is invented. The weekly example comes from a controlled comparison. [Monitoring evidence](../../../research/extensions/reliability.md#service-levels-and-monitoring) and [the demand comparison](../../../research/knowledge/capacity.md#reconstruct-the-demand-before-sizing-the-cure) explain why the starting population matters. Neither establishes this venue's deadline.
+Take 100 submissions a day. Seven fail late on Sunday and seven early on Monday. Everything else works for two weeks. **What will two Monday-to-Sunday reports show?**
 
-[Reliability](README.md) · [Full sequence · decide when to wake someone →](paging.md) · [Month · day 16](../month.md#week-4--operate-the-service-people-already-depend-on) · [Day 17 →](failure-isolation.md)
+Each week scores **693/700 = 99%**. A rolling seven days containing both bursts scores **686/700 = 98%**. Look at each affected day and you'll see 93%. Keep the agreed weekly report and a shorter view for people working through a sale.
+
+The shop now offers a rebate after staff inspect a purchase. A prompt acknowledgment that the shop has safely recorded the claim may be exactly what shoppers need today. Measure that separately and follow each claim through to its eventual decision. To choose a deadline for instant discounts, look at repeat taps, abandoned baskets and later purchases as waiting times change. Someone who got an answer in 80 ms tells you little about how long they'd have waited.
+
+---
+
+*Sources.* The [checked counts](../../../research/extensions/review/reliability.md#independent-checks-and-editorial-decisions) and [weekly comparison](../../../research/extensions/reliability.md#service-levels-and-monitoring) come from constructed examples adapted here for checkout. The linked search and video studies measured different kinds of waiting. Neither establishes this shop's one-second target.
+
+[Reliability and Production Engineering](README.md) · [Full sequence · Paging and incident response →](paging.md) · [Route map](../month.md#week-4--operating-and-recovering-a-service) · [Short route · Failure isolation and circuit breakers →](failure-isolation.md)
