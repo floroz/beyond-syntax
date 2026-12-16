@@ -12,7 +12,7 @@ In fleet A, the application servers finish checking 100 readings every second. T
 
 Separate tests with plenty of work show that each application server can check 60 readings a second. Together they can check 120. Adding two more would raise that to 240, all feeding the same writer that can finish only 60.
 
-I’d buy the bigger writer for A. Assume the upgrade doubles its tested rate and the standby can keep up. With both stages able to handle 120 readings a second and 100 still arriving, the backlog shrinks by 20 per second. At that pace it takes **two minutes** to clear the minute’s backlog.
+For A, I’d put the bigger writer through a full test. Assume the upgrade doubles its tested rate and the standby can keep up. With both stages able to handle 120 readings a second and 100 still arriving, the backlog shrinks by 20 per second. At that pace it takes **two minutes** to clear the minute’s backlog.
 
 ## The same shortfall can call for the opposite purchase
 
@@ -25,7 +25,7 @@ Fleet B also sends 100 readings a second and gets 60 replies. This time only 60 
 | A | 60 | 60 |
 | B | 30 | 120 |
 
-For B, I’d add the servers. Four can check 120 readings a second and the writer can take all 120. Upgrading the writer alone would leave 40 more trips waiting for checks every second.
+For B, I’d test adding the servers instead. Four can check 120 readings a second and the writer can take all 120. Upgrading the writer alone would leave 40 more trips waiting for checks every second.
 
 These rates assume independent trips, even distribution and servers that can check the next reading while earlier writes finish. On a real service, separate time spent checking from time spent waiting for a database connection. A queue outside an application server can grow for either reason.
 
@@ -50,7 +50,7 @@ At 300 milliseconds even sharing all 24 perfectly gives only `24 ÷ 0.30 = 80` r
 
 ## A rate of 120 per second can still miss a deadline
 
-Suppose the fleet needs 990 of every 1,000 replies within 100 milliseconds of the original send. Take A with the bigger writer and 50-millisecond writes. Start empty and alternate between its two application servers.
+Suppose the fleet needs 990 of every 1,000 replies within 100 milliseconds of the original send. Take A with the bigger writer and 50-millisecond writes. Start empty and alternate between its two application servers, each still allowed eight connections.
 
 Each server checks one reading at a time in 16⅔ milliseconds. The writer can start a write every 8⅓ milliseconds, so several writes can overlap. Ignore network time. With one reading every 10 milliseconds, each server gets 20 milliseconds between readings. Every reply takes 66⅔ milliseconds.
 
@@ -60,7 +60,7 @@ The first two checks finish together at 16⅔ milliseconds. The writer starts on
 
 There are 19 gaps between the first and twentieth starts. The last write starts at `16⅔ + 19 × 8⅓ = 175` milliseconds. By the time the next batch’s first checks finish at 216⅔, the writer can start again, even though the last reply is still due at 225. Each of 50 batches gets five timely replies. That’s **250 out of 1,000**.
 
-For B, deal each batch to the four servers in turn. Each check takes 33⅓ milliseconds. The writer still starts one write every 8⅓ milliseconds. The first reply comes at 83⅓, leaving room for just two more by the deadline. That’s **150 out of 1,000**. With readings 10 milliseconds apart, each of B’s servers has 40 milliseconds between readings. Both purchases pass with all 1,000 replies on time under evenly spaced sends. I’d approve neither for the bursts.
+For B, deal each batch to four servers in turn, each allowed four connections. The first four checks finish together at 33⅓ milliseconds. Writes start at 33⅓, 41⅔, 50 and 58⅓ milliseconds. Add 50 for each write and only the first three replies meet the deadline. That’s **150 out of 1,000**. With readings 10 milliseconds apart, each of B’s servers has 40 milliseconds between readings. Both purchases pass with all 1,000 replies on time under evenly spaced sends. I’d approve neither for the bursts.
 
 Before buying, replay the actual send times and follow every trip through its reply, including trips still waiting when the test ends. Check the daily summary still finishes, a repeated trip earns credit once and every confirmed trip survives the loss of the writer. A faster reply is valuable only if the van can safely erase its copy.
 

@@ -75,7 +75,7 @@ Keep the same forecast for total demand before savings. Two changes each save 30
 - **Fewer lookups per page.** Assume page views and the saving both grow by 12% a month. Start at 6,100 and multiply by 1.12 four times. That’s about **9,598** operations per second.
 - **A cheaper background scan.** Grow the original 6,400 first, then subtract 300. That leaves about **9,771** operations per second.
 
-Only the first fits, by less than two operations per second before rounding. I’d look for a wider margin and rerun the test with the new mix of queries, the digest and maintenance together.
+Only the first forecast falls below 9,600, by less than two operations per second before rounding. I’d look for a wider margin and rerun the test with the new mix of queries, the digest and maintenance together.
 
 ## The earliest limit sets the date
 

@@ -75,11 +75,13 @@ Here we know exactly when each job will finish. If we’re allowed to rely on th
 
 Measure notification delay and the cost of rejected calls before choosing a retry schedule. A timeout is a different signal from a definite refusal. If the first attempt might have taken effect, check its outcome before repeating it.
 
-## Recognize when no order can work
+## Check whether the work can fit
 
-A **rate limit** restricts starts over time. A **concurrency limit** caps jobs still running together. Allowing one start per second would let four-second batches start at 0, 1 and 2. At 2 you’d need a third place. The service’s two-place admission rule still matters.
+Choosing the earliest deadlines can miss a workable schedule. Imagine just three jobs at zero. Two one-second addresses are due at 3 and a four-second batch is due at 4. Send both addresses first and the batch misses its only possible start at zero. Start the batch at zero instead. It uses one place until 4, and the other can handle both addresses in turn by 2. Check how late each job can start as well as when it’s due.
 
-Go back to instant notices and move the map deadline to second 8. Four batches need sixteen seconds of work. Two places supply exactly sixteen by then. The cyclist needs two more. Whichever order you choose, someone misses out.
+Limiting starts alone doesn’t protect the service either. A **rate limit** restricts starts over time. A **concurrency limit** caps jobs still running together. Allowing one start per second would let four-second batches start at 0, 1 and 2. At 2 you’d need a third place. The service’s two-place admission rule still matters.
+
+Go back to the original six jobs with instant notices and move the map deadline to second 8. Four batches need sixteen seconds of work. Two places supply exactly sixteen by then. The cyclist needs two more. Whichever order you choose, someone misses out.
 
 If the map must go live at 8, I’d reserve both places for batches and tell the cyclist immediately that we can’t meet the route deadline. To promise both, we’d have to shorten the work or run some elsewhere. Before tuning retries, check whether the work can fit at all.
 

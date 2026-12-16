@@ -19,7 +19,7 @@ On the new version, the graphic finishes at 80 ms. The first two replies go out 
 
 ## A benchmark that stops asking
 
-Your team’s speed test, or **benchmark**, reported an improvement from 143 to 184 ranks in one second. Look at how the script sends its requests.
+Your team’s speed test, or **benchmark**, reported an improvement from 143 to 184 ranks in one second. Here’s the part of the test that sends the requests. It runs inside an async function with the same 200 players in order.
 
 ```ts
 for (const player of players) {
@@ -30,6 +30,8 @@ for (const player of players) {
 ```
 
 The clock starts at zero. The first `await` makes the loop wait for the rank. The second models exactly 3 ms of preparation. On the new version the first reply arrives at 82 ms, so the script asks for player 2’s rank at **85 ms**. At the tournament that player asked at **5 ms**.
+
+The loop stops **starting** requests at 1,000 ms. The test records the time of each reply separately. A lookup started at 999 ms that took 4 ms would count as unfinished at the cutoff. We’d still follow it to measure its full latency. Here the last replies arrive at 998 ms on the old version and 997 ms on the new one.
 
 Just before the graphic finishes, how many requests has each workload put in the queue? Which would you use to decide the release?
 

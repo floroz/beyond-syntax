@@ -10,7 +10,7 @@ At the morning refresh, temperature, humidity and light arrive together, in that
 
 Two chart workers are free. They share three connections with an overnight summary. The summary has its own worker and already holds one connection until second 4. It’s due at second 6. Chart workers ask for connections in chart order, even when they start together.
 
-Each worker calls `draw` with its chart job and waits for the function to finish before taking another.
+Each worker runs `await draw(job)` before taking its next job. That rule limits the number of charts in progress. The function itself borrows a connection.
 
 ```ts
 async function draw(job: Job) {
@@ -44,7 +44,7 @@ An extra connection sits idle for the first four seconds. Both chart workers alr
 
 An extra worker empties the list at zero. But when it calls `pool.acquire()` for light, the summary, temperature and humidity hold all three connections. The four seconds of waiting have moved inside `draw`.
 
-If the summary must overlap the refresh, **I’d get both resources** to meet the deadline. If I could afford only one, I’d flag the missed deadline and look for a schedule change. Neither purchase alone saves a second here.
+If the summary holds its connection until second 4, **I’d get both resources** to meet the deadline. If I could afford only one, I’d flag the missed deadline and look for a schedule change. Neither purchase alone saves a second here.
 
 ## Count the time each job holds a place
 
@@ -56,7 +56,7 @@ In a trace, link each job’s arrival, pickup, connection request, acquisition, 
 
 ## When one extra worker is enough
 
-Suppose the final sensor reading arrives early. The summary can now finish before refresh, leaving all three connections free. With just two workers the third connection sits idle until a worker can take light. Add a worker and all three charts run together from zero to **second 4**. This time I’d borrow the worker alone.
+Suppose the final sensor reading arrives early. The summary can now finish before refresh, leaving all three connections free. With just two workers the third connection sits idle until a worker can take light. Add a worker and all three charts run together from zero to **second 4**. This time I’d borrow the worker alone. Even if the summary releases its connection at second 1, light can still run from 1 to 5 and meet the deadline exactly.
 
 I’d check the timestamp of the last reading before moving the summary earlier. The reading we leave out could be the coldest one of the night.
 

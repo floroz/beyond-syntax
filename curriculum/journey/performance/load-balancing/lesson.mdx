@@ -10,7 +10,7 @@ At second 0, server A starts a contact sheet, a grid showing every photo. It’s
 
 Each server works on one image at a time in the order it receives them. A is running slowly. It needs 12 seconds for the sheet and three for a preview. B needs one second per preview and would take four seconds for a sheet.
 
-Both servers send their finished images to the same database. It saves one image at a time, taking one second each. A server can start the next resize immediately, but the viewer sees the image only after the save.
+Both servers send their finished images to the same database. It saves one image at a time in order of arrival, taking one second each. If two arrive together, the earlier request goes first. A server can start the next resize immediately, but the viewer sees the image only after the save.
 
 Pause after four clicks and follow each one under round robin.
 
@@ -48,7 +48,7 @@ const server =
 
 The result is `"B"`. At second 2, `chooseServer(1, 1, "A")` returns `"A"`. A sheet with ten seconds of resizing left counted just as much as a preview one second from appearing. Preview 2 still waits until second 16.
 
-**Which rule would you use for all twelve clicks?** Keep the sheet on A. Break ties in favor of B for odd clicks and A for even ones, regardless of earlier choices. Count any replies at the instant of a click before routing it. The database saves images in order of arrival, breaking ties by the earlier request. Even late work runs to completion.
+**Which rule would you use for all twelve clicks?** Keep the sheet on A. Break ties in favor of B for odd clicks and A for even ones, regardless of earlier choices. Count any replies at the instant of a click before routing it. Even late work runs to completion.
 
 At second 5, preview 3 appears and preview 4 starts saving. B owes just that one reply. A still owes the sheet and preview 2. So B gets click 5 too. With one-second saves, B can finish a reply at each new click, while A still owes two even at second 12, when the sheet starts saving.
 
@@ -62,7 +62,7 @@ At second 4 the database is still saving preview 1. B now owes previews 1 and 3.
 
 The rules first disagree at second 6. A owes the sheet and previews 2 and 4. B owes previews 3 and 5. Round robin picks A. Counting sends preview 6 to B, so it reaches storage at 7. The database is still saving preview 3, with preview 5 next in line. Preview 6 gets the fourth save, from 11 to **14**. Even on B it misses its deadline.
 
-The sheet reaches storage at second 12 either way. Saves run continuously from second 2. Only six three-second saves fit before the sheet’s deadline at 20, including the sheet itself.
+The sheet reaches storage at second 12 either way. Under round robin, preview 11 arrives there at the same instant. The sheet goes first because it was requested earlier. Saves run continuously from second 2. Only six three-second saves fit before the sheet’s deadline at 20, including the sheet itself.
 
 | Routing rule | Previews saved ahead of the sheet | Sheet appears |
 |---|---|---:|
