@@ -29,10 +29,19 @@ test('every discipline introduces its lessons and keeps direct entry available o
           .getByRole('link')
           .evaluateAll((rows) => rows.map((row) => row.getAttribute('href'))),
       ).toEqual(entries)
-      const twist = page.locator('.intro-body summary')
-      await twist.focus()
-      await page.keyboard.press('Enter')
-      await expect(page.locator('.intro-body details p')).toBeVisible()
+      const body = page.locator('.intro-body')
+      if (path === '/preview/concurrency') {
+        await expect(body.locator('pre')).toContainText('if (mine === latest)')
+        await expect(body.getByText('The hill stays on screen.')).toBeVisible()
+      } else if (path === '/preview/data') {
+        await expect(body.locator('pre')).toContainText("AND sticker = 'B'")
+        await expect(body.getByText(/The screen can offer a €10 refund/)).toBeVisible()
+      } else {
+        const twist = body.locator('summary')
+        await twist.focus()
+        await page.keyboard.press('Enter')
+        await expect(body.locator('details p')).toBeVisible()
+      }
       await page.evaluate(() => document.fonts.ready)
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
