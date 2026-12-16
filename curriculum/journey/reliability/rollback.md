@@ -39,4 +39,4 @@ Reset B to just R1. Let two workers each check the balance before either records
 
 *Evidence.* The releases and the uncapped provider are fictional. [Stripe limits total refunds on one charge](../../../research/extensions/distributed.md#when-the-output-is-a-refund). With that limit the bad request can fail at the provider while the customer still awaits the correct refund. See [the downgrade comparison](../../../research/knowledge/return.md) and [what a missing payment reply permits](../../../research/knowledge/commitment.md#after-the-reply-disappears).
 
-[Reliability](README.md) · [Next, the writer goes silent →](failover.md) · [Month · day 18](../month.md#week-4--operate-the-service-people-already-depend-on)
+[Reliability](README.md) · [Full sequence · the writer goes silent →](failover.md) · [Month · day 18](../month.md#week-4--operate-the-service-people-already-depend-on) · [Day 19 →](disaster-recovery.md)

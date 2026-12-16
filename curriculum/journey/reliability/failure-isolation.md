@@ -34,4 +34,4 @@ Does the combined policy still avoid renewed overload? The successful trial now 
 
 *Evidence.* These are constructed schedules. [Shared worker exhaustion](../../../research/investigations/placement.md#isolation-can-justify-a-split-on-an-idle-fleet) supports the isolation mechanism. The simulated provider's abrupt overload behavior needs checking against the actual dependency.
 
-[Reliability](README.md) · [Next, release a change to a few customers →](staged-deployment.md) · [Month · day 17](../month.md#week-4--operate-the-service-people-already-depend-on)
+[Reliability](README.md) · [Full sequence · release a change to a few customers →](staged-deployment.md) · [Month · day 17](../month.md#week-4--operate-the-service-people-already-depend-on) · [Day 18 →](rollback.md)

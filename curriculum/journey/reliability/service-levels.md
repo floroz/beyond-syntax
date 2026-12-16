@@ -34,4 +34,4 @@ Now move the same software to a venue that allocates rooms by lottery each Frida
 
 *Evidence.* The shift is invented. The weekly example comes from a controlled comparison. [Monitoring evidence](../../../research/extensions/reliability.md#service-levels-and-monitoring) and [the demand comparison](../../../research/knowledge/capacity.md#reconstruct-the-demand-before-sizing-the-cure) explain why the starting population matters. Neither establishes this venue's deadline.
 
-[Reliability](README.md) · [Next, decide when to wake someone →](paging.md) · [Month · day 16](../month.md#week-4--operate-the-service-people-already-depend-on)
+[Reliability](README.md) · [Full sequence · decide when to wake someone →](paging.md) · [Month · day 16](../month.md#week-4--operate-the-service-people-already-depend-on) · [Day 17 →](failure-isolation.md)

@@ -36,4 +36,4 @@ Now a colleague revokes a helper's document access at 821. The helper's remember
 
 *Evidence.* The [freshness investigation](../../../research/knowledge/freshness.md#locate-the-old-answer) distinguishes the three read paths. [Limits of a minimum revision](../../../research/knowledge/freshness.md#when-a-newer-number-is-insufficient) include changes by other people and a new primary missing part of the old history.
 
-[Distributed Systems](README.md) · [Next, which replica can take over? →](consensus-and-leader-election.md) · [Month · day 13](../month.md#week-3--work-leaves-the-process)
+[Distributed Systems](README.md) · [Full sequence · which replica can take over? →](consensus-and-leader-election.md) · [Month · day 13](../month.md#week-3--work-leaves-the-process) · [Day 14 →](partial-failure-and-timeouts.md)

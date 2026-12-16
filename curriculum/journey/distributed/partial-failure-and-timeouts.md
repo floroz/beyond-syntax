@@ -30,4 +30,4 @@ Waiting costs Bea certainty and could cost her the room. A temporary hold would 
 
 *Evidence.* This desk is fictional. The [payment histories](../../../research/investigations/uncertain.md#two-histories-and-a-third-possibility) are deductions. A [seller reported a second apparent charge](../../../research/investigations/uncertain.md#a-decision-someone-actually-faced), but the account cannot establish which messages or settlements occurred.
 
-[Distributed Systems](README.md) · [Next, can we safely try again? →](retries-and-idempotency.md) · [Month · day 14](../month.md#week-3--work-leaves-the-process)
+[Distributed Systems](README.md) · [Month · day 14](../month.md#week-3--work-leaves-the-process) · [Next · Day 15 · can we safely try again? →](retries-and-idempotency.md)

@@ -53,9 +53,9 @@ Try replacing `room = 7` with `room BETWEEN 7 AND 7`. Would the engine do the sa
 
 The table occupied 465 pages. The extra index occupied 325 pages of 4,096 bytes each, about 1.27 MiB. Moving 1,000 consecutive bookings one minute later changed five table pages plus 105 index pages. Without the index only the five table pages changed. Changing only those fees touched five table pages either way. The index contains the start time and omits the fee. Changed pages alone do not tell you how many bytes reached disk.
 
-For frequent short desk lookups I’d test this index alongside a finance scan. Before committing to that split, give the index one more chance on the big report.
+For frequent short desk lookups I’d test this index alongside a finance scan. If you’re following the month, write down the plan you'd choose for each caller and the edit that gets more expensive. That's the decision for today.
 
-## A tempting extension
+## Optional · Can the index win the big report too?
 
 What if the index also carried the fee? Predict what changes in the lookup and in the fee-only edit.
 
@@ -72,4 +72,4 @@ If reports dominate and fees rarely change, I’d test the covering index first.
 
 *Evidence.* The [query-plan experiment](../../../research/extensions/data.md#query-plans) records the data generator, counter definitions and limitations. The [Buttondown account](../../../research/investigations/placement.md#hold-the-promise-fixed) describes several changes together, so its reported improvement cannot isolate the effect of this index.
 
-[Data Systems](README.md) · [Next, decide which answers can be reused →](snapshots-and-cache-fills.md) · [Month · day 9](../month.md#week-2--keep-one-database-honest)
+[Data Systems](README.md) · [Full sequence · decide which answers can be reused →](snapshots-and-cache-fills.md) · [Month · day 9](../month.md#week-2--keep-one-database-honest) · [Day 10 →](../performance/tail-latency-and-throughput.md)

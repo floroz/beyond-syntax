@@ -14,7 +14,9 @@ wait for eligibility, giving other handlers a turn
 if eligible, record the hold and report success
 ```
 
-Pause Ada during the wait. Let Ben and Cy run to completion. Then let Ada resume. Count the success replies for R. Would protecting each list read and each list write with a lock change your count?
+Pause Ada during the wait. Let Ben and Cy run to completion. Then let Ada resume. Count the success replies for R.
+
+A **lock** lets one participant at a time enter a protected piece of work. Suppose each handler takes the same lock for each list read and each list write, releasing it after every access. Would that change your count?
 
 Now choose a repair. Cy must be able to finish while Ada waits. Decide whether Ben should also be able to finish and which fact Ada must trust on resuming.
 
@@ -22,7 +24,7 @@ Now choose a repair. Cy must be able to finish while Ada waits. Decide whether B
 
 Ada saw R free. Ben also saw R free, finished first and got a yes. Cy got S. Ada resumed with her earlier answer and got a yes too. A store with one entry per room might now show only Ada. Ben still has his yes.
 
-A lock lets one participant at a time enter a protected piece of work. Even perfect exclusion around each individual access permits exactly the order above. The decision needs to be **atomic**. To other contenders, checking and claiming must take effect as one indivisible step.
+Even perfect exclusion around each individual access permits exactly the order above. The decision needs to be **atomic**. To other contenders, checking and claiming must take effect as one indivisible step.
 
 **Let the loop own the decision.** Check eligibility first. On return, inspect current holds and add the new one if it fits, without yielding or calling back into another handler. All changes must go through this owner. Ben wins and Ada finds the conflict. I'd choose this here. Even an obviously busy room can now cost an eligibility check. An early rejection can save that work if the desk accepts it, but a preliminary “free” still needs a final check.
 
@@ -36,4 +38,4 @@ Would one lock per start time avoid the wait? Restore Ben's 10:30 start. Ada loc
 
 *Evidence.* The times and eligibility rule are invented. [Forced interleavings](../../../research/extensions/concurrency.md#temporary-holds) test one slot per room. The [interval rule](../../../research/knowledge/authority.md#both-requests-can-be-legitimate) extends that case.
 
-[Concurrency and Execution](README.md) · [Next, a transfer needs two locks →](contention-and-deadlock.md) · [Month · day 4](../month.md#week-1--what-did-the-caller-get)
+[Concurrency and Execution](README.md) · [Full sequence · a transfer needs two locks →](contention-and-deadlock.md) · [Month · day 4](../month.md#week-1--what-did-the-caller-get) · [Day 5 →](cancellation-and-cleanup.md)

@@ -13,11 +13,13 @@ For this first report every booking is entirely inside the window. Times below a
 
 ## Close the books by hand
 
-Write all three report lines from the desk's ledger. Keep those numbers aside. Now choose your starting table and decide what one row will represent when you sum the minutes. A colleague proposes joining rooms to active reservations and then to registrations, keeping unmatched rows at each step. They plan to count reservation IDs, sum lengths and count guest IDs. Would you ship it?
+Write all three report lines from the desk's ledger. Keep those numbers aside. Now choose your starting table and decide what one row will represent when you sum the minutes.
+
+A **join** pairs a row with every matching row on the other side. A **left join** also keeps an unmatched left row once with missing values on the right. A colleague proposes left joining rooms to active reservations and then to registrations. They plan to count reservation IDs, sum lengths and count guest IDs. Would you ship it?
 
 ## Inspect the rows before the sum
 
-A join pairs a row with **every** matching row on the other side. A left join keeps an unmatched left row once with missing values on the right. Follow just A.
+Follow just A. How many times does the first booking appear?
 
 | Room | Booking | Length | Guest |
 |---|---|---:|---|
@@ -78,4 +80,4 @@ There are three registrations and two people. Deduplicate guest IDs across the s
 
 *Evidence.* This fictional ledger comes from a [worked SQL comparison](../../../research/extensions/data.md#occupancy-totals). The [result-check examples](../../../research/knowledge/evidence.md#what-a-passing-comparison-missed) motivate comparing missing and repeated rows as well as totals.
 
-[Data Systems](README.md) · [Next, compare the cost of the same answer →](indexes-and-query-plans.md) · [Month · day 8](../month.md#week-2--keep-one-database-honest)
+[Data Systems](README.md) · [Month · day 8](../month.md#week-2--keep-one-database-honest) · [Next · Day 9 · compare the cost of the same answer →](indexes-and-query-plans.md)

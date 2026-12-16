@@ -19,7 +19,7 @@ Last night a release added partial refunds. This morning the new worker began ha
 
 The old release interprets every order without a full-refund marker as refundable for its original amount. Jo's order has no such marker. Here “settled” means the money has reached Jo. Each attempt can settle only once, but distinct requests can exceed the deposit in total. The old and new workers both know how to take a queued job. Stopping requests at the front door leaves those jobs running.
 
-**Make a call before continuing.** Would you restore last night's backup, put the old release back in service, leave the new one running unchanged, or stop selected operations? What could go wrong before 09:00 with each of the first three choices?
+**Stop here and write your 08:52 handover.** Would you restore last night's backup, put the old release back in service, leave the new one running unchanged, or stop selected operations? Tell the clerk what to do about East, Jo and Lee. Name the person responsible for the next update. Keep this first answer and amend it as the evidence changes.
 
 ## 08:53 · Separate the three answers
 
@@ -49,8 +49,6 @@ The search lists only settled refunds. A delayed request can still settle. A col
 | Definitively failed, with no outstanding attempt able to settle | Only 30 has been returned. The desk owes 90. Verify the obligation and use the provider's documented recovery procedure once the corrected path is safe. |
 | Still missing from settled results | Keep the 70 reserved. Sending 90 afresh could bring the total to 190. The remaining 20 has never been sent and is still owed even if the 70 settles. |
 
-A possible handover reads, “The desk lead will call Jo by 09:00. The payments lead will check the 70 with the provider, keep the unsent 20 on the work list and report again at 09:15. The duty engineer will test the repair with the settled 30, the outstanding 70 and an old queued job before enabling dispatch.”
-
 No new send is authorized during the pause. Once the repaired path can reserve an amount and check the balance in one operation, **up to 20** could go ahead while the 70 is still unresolved, if the provider permits it. Give the 20 its own identity and check for it again before acting on a late answer about the 70.
 
 ## 08:57:20 · “Lee's here. Can I say yes?”
@@ -65,11 +63,17 @@ With three connections, start two unfinished lists and Lee's decision now. At 08
 
 With two connections only four jobs fit in the remaining 100 seconds. Finish the four lists. The bookings lead should tell Lee by 08:59 that the request is still pending and arrange a new decision time. To approve sooner, the desk would need another way to keep all lists current. Writing Lee's name on the paper before a successful claim saves time by giving away a room the desk hasn't secured.
 
+## 08:58:40 · Hand the desk to the next shift
+
+Take the ending where maintenance left two connections. The search still shows no result. Finish your handover before looking at ours. What did you learn since 08:52? Which promises still need someone to act?
+
+> Open from the corrected lists at 09:00. The bookings lead will tell Lee by 08:59 that the request is pending and arrange another decision time. The desk lead will call Jo by 09:00 to confirm the cancellation and the 30 returned. The payments lead will check the 70 with the provider, keep the unsent 20 on the work list and report again at 09:15. Refunds stay paused. The duty engineer will test the repair with the settled 30, the outstanding 70 and an old queued job before enabling dispatch.
+
 ## What would change your mind?
 
 Suppose a compatible intermediate release can read the remaining balance, refuses to spend money already reserved by an unresolved attempt, recognizes repeat deliveries and preserves both records through unrelated edits. Run those checks against the actual fallback. Show that a delayed old worker can no longer commit or initiate a fresh payment and that the repaired path can handle the queue alongside desk traffic. Returning to that release can now cost less downtime than waiting for a forward fix.
 
-Give the desk your three answers. A good answer can change the order of reopening. It must still account for each promise, the resource needed to keep it and the person left waiting when evidence runs out.
+Compare this handover with your first one. A different order of reopening can work. It must still account for each promise, the resource needed to keep it and the person left waiting when evidence runs out.
 
 **Trace the reasoning.** The [fallback checks](../../research/knowledge/return.md), [uncertain payment histories](../../research/knowledge/commitment.md#after-the-reply-disappears) and [resource schedules](../../research/knowledge/capacity.md#the-cost-of-lending-an-idle-place) support separate parts of this exercise. They supply no measured recovery time for this fictional venue.
 

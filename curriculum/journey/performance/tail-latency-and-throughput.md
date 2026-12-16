@@ -54,4 +54,4 @@ Return to the original uninterrupted report. Here the waiting client models the 
 
 *Evidence.* The [arrival comparison](../../../research/investigations/measurement.md#transfer-test--a-generator-that-waits-for-replies) checks the two arrival mechanisms on a different schedule. The desk timings here are calculated examples.
 
-[Performance and Scalability](README.md) · [Next, locate the wait →](worker-and-connection-pools.md) · [Month · day 10](../month.md#week-2--keep-one-database-honest)
+[Performance and Scalability](README.md) · [Month · day 10](../month.md#week-2--keep-one-database-honest) · [Next · Day 11 · locate the wait →](worker-and-connection-pools.md)

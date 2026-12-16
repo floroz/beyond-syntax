@@ -47,4 +47,4 @@ If the desk only previews gaps for a host to choose from, A can serve that purpo
 
 *Evidence.* The venue is fictional. Tests of the [paired edits](../../../research/extensions/architecture.md#module-boundaries) compare where the rule lives. [Shared validation](../../../research/investigations/dependencies.md#where-sharing-stops) shows how real callers can share a finding and still act differently.
 
-[Software Architecture and Design](README.md) · [Next, a library upgrade changes which handler runs →](library-compatibility.md) · [Month · day 2](../month.md#week-1--what-did-the-caller-get)
+[Software Architecture and Design](README.md) · [Full sequence · a library upgrade changes which handler runs →](library-compatibility.md) · [Month · day 2](../month.md#week-1--what-did-the-caller-get) · [Day 3 →](../concurrency/execution-models.md)

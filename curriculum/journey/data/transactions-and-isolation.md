@@ -45,4 +45,4 @@ Specify a crash that leaves the database's durable storage intact. Freeze cancel
 
 *Evidence.* The sessions, the named-instructor adaptation and the crash exercise are constructed. [Transaction alternatives](../../../research/investigations/conflicts.md#when-two-different-rooms-must-compete) and the [review of the waiting reader](../../../research/review/effects.md#conflicting-claims) explain the assumptions. No timing winner is assumed.
 
-[Data Systems](README.md) · [Next, count the approved bookings →](joins-and-counts.md) · [Month · day 7](../month.md#week-2--keep-one-database-honest)
+[Data Systems](README.md) · [Month · day 7](../month.md#week-2--keep-one-database-honest) · [Next · Day 8 · count the approved bookings →](joins-and-counts.md)

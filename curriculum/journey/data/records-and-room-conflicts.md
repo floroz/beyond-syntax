@@ -44,4 +44,4 @@ The first belongs inside R17 and must fail in A. The second fits exactly after i
 
 *Evidence.* This desk and its edits are fictional. [Stripe's account](../../../research/investigations/migration.md#stripe-moving-active-subscriptions-out-of-customer-records) describes a real cost of rewriting an enclosing record. The [schedule comparison](../../../research/extensions/data.md#schedule-ownership) follows the same edits under both designs. The [room rule and PostgreSQL assumptions](../../../research/investigations/conflicts.md#firm-reservations-at-one-authoritative-database) and [independent check of both error types](../../../research/review/effects.md#conflicting-claims) support the tests above.
 
-[Data Systems](README.md) · [Next, two rooms share an instructor →](transactions-and-isolation.md) · [Month · day 6](../month.md#week-2--keep-one-database-honest)
+[Data Systems](README.md) · [Month · day 6](../month.md#week-2--keep-one-database-honest) · [Next · Day 7 · two rooms share an instructor →](transactions-and-isolation.md)

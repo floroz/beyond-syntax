@@ -36,4 +36,4 @@ Suppose the service target is 99 of every 100 requests decided within one second
 
 *Evidence.* Mara, Jo and the timing target are invented. The [scheduling comparison](../../../research/investigations/conflicts.md#what-did-the-organizer-obtain) distinguishes provisional assignments from firm bookings. The [independent review](../../../research/review/effects.md#conflicting-claims) checks interval decisions. Neither establishes how long your customers can wait.
 
-[Software Architecture and Design](README.md) · [Next, the cleaners need fifteen minutes →](module-boundaries.md) · [Month · day 1](../month.md#week-1--what-did-the-caller-get)
+[Software Architecture and Design](README.md) · [Month · day 1](../month.md#week-1--what-did-the-caller-get) · [Next · Day 2 · the cleaners need fifteen minutes →](module-boundaries.md)

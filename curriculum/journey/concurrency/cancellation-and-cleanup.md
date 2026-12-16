@@ -34,4 +34,4 @@ Keep `R1EAS`, request one byte and require `T` to complete the expected first re
 
 *Evidence.* The schedule is fictional. The [lifetime review](../../../research/review/interfaces.md#lifetime) checks the distinction between safe reuse and stream position. [Cleanup alternatives](../../../research/investigations/lifetime.md#alternatives-under-the-same-obligation) explain which guarantees an actual adapter must provide. No shutdown time is assumed.
 
-[Concurrency and Execution](README.md) · [Next, two processes try to reserve one room →](../data/records-and-room-conflicts.md) · [Month · day 5](../month.md#week-1--what-did-the-caller-get)
+[Concurrency and Execution](README.md) · [Month · day 5](../month.md#week-1--what-did-the-caller-get) · [Next · Day 6 · two processes try to reserve one room →](../data/records-and-room-conflicts.md)
