@@ -18,9 +18,9 @@ Each prompt is a brief for an author or an LLM. A reviewed implementation lives 
 
 ### 1 · [Software Architecture and Design](architecture/README.md)
 
-Start with what a caller can expect. Widen the boundary from a function to a unit you can deploy.
+[Introduction](architecture/introduction.mdx) · A function returns “success”. What can the caller do next? Decide what you can safely change without breaking the code that depends on you.
 
-1. [API contracts](architecture/api-contracts/lesson.mdx) · Which result does a successful response guarantee?
+1. [API contracts](architecture/api-contracts/lesson.mdx) · Can an app promise you won’t be charged after you cancel?
 2. [Module boundaries and coupling](architecture/module-boundaries/lesson.mdx) · Which changes should require callers to edit their code?
 3. [Library compatibility](architecture/library-compatibility/lesson.mdx) · How can an upgrade change behavior without changing a call site?
 4. [Asynchronous handoffs](architecture/asynchronous-handoffs/lesson.mdx) · What has to happen before you can reply and finish work later?
@@ -28,9 +28,9 @@ Start with what a caller can expect. Widen the boundary from a function to a uni
 
 ### 2 · [Concurrency and Execution](concurrency/README.md)
 
-Consider two operations in flight at once. Follow the time each gets to run and the state each can reach.
+[Introduction](concurrency/introduction.mdx) · Why does a screen freeze while a file downloads? Learn to keep work moving and protect the data different tasks share.
 
-1. [Event loops, threads and processes](concurrency/execution-models/lesson.mdx) · Where can a second task run, and which state will it see?
+1. [Event loops, threads and processes](concurrency/execution-models/lesson.mdx) · Can a server report progress while it waits for a download?
 2. [Atomicity and locks](concurrency/atomic-check-and-claim/lesson.mdx) · Which steps must appear indivisible to a competitor?
 3. [Contention and deadlock](concurrency/contention-and-deadlock/lesson.mdx) · Can any of the waiting operations make progress?
 4. [Borrowed memory and retention](concurrency/borrowed-memory/lesson.mdx) · How long will a value stay valid, and what will it keep alive?
@@ -38,9 +38,9 @@ Consider two operations in flight at once. Follow the time each gets to run and 
 
 ### 3 · [Data Systems](data/README.md)
 
-Decide what to store, how to change it safely and what a query should return. Then compare ways to find, reuse and place the data.
+[Introduction](data/introduction.mdx) · How do you change one record without accidentally changing another? See how the way you store data affects every edit and every report.
 
-1. [Tables, keys and constraints](data/records-and-room-conflicts/lesson.mdx) · What does one row represent, and which combinations are valid?
+1. [Tables, keys and constraints](data/records-and-room-conflicts/lesson.mdx) · How do you move just one of two identical offers?
 2. [Transactions and isolation](data/transactions-and-isolation/lesson.mdx) · What can concurrent changes do to a rule that spans rows?
 3. [Joins, grouping and counts](data/joins-and-counts/lesson.mdx) · When tables meet, how many times should each item count?
 4. [Indexes and query plans](data/indexes-and-query-plans/lesson.mdx) · How much work does a query do, and is an index worth maintaining?
@@ -49,9 +49,9 @@ Decide what to store, how to change it safely and what a query should return. Th
 
 ### 4 · [Performance and Scalability](performance/README.md)
 
-Measure who waits and what limits completion before choosing how to spend capacity.
+[Introduction](performance/introduction.mdx) · Your app is fast when you’re the only one using it. What happens when everyone signs in at once? Find out where people wait and whether adding servers would help.
 
-1. [Tail latency and throughput](performance/tail-latency-and-throughput/lesson.mdx) · Which slow requests does a benchmark capture?
+1. [Tail latency and throughput](performance/tail-latency-and-throughput/lesson.mdx) · How can a speed test miss the people who wait longest?
 2. [Worker and connection pools](performance/worker-and-connection-pools/lesson.mdx) · Which resource is a queued job waiting for?
 3. [Backpressure and admission](performance/backpressure-and-admission/lesson.mdx) · Who should wait when work arrives faster than it can finish?
 4. [Vertical and horizontal scaling](performance/vertical-and-horizontal-scaling/lesson.mdx) · When would a larger machine help more than additional machines?
@@ -60,9 +60,9 @@ Measure who waits and what limits completion before choosing how to spend capaci
 
 ### 5 · [Distributed Systems](distributed/README.md)
 
-Reason about incomplete information, from a missing reply to a decision shared by several machines.
+[Introduction](distributed/introduction.mdx) · A request went out and no reply came back. When is it safe to try again? Work out what each machine knows before risking a duplicate payment.
 
-1. [Partial failure and timeouts](distributed/partial-failure-and-timeouts/lesson.mdx) · Which remote outcomes fit the caller's observations?
+1. [Partial failure and timeouts](distributed/partial-failure-and-timeouts/lesson.mdx) · Can a card payment go through after the till stops waiting?
 2. [Retries and idempotency](distributed/retries-and-idempotency/lesson.mdx) · When is another attempt safe and still wanted?
 3. [Webhook acknowledgments](distributed/webhook-acknowledgments/lesson.mdx) · What does a successful response let an event sender forget?
 4. [Broker delivery and consumer offsets](distributed/broker-delivery/lesson.mdx) · Where should a consumer resume after a crash?
@@ -73,9 +73,9 @@ Reason about incomplete information, from a missing reply to a decision shared b
 
 ### 6 · [Reliability and Production Engineering](reliability/README.md)
 
-Decide when to intervene, how to change a live system and what counts as recovery.
+[Introduction](reliability/introduction.mdx) · Your servers look healthy, but can customers finish checking out? Learn to spot trouble, limit the damage and tell when it’s safe to reopen.
 
-1. [Service levels and monitoring](reliability/service-levels/lesson.mdx) · Whose experience does a service target measure?
+1. [Service levels and monitoring](reliability/service-levels/lesson.mdx) · Is checkout fast if the server replies before the price appears?
 2. [Paging and incident response](reliability/paging/lesson.mdx) · When would interrupting someone change the outcome?
 3. [Observability and diagnosis](reliability/diagnosis/lesson.mdx) · Which observation could distinguish competing explanations?
 4. [Failure isolation and circuit breakers](reliability/failure-isolation/lesson.mdx) · How much work can a struggling dependency safely take?

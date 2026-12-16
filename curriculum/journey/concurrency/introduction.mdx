@@ -1,0 +1,20 @@
+You start uploading a photo and try to cancel it. The button is right there, but it won’t respond until the upload finishes. How can a program be too busy to hear you when all it’s doing is waiting?
+
+**Concurrency** means that several tasks can be in progress at once. The way a program runs those tasks determines when each gets a turn and what it can change before another task resumes.
+
+## A pause in the middle
+
+Imagine a program that can do one thing at a time. It sends a photo and has a second to spare before the reply arrives. If it spends that second inside a call that refuses to return until the reply comes, the click has to wait.
+
+<details>
+<summary>What changes if the upload gives up its turn?</summary>
+
+The program can handle the click while the reply travels back. Now the upload might resume after you’ve dismissed the photo. The code that shows “Upload complete” needs to check which photo, if any, is still on screen.
+
+</details>
+
+Making room for a second task can fix a frozen screen. It also gives that task a chance to change something the first one still needs. You’ll learn to predict these overlaps, protect shared data and tell when it’s safe to reuse memory.
+
+## Where to start
+
+You only need to be able to follow a function one line at a time. Start with a development server that stops reporting progress while a file downloads. Mark the moment the report could run. That’s a way into **event loops, threads and processes**, the different ways programs arrange who gets to run and what they share.

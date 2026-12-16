@@ -1,12 +1,12 @@
 # Distributed Systems
 
-A caller and a remote worker each see a different piece of an operation. The caller knows how long it waited. The worker knows which instructions it ran. What would let one safely act on the other's behalf?
+A request went out and no reply came back. When is it safe to try again? Work out what each machine knows before risking a duplicate payment.
 
-Begin with a single request. Add repeated attempts and messages that can outlive their senders. Then ask how machines share data, choose a leader and reach decisions together.
+[Start with the introduction](introduction.mdx)
 
 | Lesson | Question |
 |---|---|
-| 1. [Partial failure and timeouts](partial-failure-and-timeouts/lesson.mdx) | Which remote outcomes fit the caller's observations? |
+| 1. [Partial failure and timeouts](partial-failure-and-timeouts/lesson.mdx) | Can a card payment go through after the till stops waiting? |
 | 2. [Retries and idempotency](retries-and-idempotency/lesson.mdx) | When is another attempt safe and still wanted? |
 | 3. [Webhook acknowledgments](webhook-acknowledgments/lesson.mdx) | What does a successful response let an event sender forget? |
 | 4. [Broker delivery and consumer offsets](broker-delivery/lesson.mdx) | Where should a consumer resume after a crash? |

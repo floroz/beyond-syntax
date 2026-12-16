@@ -1,12 +1,12 @@
 # Reliability and Production Engineering
 
-An alert wakes you up. You can see what the machines are doing, but what are people still waiting for? The answer affects how urgently you act, which operations you interrupt and what it takes to declare recovery.
+Your servers look healthy, but can customers finish checking out? Learn to spot trouble, limit the damage and tell when it’s safe to reopen.
 
-The first four lessons cover detecting trouble and limiting its reach. The next four deal with changing a running system. The last three ask what survives a failure and how to account for unfinished work.
+[Start with the introduction](introduction.mdx)
 
 | Lesson | Question |
 |---|---|
-| 1. [Service levels and monitoring](service-levels/lesson.mdx) | Whose experience does a service target measure? |
+| 1. [Service levels and monitoring](service-levels/lesson.mdx) | Is checkout fast if the server replies before the price appears? |
 | 2. [Paging and incident response](paging/lesson.mdx) | When would interrupting someone change the outcome? |
 | 3. [Observability and diagnosis](diagnosis/lesson.mdx) | Which observation could distinguish competing explanations? |
 | 4. [Failure isolation and circuit breakers](failure-isolation/lesson.mdx) | How much work can a struggling dependency safely take? |
