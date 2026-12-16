@@ -1,52 +1,58 @@
 # Reconciliation
 
-A sailing was cancelled. The ferry company owes a tour operator 52 replacement travel vouchers, one for each named passenger. The local queue is empty. The tour operator is still on the phone.
+You’re on call for a ferry company after a cancelled sailing. The company promised a travel voucher to each of 52 named passengers. Your dispatch queue is empty. The tour operator wants to know whether everyone has a voucher and whether you’ll resend any that are missing.
 
-## What did the partner issue?
+The ferry app records who’s owed a voucher. A partner issues the vouchers. **Reconciliation** means comparing what you owe with what actually happened, then settling each difference. The queue tells you what your workers have left to send. Only the partner can tell you what it issued.
 
-The ferry company sends vouchers in batches through a partner. You have three records to work with.
+## Two sends, one batch
 
-| Record | What it shows |
-|---|---|
-| Ferry company's dispatch log | Batch Gull for 18 sent twice. Batch Tern for the other 34 sent once. |
-| Partner's issued-voucher report | Gull issued once to the expected 18 passengers. |
-| Reply for Tern | Missing |
+The ferry app split the passengers into two batches. It sent Gull for 18 passengers twice after a lost reply. It sent Tern for the other 34 once. The partner guarantees it will issue each batch at most once under the same ferry account and batch ID, even if requests overlap. Each batch succeeds or fails as a whole.
 
-Assume the log covers every send, the partner issues each batch identifier at most once and its report shows only completed batches. Matching the two sides, investigating differences and settling the work still owed is **reconciliation**.
+The partner offers a report for completed batches. Here’s the lookup for Gull on your account.
 
-**How many vouchers can you prove were issued? How many can you safely request under a fresh batch name? How many need someone to follow up?**
+```ts
+type Batch = {
+  sailing: string
+  passengers: string[]
+  eurosEach: number
+}
 
-<Exercise id="voucher-evidence" title="Match voucher batches to 52 passengers" />
+declare function issued(
+  id: string
+): Promise<Batch | null>
 
-On paper, put one mark beside each passenger whose voucher appears in the completed report. Match the partner account, sailing, passenger list, voucher value and batch identifier. Gull establishes **18 issued**. Tern may still finish. **Zero** are safe to request afresh and **34** need investigation. Preserve the dispatch records and ask the partner for Tern's status before its records expire. Give the group travel lead a time to check again and update the tour operator even if the answer is still missing.
+const gull = await issued("Gull")
+```
 
-A matching issue report closes Tern. A definitive failure with no attempt left able to finish leaves 34 vouchers owed. Verify the authorization still stands and arrange to issue them. If the partner can issue Gull twice under the same name, investigate both sends before treating Tern as the only discrepancy.
+You get sailing `"F12"`, exactly the expected 18 passenger IDs and €40 each. Those are the promised vouchers. The second send didn’t buy another 18. The partner’s report establishes issuance. If you also promised email delivery, you’d need evidence of that separately.
 
-## Ten minutes to close the list
+Now `await issued("Tern")` returns `null`. There’s no completed batch under that name in the report. You never received the reply to the original send.
 
-On a different sailing, at 08:50 the ferry app says a passenger's surname has been corrected. The terminal still has the old spelling. Boarding staff close the list at 09:00.
+**How many vouchers can you safely request under a fresh batch ID?**
 
-This time the terminal checks its records and confirms **90 old changes** are still missing. Each affects a different passenger. Forty must reach the terminal by 09:00. The other 50 have until 09:30.
+Zero. Tern may still finish. A fresh ID would let the partner issue another 34 vouchers to the same passengers. You have **18 confirmed and 34 unresolved**.
 
-Six new changes arrive at the start of every minute, each due by the end of that minute. The terminal can accept nine distinct changes a minute, including the time spent on retries. All take equal work, none depend on another and none are halfway done.
+Keep the dispatch records and ask the partner to trace Tern. Give the group travel lead responsibility for those 34 names and a time to update the operator. If the partner allows retries, the authorization still stands and the guarantee still covers Tern, resend the identical request under Tern. A matching report settles the batch. A definitive failure with no attempt left able to finish means you still owe 34. Arrange a replacement with the partner.
 
-**Can you meet every deadline by changing the order?** If you keep up with new arrivals, how many of the 40 urgent corrections will still be missing at 09:00 even with the best schedule? Would you call the terminal for help now?
+## When the missing work has a deadline
 
-<Exercise id="boarding-corrections" title="Schedule corrections before boarding closes" />
+On another sailing, the app has accepted 90 passenger corrections that the terminal confirms it hasn’t applied. This time you know the work is missing. You have to decide whether to call for help.
 
-For a paper schedule, draw ten columns of nine places and reserve six in every column for that minute's arrivals. Ten minutes give you 90 completions. New arrivals need 60 of them. Even if every remaining place goes to urgent corrections, **ten of the 40 will be missing**. Do all 40 first and at least ten new changes miss their deadlines instead.
+It’s 08:50. Forty corrections must be on the boarding list by 09:00. The other 50 have until 09:30. Every minute, starting now, six new corrections arrive. Each is due by the end of that minute. Every correction affects a different passenger.
 
-I'd call now. At three old changes a minute the entire backlog could disappear in half an hour. For the passengers turned away at 09:00, that's small comfort. And if ten urgent corrections were actually in the terminal's records with only the replies missing, verifying them would make nine per minute enough.
+The terminal can apply nine corrections a minute, allowing for retries. Each takes the same effort. Reserve six places for arrivals and you can clear three older corrections each minute. At 08:51 you’ll have **37 urgent corrections left** if you serve those first among the older ones.
 
-## The terminal offers two more places a minute
+**Can a different order get everyone through by their deadline?**
 
-If the extra places are available at 08:50, reserve six of the eleven for new arrivals and use five for the old changes in departure order. The first 40 finish at **08:58**. All 90 finish at **09:08**. Confirm that each change appears on the terminal's list. A local queue can shrink just as fast by discarding expired requests.
+Ten minutes give you 90 places. New arrivals need 60 of them. Even the best order that keeps arrivals on time leaves **10 of the 40 urgent passengers** waiting at 09:00. Moving all 40 to the front simply gives at least ten new arrivals a late correction. I’d call the terminal supervisor now.
 
-**What if the supervisor needs five full minutes to bring the extra places online? What if it takes six?** Keep the new arrivals on time. How many urgent passengers need another way to correct their records before the list closes?
+## How long can help take?
 
-<Exercise id="boarding-help" title="Decide when to call for help at boarding" />
+The supervisor can add two places a minute. With immediate help you can finish five old corrections each minute, after the six new ones. The urgent 40 finish at **08:58**. All 90 finish at **09:08**.
 
-For six minutes you get three old changes through each minute. Then you get five for four minutes. That's **6 × 3 + 4 × 5 = 38**. Five minutes of delay would have fit exactly 40. Arrange a verified phone handoff for at least **two** passengers before the list closes. Record which changes the supervisor accepted and prevent automated retries from undoing them. If nobody can authorize that handoff, tell boarding staff who needs alternatives while there's still time.
+If help takes five minutes, you have **5 × 3 + 5 × 5 = 40** places for urgent work. A six-minute wait gives you **6 × 3 + 4 × 5 = 38**. That extra minute leaves two passengers needing another way onto the list.
+
+If a supervisor can make independent corrections by phone, agree which two they’ll handle, stop automated attempts for those names and verify both entries at the terminal. Otherwise alert boarding staff while there’s still time to arrange alternatives. In either case, check the list itself. Discarding expired requests can empty a queue just as thoroughly as completing them.
 
 <Editorial>
 

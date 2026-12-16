@@ -1,56 +1,58 @@
 # Disaster recovery
 
-The architect opens the design for a library staircase. Yesterday's drawing, the notes and the attached model are gone. You check the spare database. It copied the deletion perfectly.
+You’re responsible for the design files at an architecture studio. A cleanup job has deleted the library staircase drawing, its notes and the attached model. You check the spare database. It copied the deletion perfectly.
 
-There's a backup. Before you restore it, look at what else happened in the studio.
+Your **disaster recovery** plan needs to get the architect back to work while protecting everyone else’s edits. You have a backup and a continuous log of database changes. You can restore the backup and replay the log in order up to a point you choose. Where should you stop, and where should you put that copy?
 
-| Time | Change |
+## A minute too early for the roof
+
+| Time | What happened in the studio |
 |---|---|
-| 08:01 | The staircase design is intact. |
-| 08:02 | A cleanup job deletes it by mistake. |
+| 08:01 | The staircase is intact. |
+| 08:02 | The job deletes the staircase by mistake. |
 | 08:03 | An architect corrects a measurement on the roof plan. |
-| 08:04 | The studio withdraws a former contractor's access to both designs. |
-| 08:05 | The team discovers the loss and stops the job. |
+| 08:04 | The studio withdraws a contractor’s access to both designs. |
+| 08:05 | Your team discovers the loss and stops the job. |
 
-In this invented drill, a backup plus a continuous record of changes can reproduce the whole database at any point in those four minutes. Playing a change again repeats its effect. The attached model lives in the database. No one edited the staircase between 08:01 and the deletion.
+Restore the whole studio to 08:01 and you get the staircase back. You also lose the roof correction and let the contractor back in. Play the log through 08:05 and you keep both later changes. You’ve also replayed the deletion.
 
-**Where would you restore the backup, and at what point would you stop playing back changes?** Predict what happens to the staircase, the roof and the contractor if you replace the live database with the 08:01 copy or the 08:05 copy.
+**Which parts of the old copy would you bring back into the live studio?**
 
-<Exercise id="studio-restore" title="Choose a restore point for the studio" />
+I’d restore to just before the deletion in a private environment. Block ordinary access, scheduled jobs and outgoing messages there. Check with the studio that the deletion was a mistake. Open the recovered drawing and model together. Check the notes, the design ID and who owns it.
 
-## Open the old drawing somewhere private
+Here the drawing, notes and model live together in one database record. Access rules live separately. Bring back only the missing content and keep the live permissions. If the model lives in a separate file store, recovering a database link leaves you with another job. Find the matching file version and verify who can open it.
 
-At 08:01 you get the staircase back. You also lose the corrected roof measurement and give the contractor access again. At 08:05 the roof and permissions are right. The cleanup job has deleted the staircase all over again.
+## Protect the architect’s next save
 
-I'd recreate 08:01 in a separate, protected environment. Keep the old copy from publishing drawings, running scheduled jobs or emailing collaborators. If the architect had saved a change at 08:01:30, I'd aim for the last instant before the deletion instead.
+The cleanup job left a marker on design 71. It cleared the content and advanced the revision to 48. Every save or deletion advances that revision, and the studio never reuses a design ID.
 
-Check that the model opens and belongs to the design, that the studio still owns it and that this deletion really was a mistake. You can import the drawing, notes and attachment separately from permissions.
+You inspect revision 48. While you prepare the import, the architect uploads a replacement from a laptop. A repair that writes unconditionally would erase the new drawing.
 
-While you prepare the import, the architect uploads a replacement from a laptop. **Choose what to bring over and when to check the live design. What should happen if the upload lands between inspection and import?**
+Make the database check the marker **as it writes**. In this example the application supplies the recovered drawing, notes and model together as the first SQL parameter, `$1`. The update runs in the studio’s live database.
 
-<Exercise id="repair-conflict" title="Handle a laptop save during the repair" />
+```sql
+UPDATE designs
+SET content = $1,
+    revision = revision + 1
+WHERE id = 71
+  AND revision = 48
+  AND content IS NULL
+RETURNING revision;
+```
 
-On paper, cross out “deleted” and write “laptop version” between inspecting the design and saving the repair. A check made only during inspection still gives the import permission to overwrite the architect's work.
+If the deletion is still current, the update restores the content and returns one row with **49**. If the laptop save committed before the update starts, the revision is already 49. The repair updates zero rows and returns none. Stop and compare the two drawings with the authorized owner. If the database reports a concurrent update error, inspect the latest version before trying again.
 
-I'd copy the missing content and its attachment under the studio's **current** permissions. Make the write conditional on the exact deletion I inspected still being the latest change. The new upload stops that write. Compare both designs and have the authorized owner choose what to keep.
+## How long was the design unusable?
 
-## When does the clock stop?
+The studio sets two targets. Its **recovery time objective** allows 15 minutes without a usable design. Its **recovery point objective** allows the loss of at most the last five minutes of valid work before the failure.
 
-The studio can tolerate 15 minutes without a usable design and at most five minutes of lost edits. The first limit is its **recovery time objective**. The second is its **recovery point objective**.
+Run the drill with no laptop save. Discovery takes three minutes. Restoring and replaying takes eight more. Checking the content, importing it and testing under normal load take another six. Every valid edit survives.
 
-Return to the original drill, with no laptop upload. Discovery takes three minutes. Fetching the backup and playing it forward takes eight more. Checking the content, importing it and opening it successfully under normal load take another six. A comparison shows every valid edit survived.
+**When can the architect work again, and which target did you meet?**
 
-**Mark the first instant the architect can work again. Which objective did you meet?** Count the lost edits separately from the time spent restoring.
+The clock starts at 08:02. At 08:13 the private copy is ready. At **08:19** the architect can open the model, the contractor is denied and the roof measurement is correct. That’s **3 + 8 + 6 = 17 minutes**, two over the time limit. There’s no gap in the recovered work, so the five-minute loss target is met. A successful restore can still leave you with a slow recovery.
 
-<Exercise id="recovery-clock" title="Decide when recovery is complete" />
-
-The architect can work again at **08:19**. The clock started at the deletion, giving **3 + 8 + 6 = 17 minutes**, two minutes over the time limit. The studio lost zero minutes of legitimate work, inside its five-minute limit. The backup could be days old if a complete history carries it far enough forward.
-
-Include the actual application in those six minutes. Open the attachment as the architect, verify the contractor is denied, check the roof measurement and look for changes outside the repair. A cached *File missing* can outlive the repair. If the backup contained only a link to the model, you'd also have to recover the file and verify its permissions wherever it lives.
-
-## When the whole copy will do
-
-A separate display in the studio lobby shows yesterday's approved design. Its local database contains only that publication. The database is damaged, but the studio has the original publication and nothing has changed since. A verified full replacement may get the display working faster. If the display also collected visitor comments today, preserve those before using that shortcut.
+For a lobby display holding only yesterday’s approved design, I’d replace the whole damaged database from a verified copy if nothing has changed since. Give the display a visitor comment box and you need to account for today’s comments before taking that shortcut.
 
 <Editorial>
 

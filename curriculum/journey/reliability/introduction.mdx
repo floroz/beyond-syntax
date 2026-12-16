@@ -1,22 +1,21 @@
-The service is back up. Your team has sent a test message and watched it arrive. A customer asks what happened to the messages she sent just before the outage. Is it time to close the incident?
+You’re on call for a messaging service. For six minutes, customers could send messages but some never saw a delivery receipt. You’ve restarted the delivery workers. A test message arrives on your phone. What can you tell the customer who sent a shift change to her crew’s shared inbox five minutes ago?
 
-**Reliability** is about how consistently people get the result they depend on. **Production engineering** is the work of keeping that promise while you run, change and repair a live system.
+**Reliability** is how consistently people get the result they depend on. **Production engineering** is the work of running, changing and repairing the live service so it can keep that promise.
 
-## Whose problem is over?
+## Two receipts for one message
 
-Your test proves that one new message got through. It tells you very little about earlier messages. Suppose the service accepted 100 before it went down. You find 90 delivery receipts. What would you do with the other ten?
+In this service, *Sent* means your server has saved a message and agreed to deliver it. *Delivered* means the recipient’s inbox has saved it. Only the inbox can issue that second receipt. Neither tells you whether anyone has read the message.
 
-<details>
-<summary>Would you send all ten again?</summary>
+Here’s how one receipt can go missing. A worker takes message 42 from your server and hands it to the inbox. The inbox saves it, then the connection breaks on the way back. Your server still shows *Sent*. Sending a fresh copy could put two shift changes in front of the crew.
 
-A missing receipt could mean a lost message or a lost receipt. Resending could create duplicates. If the recipient keeps a record of message IDs, check that record first. Keep someone responsible for the cases you still can’t settle.
+Now look at the outage. Your server accepted 100 messages. You can match 90 to delivery receipts. **Would you send the remaining ten again?**
 
-</details>
+I’d keep new deliveries running if they’re coming through reliably, and put someone in charge of the ten open cases. Ask each inbox to look up the original message ID. A match can settle a case. An empty result can mean a worker is still on the way. If the inbox guarantees it will store only one copy per ID, you can retry the same message under that ID while the guarantee holds.
 
-The same distinction matters before an outage. A measure of success that leaves people out can hide the first signs of trouble. You’ll practice deciding when to wake someone, when to stop a release and what to verify before declaring an incident over.
+If the shift change is one of those ten, give the customer a specific update. “New messages are arriving again. We’re still checking your shift change. We’ll update you in ten minutes.”
 
 ## Where to start
 
-You can start with everyday experience of using a website and a little arithmetic. You don’t need to have been on call.
+Start at checkout, where the server replies in 80 milliseconds and a shopper waits three seconds for a price. What should the team measure? Then decide when to wake a colleague, how far to let a release spread and which customers can safely go back to work after a failure.
 
-Begin with a discount code. The server answers almost immediately, but the shopper is still waiting for a price. Which moment should count as success? Your answer determines what you’ll need to monitor.
+Each case stands on its own. Bring one question to whichever you choose. **Whose record would show that the promised result actually happened?**

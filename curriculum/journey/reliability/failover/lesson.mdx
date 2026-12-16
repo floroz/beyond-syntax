@@ -1,55 +1,63 @@
 # Redundancy and failover
 
-A developer has just registered `acorn` as her team's name on a package registry. The confirmation is in her inbox. A colleague tries to publish `acorn/parser` and gets a suggestion to register `acorn`. The registry thinks the name is free.
+You run a package registry. When a team registers the name `acorn`, only its members can publish packages like `acorn/parser`. You’re on call when a network link fails. A developer sends you her team’s registration receipt. The site has just offered the same name to somebody else.
 
-A network link just failed. The site can't reach the main database that assigns names to teams. Two of the three computers that choose a replacement agree the job should move to a different building. The ownership records travel separately to two spare databases there.
+The registry keeps spare copies of the ownership database for **redundancy**. Putting a spare in charge is **failover**. You have to decide which spare, if any, can authorize the next publication. A wrong answer could put another team’s code into a package people already trust.
 
-Keeping extra copies gives you **redundancy**. Putting one of those copies in charge when the original fails is **failover**. Only the team that owns a name may publish packages under it. Would you let either copy make that decision yet?
+## What a spare can see
 
-## Find the registration
+One database normally accepts all registrations and transfers. It numbers each change and sends a copy to North and South. Each spare saves the change to disk, then applies it to the records a lookup reads. Both spares have followed the same history so far.
 
-The name `acorn` was free through change 804. At 805 the original database assigned it to the developer's team. Both spares follow that same numbered history so far. A spare saves a change to disk before it applies the change to the records a lookup can see.
+The receipt says change 805 assigned `acorn` to Team Fern. Through change 804 the name was free. Here’s the state when your site loses contact with the original database.
 
-| Spare | Saved to disk through | Visible to lookups through | Changes per minute with normal lookups running |
-|---|---:|---:|---:|
-| North | 805 | 803 | 18 |
-| South | 804 | 804 | 35 |
+| Spare | Saved through | Applied through |
+|---|---:|---:|
+| North | 805 | 803 |
+| South | 804 | 804 |
 
-The registry expects 24 ownership changes a minute. Every new change must survive the loss of either remaining machine. You can't yet tell whether the original database is still accepting changes from people who can reach it. Owners can transfer a name to another team.
+Here’s the registry’s read on North. The first argument selects the database. A missing owner comes back as `null`.
 
-**Can you let the developer's team publish, offer the name to someone else, or only report what the email proves?** Decide what each spare might get wrong.
+```ts
+declare function owner(
+  db: "North" | "South",
+  name: string
+): Promise<string | null>
 
-<Exercise id="registration-lookup" title="Trace registration 805 from disk to lookup" />
+const team =
+  await owner("North", "acorn")
+```
 
-South can handle the traffic and has no record of the registration. North has the record, yet a lookup can still show the name as free. Even after North applies 805, the original database could have accepted a later transfer. The vote that chose a building never examined a single registration.
+The call returns `null`. North can recover the registration from disk, but its lookup still sees change 803. South returns `null` too. It hasn’t even received 805.
 
-I'd confirm that the team got the name at 805. Hold registrations, transfers and publication until you can establish current ownership. Keep repeat requests under their original identifiers and check their recorded outcomes. People will try again while you're investigating.
+You stop the site from offering the name. Two of the three computers that choose the replacement have voted for North. They track which server should lead. The registrations travel separately.
 
-## Now you have the last change
+**Once North applies 805 and returns `"Fern"`, can Fern publish?**
 
-The storage team proves the original database can no longer accept changes, even over existing connections. Its complete history ends at 805. Both spares have now applied every change through 805 and their ownership records match that history.
+## Find the last decision before making another
 
-Either spare can take sole control and wait for its partner to save each new change to disk before confirming. The rates above are what each can handle **when in charge**, including that wait.
+Suppose an administrator could still reach the original database over an existing connection. Change 806 might already have transferred the name to Team Oak. North would let the wrong team publish. The vote and Fern’s receipt are both genuine in that history.
 
-There are 55 repeat requests waiting. Each costs as much as a new change. **Which spare would you put in charge? Serve the 24 newcomers each minute first, then try repeats first. When does the last repeat finish? When does the whole line clear?**
+I’d pause registrations, transfers and publication. Have the storage team block the old writer from committing changes, including work already in progress. Preserve its history and compare it with both copies. Find the last committed change and verify the replacement has applied the whole history through that point. An unreachable machine can’t give you that evidence on its own.
 
-<Exercise id="spare-capacity" title="Choose a primary for the waiting requests" />
+In this drill the team proves the history ends at 805. Both spares catch up. You can now let Fern publish if every route checks that ownership and a transfer can’t slip between the check and the publication. Here the registry locks the name, checks the owner and records the publication in one transaction. Transfers take the same lock. Assume team membership is already verified.
 
-Choose South. At steady rates, serving new requests first leaves **35 − 24 = 11** places a minute for repeats. The last of the 55 finishes in five minutes. Serve repeats first and they finish within two minutes while newcomers wait. The whole line still takes five minutes to clear.
+## Can the replacement keep up?
 
-North falls six changes further behind every minute. The whole line grows from 55 to 61 after a minute and 85 after five. Give newcomers priority and the repeats wait forever. Give repeats priority and the last one finishes in minute four, with **79 newcomers** still waiting at the end of that minute.
+The team can give either spare exclusive control. Before confirming a change, the new primary must save it locally and wait for its partner to save it too. You want each confirmation to survive the loss of either machine.
 
-Use South for ownership checks while North is still applying new changes. Register a test name, transfer it and try publishing as both teams through every route developers use. Only the new owner should succeed after the transfer. Measure actual waits. If the second machine fails, keep verified lookups going while withholding new confirmations that require two durable copies.
+Under normal lookup traffic, including that wait, North can handle 18 requests a minute as primary and South can handle 35. There are 55 retries waiting. Each takes as much work as a new request, including checking the original request ID for a saved result. Another 24 requests arrive at the start of every minute.
 
-## Optional · Two owners turn up
+**Which spare can clear the queue? Who waits if you put new arrivals first?**
 
-Change the history. During the split the original and South each assigned `acorn` to a different team. South has the higher final change number. You've verified every other name and all the operating checks above pass. The registry treats everything before the first slash as the exact team name.
+I’d choose South. At steady rates it serves all 24 arrivals and has **35 − 24 = 11** places left each minute. All 55 retries finish in five minutes. Put retries first and they finish in the second minute, while new callers wait. Either way the whole queue clears at the end of minute five. On North it grows by six a minute, from 55 to 85 in five minutes.
 
-**Can anyone publish `acorn/parser`, `acorn/tools` or `acorn-labs/parser`?** Each publisher can prove membership of the team that applied for the name.
+Route ownership checks through the primary while its partner is still applying changes. Test a transfer through every publishing route. The new owner should get in and the old owner should be refused. If the partner goes down, pause new confirmations until you can keep the two-copy promise again.
 
-Draw the two claims side by side and underline everything before the first slash in each package. Preserve both histories from their last shared change and keep both confirmations visible. A rule allowing one owner per name might discard a team's evidence. A higher number on one history tells you nothing about which claim to honor. Give the registry operator both records and check what each team already published.
+## If both sides have receipts
 
-Hold both packages under `acorn` until the dispute is settled. The verified owner of `acorn-labs` can publish independently. Change one rule and try again. If teams can also claim shorter names as aliases, check that `acorn-labs` doesn't publish under `acorn` too.
+What if two databases each assigned `acorn` to a different team during the split? Even a longer history on South could be missing the other team’s claim. Keep both receipts and both histories. Have the registry operator review the claims and any packages already published. Block every publication under `acorn` while they decide.
+
+You can narrow that pause if you’ve verified every other name. Here the exact text before the slash determines ownership, so `acorn-labs/parser` can reopen independently. If the registry lets a team publish under an alias, check what the alias points to first.
 
 <Editorial>
 
