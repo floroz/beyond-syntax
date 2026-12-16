@@ -1,22 +1,35 @@
-A customer orders two copies of the same book. One arrives damaged. When you click “Refund”, how does the shop know whether to return the price of one book or both?
+A customer orders two copies of the same book. One arrives damaged. You’re building the returns screen, and the shop promises to refund exactly what the customer paid for that copy.
 
-A **data system** keeps facts that other parts of a program use to make decisions. Choosing which facts to keep determines which questions you’ll be able to answer later, even if the code that saved them is long gone.
+A **data system** keeps the facts a program needs to make decisions. One of the first choices you’ll make is what a single record represents. Here that choice determines whether the returns screen can show the right amount.
 
-## One row per what?
+## What does one row mean?
 
-Suppose the shop keeps a list of orders. Each line contains a customer, a book title and the total paid. You find a line for €24. Can you tell from that line alone how much to refund?
+Suppose the shop saves one row per order. Order 73 contains two books and cost €24 in all. If both copies sold at the same price, the refund is €12.
 
-<details>
-<summary>What would you add to the record?</summary>
+**Now give the customer a discount on just one copy. Can you still work out the refund from the order total?**
 
-A quantity of two lets you calculate €12 each if both copies cost the same. If one was on sale and the refund must match the damaged copy’s price, you also need a way to identify that copy and find its price.
+The same €24 could mean €14 and €10. Even if you know those two prices, you still need to tell which book came back. So the shop puts a different sticker on each copy at packing time and records the price paid against that sticker.
 
-</details>
+| Order | Sticker | Euros paid |
+|---|---|---:|
+| 73 | A | 14 |
+| 73 | B | 10 |
 
-Now imagine counting sales from that list. Does a row count as one order, one book or one customer? A report can give you a perfectly accurate count of the wrong thing. You’ll learn to check that a change preserves the facts you need, then weigh how much work it takes to find them.
+The damaged book bears sticker B. Here’s the question the returns screen sends to the database in SQL, a language for working with tables.
+
+```sql
+SELECT euros_paid
+FROM sold_copy
+WHERE order_id = 73
+  AND sticker = 'B';
+```
+
+Read from `FROM`. In the `sold_copy` table, keep the row matching **both** the order and the sticker. `SELECT` tells the database which value to return. You get **10**. The screen can offer a €10 refund.
+
+The shop has to label each copy and keep that link intact through a return. If copies always sell at the same price within an order and the shop only needs the amount per book, I’d keep the quantity and total and skip the stickers.
 
 ## Where to start
 
-If you can read a table, you’re ready. The lessons explain the SQL they use to ask a database questions. You won’t need to install anything.
+If you can follow a table like this one, you can start anywhere. Each lesson explains the code it uses. You’ll decide which changes can safely happen together, why a report counts the same thing twice and when a faster lookup can give you an old answer.
 
-Start at a bakery where the same offer appears twice. You need to move just the morning showing. Which part of the record tells the two showings apart?
+Start with a bakery that advertises the same offer twice on Monday. **How do you move just the morning showing to the window?**

@@ -1,107 +1,125 @@
 # Joins, grouping and counts
 
-A record label adds songwriting credits to its catalog. The first release you check is a seven-inch single with two three-minute tracks. The catalog says the single lasts nine minutes.
+A record label adds songwriting credits to its catalog. Now a single with two three-minute tracks shows a running time of nine minutes. You need to fix the query before the label prints the sleeves.
 
-You play it. Six minutes.
+A **join** pairs rows from two tables. One track can match several credits, so its running time can turn up several times in the result. The decision is where to **group** those rows so each track contributes its length exactly once and every credit still counts.
 
-The label keeps three lists. One names every release, including ones still in preparation. Another lists tracks, each with a unique ID. The third gives each songwriter one credit per track they helped write. Here's what you find when you read the lists side by side.
+## Trace the rows that reach the sum
 
-| Release | Track ID | Title | Seconds | Published? | Credited writer IDs |
-|---|---|---|---:|---|---|
-| Ink | 31 | Blue Room | 180 | Yes | Lei, Kit |
-| Ink | 32 | Sketch | 180 | Yes | None yet |
-| Tin | 47 | Drifter | 240 | Yes | Lei |
-| Fog | 53 | Low Sun | 150 | No | None yet |
+The catalog stores releases in `album`, recordings in `track` and songwriting credits in `credit`. The three release IDs are Ink, Tin and Fog. Here’s the track list. The label uses 1 for published and 0 for unpublished.
 
-The catalog needs one line per release showing the number of published tracks, their combined running time and the number of writing credits on those tracks. Keep Fog in the catalog even if there's nothing to play.
+| Release | Track ID | Title | Seconds | Published |
+|---|---|---|---:|---|
+| Ink | 31 | Blue Room | 180 | 1 |
+| Ink | 32 | Sketch | 180 | 1 |
+| Tin | 47 | Drifter | 240 | 1 |
+| Fog | 53 | Low Sun | 150 | 0 |
 
-**Mark the published track IDs that belong on each release. Write the three numbers you'd expect beside each list. Keep the IDs handy, even when the numbers agree.**
+The credit table contains three rows. Lei and Kit are writer IDs. Each writer can have one credit per track.
 
-## How long is a row?
+| Track ID | Writer |
+|---|---|
+| 31 | Lei |
+| 31 | Kit |
+| 47 | Lei |
 
-A **join** pairs records from two lists. Here each published track pairs with every credit that has its track ID. A **left join** also keeps a track with no matching credit, leaving a blank on the right.
+To find the extra three minutes on *Ink*, take the sum out of the query and look at its inputs. Here `t` names the track table and `c` names the credit table. A dot tells you which table supplies a value.
 
-**Rebuild Ink's running time from those pairs. Write the track ID beside every length you add. Try dropping the blanks, then try counting each different duration once. Which fix would you trust if a third writer claimed a credit on Blue Room?**
+```sql
+SELECT t.id, t.seconds,
+       c.writer_id
+FROM track AS t
+LEFT JOIN credit AS c
+  ON c.track_id = t.id
+WHERE t.album_id = 'Ink'
+  AND t.published = 1;
+```
 
-<Exercise id="track-credits" title="Trace each credit back to a track" />
-
-With blanks kept, you get three rows.
+`ON` pairs each track with every credit that has its ID. A **left join** also keeps a track with no match, filling in a missing value called `NULL` for the writer. `WHERE` limits the result to published tracks on *Ink*.
 
 | Track ID | Seconds | Writer |
 |---|---:|---|
 | 31 | 180 | Lei |
 | 31 | 180 | Kit |
-| 32 | 180 | — |
+| 32 | 180 | NULL |
 
-There's the extra three minutes. The first track's length traveled with each credit. Counting track IDs would also give three tracks.
+The sum gets 180 seconds for Lei’s credit, another 180 for Kit’s and 180 for Sketch. That’s 540 seconds, or nine minutes. Counting track IDs in these rows also gives three.
 
-Drop the blank and you get two tracks and 360 seconds. You could ship that fix on the strength of the playback test. Now read your list of IDs aloud. **31, 31.** This kind of match, an **inner join**, lost Sketch entirely. Add a third writer and the single grows back to nine minutes.
+## A correct total can hide the wrong tracks
 
-Count distinct IDs and you get two tracks. Add distinct durations and you get only 180 seconds. Both recordings happen to last exactly three minutes. Removing duplicate numbers throws away a genuine contribution.
+**Try dropping the row with no writer.** Which track IDs would you add up? What happens if a third writer gets credit on Blue Room?
 
-## Can you keep Fog in the catalog?
+An **inner join** keeps only matching pairs. With the original credits it gives two rows and 360 seconds. That agrees with playback. But the IDs are **31 and 31**. Sketch has disappeared. A third writer on Blue Room brings the apparent length back to nine minutes.
 
-For a printed list of writers, you want a row for each credit. For the catalog, you want each track to bring its duration to the sum exactly once. You can **group** records by a shared value and replace each group with a count. At what point do you know enough to do that?
+You could ask SQL to count each different track ID once with `COUNT(DISTINCT t.id)` on the left join. That fixes the count. Apply the same idea to seconds with `SUM(DISTINCT t.seconds)` and the result is 180. Both tracks really do last three minutes.
 
-**Return to the original credits. Choose which records to group and what to group them by.** Try building the catalog twice. Start with published tracks, then start with all releases and match only their published tracks. Where does Fog go each time? Keep one invitation per writer in mind as you decide which IDs to discard.
+## Count credits before adding durations
 
-<Exercise id="catalog-totals" title="Count tracks, credits and invited writers" />
+The catalog needs one line per release with its published track count, running time and total writing credits. I’d first group the original credits by track ID. `GROUP BY` puts all credits for the same track together. `COUNT(*)` counts the rows in each group and `AS n` names that count.
 
-Start with the credit list. Put Lei and Kit together under track 31 and write down 2. Under 47 write 1. There's no entry for 32, so keep its length when you come to the match.
+```sql
+SELECT track_id, COUNT(*) AS n
+FROM credit
+GROUP BY track_id;
+```
 
-Start with published tracks and there's no mention of Fog anywhere. No amount of grouping those rows will bring it back. Start with every release instead, keep it even if no published track matches and attach the grouped counts. Here are all the rows before the final addition.
+That gives two credits for 31 and one for 47. There’s no entry for 32. Now each track can match at most one count, however many writers it has.
 
-| Release | Track ID | Seconds | Credit count |
+There’s one more requirement. The label lists *Fog* even though it has nothing to play yet. Start with all three releases. Attach published tracks to each release with a left join, then attach the grouped credit counts with another. Here’s what reaches the sum this time.
+
+| Release | Track ID | Seconds | Credits |
 |---|---|---:|---:|
 | Ink | 31 | 180 | 2 |
-| Ink | 32 | 180 | — |
+| Ink | 32 | 180 | NULL |
 | Tin | 47 | 240 | 1 |
-| Fog | — | — | — |
+| Fog | NULL | NULL | NULL |
 
-Each dash is a missing value, called `NULL` in SQL. Fog has one row here because we kept every release. It has zero published track IDs. That difference matters when you count.
+**Which column would you count to give Fog zero tracks?** `COUNT(*)` counts its one placeholder row. `COUNT(t.id)` skips missing IDs, giving zero. A sum skips missing values too, but returns `NULL` when there’s nothing to add. `COALESCE` supplies zero in that case.
 
-| Release | Published tracks | Seconds | Credits |
+## Keep empty releases in the result
+
+Here’s the complete query. `WITH` gives the grouped credit counts a temporary name, `counts`. The final `GROUP BY` collects the rows for each release. `ORDER BY` sorts the answer by release ID.
+
+```sql
+WITH counts AS (
+  SELECT track_id,
+         COUNT(*) AS n
+  FROM credit
+  GROUP BY track_id
+)
+SELECT a.id,
+  COUNT(t.id) AS tracks,
+  COALESCE(SUM(t.seconds), 0)
+    AS seconds,
+  COALESCE(SUM(c.n), 0)
+    AS credits
+FROM album AS a
+LEFT JOIN track AS t
+  ON t.album_id = a.id
+ AND t.published = 1
+LEFT JOIN counts AS c
+  ON c.track_id = t.id
+GROUP BY a.id
+ORDER BY a.id;
+```
+
+The publication test is part of the match. Low Sun fails it, so the left join keeps Fog with no track. Move that test to a final `WHERE` and the unpublished row is discarded after the join. Fog disappears.
+
+| Release | Tracks | Seconds | Credits |
 |---|---:|---:|---:|
 | Fog | 0 | 0 | 0 |
 | Ink | 2 | 360 | 2 |
 | Tin | 1 | 240 | 1 |
 
-Check that each expected release appears exactly once, then compare every column.
+A third writer on Blue Room now changes only Ink’s credit count, from two to three. Require valid track and writer IDs and enforce a unique pair in the credit table. The grouping would count a duplicate credit twice.
 
-Those three lines can't tell you how many invitations to print. Adding the credits gives three, but Lei appears on both Ink and Tin. You need two invitations, one for Lei and one for Kit. Count distinct writer IDs across the published tracks before you lose them in the totals.
+## Keep the IDs the next question needs
 
-## Optional · Read the query in pieces
+Grouping the full credit list costs work and discards the writer IDs. For a page showing just one release, I’d try counting credits only for its tracks. For a printed list of songwriters, I’d keep one row per credit.
 
-SQL lets you give the grouped list a temporary name with `WITH`. Read the first four lines as “make a list called `credit_counts` with one count per track.” The rest describes the two matches above. A dot tells you which table a value comes from. The final `GROUP BY` puts all the rows for one release together for the sums.
+Suppose the label wants to invite every credited writer to a party. The original totals add up to three credits. Lei wrote on both Ink and Tin, so there are only two invitations. Count distinct writer IDs across the published tracks while you still have them.
 
-```sql
-WITH credit_counts AS (
-  SELECT track_id, COUNT(*) AS n
-  FROM credit GROUP BY track_id
-)
-SELECT album.id,
-       COUNT(track.id) AS tracks,
-       COALESCE(SUM(track.seconds), 0) AS seconds,
-       COALESCE(SUM(credit_counts.n), 0) AS credits
-FROM album
-LEFT JOIN track
-  ON track.album_id = album.id AND track.published = 1
-LEFT JOIN credit_counts ON credit_counts.track_id = track.id
-GROUP BY album.id
-ORDER BY album.id
-```
-
-The release IDs in `album.id` are Ink, Tin and Fog. The catalog uses 1 for published. Putting that condition in the match lets Fog survive. Moving it to a final `WHERE` filter removes Fog. `COUNT(track.id)` skips missing IDs, while `COUNT(*)` would count Fog's placeholder. When a sum has no values, `COALESCE` supplies zero.
-
-Require valid IDs and a unique track–writer pair for each credit. Grouping would happily count a duplicate entry twice. And grouping the entire credit list takes work. If the page only displays one release, try counting credits just for its tracks. If the page drops credits, remove that match altogether.
-
-## Optional · The label wants a sampler
-
-Ink plays its two tracks back to back with no gap. A preview starts 135 seconds into the single and stops at 195. How much of each recording can the label include in the preview?
-
-Blue Room contributes 180 − 135 = 45 seconds and Sketch contributes 195 − 180 = 15. Add up the three rows from the original left join and the preview would appear to last 45 + 45 + 15 = 105 seconds.
-
-Do the calculation once per track. For each track that starts before 195 and ends after 135, take the earlier of its end and 195, then subtract the later of its start and 135. A track starting exactly at 195 contributes nothing. If the tracks crossfade, even a correct sum of their contributions can exceed the length of the preview.
+Before trusting a report, ask **what should contribute once to each number?** Trace those IDs immediately before the sum. Try an item with two matches, an item with none and two different items with the same value.
 
 <Editorial>
 

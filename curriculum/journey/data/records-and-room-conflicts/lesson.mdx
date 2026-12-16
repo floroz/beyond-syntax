@@ -2,94 +2,104 @@
 
 “Put the bread offer in the window this morning. Leave the afternoon one alone.”
 
-The baker can point to the offer on the screen above the bread counter. Your *Move* button has to pick it out of a list.
+You’re building the *Move* button for a bakery’s digital signs. **How do you move just one of two identical offers?** You need a key that identifies the showing the baker picked. You also need a rule that keeps two offers from taking the same screen at once.
 
-Here's the full list of promotions approved for Monday. The database keeps it in a **table** called `promotion`. Each horizontal **row** describes one showing of an offer. Each **column** records the same kind of fact for every showing.
+## Give each showing its own key
 
-| id | offer | screen | starts | ends |
-|---|---|---|---|---|
-| 17 | Two loaves for £3 | Bread | 10:00 | 11:00 |
-| 18 | Half-price rolls | Bread | 12:00 | 13:00 |
-| 24 | Two loaves for £3 | Window | 16:00 | 17:00 |
+The bakery keeps its approved schedule in a database **table** called `promotion`. Each row represents one showing. Each column holds one fact about it. Here’s the whole schedule for Monday.
 
-**Would you send the words on the sign or the number 17?** Try both on copies of Monday's list. Circle every matching row, then underline just the rows whose screen actually changes. Now use the same search to cut the morning price to £2. Which signs will the baker have to honor?
+| ID | Offer | Screen | Time |
+|---|---|---|---|
+| 17 | Two loaves for £3 | Bread | 10:00–11:00 |
+| 18 | Half-price rolls | Bread | 12:00–13:00 |
+| 24 | Two loaves for £3 | Window | 16:00–17:00 |
 
-<Exercise id="showing-id" title="Move just the morning showing" />
-
-Searching for *Two loaves for £3* finds 17 and 24. Moving both to Window looks fine because 24 was there already. Change the price with that search and the baker is selling two loaves for £2 again at 16:00.
-
-I'd send `17`. The **primary key** is the column, or combination of columns, that uniquely identifies each row. Here the database requires an ID on every row and refuses a repeat. We keep that ID even when a showing moves.
-
-To check the move, ask the database what's left on Bread. Here's that **query** in SQL, a language for working with tables.
+The baker selects the 10:00 showing. Suppose the app sends the words on the sign to the server. Here’s how the server might ask PostgreSQL to make the move in SQL, the language we’ll use to work with tables.
 
 ```sql
-SELECT id, offer
-FROM promotion
-WHERE screen = 'Bread'
+UPDATE promotion
+SET screen = 'Window'
+WHERE offer =
+  'Two loaves for £3'
+RETURNING id, screen;
 ```
 
-Read it from the middle. Start with `promotion`. Keep the rows where the screen is Bread. Return just the ID and offer from each. Before the move you get 17 and 18. Afterward you get only 18, *Half-price rolls*.
-
-## What should the database refuse?
-
-Start again with 17 on Bread. Each screen fills with a single offer at a time and can switch instantly. A submission can wait for review without taking the screen.
-
-| New ID | Screen | Starts | Ends |
-|---|---|---|---|
-| 25 | Bread | 10:45 | 11:15 |
-| 26 | Bread | 11:00 | 11:15 |
-| 27 | Window | 10:15 | 10:30 |
-| 28 | Bread | 10:15 | 10:30 |
-
-**Mark each submission separately against the original schedule. Which would you approve? Find a rule that agrees with all four decisions, then give each screen 15 minutes to reset after every showing.**
-
-<Exercise id="screen-schedule" title="Find a free slot between screenings" />
-
-A unique start admits all four. But 25 takes the last 15 minutes of 17 and 28 sits entirely inside it. Only 26 and 27 fit. One showing per screen per day rejects all four and even rules out the original pair on Bread.
-
-Here's a way to get the boundary right. First require a start strictly before the end for each showing. Two showings on the same screen can coexist if either finishes by the time the other starts. When **neither** finishes in time, you have a collision.
+`WHERE` picks the rows to update. `SET` gives each one its new screen. `RETURNING` shows us which rows the database updated.
 
 ```text
-same screen
-and existing.start < proposed.end
-and proposed.start < existing.end
+17  Window
+24  Window
 ```
 
-For 26 the last comparison asks whether 11:00 is *before* 11:00. It isn't. If the screen needs 15 minutes to reset after each showing, include that time in every occupied span. Now 26 fails and the earliest next start is 11:15.
+Both signs look right. Only the morning one changed location. Yet the server also wrote to 24, which was already on Window.
 
-## What happens when two people save?
+**Now cut the morning price to £2.** If the server uses the same `WHERE` condition to change the offer text, what price will the baker have to honor at 16:00?
 
-The shop publishes a whole day's playlist at once. Keeping an editable list inside each screen's record would make that easy. How much of the list would you have to protect when someone edits just one showing?
-
-You and a colleague both open Monday's original Bread playlist at version 6. You move 17 to Window and save both lists. Your colleague extends 18 by ten minutes and saves the entire Bread list they opened earlier.
-
-**Write out both playlists after each save. Where does 17 appear? Try refusing any save based on an outdated list. Whose work has to be repeated?**
-
-<Exercise id="playlist-edits" title="Publish two edits to the same schedule" />
-
-After your move, Bread has 18 and Window has 17 and 24. Your colleague's copy still contained 17. Replacing Bread from that copy puts 17 on both screens. Neither screen has a time collision.
-
-With version checks, your move advances Bread to 7. Your colleague tries to replace version 6. They have to reload, reapply the extension and check for collisions again, even though they only wanted to change 18.
-
-The database must check the versions and replace the lists in one operation. Otherwise another save can slip between the check and the replacement. Looking up 17 alone also takes a search across lists unless you maintain a directory.
-
-I'd keep one row per showing here. Moving 17 changes its screen. Editing 18 touches a separate row. A version on each row can catch two people editing the same showing. Keep submissions and their history separately, with each approved row referring to its submission. Record a cancellation and remove the approved row in one operation. If a move fails, the original showing stays put.
-
-Separate rows still leave a race. Two people can both check an empty screen before either saves. An automatic import could skip the button's checks altogether. Give the database a **constraint**, a rule it enforces on every change. An attempt to move 17 into 24's slot at 16:00 must leave 17 at its old time. Only tell the shop a showing is approved once the database has committed the change, making it final.
-
-## Optional · Putting the rule into PostgreSQL
-
-Use a permanent screen ID and store full dates and times on a common clock. A start date alone can hide a collision between a late-night promotion and one starting just after midnight. Require a real screen and two finite endpoints with the start strictly before the end. Include the start and release the end, written `[start, end)`.
-
-On a table containing only approved showings, the core of a PostgreSQL exclusion constraint can look like this with the appropriate operator support.
+Both rows still match the old text. The afternoon sign will advertise £2 too. I’d have the button send the ID from the selected row. Here’s the move from Monday’s original schedule.
 
 ```sql
-EXCLUDE USING gist (screen_id WITH =, during WITH &&)
+UPDATE promotion
+SET screen = 'Window'
+WHERE id = 17
+RETURNING id, screen;
 ```
 
-Here `during` holds the time span. The database rejects two rows when their screens are equal and their spans overlap. It maintains an extra lookup structure to check this rule. A competing save may have to wait for the other to finish or be undone.
+This returns just `17  Window`. The same `WHERE id = 17` also picks out the morning showing for the price change, even after it moves.
 
-When checking an edit yourself, compare with every *other* approved showing. Otherwise shortening 17 would collide with its old self. Test moving 17 to Window at 16:00, where 24 should block it. Then cancel 24, retry the move and try to reinstate 24. That last change should fail too.
+Make `id` the **primary key**. PostgreSQL then requires a value on every row and rejects a duplicate. The bakery keeps that ID for the life of the showing and never reuses it. If someone has cancelled it and removed the row, the update returns nothing. The app should tell the baker the showing is gone.
+
+## A unique key can still take an occupied slot
+
+Go back to Monday before the move. Showing 17 occupies Bread from 10:00 until 11:00. A new showing on Bread from 10:45 to 11:15 would take its last 15 minutes. ID 25 is new. So is the 10:45 start. Even a rule requiring unique start times on each screen would let it through.
+
+Which of these requests fit? Compare each with the original schedule separately. The signs can switch instantly.
+
+| ID | Screen | Time |
+|---|---|---|
+| 25 | Bread | 10:45–11:15 |
+| 26 | Bread | 11:00–11:15 |
+| 27 | Window | 10:15–10:30 |
+| 28 | Bread | 10:15–10:30 |
+
+I’d approve **26 and 27**. Bread is free at exactly 11:00. Window is free all morning. Showing 28 falls entirely inside 17, so checking only whether the new showing runs past the old one’s end would miss it.
+
+Require each showing to start before it ends. On the same screen, two showings fit if either ends by the time the other starts. Turn that around to find a collision. Both of these comparisons must hold.
+
+```text
+existing start < proposed end
+proposed start < existing end
+```
+
+For 26 the second test asks whether 11:00 comes before 11:00. It doesn’t. If the screen needs 15 minutes to reset, extend each occupied span by 15 minutes. Now 26 fails and the earliest new start is 11:15.
+
+## Enforce the rule where everyone saves
+
+Two editors can both see an empty slot before either saves. An import can skip the button’s checks altogether. I’d use a **constraint**, a rule the database enforces on every write.
+
+Keep only approved showings in `promotion`. Give each screen a permanent code such as `Bread`. Store the occupied span in `during`, a PostgreSQL time range that includes the start and releases the end. Require a valid screen and a nonempty range with finite endpoints. Use full dates and times so a showing that runs past midnight still blocks the next morning.
+
+With PostgreSQL’s `btree_gist` extension installed to support equality on the screen code, add this **exclusion constraint**.
+
+```sql
+ALTER TABLE promotion
+ADD CONSTRAINT one_at_a_time
+EXCLUDE USING gist (
+  screen WITH =,
+  during WITH &&
+);
+```
+
+The database rejects a pair when the screen codes match (`=`) and the spans overlap (`&&`). Moving 17 to Window at 16:00 would collide with 24. The move fails and 17 stays on Bread at 10:00. Wait for the database to commit the change before reporting success. The cost is an extra index, a lookup structure PostgreSQL maintains as the schedule changes. Competing saves may also have to wait.
+
+## Choose the size of an edit
+
+What if the bakery stores one complete playlist per screen? You move 17 to Window. A colleague extends 18 by ten minutes and saves the Bread playlist they opened before your move. Their copy still includes 17. Now it plays on both screens, even though neither screen has a time collision.
+
+A version number on each playlist can catch that mistake. When moving a showing, check both versions and replace both lists in one indivisible operation. Advance the versions on every save. Your colleague’s old version then fails the check and they must reapply the extension to the latest list.
+
+I’d keep one row per showing here. Edits to 17 and 18 can succeed independently, at the cost of assembling the playlist from several rows. If the bakery approved and replaced a small playlist as a whole, I’d consider storing it as a unit.
+
+When you review an edit, ask **which fact should change, and which other records could make that change invalid?** The first answer guides your choice of key. The second tells you what the database needs to check.
 
 <Editorial>
 
