@@ -6,7 +6,9 @@ The recorder rents an array from a pool to hold the incoming sound. A developer 
 
 ## Try it with two microphones
 
-The microphone driver writes straight into the rented array. It may deliver fewer bytes than requested. Once the pool gets an array back it can lend it out immediately.
+The microphone driver writes straight into the rented array. It may deliver fewer bytes than requested. Once the pool gets an array back it can lend it out immediately. Asking the driver to cancel a read sends a request. The driver reports the outcome separately.
+
+**At 50 ms, what would you let the app do immediately?** Consider showing the message, asking for cancellation and returning the array. Here's one possible run if it does all three.
 
 | Time | What happens |
 |---|---|
@@ -39,7 +41,7 @@ The read at 54 ms returned `ABC`. **If the app discards that late result and tak
 
 `DEF` plays on the left. `GHI` plays on the right. The first frame's right channel and the second frame's left channel have become a perfectly plausible six-byte result.
 
-For a handful of busy microphones, I'd give each one its own reader with a private array. Start it before the app begins its 50 ms wait. When the timer fires, update the display and leave the reader alone.
+For a handful of busy microphones, I'd give each one its own reader with a private array. Only that reader can start a read on its microphone, and it finishes one read before starting another. Start the reader before the app begins its 50 ms wait. When the timer fires, update the display and leave the reader alone.
 
 The reader saves the count alongside the bytes. With `ABC` in positions 0–2, it asks for up to three more bytes starting at position 3. If only `D` arrives, it asks for two at position 4. Once it has `ABCDEF`, it hands an independent copy to the mixer. Now it can reuse the array for `GHIJKL`.
 
@@ -49,7 +51,9 @@ If the stream ends partway through a frame, report a truncated recording. If a f
 
 ## When is a pool worth it?
 
-Imagine hosting 10,000 mostly idle audio streams. A six-byte array per stream costs 60,000 bytes before overhead. With a 64 KiB read buffer per stream, that's **625 MiB**. If few streams are reading at once and measurements show those idle buffers matter, rent one only while assembling a frame. The continuing reader returns each rental exactly once after all uses end.
+Imagine hosting 10,000 mostly idle audio streams. A six-byte array per stream costs 60,000 bytes before overhead. If the reader batches many frames in a 64 KiB buffer, keeping one per stream costs **625 MiB** (10,000 × 64 KiB ÷ 1,024 KiB per MiB).
+
+If few streams are reading at once and measurements show those idle buffers matter, rent a buffer only when a read is needed. The reader keeps any unfinished frame and returns each rental exactly once after all uses end.
 
 Limit open streams and outstanding reads to what you can keep until cleanup finishes. Someone still has to observe late failures. A stalled read occupies its place even after the display closes.
 

@@ -6,7 +6,7 @@ Do you give the kiosks another minute?
 
 ## Recreate the freeze
 
-Put ten credits on each card. The program keeps a **lock** for each card. Only the transfer holding that lock can change the balance. A transfer takes both cards' locks, subtracts a credit from the source, adds it to the destination and releases both locks. While waiting it keeps any lock it already has. There's no automatic timeout.
+Put ten credits on each card. Each card has a **lock** that only one transfer can hold at a time. A transfer takes the source card's lock first, then the destination's. Once it holds both, it subtracts a credit from the source, adds it to the destination and releases both locks. While waiting it keeps any lock it already has. There's no automatic timeout.
 
 Run two tests. Pause the first transfer at the indicated line and let the other run as far as it can.
 
@@ -38,9 +38,11 @@ With both locks held, check that the source still belongs to the expected accoun
 
 ## Which lock comes first?
 
-The arcade wants transfers on unrelated cards to keep moving. I'd have every transfer take the lower card number first. Even the transfer **from 27** takes 14 first. It still debits 27.
+The arcade wants transfers on unrelated cards to keep moving. Suppose every transfer takes the lower card number first. **Pause the transfer from 14 after it takes its first lock. How far can the transfer from 27 get?**
 
-The loser waits for 14 with empty hands. The winner can take 27 and finish. The same rule works for longer chains. Each successive lock in a chain of waits would have to be larger than the previous one. You can't follow increasing numbers back to the start.
+The transfer from 27 waits for 14 with empty hands. When the pause ends, the first transfer can take 27 and finish. The second can then take 14 and 27, in that order. It still debits 27.
+
+I'd use this rule for the whole arcade. It works for longer chains too. Each successive lock in a chain of waits would have to be larger than the previous one. You can't follow increasing numbers back to the start.
 
 For a small arcade where transfers are rare and short, one lock for all transfers could be simpler. Here a pause before debiting 14 would stall the transfer from 42 to 63 too.
 

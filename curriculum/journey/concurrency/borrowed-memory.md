@@ -11,7 +11,7 @@ Replay two scans with the belt stopped.
 
 The scanner has four bytes of scratch space, one per letter. It writes each new code into the same four positions. For each scan, the program adds a fresh instruction to a queue. The instruction contains the parcel number as an integer and a **view** of the code. A view tells the sorter where to look for the letters.
 
-**When the belt starts up, which chute does each parcel take?** Would your answer change if the sorter only had permission to read the letters?
+**When the belt starts up, which chute does each parcel take?** A teammate suggests making the sorter's view read-only. Would you ship that fix?
 
 ## Open the queue
 
@@ -43,7 +43,7 @@ A counter that only tracks how many boxes are bound for Lima needs even less. Co
 
 Now the sorter reads archived shipping manifests. Each manifest occupies a separate 2 MiB array in memory. The data never change. The queue holds 50 four-byte depot codes, each a view into a different manifest. Those views are the only reason the program can still reach the arrays.
 
-**How much storage could the program reclaim by copying all 50 codes and dropping the views?** Then suppose an audit is still using every manifest.
+**Would you copy all 50 codes to save memory?** Work out how much storage the program could reclaim if it dropped the views. Then suppose an audit is still using every manifest.
 
 The codes occupy just 50 × 4 = **200 bytes** within 50 × 2 = **100 MiB** of arrays. A view keeps its entire underlying array reachable. This is **retention**. With independent copies, all 100 MiB of arrays become eligible for collection. The process might keep that memory for future allocations.
 

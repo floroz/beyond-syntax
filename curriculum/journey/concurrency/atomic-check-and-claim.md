@@ -1,12 +1,12 @@
 # Atomicity and locks
 
-A laptop wakes up halfway through uploading a video. It asks to resume from byte 500. The original upload is still trying to write the first thousand bytes.
+A video uploader opens a second connection when the first is slow to get a reply. The original connection is still waiting for permission to write the first thousand bytes. The new one asks to start at byte 500. Both will use any permission they get.
 
 Your upload server lets several connections write to the same file at once, provided each gets its own stretch of bytes. Once the server replies *Go ahead*, the connection can start writing. What's the last thing the server should do before sending that reply?
 
-## Two connections get a turn
+## While the first connection waits
 
-One thread handles every request to this server. While one request waits for the account service to check its upload token, the thread can work on another. The server keeps a list of claims in memory. It starts empty. No claim expires or gets released during the test.
+Requests take turns on a single thread. While one request waits for the account service to check its upload token, the thread can work on another. The server keeps a list of claims in memory. It starts empty. No claim expires or gets released during the test.
 
 Here's the code under review.
 
@@ -23,7 +23,7 @@ All three tokens are valid. The byte numbers below include both ends.
 3. A third connection asks for bytes 0–999 of a photo. Let it finish too.
 4. Resume the original connection.
 
-**Who has permission to write byte 750 of the video?** Count the replies each connection received. Then try the same order with a lock around each list access. A lock lets only one request at a time into the protected code. Here each request releases it as soon as it finishes reading or writing the list.
+**Who has permission to write byte 750 of the video?** Count the “Go ahead” replies for that byte. Then try the same order with a lock around each list access. A lock lets only one request at a time into the protected code. Here each request releases it as soon as it finishes reading or writing the list.
 
 The new connection finds no claim on the video and gets permission. The photo gets its own go-ahead. Then the original connection resumes at the last line. Its token is valid. Now **both video connections can write byte 750**.
 
@@ -47,7 +47,7 @@ Run the test again. The new connection claims the bytes first. The original chec
 
 ## Give the original upload priority
 
-Now the first request to start validation for a file gets first choice, even if its token check is slow. Which requests should wait?
+Now the first request to start validation for a file gets first choice, even if its token check is slow. Replay the arrivals while the original is paused. Which requests should wait for it, and which can finish first?
 
 Give each file a lock. Take it before checking the range and keep it through validation and the decision. Release it on every exit, including errors. A waiting request has to give the thread back so the original can resume. Now the original wins, the second waits and loses, and the photo still gets through. One lock for the entire server would delay the photo too.
 

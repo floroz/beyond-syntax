@@ -21,19 +21,23 @@ The first call **blocks** the thread. Even if the computer has almost nothing to
 
 With the second library the build suspends. The report can run from 12 to 52 ms. The two jobs are in progress together, a property called **concurrency**. One thread is enough here. I'd use this library.
 
-## “No builds yet”
+## Who can see the build history?
 
-Suppose you're stuck with the blocking library. Try handling reports on a second thread, then in a second copy of the server. Start both workers before the test with an empty build history. Only the builder records 37.
+Suppose you're stuck with the blocking library. Try handling reports on a second thread, then in a second copy of the server. In each test, start with an empty history. The builder finishes recording 37 before the report request arrives. Nobody changes the entry during the download.
 
 A running copy of the program is a **process**. Threads in one process can consult the same build history. In this setup each new process gets private memory and no updates from the others.
 
-**Which arrangement can deliver 37 while the builder waits?** A second thread in the builder's process can read the shared entry. A second process can answer just as promptly with “No builds yet.” I'd keep the history and the browser requests together and send the blocking download to a worker thread.
+**Which arrangement can deliver 37 while the builder waits?**
+
+A second thread in the builder's process can read the shared entry. A second process can answer just as promptly with “No builds yet.” I'd keep the history and the browser requests together and send the blocking download to a worker thread.
 
 ## What if the font is already here?
 
 Now the build spends 120 ms compressing the font without giving up its turn. The loop is stuck again. Declaring the build function asynchronous won't create a pause in that calculation.
 
-A CPython 3.9.6 experiment stood in for the server with a one-byte socket read, arithmetic and a marker in memory. A controller sent the second job about 12 ms in and timed the messages it received. These observations include delivery delays.
+In a CPython 3.9.6 experiment, reading one byte from a socket stood in for the download. Arithmetic stood in for compression and report preparation. The first job set a marker in memory to stand in for the history entry. A controller sent the second job about 12 ms in and timed the messages it received. These observations include delivery delays.
+
+**Give the report a deadline of 120 ms from the start of compression. Which setup delivered the right history on time in the calculation runs?**
 
 | Where the jobs ran | First job | Second job started | Second job finished | Saw the marker? |
 |---|---|---:|---:|---|
@@ -43,9 +47,11 @@ A CPython 3.9.6 experiment stood in for the server with a one-byte socket read, 
 | Two threads | Calculation | 25 ms | 107 ms | Yes |
 | Two processes | Calculation | 13 ms | 54 ms | No |
 
-With either kind of read, both the second thread and the second process finished before the sender supplied the byte. Only the thread saw the marker.
+Only the two-thread setup passed both tests. The loop saw the marker too late. The separate process finished in just 54 ms but missed the marker entirely.
 
-For heavy compression I'd try a worker process if there's a spare core. Send it the build number, font bytes and options. When the result comes back, the server can check whether that build is still current. For a small font, copying the data and scheduling the work could cost more than compression. Measure the actual compressor too. Some native libraries can run on separate threads at the same time even in this Python version.
+The same difference in visibility showed up when the first job waited for a byte. With either kind of read, the second thread and the second process both finished before the sender supplied the byte. Only the thread saw the marker.
+
+For heavy compression I'd try a different split if there's a spare core. Keep the report and history in the server. Send just the build number, font bytes and options to a worker process for compression. When the result comes back, the server can check whether that build is still current. For a small font, copying the data and scheduling the work could cost more than compression. Measure the actual compressor too. Some native libraries can run on separate threads at the same time even in this Python version.
 
 ## Optional · Two ways to misread a stopwatch
 
