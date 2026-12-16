@@ -10,7 +10,23 @@ Suppose the second photo is already on the phone. The app shows it immediately. 
 
 **How can the gallery tell which result still belongs on screen?**
 
-As soon as the screen handles a tap, give it a new request number, even for a photo already on the phone. If the first download comes back with number 8 and the screen is already on request 9, leave the screen alone. Have the screen check the number and display the photo in the same turn, before it handles another tap.
+Give every tap a new request number, even for a photo already on the phone. Here’s the gallery’s tap handler in TypeScript. `load` takes a file name and gives us the photo when it’s ready. While `await` pauses this call to `select`, the screen can handle another tap.
+
+```ts
+let latest = 7
+
+async function select(
+  file: string
+) {
+  const mine = ++latest
+  const photo = await load(file)
+  if (mine === latest) {
+    show(photo)
+  }
+}
+```
+
+Trace `select("lake.jpg")` followed by `select("hill.jpg")`. The first tap increments `latest` to 8 and keeps that number in its own copy of `mine`. The second gets 9 and shows the hill from local storage. When the lake arrives, 8 no longer matches 9. **The hill stays on screen.** The check and the call to `show` run in the same turn, before another tap can intervene.
 
 ## Where to start
 

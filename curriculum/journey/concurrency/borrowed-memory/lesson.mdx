@@ -15,7 +15,22 @@ Imagine the belt stops just before these two parcels arrive.
 | 381 | LIMA | `L I M A` |
 | 382 | OSLO | `O S L O` |
 
-For parcel 381 you put a new instruction in the queue. It holds the number 381 and a view of the scanner’s four bytes. If the sorter looked now, it would read LIMA.
+Here’s the scanner’s TypeScript signature and the code that queues both instructions. A `Uint8Array` is a view of bytes. Each call to `scan` takes the parcel number and returns a fresh view of the scanner’s one array.
+
+```ts
+declare function scan(
+  parcel: number
+): Uint8Array
+
+queue.push({
+  parcel: 381, code: scan(381)
+})
+queue.push({
+  parcel: 382, code: scan(382)
+})
+```
+
+Stop after the first `push`. The instruction holds the number 381 and a view of the scanner’s four bytes. If the sorter looked now, it would read LIMA.
 
 The scanner takes parcel 382 and writes OSLO over LIMA. You queue a second instruction with its own number and a view of those same bytes. When the conveyor restarts, the sorter looks up the letters for 381, then for 382. **Both parcels go to OSLO.**
 
@@ -33,7 +48,20 @@ The sorter needs a snapshot of the label at scan time. You could give each instr
 
 On the way in, you can copy LIMA before the scanner takes 382. The next instruction gets its own OSLO. Wait until the instructions leave the queue and you get two independent copies of OSLO. By then the scanner has already erased LIMA.
 
-I’d copy on the way in. Each queued code costs four bytes of storage plus any overhead, and every scan does a little extra work. In return, the scanner can move on as soon as the copy finishes.
+I’d copy on the way in. Constructing a new `Uint8Array` from the view copies its bytes immediately.
+
+```ts
+function enqueue(
+  parcel: number
+) {
+  const code = new Uint8Array(
+    scan(parcel)
+  )
+  queue.push({ parcel, code })
+}
+```
+
+After `enqueue(381)` and `enqueue(382)`, the first instruction still holds LIMA. Each queued code costs four bytes of storage plus any overhead, and every scan does a little extra work. In return, the scanner can move on as soon as the copy finishes.
 
 If a jam can pause intake, I’d use the view directly and finish routing each parcel before starting another scan. Check what “finished” means here. A routing function that returns as soon as it passes the view to another worker leaves that worker exposed to the next scan.
 

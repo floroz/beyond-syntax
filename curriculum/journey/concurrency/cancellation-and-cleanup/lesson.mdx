@@ -8,7 +8,20 @@ A **buffer** is an array where the microphone driver writes incoming audio. The 
 
 Imagine recording piano and drums with separate microphones. Each has a reader, the part of the app that asks the driver for audio and passes it to the mixer. In this format a stereo **frame** holds one instant of sound in six bytes. The first three belong to the left channel and the last three to the right. The mixer expects one complete frame from each microphone.
 
-The driver can deliver fewer bytes than requested. It promises to stop accessing the buffer when it reports the read’s final outcome. Here’s one possible recording if the timeout handler returns the piano buffer early.
+Here’s the piano driver’s TypeScript interface. The reader passes in a rented six-byte array and a signal it can use to request cancellation.
+
+```ts
+declare function readPiano(
+  target: Uint8Array,
+  signal: AbortSignal
+): Promise<number>
+
+const pending = readPiano(
+  rental, controller.signal
+)
+```
+
+The driver writes into `rental`. On success the promise gives us the **number of bytes written**, which can be less than six. The driver promises to stop accessing the array when it reports the read’s final outcome. Follow `pending` through one recording where the timeout handler returns the array early.
 
 | Time | What happens to the same six bytes |
 |---|---|
@@ -18,13 +31,13 @@ The driver can deliver fewer bytes than requested. It promises to stop accessing
 | 54 ms | The piano driver writes three bytes at the start of the array and reports success. |
 | 55 ms | The mixer copies all six bytes from the drums’ rental. |
 
-The drum track now has **piano on the left and drums on the right**. The writes happened three milliseconds apart. Returning the array let the pool give it to the drums while the piano driver could still write.
+At 50 ms `pending` still has no result. At 54 ms it resolves to `3`. The drum track now has **piano on the left and drums on the right**. The writes happened three milliseconds apart. Returning the array let the pool give it to the drums while the piano driver could still write.
 
 <Illustration id="late-write" />
 
 ## A cancellation request can lose the race
 
-Asking this driver to cancel sends a request. The read can still succeed before the driver acts on it. Only its final report of success, failure or completed cancellation guarantees that it has finished with the array.
+Calling `controller.abort()` sends a cancellation request through the signal. The read can still succeed before this driver acts on it. Only its final report of success, failure or completed cancellation guarantees that it has finished with the array.
 
 **Keep the timing and change just the return at 50 ms.** If the piano reader holds on to its rental, what reaches the mixer? Would requesting cancellation at 50 ms make the early return safe?
 

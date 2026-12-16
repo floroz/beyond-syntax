@@ -6,21 +6,38 @@ The overlap check and the claim need to be **atomic**. To competing requests the
 
 ## A pause can invalidate a good check
 
-Imagine a server with one thread and an empty list of claims in memory. The thread runs one request at a time, but while it waits for the account service to validate a token, it can pick up another request. Here’s the proposed code.
+Imagine a server with one thread and an empty list of claims in memory. A `Part` identifies a file, a starting byte and a length in bytes. The server calls `claim` with that part and the uploader’s account token. It gets a promise for a decision. A result of `true` means *Go ahead*. A result of `false` means *Refused*.
 
-```text
-if any claimed bytes overlap this range on this file, refuse
-wait for the account service to validate the token
-if invalid, refuse
-add the claim to the list
-reply “Go ahead”
+```ts
+async function claim(
+  part: Part,
+  token: string
+): Promise<boolean> {
+  if (busy(part)) return false
+  const ok = await valid(token)
+  if (!ok) return false
+  claims.push(part)
+  return true
+}
 ```
 
-The uploader asks for video bytes **0–999**, including both ends. They’re free. While the server waits for validation, the uploader opens a second connection and asks for **500–1499** of the same video. Both tokens are valid.
+`busy` checks whether any claim on the same file overlaps the requested bytes. The thread runs one request at a time, but at `await` it can pick up another request while the account service validates the token.
+
+The uploader asks for video bytes **0–999**, including both ends.
+
+```ts
+const first = claim({
+  file: "video",
+  start: 0,
+  length: 1000
+}, token)
+```
+
+The bytes are free. While `first` is still waiting for validation, the uploader opens a second connection and asks for **500–1499** of the same video. Both tokens are valid.
 
 The second connection finds the list empty. Its validation comes back quickly, so the server records the claim and sends *Go ahead*. The second connection can start writing immediately.
 
-Now the original validation comes back. The server resumes at the token check. The token passes, so the server adds the original claim and sends another *Go ahead*. **Both connections can write byte 750.** Neither permission has expired or been released. Even deleting one claim from the list now would leave a writer with permission in hand.
+Now the original validation comes back. The token passes, so the server adds the original claim. The promise `first` resolves to `true` as well. **Both connections can write byte 750.** Neither permission has expired or been released. Even deleting one claim from the list now would leave a writer with permission in hand.
 
 <Illustration id="two-permissions" />
 
@@ -28,17 +45,17 @@ A **lock** lets only one request at a time enter a section of code guarded by th
 
 ## Make the decision when validation finishes
 
-If either connection may win, I’d move validation to the top.
+If either connection may win, I’d move validation to the top of `claim`. Here’s the new function body.
 
-```text
-wait for the account service to validate the token
-if invalid, refuse
-if any claimed bytes overlap this range on this file, refuse
-add the claim to the list
-reply “Go ahead”
+```ts
+const ok = await valid(token)
+if (!ok) return false
+if (busy(part)) return false
+claims.push(part)
+return true
 ```
 
-The second connection still claims 500–1499 first. This time the original sees that claim when it resumes and gets refused. We spend a validation call even on a range that was already busy. An early check could reject obvious conflicts cheaply, but a “free” answer would still need checking again.
+The second connection still claims 500–1499 first. This time the original sees that claim when it resumes and `first` resolves to `false`. We spend a validation call even on a range that was already busy. An early check could reject obvious conflicts cheaply, but a “free” answer would still need checking again.
 
 The last check and the addition run in one turn. Neither can pause or call back into another request, and only this thread can change the list. That’s what makes these two lines atomic here.
 
@@ -60,7 +77,7 @@ At a start of **1000**, the video ranges sit side by side. Both requests can suc
 
 ## Check the boundary in code
 
-Store the first byte *after* a range as its end. Bytes 0–999 become `[0, 1000)`. Require `0 ≤ start < end ≤ file size` first. Two valid ranges on the same file overlap if `a.start < b.end` and `b.start < a.end`. A start equal to the other end is safe. Without the length check, even an empty range such as `[750, 750)` would appear to overlap.
+Inside `busy`, compute `end = start + length` for each part. That’s the first byte *after* the range. Bytes 0–999 become `[0, 1000)`. Require `0 ≤ start < end ≤ file size` first. Two valid ranges on the same file overlap if `a.start < b.end` and `b.start < a.end`. A start equal to the other end is safe. Without the length check, even an empty range such as `[750, 750)` would appear to overlap.
 
 In a review, pick one disputed byte and follow **every path that can grant it**. If you add a second server process with its own list and locks, both processes can see that byte free. Route all requests for that file to one owner or give them a shared operation that checks and records the claim atomically.
 

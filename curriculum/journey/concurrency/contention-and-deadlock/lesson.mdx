@@ -47,7 +47,24 @@ Replay the original transfers with the original card owners. The arcade wants tr
 
 With one lock, both wait behind East. I’d consider that simple design if transfers were rare and a pause across the arcade were acceptable.
 
-Here I’d take the lower number first. East holds 14. West also asks for 14 first, leaving 27 free for East. The third kiosk can still use 42 and 63. After East finishes, West takes 14 and then 27. **West still debits 27.** The customer’s instruction determines which way the credit moves.
+Here I’d take the lower number first. East holds 14. West also asks for 14 first, leaving 27 free for East. The third kiosk can still use 42 and 63. After East finishes, West takes 14 and then 27.
+
+I’d keep the order of the locks separate from the customer’s instruction. For two distinct cards, this TypeScript function takes the source and destination and returns the pair in the order the service should lock them.
+
+```ts
+function lockOrder(
+  from: number,
+  to: number
+): [number, number] {
+  return from < to
+    ? [from, to]
+    : [to, from]
+}
+
+lockOrder(27, 14)
+```
+
+West gets `[14, 27]`, the same pair East gets. **West still debits 27.** If the service also used the first number in the pair as the source, both transfers would debit 14 and the cards would finish at eight and twelve.
 
 Why does this work beyond two cards? Each transfer can only wait for a card numbered higher than every card it already holds. A cycle would have to climb through higher numbers and arrive back at the number it started from.
 

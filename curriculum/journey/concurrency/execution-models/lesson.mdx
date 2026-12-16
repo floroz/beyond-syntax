@@ -10,7 +10,21 @@ Suppose the server records *Build 37 started* in memory at 0 milliseconds and as
 
 With a **blocking** call, the thread stays inside the download until the file arrives. The operating system can use the CPU for other things, but our loop can’t start the report. With no other work to do, the earliest finish is 120 + 40 = **160 ms**.
 
-Now use a library that starts the download and hands control back immediately. The build **suspends** until the file is available. The loop can start the report as soon as the browser asks, at 12 ms. It finishes at **52 ms**, with 68 ms to spare. Both jobs are in progress during those 40 ms. That’s **concurrency** on one thread.
+Now try a different library. Here’s its TypeScript signature and the line in the build that uses it.
+
+```ts
+declare function getFont(
+  name: string
+): Promise<Uint8Array>
+
+const font = await getFont(
+  "body.woff2"
+)
+```
+
+This library starts the download and immediately returns a promise for the file’s bytes. The `await` **suspends** the build, giving the loop another turn. At 120 ms, `font` gets the bytes of `body.woff2`. The signature tells us what to expect on success. We still need to check how much work the library does before returning the promise.
+
+The loop can start the report as soon as the browser asks, at 12 ms. It finishes at **52 ms**, with 68 ms to spare. Both jobs are in progress during those 40 ms. That’s **concurrency** on one thread.
 
 <Illustration id="font-request" />
 
