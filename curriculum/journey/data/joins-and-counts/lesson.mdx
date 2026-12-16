@@ -6,7 +6,7 @@ A **join** pairs rows from two tables. One track can match several credits, so i
 
 ## Trace the rows that reach the sum
 
-The catalog stores releases in `album`, recordings in `track` and songwriting credits in `credit`. The three release IDs are Ink, Tin and Fog. Here’s the track list. The label uses 1 for published and 0 for unpublished.
+The catalog stores releases in `album`, recordings in `track` and songwriting credits in `credit`. The three release IDs are Ink, Tin and Fog. Here’s the track list. The label uses 1 for published and 0 for unpublished. Every published track must have a known duration.
 
 | Release | Track ID | Title | Seconds | Published |
 |---|---|---|---:|---|
@@ -43,7 +43,7 @@ WHERE t.album_id = 'Ink'
 | 31 | 180 | Kit |
 | 32 | 180 | NULL |
 
-The sum gets 180 seconds for Lei’s credit, another 180 for Kit’s and 180 for Sketch. That’s 540 seconds, or nine minutes. Counting track IDs in these rows also gives three.
+The order of these rows can vary. The sum gets 180 seconds for Lei’s credit, another 180 for Kit’s and 180 for Sketch. That’s 540 seconds, or nine minutes. Counting track IDs in these rows also gives three.
 
 ## A correct total can hide the wrong tracks
 

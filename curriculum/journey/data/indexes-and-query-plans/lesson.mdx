@@ -64,11 +64,13 @@ To check the choice, the experiment replaced `FROM booking` with `FROM booking N
 | Search the index | 90,000 | 19.455 ms |
 | Scan the table | 100,000 | 5.431 ms |
 
-To see the choice yourself, put `EXPLAIN QUERY PLAN` before `SELECT`. Look for `SEARCH booking USING INDEX by_room_start` or `SCAN booking`. Those lines describe the route. The estimate and visit counts come from a separate run with the SQLite shell’s `.scanstats est` feature enabled. You still need to time the query to find out which is faster.
+In SQLite, put `EXPLAIN QUERY PLAN` before a `SELECT` to see the route. Here the two plans showed `SEARCH booking USING INDEX by_room_start` and `SCAN booking`. You still need to time the query to find out which is faster.
 
 Each of the 90,000 index entries in the first plan also requires a table lookup. The scan already has the fee when it tests a row. That helps explain how examining 10,000 extra entries could finish sooner.
 
-The desk and finance timings each cover 12 runs on a warmed-up, in-memory database. They tell us which plan won here. Even the way you write a filter can change the work. In this experiment, replacing `room = 7` with `room BETWEEN 7 AND 7` made SQLite examine all 1,000 entries for that room to find the same ten starts.
+The experiment used SQLite 3.54.0 and ran `ANALYZE` to collect statistics after building the index. Each timing covers 12 runs on a warmed-up, in-memory database. The estimates and visit counts came from separate runs with `.scanstats est`, available in shells built with statement scan support.
+
+Even the way you write a filter can change the work. In this experiment, replacing `room = 7` with `room BETWEEN 7 AND 7` made SQLite use only the room bounds to navigate the index. It checked the time on all 1,000 entries for that room to find the same ten starts.
 
 ## A covering index moves work to the writer
 

@@ -73,7 +73,9 @@ invalidate(42)
 fill({ rev: 41, pounds: 80 })
 ```
 
-The first call raises the minimum to 42. The second returns early, leaving the cache empty. A reply with revision 42 and £60 would pass. Keeping the highest accepted revision also stops a reply for 42 from replacing a price at 43.
+The first call raises the minimum to 42. The second returns early, leaving the cache empty. That protects the cache. The service could still hand £80 directly to the shopper whose lookup began before the sale. An editor who needs at least 42 must check the reply too.
+
+A reply with revision 42 and £60 would pass. Keeping the highest accepted revision also stops a reply for 42 from replacing a price at 43.
 
 A shared cache needs to enforce these operations where it stores the data. Two separate network calls to check and then write would reopen the gap. If older replies can arrive indefinitely, the cache may have to retain the minimum indefinitely too.
 

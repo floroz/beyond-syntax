@@ -47,7 +47,7 @@ RETURNING id;
 
 `RETURNING` gives the scheduler the ID it approved. Here it gets one row containing 81, so it sends `COMMIT` to make both writes final. An update that matches no rows can still succeed as a SQL statement. If the scheduler gets no ID or either write fails, it sends `ROLLBACK` and the run disappears too. This all-or-nothing property is **atomicity**. Only a successful commit earns a green light.
 
-Now the scheduler checks 92. It uses `int4range(870, 930)` and returns 81. The meter is busy for the first half hour. The scheduler leaves 92 pending.
+Now the scheduler checks 92. It uses `int4range(870, 930)` and returns 81. The meter is busy for the first half hour. The scheduler closes the transaction without writing and leaves 92 pending.
 
 ## Two consistent views can produce an impossible calendar
 
@@ -61,7 +61,7 @@ At Repeatable Read the first query here establishes a **snapshot**, a view of wh
 | Write | Add run 81 and approve 81 | Add run 92 and approve 92 |
 | Commit | Green light | Green light |
 
-Each copy writes different rows. The benches differ too. Nothing in this design forces a collision, so both can commit. From 14:30 to 15:00 two teams have been promised the same cable.
+Each copy writes different rows. The benches differ too. Nothing in this design forces a collision, so both can commit. From 14:30 to 15:00 two teams have been promised the same meter.
 
 Run either request to completion first and the other finds the meter busy. **Neither order explains two approvals.** This failure is called **write skew**. Under snapshot isolation, each transaction can make a valid decision from its view and write different rows that together break a shared rule.
 
@@ -105,9 +105,9 @@ WHERE id = 1
 FOR UPDATE;
 ```
 
-`FOR UPDATE` makes the next writer seeking this lock wait until the holder commits or rolls back. The row exists even on an empty Friday. **Read the runs in a separate query after acquiring the lock.** At Read Committed that query gets a fresh view. At Repeatable Read, waiting for a lock on an unchanged pool row can leave the waiter looking at the old calendar.
+`FOR UPDATE` makes the next writer seeking this lock wait until the holder commits or rolls back. The row exists even on an empty Friday. **Read the runs in a separate query after acquiring the lock.** At Read Committed that query gets a fresh view. At Repeatable Read, the locking query takes its snapshot **before it waits**. Even after the other scheduler commits a run and releases the unchanged pool row, the waiter’s next query still sees the old calendar.
 
-Hold the lock through the calculation and commit. The cost is that a Friday import can delay a check for next Tuesday. If unrelated work waits too long, I’d compare **Serializable** transactions for all participating decisions. Successful transactions must then have an explanation in which they ran one at a time. On a serialization failure, repeat the entire decision, including the reads. Compare the age of the oldest pending request under the same burst of work.
+Hold the lock through the calculation and commit. The cost is that a Friday morning import can delay a check for Friday evening, even when the times don’t overlap. If unrelated work waits too long, I’d compare **Serializable** transactions for all participating decisions. Successful transactions must then have an explanation in which they ran one at a time. On a serialization failure, repeat the entire decision, including the reads. Compare the age of the oldest pending request under the same burst of work.
 
 ## Check the promise after commit
 
