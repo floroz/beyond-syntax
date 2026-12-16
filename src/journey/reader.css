@@ -66,7 +66,8 @@
   border-radius: 4px;
   padding: 1px 4px;
 }
-.mdx-body pre,
+.mdx-body > pre,
+.journey-code,
 .mdx-table {
   overflow: auto;
   border-radius: 10px;
@@ -74,13 +75,50 @@
   margin: 23px 0;
   background: var(--white);
 }
-.mdx-body pre {
+:is(.mdx-body, .journey-code) pre {
+  margin-inline: 0;
   padding: 18px 20px;
   font: 500 14px/1.65 var(--mono);
+  color: var(--ink);
   tab-size: 2;
 }
-.mdx-body pre code {
+.journey-code > pre,
+.journey-reader[data-version='revised'] .mdx-body > pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+:is(.mdx-body, .journey-code) pre code {
   font: inherit;
+}
+.journey-code > pre {
+  margin-block: 0;
+  padding-top: 12px;
+}
+.journey-code > figcaption:first-child {
+  padding: 9px 20px;
+  background: #f0f0f8;
+  color: #414265;
+  font:
+    600 13px/1.4 DM,
+    sans-serif;
+}
+.journey-code :is(.hljs-keyword, .hljs-selector-tag, .hljs-meta) {
+  color: #4936ba;
+}
+.journey-code :is(.hljs-title, .hljs-built_in, .hljs-type) {
+  color: #174e9e;
+}
+.journey-code :is(.hljs-string, .hljs-regexp) {
+  color: #006755;
+}
+.journey-code :is(.hljs-number, .hljs-literal) {
+  color: #9c3e21;
+}
+.journey-code :is(.hljs-attr, .hljs-property, .hljs-attribute) {
+  color: #8d325d;
+}
+.journey-code .hljs-comment {
+  color: var(--muted);
 }
 .mdx-table:focus-visible,
 .mdx-body pre:focus-visible {
@@ -191,9 +229,10 @@
   font-style: italic;
 }
 @media (max-width: 390px) {
-  .journey-reader[data-version='revised'] .mdx-body pre {
+  .journey-reader[data-version='revised'] .mdx-body > pre,
+  .journey-code > pre,
+  .journey-code > figcaption:first-child {
     padding-inline: 8px;
     font-size: 13px;
-    white-space: pre-wrap;
   }
 }

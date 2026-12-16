@@ -146,11 +146,22 @@ test('Vite renders each manuscript with its own outline and matches every embed 
       source.match(/^\|[ :|-]+\|$/gm)?.length ?? 0,
       path,
     )
-    assert.equal(
-      html.match(/<pre><code/g)?.length ?? 0,
-      source.match(/^```\w+/gm)?.length ?? 0,
-      path,
+    // Highlighted markup must already be present before the browser runs any code.
+    const fences = Array.from(source.matchAll(/^```(\w+)/gm), (match) => match[1])
+    const blocks = Array.from(
+      html.matchAll(/<pre><code class="([^"]+)">([\s\S]*?)<\/code><\/pre>/g),
     )
+    assert.equal(blocks.length, fences.length, path)
+    for (const [index, [, classes, content]] of blocks.entries()) {
+      const language = fences[index]
+      if (language === 'text') {
+        assert.equal(classes, 'language-text', path)
+        assert.doesNotMatch(content!, /<span/, path)
+      } else {
+        assert.equal(classes, 'hljs language-' + language, path)
+        assert.match(content!, /<span class="hljs-/, path)
+      }
+    }
   }
   assert.deepEqual([...expectedPrompts].sort(), globSync('**/prompt.md', { cwd: journey }).sort())
   assert.deepEqual(

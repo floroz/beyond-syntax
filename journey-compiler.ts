@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path'
 import { createProcessor } from '@mdx-js/mdx'
 import type { Root } from 'mdast'
 import { toString } from 'mdast-util-to-string'
+import rehypeHighlight from 'rehype-highlight'
 import remarkGfm from 'remark-gfm'
 import { SKIP, visit } from 'unist-util-visit'
 import type { Plugin } from 'vite'
@@ -89,6 +90,50 @@ function prepareLesson(tree: Root, slug: string): LessonOutline {
 export function readerEdition() {
   return (tree: Root, file: { path: string }) => {
     prepareLesson(tree, file.path)
+  }
+}
+
+const languageNames: Record<string, string> = {
+  ts: 'TypeScript',
+  typescript: 'TypeScript',
+  js: 'JavaScript',
+  javascript: 'JavaScript',
+  json: 'JSON',
+  python: 'Python',
+  go: 'Go',
+  sql: 'SQL',
+}
+
+// The same MDX pipeline compiles published introductions. Only previews get code figures.
+export function previewCode(): ReturnType<typeof rehypeHighlight> {
+  const highlight = rehypeHighlight({ detect: false, plainText: ['text'] })
+  return (tree, file) => {
+    if (!file.path.includes('/curriculum/journey/')) return
+    highlight(tree, file)
+    visit(tree, 'element', (node, index, parent) => {
+      if (node.tagName !== 'pre' || index === undefined || !parent) return
+      const code = node.children[0]
+      if (code?.type !== 'element' || code.tagName !== 'code') return
+      const classes = code.properties.className
+      if (!Array.isArray(classes) || !classes.includes('hljs')) return
+      const language = classes.find((name) => String(name).startsWith('language-'))
+      const tag = String(language).slice('language-'.length)
+      parent.children[index] = {
+        type: 'element',
+        tagName: 'figure',
+        properties: { className: ['journey-code'] },
+        children: [
+          {
+            type: 'element',
+            tagName: 'figcaption',
+            properties: {},
+            children: [{ type: 'text', value: languageNames[tag] ?? tag }],
+          },
+          node,
+        ],
+      }
+      return SKIP
+    })
   }
 }
 
