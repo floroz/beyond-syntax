@@ -7,7 +7,7 @@ test('preview examples keep their text, indentation and token colors on a narrow
   test.setTimeout(60_000)
   await page.setViewportSize({ width: 320, height: 760 })
   const manuscripts = globSync(
-    '{architecture,concurrency,data,performance,distributed}/**/{introduction,lesson}.mdx',
+    '{architecture,concurrency,data,performance,distributed,reliability}/**/{introduction,lesson}.mdx',
     {
       cwd: 'curriculum/journey',
     },
