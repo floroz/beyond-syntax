@@ -147,13 +147,8 @@ export default function Exercise() {
       <div className="exercise-controls" role="group" aria-label="Time per save">
         <strong>Each save</strong>
         {([1, 3] as const).map((value) => (
-          <button
-            key={value}
-            aria-label={value === 1 ? '1 second' : '3 seconds'}
-            aria-pressed={value === seconds}
-            onClick={() => setSeconds(value)}
-          >
-            {value} s
+          <button key={value} aria-pressed={value === seconds} onClick={() => setSeconds(value)}>
+            {value} {value === 1 ? 'second' : 'seconds'}
           </button>
         ))}
       </div>
