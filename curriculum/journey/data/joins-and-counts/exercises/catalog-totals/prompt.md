@@ -12,7 +12,7 @@ Fold the rows by release. For the track total, count all rows or only present tr
 
 ## Implementation and checks
 
-- Default-export a React component accepting `{ onOutcome: () => void }`. Call `onOutcome()` when the reader sees a meaningful consequence of their action. Mounting the component or selecting an option alone earns no progress.
+- Default-export a React component that takes no props and keeps interaction state local to the exercise.
 - Run locally in the browser with deterministic results. Keep the decision open to replay. Show what changed and why, without a score.
 - Make the controls keyboard accessible and usable on small screens. Provide text for visual results and an equivalent reduced-motion path.
 - Verify the worked outcome and a changed condition against the lesson. Leave the essay and other exercises intact.
