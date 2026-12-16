@@ -54,6 +54,19 @@ The report is correct and confirmations are late. Measure demand from when it co
 5. [Load balancing](performance/load-balancing.md) · Can a better route rescue the report?
 6. [Capacity planning](performance/capacity-planning.md) · When must the team start preparing?
 
+### 5 · [Distributed Systems](distributed/README.md)
+
+A provider can finish after you stop waiting. A replica can answer without the latest change. Decide which evidence is enough to act while another participant is out of sight.
+
+1. [Partial failure and timeouts](distributed/partial-failure-and-timeouts.md) · Did the provider take the deposit?
+2. [Retries and idempotency](distributed/retries-and-idempotency.md) · What if the customer withdraws?
+3. [Webhook acknowledgments](distributed/webhook-acknowledgments.md) · When can the sender discard its copy?
+4. [Broker delivery guarantees](distributed/broker-delivery.md) · What survives a consumer crash?
+5. [Replication and read consistency](distributed/replication-and-read-consistency.md) · When can a copy answer?
+6. [Consensus and leader election](distributed/consensus-and-leader-election.md) · Which booking survives the vote?
+7. [Fencing stale writers](distributed/fencing-stale-writers.md) · What if the former leader writes first?
+8. [Cross-shard transactions](distributed/cross-shard-transactions.md) · Which bookings still need one decision?
+
 ## At the end of the month
 
 [The desk opens in eight minutes. Which bookings can you honor?](reopening.md) puts a stale room list, a delayed refund and an attractive rollback in the same incident. Give the desk a specific answer, name what would change it and leave an owner for every unresolved promise.
