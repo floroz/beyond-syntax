@@ -1,20 +1,19 @@
-You start uploading a photo and try to cancel it. The button is right there, but it won’t respond until the upload finishes. How can a program be too busy to hear you when all it’s doing is waiting?
+You tap a photo in a gallery. While the full-size file downloads, you tap the next photo. The screen ignores you for a second, then flashes the first photo before moving on.
 
-**Concurrency** means that several tasks can be in progress at once. The way a program runs those tasks determines when each gets a turn and what it can change before another task resumes.
+The app gives one piece of code at a time control of the screen. The first tap starts a download and waits inside the call until the file arrives. The network may be doing all the work, but the code that handles your next tap still has to wait its turn.
 
-## A pause in the middle
+## What can change while you wait?
 
-Imagine a program that can do one thing at a time. It sends a photo and has a second to spare before the reply arrives. If the upload function keeps control until the reply comes, the click has to wait too.
+Let the download run in the background. The app can now handle the next tap straight away. Both tasks are in progress. That’s **concurrency**, and we can get it here even if only one task runs app code at a time.
 
-<details>
-<summary>What changes if the upload gives up its turn?</summary>
+Suppose the second photo is already on the phone. The app shows it immediately. A second later the first download finishes and its handler puts the first photo back on screen. We fixed the freeze and introduced a new bug.
 
-The program can handle the click while the reply travels back. Now the upload might resume after you’ve dismissed the photo. The code that shows “Upload complete” needs to check which photo, if any, is still on screen.
+**How can the gallery tell which result still belongs on screen?**
 
-</details>
-
-Making room for a second task can fix a frozen screen. It also gives that task a chance to change something the first one still needs. You’ll learn to predict these overlaps, protect shared data and tell when it’s safe to reuse memory.
+Give each tap a new request number. If the first download comes back with number 8 and the screen is already on request 9, leave the screen alone. Have the screen check the number and display the photo in the same turn, before it handles another tap.
 
 ## Where to start
 
-You only need to be able to follow a function one line at a time. Start with a development server that stops reporting progress while a file downloads. Could the server answer during the download? You’ll see how **event loops, threads and processes** affect the answer by tracing the two jobs on a timeline.
+If you can follow a function call, you can start anywhere. Look for the moment when one task can change something another task still relies on. In these lessons you’ll decide who can promise part of a file to a writer, why two transfers stopped moving and how long a queue or a recorder needs its bytes.
+
+Start with a development server that downloads a font and answers requests from a browser. **Can the server report which build is running while it waits for the file?**

@@ -1,69 +1,62 @@
 # Atomicity and locks
 
-A video uploader opens a second connection when the first is slow to get a reply. The original is still waiting for permission to write the first thousand bytes. The new one asks to start at byte 500. Both will use any permission they get.
+You’re reviewing an upload server. Several connections can write different parts of a video at once. Before replying *Go ahead*, the server has to check that the requested bytes are free and record a claim on them. Where should it put the call that checks the uploader’s account?
 
-Your server lets several connections write to the same file at once. There's one rule. **For any byte of any file, at most one connection may hold a live “Go ahead.”** Once a connection gets that reply, it can start writing immediately.
+The overlap check and the claim need to be **atomic**. To competing requests they must act like one operation. Otherwise two connections can both get permission to write the same bytes, and one can overwrite the other’s work.
 
-## Review three lines
+## A pause can invalidate a good check
 
-One thread runs the server. It can switch requests while waiting for the account service to check a token. The server keeps an initially empty list of claims in memory. All tokens in this test are valid. No claim expires or gets released.
-
-```text
-if the range overlaps a claim on this file, refuse
-wait for the account service to check the token
-if valid, add the claim to the list and reply “Go ahead”
-```
-
-Draw a line for each file. Give each connection a separate slip of paper. Record every new claim on the line and every reply on the recipient's slip. The ranges include both ends.
-
-1. Ask for video bytes 0–999. Pause the original connection during validation.
-2. Ask for video bytes 500–1499. Let the new connection finish.
-3. Ask for photo bytes 0–999. Let that connection finish too.
-4. Resume the original connection where it left off.
-
-**Who can write byte 750 of the video?** Try again with a lock around each list access. Only one request at a time may hold the lock. It releases the lock as soon as it finishes reading or writing the list. Which step, if any, has to wait now?
-
-<Exercise id="byte-claims" title="Find every claim on byte 750" />
-
-The second connection finds an empty list and gets permission. The photo gets its own go-ahead. When the original resumes, the only question left is whether its token is valid. **Both video connections can write byte 750.** The photo's byte 750 belongs to another file.
-
-Every list access already happened one at a time. The trouble is how long the original relied on the answer it got from the first line. Even replacing the newer claim in the list couldn't take back the reply in the other connection's hands.
-
-## Which connection should win?
-
-Either video connection may win for now. The photo must be able to proceed during the wait. You can move the overlap check or keep a lock across several lines. A request waiting for a lock gives the thread back so other work can continue.
-
-**Mark the last place you'd check the list before adding a claim.** Replay the arrivals. Only the original validation pauses. Which replies can you send before it resumes?
-
-Now promise first choice to the connection that starts validation first for a file. Choose a lock for the whole server, for each file or for each pair of file and starting byte. Keep it from the check through the decision. **Which choice lets the original win while the photo goes through during the wait?** Try moving the second video request to 1000–1999. Who still has to wait?
-
-<Exercise id="range-locks" title="Choose a lock for overlapping ranges" />
-
-If either may win, I'd validate first and make a fresh decision when the answer comes back.
+Imagine a server with one thread and an empty list of claims in memory. The thread runs one request at a time, but while it waits for the account service to validate a token, it can pick up another request. Here’s the proposed code.
 
 ```text
-wait for the account service to check the token
+if any claimed bytes overlap this range on this file, refuse
+wait for the account service to validate the token
 if invalid, refuse
-if the range overlaps a claim on this file, refuse
 add the claim to the list
 reply “Go ahead”
 ```
 
-Now the second connection claims 500–1499. The original sees that claim when it resumes and gets refused. The photo goes through during the wait. We pay for validation even on an obvious conflict. An early check can still reject busy ranges cheaply if that's acceptable. A range that looked free still needs the final check.
+The uploader asks for video bytes **0–999**, including both ends. They’re free. While the server waits for validation, the uploader opens a second connection and asks for **500–1499** of the same video. Both tokens are valid.
 
-The last check and the addition must be **atomic**. Other requests must see them as one indivisible decision. Here every change goes through one thread and neither line can pause or call back into another request. A second writer on another thread would break that argument.
+The second connection finds the list empty. Its validation comes back quickly, so the server records the claim and sends *Go ahead*. The second connection can start writing immediately.
 
-## The price of first choice
+Now the original validation comes back. The server resumes at the token check. The token passes, so the server adds the original claim and sends another *Go ahead*. **Both connections can write byte 750.** Neither permission has expired or been released. Even deleting one claim from the list now would leave a writer with permission in hand.
 
-For priority, I'd take a lock for the file before checking the range and keep it through validation and the decision. Release it on every exit, including errors. Now the original wins. The second connection waits and loses. A single server-wide lock would make the photo wait too.
+A **lock** lets only one request at a time enter a section of code guarded by that lock. Suppose we lock the list for each read and each addition separately. Every one of those steps already ran alone. The second connection can still claim the bytes while the first waits for validation with the lock released.
 
-With the second start at **1000**, the two video ranges sit side by side. Both connections get permission, but the second still waits for the first. That's the cost of protecting the whole file.
+## Make the decision when validation finishes
 
-A lock per starting byte looks appealing until you move the start back to 500. The requests take different locks even though they share 500 bytes. Two server processes with private locks could make the same conflicting promises. Whichever rule you pick, every pair of competing writers needs to meet at the same decision.
+If either connection may win, I’d move validation to the top.
 
-## Optional · Check the boundary in code
+```text
+wait for the account service to validate the token
+if invalid, refuse
+if any claimed bytes overlap this range on this file, refuse
+add the claim to the list
+reply “Go ahead”
+```
 
-Represent each range by its start and the first byte *after* it. Bytes 0–999 become `[0, 1000)`. Require `0 ≤ start < end ≤ file size` first. For two ranges in the same file, a conflict means `a.start < b.end` and `b.start < a.end`. Equality at the boundary lets the next writer start at 1000. Without the length check, even an empty range such as `[750, 750)` would appear to conflict with the original.
+The second connection still claims 500–1499 first. This time the original sees that claim when it resumes and gets refused. We spend a validation call even on a range that was already busy. An early check could reject obvious conflicts cheaply, but a “free” answer would still need checking again.
+
+The last check and the addition run in one turn. Neither can pause or call back into another request, and only this thread can change the list. That’s what makes these two lines atomic here.
+
+## Priority changes how long to hold the lock
+
+Now suppose the first connection to start validation on a file gets first choice if its token passes. Meanwhile, a third connection needs bytes 0–999 of a **photo**. It has a valid token and should be able to finish while the original video request waits.
+
+Go back to the original code. Take a lock before the overlap check and keep it through validation and the decision. A request waiting for the lock gives the thread back. **Try one lock for the entire server, one per file, or one per file and starting byte.** Which gives the original video request priority and lets the photo through? Then move the second video request to 1000–1999.
+
+I’d use **one lock per file**. The original holds the video lock during validation. The photo uses its own lock and proceeds. Once the original records its claim and releases the lock, the second connection sees the overlap and gets refused. Release the lock on every exit, including validation failure and cancellation. On success, the recorded claim stays in force after the lock is free.
+
+A server-wide lock makes the photo wait too. A lock keyed by file and starting byte gives the video connections different locks for starts 0 and 500, even though they share 500 bytes. Both can get permission again.
+
+At a start of **1000**, the video ranges sit side by side. Both requests can succeed, yet the second still waits for the whole file’s lock. A slow account check now delays even independent work on that video.
+
+## Check the boundary in code
+
+Store the first byte *after* a range as its end. Bytes 0–999 become `[0, 1000)`. Require `0 ≤ start < end ≤ file size` first. Two valid ranges on the same file overlap if `a.start < b.end` and `b.start < a.end`. A start equal to the other end is safe. Without the length check, even an empty range such as `[750, 750)` would appear to overlap.
+
+In a review, pick one disputed byte and follow **every path that can grant it**. If you add a second server process with its own list and locks, both processes can see that byte free. Route all requests for that file to one owner or give them a shared operation that checks and records the claim atomically.
 
 <Editorial>
 

@@ -1,60 +1,53 @@
 # Contention and deadlock
 
-Two arcade kiosks have been showing *Moving credit…* for a full minute. One is moving a credit from game card 14 to card 27. The other is moving a credit the opposite way. Across the arcade, a transfer from card 42 to card 63 just went through.
+Two arcade kiosks have shown *Moving credit…* for a minute. You’re on call. Do you let the transfers run or stop one so the other can finish?
 
-You can check the elapsed time, the card balances or the locks each kiosk holds and wants. **Which would tell you whether another minute could help?**
+Start with the locks. A **lock** gives one transfer exclusive use of a card’s balance. When two transfers need the same lock at once, one has to wait. That’s **contention**. If each needs the other to release a lock before it can release its own, they’re in **deadlock**. Waiting longer won’t break that cycle.
 
-## Pause the same transfer twice
+## Follow the wait to the holder
 
-Start each card at ten credits. A **lock** on a card lets only one transfer at a time work on it. Each kiosk follows these steps.
+Imagine every card starts with ten credits. A single service handles transfers for all the kiosks. The east kiosk asks to move one credit from card 14 to card 27. The west kiosk asks to move one back. Call their transfers East and West.
 
-1. Take the source card's lock.
-2. Take the destination card's lock, keeping the first lock while waiting.
-3. Subtract a credit from the source and add it to the destination.
-4. Release both locks.
+The service takes the source card’s lock first, then asks for the destination’s lock while keeping the first. Once it holds both, it subtracts a credit from the source, adds it to the destination and releases both locks. Here there’s no automatic timeout or deadlock recovery.
 
-There's no automatic timeout. Call the transfer from 14 to 27 *East* and the reverse transfer *West*. In two fresh runs, pause East first. In one run stop it just before the debit. In the other stop it just before it asks for the second lock. Let West go as far as it can, then let the third kiosk try 42 → 63.
+Suppose East has both locks and pauses just before the debit. West asks for 27, its source. That lock belongs to East, so West waits empty-handed.
 
-**Draw an arrow from each waiting kiosk to the one holding the card it needs. Label it with the card number.** Now resume East. Which arrows change? Which transfer can get to step 4?
+**East can finish without any help from West.** When East resumes, it moves one credit and releases both locks. West can then take 27 and 14, move a credit back and release them. Both cards end at ten.
 
-<Exercise id="blocked-transfers" title="Find what each kiosk is waiting for" />
+## One more request can close the cycle
 
-With East paused before the debit, West wants 27 from East. East already holds both locks. It can move a credit, release both and let West move one back. The two balances end at ten apiece. That's **contention**. A slow transfer makes another wait.
+Move East’s pause just one step earlier. It holds 14 and hasn’t asked for 27 yet. Let West run, then resume East. At what point does waiting become useless?
 
-With East paused after taking just 14, West can take 27 and then has to wait for 14. There's still only one arrow. The decisive moment comes when you resume East.
+West gets 27 and asks for 14. For now only West is waiting for a lock. East could still be paused for any number of reasons. The cycle closes **when East actually asks for 27**.
 
-```text
-West  ── needs 14 ──▶  East
-East  ── needs 27 ──▶  West
-```
+- East holds 14 and needs West to release 27.
+- West holds 27 and needs East to release 14.
 
-Each release now depends on the other release. That's a **deadlock**. Another minute won't help. The balances, the clock and the receipt for 42 → 63 all looked the same at the two pauses. Record who holds each lock and who has actually requested it.
+Neither can reach the code that releases its locks. Both balances are still ten, just as they were when East had both locks and was about to debit. A third kiosk can transfer a credit from 42 to 63 in either case.
 
-## Get the customers moving
+For diagnosis, record the lock each blocked transfer is requesting and who holds it **at the same instant**. Follow those links. A chain ending at a slow holder gives you somewhere to investigate, even if you have no idea when it will finish. A closed cycle of these exclusive waits requires intervention.
 
-Start at the two-arrow cycle. Cancel West before either kiosk has touched a balance. Its cleanup releases any locks it holds. **Which lock can East take now?** Finish East and write down both balances.
+## Break the cycle without charging the wrong customer
 
-Now reassign card 27 to a new customer, leaving the credits on it. Replay West's original instruction on paper. Would the final balances tell you whether the right customer paid? What would you verify before approving a retry?
+Here I’d cancel West. We know neither transfer has changed a balance. West’s cleanup withdraws its request for 14 and releases 27. East takes 27 and finishes, leaving **nine credits on 14 and eleven on 27**. West’s customer still has an unfinished transfer.
 
-<Exercise id="transfer-retry" title="Check who pays after a retry" />
+Suppose the arcade reassigns card 27 to a new customer before the retry, leaving the credits on the card. Replaying West’s instruction would put both balances back at ten. The new customer would have paid for the old customer’s transfer.
 
-West releases 27. East takes it and finishes with **nine on 14 and eleven on 27**. Retrying West brings both cards back to ten, exactly as if both transfers had gone through on the first try. This time the new owner of 27 paid for someone else's transfer.
+Keep the expected accounts with the instruction. Before retrying, take both locks again and verify who owns each card, whether the source has credit and whether the transfer is still allowed. Card reassignment must respect the same locks. Here I’d reject the retry and tell the customer the transfer didn’t go through.
 
-Before retrying, hold both locks and check that the source still belongs to the expected account, has a credit to spend and can send it to the intended destination. Reject the retry if the card changed hands. Cancellation after a debit would also require finishing the matching credit or restoring the balances before releasing either lock.
+If cancellation can arrive after a debit, releasing the locks alone can leave a credit missing. Finish the matching credit or undo the debit before exposing either balance, then establish which outcome occurred before deciding whether to retry.
 
-## Keep the third kiosk open
+## Put every lock request in the same order
 
-The arcade wants transfers on unrelated cards to keep moving. Try one lock for the whole arcade, then try taking the lower card number first on every transfer. Keep the debit direction on each customer's instruction.
+Replay the original transfers with the original card owners. The arcade wants transfers on unrelated cards to keep moving. **Compare one lock for the whole arcade with a rule that takes the lower card number first.** Pause East after its first lock. What can West and the third kiosk do?
 
-**Pause East after its first lock. What can West and the third kiosk do now?** Then try an ordinary transfer from 14 to 42 alongside a nightly correction that takes 42 before 14. Give each its first lock. Can both finish?
+With one lock, both wait behind East. I’d consider that simple design if transfers were rare and a pause across the arcade were acceptable.
 
-<Exercise id="lock-order" title="Choose the order of the card locks" />
+Here I’d take the lower number first. East holds 14. West also asks for 14 first, leaving 27 free for East. The third kiosk can still use 42 and 63. After East finishes, West takes 14 and then 27. **West still debits 27.** The customer’s instruction determines which way the credit moves.
 
-One lock for the whole arcade is simple, but the pause stalls 42 → 63 too. With the lower number first, West waits for 14 empty-handed. East can take 27 and finish. West then takes 14 and 27 in that order and still debits **27**. The third kiosk can run throughout.
+Why does this work beyond two cards? Each transfer can only wait for a card numbered higher than every card it already holds. A cycle would have to climb through higher numbers and arrive back at the number it started from.
 
-I'd use the lower-number rule across the arcade. In a cycle, each successive card requested would have to be larger than the last, all the way back to the first. That's impossible.
-
-The nightly job breaks the proof. It can hold 42 while waiting for 14, which the ordinary transfer holds while waiting for 42. Every path has to collect the affected card numbers, remove duplicates and take those locks in the same order. Even then, the rule puts no upper bound on how long a slow holder can keep someone waiting.
+Check every path that takes these locks. A nightly correction that takes 42 before 14 could deadlock with a transfer that takes 14 before 42. Have both paths collect the distinct card numbers they need and lock them in increasing order. That rules out cycles among these card locks. A slow holder can still make a customer wait.
 
 <Editorial>
 

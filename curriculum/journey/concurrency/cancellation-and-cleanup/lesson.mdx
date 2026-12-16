@@ -1,69 +1,65 @@
 # Cancellation and cleanup
 
-You press *Record* in a music app. After 50 ms without a sound sample, the app should show *Waiting for audio*. Leave it recording. The opening notes matter, and there's no way to rewind a live microphone.
+Your music app should show *Waiting for audio* if the microphone hasn’t delivered any bytes 50 ms after you press *Record*. The recorder is still listening for the first note. You need to decide whether the code that handles the timeout can also return the microphone’s buffer to the pool.
 
-The recorder rents an array from a pool. A developer suggests giving it back when the timer fires. Why tie up memory for a microphone that's still silent?
+A **buffer** is an array where the microphone driver writes incoming audio. The pool can lend that array to someone else the instant you return it. The timer tells you when to update the display. To decide when to return the array, you need to know **who can still use it**.
 
-## Stop at 50 ms
+## A late write can reach the next renter
 
-The microphone driver writes straight into the rented array. It may deliver fewer bytes than requested. The pool can lend a returned array out immediately. Asking the driver to cancel a read sends a request. The driver reports the outcome separately. That's when it promises it's done with the array.
+Imagine recording piano and drums with separate microphones. Each has a reader, the part of the app that asks the driver for audio and passes it to the mixer. In this format a stereo **frame** holds one instant of sound in six bytes. The first three belong to the left channel and the last three to the right. The mixer expects one complete frame from each microphone.
 
-Draw six cells for one stereo **frame**, an instant of sound. Positions 0–2 are the left channel and 3–5 are the right. At 0 ms the app starts a piano read into those cells. At 50 ms the timer fires. There's still no result from the driver.
+The driver can deliver fewer bytes than requested. It promises to stop accessing the buffer when it reports the read’s final outcome. Here’s one possible recording if the timeout handler returns the piano buffer early.
 
-**Make three separate decisions.** Would you update the display? Ask the driver to cancel? Return the rental? Mark the owner of the six cells. Then play out this possible sequence, even if you requested cancellation.
+| Time | What happens to the same six bytes |
+|---|---|
+| 0 ms | The piano reader rents the array and starts a read into it. |
+| 50 ms | The display shows *Waiting for audio*. The handler returns the array while the read is pending. |
+| 51 ms | The drums get that array. Their driver fills all six bytes and finishes. |
+| 54 ms | The piano driver writes three bytes at the start of the array and reports success. |
+| 55 ms | The mixer copies all six bytes from the drums’ rental. |
 
-- At 51 ms a drum microphone rents an array and fills all six cells. It gets the piano array if available, otherwise a fresh one.
-- At 54 ms the piano read succeeds. It writes three bytes at the start of its original array and reports completion.
-- At 55 ms the mixer copies the six bytes from the drums' rental.
+The drum track now has **piano on the left and drums on the right**. The writes happened three milliseconds apart. Returning the array let the pool give it to the drums while the piano driver could still write.
 
-**Which instrument supplied each channel at the mixer?** Change just the return decision at 50 ms and trace both writes again. In the run with two arrays, mark when you can copy the piano bytes and safely return each rental.
+## A cancellation request can lose the race
 
-<Exercise id="buffer-return" title="Decide when to return an audio buffer" />
+Asking this driver to cancel sends a request. The read can still succeed before the driver acts on it. Only its final report of success, failure or completed cancellation guarantees that it has finished with the array.
 
-If you returned the piano array at 50 ms, the drums filled it at 51. The piano replaced the first three bytes at 54. The mixer gets **piano on the left and drums on the right**. The two writes happened three milliseconds apart.
+**Keep the timing and change just the return at 50 ms.** If the piano reader holds on to its rental, what reaches the mixer? Would requesting cancellation at 50 ms make the early return safe?
 
-Keep the rental and the drums get their own six cells. Copy the three piano bytes after the driver reports success at 54 ms, then return that rental. Return the drums' rental once the mixer has taken its copy at 55 ms. Showing a message changes neither write. Asking for cancellation still permits the late success we just traced.
+With the first rental still in use, the pool supplies a separate array for the drums. At 54 ms the piano reader copies its three valid bytes into storage it owns. It can now return the piano rental. At 55 ms the mixer copies a complete drum frame. The drums can return their rental then. Even if you ask for cancellation at 50 ms, the write at 54 ms is still possible. An early return is still unsafe.
 
-Keep the rental until the driver reports its final outcome, whether success, failure or completed cancellation, and through any remaining use of its contents. Return it **exactly once**. For this recording I'd update the display at 50 ms and leave the piano read running.
+I’d update the display at 50 ms and let the piano read continue. If the musician presses *Stop*, I’d request cancellation. Either way, give one reader responsibility for the microphone and the rental from the start. It observes the final outcome even if the screen closes, reports failures and returns the rental **exactly once**, after the driver and the last consumer have finished with it.
 
-## Give the piano its own array
+## Keep the count with the bytes
 
-Start fresh with one microphone. The first twelve bytes from the piano have these labels so we can follow them across two frames. Each successful read advances the stream by the number of bytes it returns.
+Even with a private array for each microphone, you can lose the opening notes. A successful read advances the live stream by the number of bytes delivered. You can’t rewind it.
+
+Take the piano alone. Label the first two frames so we can follow each byte.
 
 | Frame | Left | Right |
 |---|---|---|
 | First | `ABC` | `DEF` |
 | Second | `GHI` | `JKL` |
 
-The first read returns `ABC` after the display timer fires. You can keep the three bytes or discard them. The next deliveries are `D`, then `EF`, then as much of the remaining stream as you ask for.
+The late read delivered `ABC`. Throw those bytes away and the next six are `DEF | GHI`. That looks like a full frame. It combines the right channel of the first frame with the left channel of the second.
 
-**Assemble the next six bytes for the mixer under each policy.** Cross off each delivery on the stream. Which original frame supplied each half? Then start over with `ABCD` already saved and only `E` arriving late. Write down where the next read should start in the array and how many bytes to request.
+Instead, keep `ABC` and record that three positions are full before starting another read. Number the positions 0 through 5. Ask for up to three bytes starting at position 3. If only `D` arrives, save the new count of four and ask for two bytes at position 4. If only `E` arrives next, request **one byte at position 5**. Once `F` arrives, hand the mixer its own copy of `ABC | DEF`. The next frame starts at `G`.
 
-<Exercise id="audio-frames" title="Rebuild stereo frames from partial reads" />
+Let each reader finish one read and save its progress before starting the next. If the stream ends with a partial frame, report a truncated recording. If a failure or cancellation leaves the number of consumed bytes unknown, stop and flag the gap. This format gives you no way to find the next frame boundary from the bytes alone.
 
-Discarding `ABC` leaves `DEF | GHI` for the mixer. The first frame's right channel and the second frame's left channel have become a perfectly plausible six-byte result. Giving the piano its own array protected it from the drums. It couldn't put the consumed letters back.
+## Size the pool for unfinished work
 
-Keep `ABC` and save the count alongside it. Ask for up to three bytes at position 3. When only `D` arrives, ask for two at position 4. Now hand an independent copy of `ABC | DEF` to the mixer. Reuse the array for `GHI | JKL`.
+For a few busy microphones, I’d give each reader a private array to reuse between reads. It can finish assembling frames while the display waits, and there’s no rental to return. The cost is keeping storage for every open stream, even an idle one.
 
-With `ABCD` saved and `E` just delivered, ask for **one byte at position 5**. The mixer should get the same two complete frames.
+That cost changes with scale. Suppose a service keeps 10,000 audio streams open. One six-byte array per stream takes only 60,000 bytes before overhead. But if it batches frames in 64 KiB arrays, one per stream takes **625 MiB**.
 
-If the stream ends partway through a frame, report a truncated recording. If a failure or cancellation leaves the number of consumed bytes unknown, stop and flag the gap. The next six bytes alone can't tell you where a frame begins.
+A pool of 160 such arrays takes **10 MiB**. That’s enough if only 160 readers need buffers at once and the other 9,840 haven’t started reads. If all 10,000 have a read waiting for its first byte, they need the full 625 MiB. The display timers free **zero** rentals.
 
-## When is a pool worth it?
+I’d pool the larger arrays if measurements showed that most sat unused and the service could defer new reads when the pool was full. Save any partial frame and its count separately before returning a rental. Count a stalled read against the limit until cleanup finishes, even after its caller leaves.
 
-For a handful of busy microphones, I'd give each one a reader with a private array. Only that reader starts reads on its microphone, one at a time. Start it before the app begins its 50 ms wait. It can finish assembling a frame even while the display says *Waiting for audio*.
+If the screen can wait for cleanup, the code that starts the read can wait for its outcome and release the buffer itself. That simplifies ownership, but a stalled read could delay the message well past 50 ms.
 
-Imagine hosting 10,000 mostly idle audio streams. A six-byte array per stream costs 60,000 bytes before overhead. If the reader batches many frames in a 64 KiB buffer, keeping one per stream costs **625 MiB** (10,000 × 64 KiB ÷ 1,024 KiB per MiB).
-
-**Would a pool of 160 such buffers be enough?** At 50 ms, 160 streams each have one read in progress. In one run the other 9,840 have no read in progress. In another, each has a read waiting for its first byte. Count the rentals you can safely give back when the timers fire.
-
-In the first run, one buffer per active read fits in **10 MiB**. In the second, you'd need all 625 MiB to start every read. The timers free **zero** rentals. Silence tells you very little about demand for the pool.
-
-If few streams are reading at once and measurements show those idle buffers matter, rent a buffer only when a read is needed. Save any unfinished frame separately before returning the rental.
-
-Limit open streams and outstanding reads to what you can keep until cleanup finishes. Someone still has to observe late failures. A stalled read occupies its place even after the display closes.
-
-If the display can wait, the code that starts the read can wait for its final result and do the cleanup itself. That's simpler, though a stalled read can then delay the response past 50 ms.
+On your next timeout review, draw the timeline through the **last possible use** of the resource. Which event proves that use is over? If the caller leaves earlier, name the code that will observe the result, preserve any progress and release the resource.
 
 <Editorial>
 

@@ -1,68 +1,52 @@
 # Event loops, threads and processes
 
-You save a stylesheet. The build monitor goes blank. When the page finally reloads, the monitor springs back to life.
+Every time you save a stylesheet, your development server starts a build. The browser asks the same server which build is running. While the server downloads a font, the progress display goes blank.
 
-Your development server does both jobs. It rebuilds the site and answers the browser's requests for progress reports. Today's build is waiting for a font to download. Why should that keep the server from telling you which build is running?
+The server uses an **event loop** to decide which job gets the next turn. It runs on one **thread**, which can execute one sequence of instructions at a time. Once a job starts, the loop can’t pick up another job until the first finishes or gives control back. That’s what we need to check when choosing a download library.
 
-## Find room for the report
+## A blocked thread can leave the CPU idle
 
-Both jobs run on one **thread**, which can execute one sequence of instructions at a time. An **event loop** on that thread picks a ready job and gives it a turn. A job keeps its turn until it finishes or hands control back.
+Suppose the server records *Build 37 started* in memory at 0 milliseconds and asks for the font. At 12 ms the browser’s request for progress arrives. Ignore the time it takes to switch jobs. Preparing the report takes 40 ms of uninterrupted work. We want the report ready **before the font supplier sends the file at 120 ms**.
 
-Draw a line from 0 to 160 milliseconds. Mark three events on it.
+With a **blocking** call, the thread stays inside the download until the file arrives. The operating system can use the CPU for other things, but our loop can’t start the report. Even with instant delivery and no other work to do, the earliest finish is 120 + 40 = **160 ms**.
 
-- At 0 ms the build records *Build 37 started* in memory and requests the font.
-- At 12 ms the browser asks for a report. Preparing it takes 40 ms of uninterrupted work.
-- At 120 ms the sender supplies the font. The report must be ready **before** that happens.
+Now use a library that starts the download and hands control back immediately. The build **suspends** until the file is available. The loop can start the report as soon as the browser asks, at 12 ms. It finishes at **52 ms**, with 68 ms to spare. Both jobs are in progress during those 40 ms. That’s **concurrency** on one thread.
 
-One library waits inside the download call until the font arrives. The other gives the turn back immediately and arranges for the loop to resume the build when the font arrives. Assume switching jobs takes no time and the build has no work left after the download.
+## A ready job still has to wait its turn
 
-**Fit a 40 ms strip on the line for each library.** Where's the earliest you can put its left edge? Which library would you ship? Try starting the report at 80 ms. Does it still make the deadline?
+I’d choose the suspending call here. Suppose another job keeps the loop busy until 80 ms. Can the report still beat the supplier?
 
-<Exercise id="progress-report" title="Schedule a progress report during a download" />
+Starting at 80 ms puts the finish exactly at 120 ms. That misses our strict deadline. Start at 90 ms and the report finishes at 130 ms. It still finishes *before the build resumes*. Even if the file arrives at 120 ms, the loop has to wait for the report to finish before it can resume the build. Measure against the supplier’s send time if that’s the event you care about.
 
-The first call **blocks** the thread. Even if the CPU sits idle, the loop can't give the report a turn until 120 ms. The earliest finish is **160 ms**.
+## A fast answer needs the right history
 
-I'd use the second library. The build **suspends**, leaving the loop free to run the report from 12 to **52 ms**. Both jobs are in progress during those 40 ms. That's **concurrency**, and one thread is enough for it here. Wait until 80 ms to start and the report finishes exactly at 120 ms, too late for this deadline.
+Suppose the only library that supports our font server blocks. We can hand work to a second thread or a second **process**, a separate running instance of the program. Both are ready in advance. Threads in our server can read the same in-memory build history. The second process starts with its own empty history and gets no updates.
 
-## Where did build 37 go?
+What happens if we send the **report** to each worker while the first thread waits for the download?
 
-Now you have to keep the blocking library. You can have a second thread ready in the same running copy of the server, or start a separate copy in advance. A running copy is a **process**. Threads in one process share its history. Here each process starts with an empty history and gets no updates from the others.
+A second thread can read *Build 37 started*. A second process can return *No builds yet* just as quickly. The browser cares about the build on the original server.
 
-**Give the report a place to run and write down the reply you'd send.** Try each arrangement with the builder still on the original thread. Can you meet the deadline and name the build? Then try moving just the download.
+I’d move just the **blocking download** to a worker thread. The build submits the work and suspends. The loop stays free to answer from its own history. That keeps the history in one place. Limit how many downloads run at once, and measure how long the next one waits when all the workers are busy.
 
-<Exercise id="worker-history" title="Trace the build history a worker can read" />
+## Computation needs time on a CPU
 
-The second thread can answer *Build 37 started*. A separate process can be just as quick with *No builds yet*. Both answers describe the history the worker actually read.
+Now the font is already here and the build spends 120 ms compressing it. An uninterrupted calculation on the loop keeps the report waiting for all 120 ms. Declaring the function asynchronous won’t create a pause in the middle of the calculation.
 
-I'd give just the blocking call to a worker thread. The loop can answer from its own history at 52 ms. Even if we later move the download into a separate process, the report still sees 37.
+In a small experiment with the CPython 3.9.6 interpreter, two Python calculations stood in for compression and report preparation. They needed at least 120 ms and 40 ms of CPU time respectively. The first job set a marker in memory, like our build number. A controller sent the report job about 12 ms in. These are the times it received the report’s messages, including delivery delays, rounded to whole milliseconds.
 
-## What if the font is already here?
+| Where the jobs ran | Report started | Report finished | Saw the marker? |
+|---|---:|---:|---|
+| One loop | 122 ms | 163 ms | Yes |
+| Two threads | 25 ms | 107 ms | Yes |
+| Two processes | 13 ms | 54 ms | No |
 
-Replace the download with 120 ms of compression that never gives up its turn. Declaring the build function asynchronous wouldn't create a pause in that calculation. Which evidence would convince you to move the work?
+Only the two-thread run gave the right answer before 120 ms. Tighten the target to 80 ms and none of these runs qualifies. These are individual observations with workers already running. A different machine or a busy worker could change the times.
 
-Here are **recorded observations** from a CPython 3.9.6 experiment. A socket read stood in for the download. Arithmetic stood in for compression and report preparation. The first job set a marker in memory. A controller sent the report job about 12 ms in and recorded when it received the start and finish messages. Times include delivery delays and are rounded to whole milliseconds.
+How did two threads help? This interpreter lets only one thread at a time execute Python code. The threads could take turns during the calculations. The report finished sooner even though the two jobs together still took about 162 ms. **Parallelism** means actually executing at the same time. The two processes used at least 160 ms of CPU time in about 122 ms of elapsed time. Some of their work had to run in parallel.
 
-| Where the jobs ran | First job | Report start | Report finish | Saw the marker? |
-|---|---|---:|---:|---|
-| One loop | Blocking read | 121 ms | 161 ms | Yes |
-| One loop | Suspended read | 13 ms | 53 ms | Yes |
-| One loop | Calculation | 122 ms | 163 ms | Yes |
-| Two threads | Calculation | 25 ms | 107 ms | Yes |
-| Two processes | Calculation | 13 ms | 54 ms | No |
+With a spare core and an expensive calculation, I’d test a split the table doesn’t cover. Keep the report and history on the loop. Send just the font, compression options and build number to a worker process. Check the build number again when the result comes back. A newer save may have started build 38.
 
-**Which calculation run saw the marker and finished the report before 120 ms?** Now the browser needs that answer before 80 ms. Can you point to a run that did it? Sketch where you'd put the history, the report and the compression for your next test.
-
-<Exercise id="reply-deadline" title="Check replies for speed and build history" />
-
-Only the two-thread run met both requirements at 120 ms. It finished at **107 ms**. At 80 ms we're out of candidates. The separate process finished in just 54 ms with the wrong history.
-
-For heavy compression and a spare core, I'd test a split the table doesn't cover. Keep the report and history in the server. Send just the build number, font bytes and options to a worker process for compression. Check that the build is still current when the result comes back. For small fonts, scheduling and copying could cost more than compression. Measure the actual library too. Some native compressors can run on separate threads at the same time even in this Python version.
-
-## Optional · Two ways to misread a stopwatch
-
-**The report finished first. Did it meet the deadline?** In a longer run on one loop, the controller sent the report job at about 11 ms and supplied the byte around 125 ms. The report needed 140 ms of computation. It finished at 152 ms, just ahead of the read. It had only about 114 ms to meet the deadline. The report itself kept the loop from resuming the read.
-
-**The two threads made progress. Did they compute in parallel?** Parallelism means executing at the same time. This interpreter's global interpreter lock let only one thread at a time execute Python bytecode. The two calculations took about 162 ms together. The separate processes used at least 120 + 40 = 160 ms of CPU time in about 122 ms of elapsed time. At least about 38 ms of CPU work had to overlap, though the clocks can't tell us which instructions overlapped.
+For small fonts, scheduling and copying the data could cost more than compression. Some native libraries can also run compression in parallel on threads in this interpreter. Test the actual library and check both the time and the build number on the reply.
 
 <Editorial>
 
