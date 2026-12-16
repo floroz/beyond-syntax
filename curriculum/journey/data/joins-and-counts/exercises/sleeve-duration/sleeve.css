@@ -1,0 +1,77 @@
+.ink-sleeve {
+  display: grid;
+  gap: 12px;
+}
+.ink-sleeve .exercise-controls {
+  gap: 6px;
+}
+.ink-sleeve .exercise-controls button[aria-pressed] {
+  flex: auto;
+}
+.ink-sleeve label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.ink-sleeve label input[type='checkbox'] {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.ink-strips {
+  padding: 14px;
+  background: #f5f4ed;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.ink-length {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 12px 0 6px;
+  font-size: 16px;
+}
+.ink-reel {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background:
+    linear-gradient(90deg, #d6d5d0 1px, transparent 1px) left / 25%,
+    #fffefa;
+  border-block: 1px solid #d6d5d0;
+  box-shadow: inset -1px 0 #d6d5d0;
+  margin-bottom: 6px;
+}
+.ink-clip {
+  background: #343999;
+  color: #fffefa;
+  border-right: 1px solid #fffefa;
+  padding: 6px 2px;
+  text-align: center;
+}
+.ink-clip[data-track='32'] {
+  background: #ffda84;
+  color: #45240c;
+}
+.ink-sleeve .ink-clip strong {
+  color: inherit;
+}
+.ink-clip svg {
+  display: block;
+  width: 100%;
+  height: 26px;
+  margin-block: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ink-clip:has(span) {
+    animation: ink-splice 0.3s ease-out;
+  }
+}
+@keyframes ink-splice {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}

@@ -45,6 +45,8 @@ WHERE t.album_id = 'Ink'
 
 The order of these rows can vary. The sum gets 180 seconds for Lei’s credit, another 180 for Kit’s and 180 for Sketch. That’s 540 seconds, or nine minutes. Counting track IDs in these rows also gives three.
 
+<Illustration id="ink-pairs" />
+
 ## A correct total can hide the wrong tracks
 
 **Try dropping the row with no writer.** Which track IDs would you add up? What happens if a third writer gets credit on Blue Room?
@@ -64,6 +66,10 @@ GROUP BY track_id;
 ```
 
 That gives two credits for 31 and one for 47. There’s no entry for 32. Now each track can match at most one count, however many writers it has.
+
+Compare the three queries. Add Sol as a third writer on Blue Room. Which running times change?
+
+<Exercise id="sleeve-duration" title="Compare the sleeve with playback" />
 
 There’s one more requirement. The label lists *Fog* even though it has nothing to play yet. Start with all three releases. Attach published tracks to each release with a left join, then attach the grouped credit counts with another. Here’s what reaches the sum this time.
 

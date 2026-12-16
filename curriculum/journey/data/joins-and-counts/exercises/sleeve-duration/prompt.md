@@ -1,0 +1,7 @@
+# Check the running time on the sleeve
+
+The reader has learned why 31 and 31 can produce the correct number by accident and how to count credits per track before the join. Build a comparison of the two published Ink tracks with the rows the query adds. Draw two horizontal strips on a common scale of four 180-second slots. Use distinct abstract waveforms and colors for Blue Room and Sketch. Repeat ID and waveform whenever a duration is repeated. Label each query contribution with its writer, NULL or credit count. In the grouped view, Sketch still gets NULL because it has no credit group. These are illustrated durations, not measured audio or a promised database order.
+
+Offer three choices. The raw left join includes 31 twice and 32 once for 540 seconds. An inner join drops 32 and reports 360 seconds but repeats 31. Grouping credits by track before the left join retains both exactly once. Let the reader add or remove a third writer, Sol, on Blue Room, preserving the selected method. This takes the first two sums to 720 and 540, while grouping changes only the credit total from two to three. Calculate the output from those rows. Name the missing or repeated ID in the feedback and explain a correct total by accident.
+
+Use keyboard-operable controls, a polite summary, visible totals and labels independent of color. Animate contributions as they enter the sum, respect reduced motion and keep the track positions and common time scale legible at 320 px. Preserve a full answer in prose.

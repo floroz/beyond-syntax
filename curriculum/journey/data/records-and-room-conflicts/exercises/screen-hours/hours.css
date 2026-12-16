@@ -1,0 +1,115 @@
+.screen-hours {
+  display: grid;
+  gap: 8px;
+}
+.screen-hours .exercise-controls {
+  gap: 5px;
+}
+.screen-hours .exercise-controls button[aria-pressed] {
+  flex: 1;
+  padding-inline: 5px;
+  max-width: 62px;
+}
+.screen-reset,
+.screen-slider > span,
+.screen-axis,
+.screen-key {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.screen-reset {
+  justify-content: flex-start;
+  gap: 8px;
+  cursor: pointer;
+  min-height: 44px;
+}
+.screen-hours .screen-reset input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 0;
+}
+.screen-grid {
+  background: #f5f4ed;
+  border-radius: 8px;
+  padding: 12px;
+}
+.screen-axis {
+  font: 500 13px/1.5 var(--mono);
+  margin-block: 9px 3px;
+}
+.screen-lanes {
+  position: relative;
+  height: 84px;
+  background:
+    linear-gradient(90deg, #c0c1c9 1px, transparent 1px) left / 12.5%,
+    linear-gradient(transparent 49%, #dfdfde 49% 51%, transparent 51%),
+    var(--white);
+  box-shadow: inset -1px 0 #c0c1c9;
+}
+.screen-lanes > div {
+  position: absolute;
+  top: 4px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  font: 600 14px/1 var(--mono);
+}
+.screen-lanes span {
+  z-index: 1;
+  background: inherit;
+  padding-inline: 2px;
+}
+.screen-approved {
+  color: white;
+  background: #323780;
+}
+.screen-lanes .screen-proposal,
+.screen-lanes .screen-lower {
+  top: 46px;
+}
+.screen-proposal,
+.screen-key span:first-child::before {
+  background: #ffda7c;
+  box-shadow: inset 0 0 0 1px #8f6113;
+}
+.screen-tail,
+.screen-key span + span::before {
+  background: repeating-linear-gradient(45deg, #d9dafa 0 4px, #6367ae 4px 6px);
+}
+.screen-lanes .screen-overlap {
+  top: 0;
+  height: 100%;
+  border-block: 4px solid #aa3715;
+  box-shadow: inset 0 0 0 1px #aa3715;
+  background: linear-gradient(transparent 41%, #aa3715 41% 59%, transparent 59%);
+}
+.screen-key {
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 14px;
+  margin-top: 8px;
+}
+.screen-key span::before {
+  display: inline-block;
+  content: '';
+  width: 13px;
+  height: 13px;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+.screen-slider input {
+  display: block;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  cursor: ew-resize;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .screen-lanes > div {
+    transition:
+      left 0.14s ease,
+      width 0.14s ease;
+  }
+}

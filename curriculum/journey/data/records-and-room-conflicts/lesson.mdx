@@ -46,6 +46,8 @@ RETURNING id, screen;
 
 This returns just `17  Window`. The same `WHERE id = 17` also picks out the morning showing for the price change, even after it moves.
 
+<Illustration id="bakery-signs" />
+
 Make `id` the **primary key**. PostgreSQL then requires a value on every row and rejects a duplicate. The bakery keeps that ID for the life of the showing and never reuses it. If someone has cancelled it and removed the row, the update returns nothing. The app should tell the baker the showing is gone.
 
 ## A unique key can still take an occupied slot
@@ -61,7 +63,11 @@ Which of these requests fit? Compare each with the original schedule separately.
 | 27 | Window | 10:15–10:30 |
 | 28 | Bread | 10:15–10:30 |
 
-I’d approve **26 and 27**. Bread is free at exactly 11:00. Window is free all morning. Showing 28 falls entirely inside 17, so checking only whether the new showing runs past the old one’s end would miss it.
+Try each request. Move its start or add time for the screen to reset. Select the request again to restore its original time.
+
+<Exercise id="screen-hours" title="Find a free slot on Monday" />
+
+With instant switches, I’d approve **26 and 27**. Bread is free at exactly 11:00. Window is free all morning. Showing 28 falls entirely inside 17, so checking only whether the new showing runs past the old one’s end would miss it.
 
 Require each showing to start before it ends. On the same screen, two showings fit if either ends by the time the other starts. Turn that around to find a collision. Both of these comparisons must hold.
 
