@@ -4,7 +4,7 @@ You start uploading a photo and try to cancel it. The button is right there, but
 
 ## A pause in the middle
 
-Imagine a program that can do one thing at a time. It sends a photo and has a second to spare before the reply arrives. If it spends that second inside a call that refuses to return until the reply comes, the click has to wait.
+Imagine a program that can do one thing at a time. It sends a photo and has a second to spare before the reply arrives. If the upload function keeps control until the reply comes, the click has to wait too.
 
 <details>
 <summary>What changes if the upload gives up its turn?</summary>
@@ -17,4 +17,4 @@ Making room for a second task can fix a frozen screen. It also gives that task a
 
 ## Where to start
 
-You only need to be able to follow a function one line at a time. Start with a development server that stops reporting progress while a file downloads. Mark the moment the report could run. That’s a way into **event loops, threads and processes**, the different ways programs arrange who gets to run and what they share.
+You only need to be able to follow a function one line at a time. Start with a development server that stops reporting progress while a file downloads. Could the server answer during the download? You’ll see how **event loops, threads and processes** affect the answer by tracing the two jobs on a timeline.

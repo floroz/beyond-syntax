@@ -7,9 +7,9 @@ A function returns “success”. What can the caller do next? Decide what you c
 | Lesson | Question |
 |---|---|
 | 1. [API contracts](api-contracts/lesson.mdx) | Can an app promise you won’t be charged after you cancel? |
-| 2. [Module boundaries and coupling](module-boundaries/lesson.mdx) | Which changes should require callers to edit their code? |
-| 3. [Library compatibility](library-compatibility/lesson.mdx) | How can an upgrade change behavior without changing a call site? |
-| 4. [Asynchronous handoffs](asynchronous-handoffs/lesson.mdx) | What has to happen before you can reply and finish work later? |
-| 5. [Process and service boundaries](service-boundaries/lesson.mdx) | What would a separate process or an independent release buy? |
+| 2. [Module boundaries and coupling](module-boundaries/lesson.mdx) | Why does the same timecard pass one check and fail another? |
+| 3. [Library compatibility](library-compatibility/lesson.mdx) | How could a library upgrade make one click buy two gift cards? |
+| 4. [Asynchronous handoffs](asynchronous-handoffs/lesson.mdx) | Can you say “Saved” before the email receipt goes out? |
+| 5. [Process and service boundaries](service-boundaries/lesson.mdx) | Should a broken PDF renderer bring down the invoicing app? |
 
 [Full sequence](../README.md) · [Concurrency and Execution →](../concurrency/README.md)

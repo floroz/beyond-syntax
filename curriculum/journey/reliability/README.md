@@ -7,15 +7,15 @@ Your servers look healthy, but can customers finish checking out? Learn to spot 
 | Lesson | Question |
 |---|---|
 | 1. [Service levels and monitoring](service-levels/lesson.mdx) | Is checkout fast if the server replies before the price appears? |
-| 2. [Paging and incident response](paging/lesson.mdx) | When would interrupting someone change the outcome? |
-| 3. [Observability and diagnosis](diagnosis/lesson.mdx) | Which observation could distinguish competing explanations? |
-| 4. [Failure isolation and circuit breakers](failure-isolation/lesson.mdx) | How much work can a struggling dependency safely take? |
-| 5. [Staged deployment](staged-deployment/lesson.mdx) | What does a small release tell you about a wider rollout? |
-| 6. [Live migration](live-migration/lesson.mdx) | Can data move safely while it is still changing? |
-| 7. [Cutover](cutover/lesson.mdx) | When is there enough time to switch writers and verify the result? |
-| 8. [Rollback](rollback/lesson.mdx) | Which operations can an earlier release still perform correctly? |
-| 9. [Redundancy and failover](failover/lesson.mdx) | What must a standby prove before it takes over? |
-| 10. [Disaster recovery](disaster-recovery/lesson.mdx) | Which state should a restore recover, and how long will it take? |
-| 11. [Reconciliation](reconciliation/lesson.mdx) | Which obligations remain open when records disagree? |
+| 2. [Paging and incident response](paging/lesson.mdx) | Should one late ride offer wake the engineer on call? |
+| 3. [Observability and diagnosis](diagnosis/lesson.mdx) | Why did a hiker see “Open” after the ranger closed the trail? |
+| 4. [Failure isolation and circuit breakers](failure-isolation/lesson.mdx) | Why should a payment outage stop you from seeing your files? |
+| 5. [Staged deployment](staged-deployment/lesson.mdx) | Did a small rollout actually test the new Welsh translation? |
+| 6. [Live migration](live-migration/lesson.mdx) | Can listeners keep editing playlists while you move the database? |
+| 7. [Cutover](cutover/lesson.mdx) | Can you switch databases before customers need their points again? |
+| 8. [Rollback](rollback/lesson.mdx) | Can yesterday’s checkout handle today’s partial refunds? |
+| 9. [Redundancy and failover](failover/lesson.mdx) | Can a backup server take over without giving away a name twice? |
+| 10. [Disaster recovery](disaster-recovery/lesson.mdx) | How do you undo a deletion without losing the edits that followed? |
+| 11. [Reconciliation](reconciliation/lesson.mdx) | The queue is empty. Did every passenger get a voucher? |
 
 [← Distributed Systems](../distributed/README.md) · [Full sequence](../README.md) · [Closing incident →](../reopening/lesson.mdx)
