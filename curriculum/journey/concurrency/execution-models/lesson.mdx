@@ -12,9 +12,13 @@ With a **blocking** call, the thread stays inside the download until the file ar
 
 Now use a library that starts the download and hands control back immediately. The build **suspends** until the file is available. The loop can start the report as soon as the browser asks, at 12 ms. It finishes at **52 ms**, with 68 ms to spare. Both jobs are in progress during those 40 ms. That’s **concurrency** on one thread.
 
+<Illustration id="font-request" />
+
 ## A ready job still has to wait its turn
 
 I’d choose the suspending call here. Suppose another job keeps the loop busy until 80 ms. Can the report still beat the supplier?
+
+<Exercise id="loop-budget" title="How late can the report start?" />
 
 Starting at 80 ms puts the finish exactly at 120 ms. That misses our strict deadline. Start at 90 ms and the report finishes at 130 ms. It still finishes *before the build resumes*. Even if the file arrives at 120 ms, the loop has to wait for the report to finish before it can resume the build. Measure against the supplier’s send time if that’s the event you care about.
 
