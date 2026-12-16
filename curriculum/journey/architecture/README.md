@@ -2,7 +2,7 @@
 
 A customer wants the last room. The desk clerk and the self-service site can both answer. If the customer buys a train ticket on the strength of the reply, which part of your program can make good on it?
 
-Follow a single booking through five design decisions, or start with the question your team is facing. You only need to be able to follow a request through a function call to a stored record.
+Start with the question your team is facing or follow the desk through five decisions. A receipt promises a decision. The receipt itself claims no room. A confirmation gives one customer exclusive use from the start up to, but excluding, the end. Two active confirmations for the same room must never overlap. You only need to be able to follow a request through a function call to a stored record.
 
 | When you need to… | Read |
 |---|---|

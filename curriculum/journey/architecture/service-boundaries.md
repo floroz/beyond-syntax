@@ -26,20 +26,24 @@ In a controlled test, the process running mail exited before dispatching Ana's m
 | B | Yes | Ana and Ben |
 | C | Yes | Ana and Ben |
 
-The test ran identical process code for B and C. Their release policies are hypothetical. The longer list is good news here. It contains the copy owed for a booking the desk managed to accept. Splitting the process protected that booking. Independent releases added no further protection against this fault.
+The crash test ran identical process code for B and C. The longer list is good news here. It contains the copy owed for a booking the desk managed to accept. Splitting the process protected that booking. Independent releases added no further protection against this fault.
 
 Now keep every process alive and deny access to the shared database. In the test an exclusive lock and a zero wait budget made both a mail read and a booking attempt fail in every plan. A booking needs that store even when the mailer is healthy. If the real incident involves mail jobs monopolizing database connections, test a limit on mail connections before assuming another release will help.
 
 ## Try shipping a repair
 
-Booking releases are frozen for a day. A mail transport patch changes no stored data, mail identifier or message body. In C the team can release just the mailer. In B the team still maintains one release, even if it restarts the two roles at different times. I'd start with B for this desk. The desk stays open during a mailer crash, at the cost of supervising another process. C adds a second release to test, monitor and, when needed, reverse.
+I'd start with B for one infrequent, low-cost fix. Budget for supervising another process and limiting its database connections. C also needs someone to track which versions are running together and test how to reverse each update.
+
+Now suppose the mailer rejects every send. Booking releases are frozen for a day. The repair preserves every pending message and identifier. In a local rehearsal, B’s joint release had to wait, then replaced both processes. C replaced just the mailer while the original desk kept running. One build can give you C’s benefit if you’re allowed to run its two roles at different versions.
+
+Would one such fix a year still be cheap? At ten new bookings an hour, waiting a day adds 240 pending emails. If the repaired worker sends 30 an hour while ten more arrive, the extra backlog takes **12 hours** to clear. These are assumed rates. If customers need their copy today, even one freeze could justify independent releases or an emergency exception.
 
 Now the booking team wants to replace a recipient field with a list. Can C ship either half first?
 
-An old reader may fail on new rows. A new reader that understands only lists may fail on yesterday's backlog. First deploy a reader that understands both forms. Then switch the writer. Keep the old format readable until old rows are gone and no supported rollback can write more. Once the first list is stored, rolling the reader back to the original version is unsafe. Even a single coordinated release must account for pending records.
+Try three pending rows. Ana’s has a single address, Ben’s a list, and Cleo’s a single address after the writer rolls back. The original mailer misses Ben. A list-only mailer misses Ana and Cleo. First deploy a reader that understands both forms. Verify every worker has it. Then switch the writer. Keep the exact outgoing message unchanged on retries. Keep the old format readable until old rows are gone and no supported rollback can write more. Once the first list is stored, rolling the reader back to the original version is unsafe. Even a single coordinated release must account for pending records.
 
 I'd move to C if compatible mail fixes routinely wait for a desk release and the delay matters. If nearly every change still needs both teams and both releases, try combining the releases again. Retain the process separation as long as a mail crash can still close the desk.
 
-*Evidence.* The desk's priorities and release history are invented. The [process and store tests](../../../research/extensions/architecture.md#separate-deployment) check failure behavior. Release costs are judgments. [Shared resource failures](../../../research/knowledge/sharding.md#a-spare-fleet-can-still-need-isolation) extend the question to workers and connections.
+*Evidence.* The desk's priorities and release history are invented. The [process and store tests](../../../research/extensions/architecture.md#separate-deployment) check failure behavior. The [release rehearsal](../../../research/extensions/architecture.md#replacing-a-running-mailer) tests replacement and row compatibility under imposed policies. It measures no production costs. [Shared resource failures](../../../research/knowledge/sharding.md#a-spare-fleet-can-still-need-isolation) extend the question to workers and connections.
 
 [Software Architecture and Design](README.md) · [Next, can the desk answer while a request waits? →](../concurrency/README.md)

@@ -12,11 +12,11 @@ Write the sentence the clerk should say now. Then choose a desk policy for tomor
 
 ## Follow the promise
 
-An **API contract** tells a caller what it can rely on after an operation returns. Here a **receipt** means the request is recorded and someone owes Mara a review. A **confirmation** means she has exclusive use of the room for the booked time. A preview is an observation. It leaves everyone else free to act.
+An **API contract** tells a caller what it can rely on after an operation returns. Here a **receipt** means the request is recorded and the desk owes Mara a decision. It holds no room. A **confirmation** means she has exclusive use of the room for the booked time. A preview is an observation. It leaves everyone else free to act.
 
-“I have your request, but the room is already booked for part of that hour. Please wait before buying a ticket.” The clerk can offer another time. Deleting Jo's booking to make the latest calendar look right would leave Jo holding a broken promise.
+“We can’t confirm that hour because another booking overlaps it. Let’s find another time before you buy a ticket.” Deleting Jo's booking to make the latest calendar look right would leave Jo holding a broken promise.
 
-For callers arranging travel, I'd have both paths ask `reserve(room, start, end)` for a decision. It checks the current schedule and records a successful claim before reporting confirmation. Jo's claim is already there, so Mara gets a conflict. Reverse the order of those two decisions and Mara wins. If the operation is unreachable, the clerk cannot issue a fresh confirmation. If the request might have arrived, look up its outcome before trying again.
+For callers arranging travel, I'd have both paths ask `reserve(reference, room, start, end)` for a decision. It checks the current schedule and records a successful claim before reporting confirmation. Jo's claim is already there, so Mara gets a conflict. Reverse the order of those two decisions and Mara wins. If the operation is unreachable, the clerk cannot issue a fresh confirmation. Give each request a reference before sending it. If the reply is lost, check that reference. A missing result may mean the request is still running. Keep the decision open until the desk can establish the outcome.
 
 A review desk can keep operating while that decision is unavailable, provided it can still save requests. It can issue two receipts for competing proposals. Approval must go through the reservation operation, and somebody must follow up with the loser. I'd choose that arrangement for a venue that allocates rooms after a submission deadline and whose applicants can wait.
 
@@ -32,7 +32,7 @@ A booking covers `[start, end)`. It includes its start and releases the room at 
 
 Two visits overlap when each starts before the other ends. Checking for identical starts would miss the middle case. A blanket refusal for the day would fail both others.
 
-Suppose the service target is 99 of every 100 requests decided within one second. All 100 get receipts in 80 ms. Only 98 get decisions in time. Did the service meet its target? **No.** Two decisions were late or missing. A faster receipt moves neither into the count. Now suppose all 100 decisions arrived on time but two confirmations overlap. The timing target passes and the exclusivity rule fails. That rule must hold every time.
+Suppose the service target is 99 of every 100 requests decided within one second. All 100 get receipts in 80 ms. Only 98 get decisions in time. Did the service meet its target? **No.** Only 98 of 100 decisions qualified. Two were late or missing. A faster receipt moves neither into the count. Now suppose all 100 decisions arrived on time but two confirmations overlap. The timing target passes and the exclusivity rule fails. That rule must hold every time.
 
 *Evidence.* Mara, Jo and the timing target are invented. The [scheduling comparison](../../../research/investigations/conflicts.md#what-did-the-organizer-obtain) distinguishes provisional assignments from firm bookings. The [independent review](../../../research/review/effects.md#conflicting-claims) checks interval decisions. Neither establishes how long your customers can wait.
 

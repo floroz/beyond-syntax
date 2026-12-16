@@ -22,11 +22,11 @@ Predict the number of outgoing booking requests in each version when the first r
 
 The old version skips the general handler and stops after one request. The new one enters the first handler and sends a second request. The decoding handler would still work if execution ever reached it. **Behavioral compatibility** asks whether the caller can still rely on the same outcome, including what happens after an error.
 
-A real experiment reproduced the change in handler order. With a constructed status 429 response, explicit UTF-8 encoding and the body `oops`, Requests 2.26.0 reached the parser handler first. Requests 2.27.0 reached the general Requests handler first. The experiment made no network requests. The extra send follows from the recovery code above. Even two sends wouldn't prove two reservations.
+A real experiment kept the handler order fixed and changed which one ran. With a constructed status 429 response, explicit UTF-8 encoding and the body `oops`, Requests 2.26.0 reached the parser handler first. Requests 2.27.0 reached the general Requests handler first. Leave the encoding unset and the same four bytes reached the parser handler in **both** releases. The newer version had another decoding path. A test of that path alone would miss the change. The experiment made no network requests. The extra send follows from the recovery code above. If the first send booked the room, the second might return a conflict with that very booking. Showing only the conflict could send the customer away from a room they own.
 
 Putting the decoding handler first restores the old outcome for this input. It's a small repair if both callers should stop. Pinning the old version also buys time, but leaves the next upgrade facing the same question. Neither gives preview its refresh while protecting booking from repetition on other failures.
 
-I'd have the shared client preserve the status when one arrived, the request reference and whether decoding succeeded. For this simple decoder there are no custom callbacks. An unreadable reply can then lead to two different decisions.
+I'd have the shared client preserve the status when one arrived, a reference chosen before sending and whether decoding succeeded. For this simple decoder there are no custom callbacks. An unreadable reply can then lead to two different decisions.
 
 - **Preview** can repeat the read once if the service permits it. A rate limit may require waiting.
 - **Booking** keeps the reference and checks the recorded outcome. If nobody can establish it, report uncertainty and arrange follow-up. Don't silently convert a decoding failure into a decline.

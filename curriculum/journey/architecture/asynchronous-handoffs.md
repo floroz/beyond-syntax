@@ -6,7 +6,7 @@ The desk may confirm as soon as the room is reserved, provided someone will get 
 
 ## Pick the moment to reply
 
-In both designs one database transaction saves the booking and a pending mail record together. Either both survive a restart or neither does. The record includes a stable mail identifier, recipient and message. A successful provider reply means the provider has taken responsibility for the message. It doesn't tell you whether the message has reached the inbox.
+In both designs one database transaction saves the booking and a pending mail record together. Either both survive a restart or neither does. The record includes a stable mail identifier, recipient and message. The caller already has a separate request reference for checking the booking if the reply goes missing. A successful provider reply means the provider has taken responsibility for the message. It doesn't tell you whether the message has reached the inbox.
 
 - **Synchronous call.** The handler calls the provider, records acceptance and then replies. A recovery task can pick up unfinished records after a crash.
 - **Asynchronous handoff.** The handler replies after the transaction. A worker picks up the record, calls the provider and records acceptance. The worker can run inside the same program.
@@ -26,9 +26,9 @@ Saving the pair takes 10 milliseconds. The provider takes another 100. Assume im
 
 Both bookings survived. The provider accepted two messages. The desk can prove acceptance for only one. **One pending record remains, even though no message still needs its first acceptance.** Telling B that the direct call failed to book a room would invite a needless second booking.
 
-At 500 ms the app restarts. In this example the provider remembers each mail identifier for 24 hours and returns the previous acceptance for a repeat with identical content. At 600 ms the recovery attempt clears B's record. There are still two acceptances. B can look up the original booking by its reference. Without that provider guarantee, repeating the send could produce a second copy. Keeping a local completion flag alone leaves the gap at 310 ms.
+At 500 ms the app restarts. In this example the provider remembers each mail identifier for 24 hours and returns the previous acceptance for a repeat with identical content. At 600 ms the recovery attempt clears B's record. There are still two acceptances. B can look up the original booking by the request reference. Without that provider guarantee, repeating the send could produce a second copy. Move the crash to just before sending B. Now the desk still finds one pending record, but the provider has accepted only A. Skipping recovery loses B’s email. If the key has expired and duplicates matter, flag the case for investigation before repeating it.
 
-I'd defer the mail under this promise. A's reply takes 10 ms instead of 110. A still waits just as long for the provider. Add a 400 ms pickup delay and the reply still takes 10 ms while acceptance moves to 510 ms. Someone must now watch the age of pending work and handle cases the worker cannot resolve. Putting an item only in the worker's memory would lose it if the program stopped just after confirmation.
+I'd defer the mail to meet the 50 ms target under these assumptions. A's reply takes 10 ms instead of 110. A still waits just as long for the provider. Add a 400 ms pickup delay and the reply still takes 10 ms while acceptance moves to 510 ms. Someone must now watch the age of pending work and handle cases the worker cannot resolve. Putting an item only in the worker's memory would lose it if the program stopped just after confirmation.
 
 ## Change the words on the confirmation
 
@@ -36,6 +36,6 @@ The desk now wants to print “Our mail provider has accepted your copy” on ev
 
 Yes, if the handler waits for evidence of acceptance. The worker can still own delivery, but the reply now depends on its progress. A direct call may be simpler. Neither option meets 50 ms with these timings. If acceptance is uncertain, report the room and mail states separately. Even an acceptance gives no evidence that the customer read the message.
 
-*Evidence.* The [restart schedule](../../../research/extensions/architecture.md#direct-or-deferred-mail) uses invented times and a provider with repeat protection. The [mail investigation](../../../research/investigations/uncertain.md#who-may-discard-the-last-copy) documents a real ambiguity around acceptance. Ordinary email transport supplies no such repeat protection here.
+*Evidence.* The [schedule](../../../research/extensions/architecture.md#direct-or-deferred-mail) uses invented times and a documented 24-hour retry window. In [20 local restarts](../../../research/extensions/architecture.md#restart-check), only deferred callers got B’s reply before exit. The simulated provider remembered keys forever. No real mail was sent. The [mail investigation](../../../research/investigations/uncertain.md#who-may-discard-the-last-copy) documents a real ambiguity around acceptance. Ordinary email transport supplies no such repeat protection here.
 
 [Software Architecture and Design](README.md) · [Next, should the mailer run separately? →](service-boundaries.md)

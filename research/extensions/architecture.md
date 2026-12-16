@@ -27,7 +27,7 @@ One change imposes 15 minutes of cleanup after every reservation, including one 
 | Cleanup | Change both comparisons in each of `desk` and `web` | Change both comparisons in `reserve`. Neither route changes | Change three entries in one expected vector used by both routes. Rerun both routes |
 | Clerk wording | Change `display` | Change `display` | Change one expected string. The six booking expectations stay fixed |
 
-**Interpretation.** These counts come from the function bodies and deliberately shared test data. Sharing test data already reduced the number of test edits for the duplicated implementation. Neither the file count nor elapsed engineering effort was measured. Two copies of a rule can drift even behind an interface. A shared constant alone would handle a numeric revision in this example too, but would leave both callers responsible for applying cleanup on the correct side. If the clerk can legitimately request an override, surface that authority separately. If self-service offers an estimate and the desk alone commits, their promises may justify different checks. A shared decision has no advantage for this local display change.
+**Interpretation.** These counts come from the function bodies and deliberately shared test data. Sharing test data already reduced the number of test edits for the duplicated implementation. Neither the file count nor elapsed engineering effort was measured. Two copies of a rule can drift even behind an interface. A shared constant alone would handle a numeric revision in this example too, but would leave both callers responsible for applying cleanup on the correct side. If the clerk can legitimately request an override, surface that authority separately. If self-service offers an estimate and the desk alone commits, their promises may justify different checks. A shared decision has no advantage for this local display change. Extending existing reservations also requires a migration check. A 10:00–11:00 booking followed by an 11:00–12:00 booking leaves no cleanup gap. A guard on new writes alone cannot resolve those two prior commitments.
 
 ## Direct or deferred mail
 
@@ -82,9 +82,22 @@ On the second booking B, the child exits either immediately before sending or im
 
 The last two runs deliberately execute identical process code. The extra pending row means a customer could book during the interruption. The process boundary sufficed for that benefit. An ordinary handled mail exception would leave even the embedded process alive. A host failure could remove both processes on one host. The exclusive lock models a store unavailable to both operations. With a longer wait budget the symptom could be delay. With a different locking mode or independent resources the read might still work. This run measures neither incident rates nor throughput.
 
-**Derived release comparison.** Hold the requested patch and old rows fixed. Suppose a mail transport fix preserves the provider request, key and stored format. Booking releases are frozen for a day while mail fixes are permitted. With the joint policies the fix waits or requires an exception to roll booking too. Under separate releases the operator can replace just the mailer now, inspect pending age and roll it back alone. A shared artifact whose roles already roll independently also gets this advantage. The one-day window is hypothetical. No release tooling ran in the probe.
+### Replacing a running mailer
 
-Now replace a stored `to` field with `recipients`. Old readers require `to`, new-only readers require `recipients`. A new writer strands the old reader. Replacing both at once still strands old pending rows for a new-only reader. First deploy readers accepting both forms while writing the old form, verify every consumer, then switch writers. Preserve the exact request on retries. Keep both readers' capabilities through backlog drain, replay and the rollback window. Rolling writers back leaves new-format rows behind, so a safe reader rollback still needs both formats. The ordering follows the protocol problem reported at Amazon [Rollout]. Separate deployments allow different dates while the data contract still constrains the order.
+**Observed locally, 16 December 2026.** The [release rehearsal](#release-rehearsal) starts two CPython 3.9.6 processes over SQLite 3.54.0 in each trial. A remains pending because the first mail adapter rejects sends. Its replacement accepts them without changing the row. The controller enforces a booking release freeze for the first step, then lifts it. The joint policy requires replacing both roles for this patch. The independent policy permits either role to stay on the old version.
+
+| Policy | First step | Desk replacements | Mail replacements | Final pending IDs |
+|---|---|---:|---:|---|
+| Joint | Patch blocked, A still pending | 1 after freeze | 1 after freeze | None |
+| Independent | Patch permitted, original desk process retained | 0 | 1 during freeze | None |
+
+Both desks saved B while mail was stopped, after any required desk restart. Both replacements cleared A then B. The harness imposes the policy and counts replacements. It never submits during a desk restart, measures outage time or handles a real provider request. A single build with roles that may stay on different versions can also get the independent result.
+
+**Derived cost under stated assumptions.** Suppose the freeze has 24 hours left, mail is fully blocked, ten confirmations arrive per hour and no one intervenes. Ignoring replacement time, the joint wait adds 240 pending copies to A. If the repaired worker handles 30 per hour while arrivals stay at ten, those extra copies add 240 ÷ (30 − 10) = 12 hours to drain the queue. At ten sends per hour it never catches up. These are invented rates. If freezes allow emergency exceptions, the delay can disappear. Compare actual delay and customer impact against the ongoing work of checking a second version, testing rollback and keeping operators ready to restore it.
+
+**Compatibility counterexample.** The rehearsal also decodes three saved messages, A written before a change, B during it and C after reverting the writer. Old-only code reads A and C, list-only code reads B, and a reader supporting both reads all three. This checks field presence for one recipient per message, without validating addresses, sending or proving identical provider requests.
+
+Here the change replaces a stored `to` field with `recipients`. Old readers require `to`, new-only readers require `recipients`. A new writer strands the old reader. Replacing both at once still strands old pending rows for a new-only reader. First deploy readers accepting both forms while writing the old form, verify every consumer, then switch writers. Preserve the exact request on retries. Keep both readers' capabilities through backlog drain, replay and the rollback window. Rolling writers back leaves new-format rows behind, so a safe reader rollback still needs both formats. The ordering follows the protocol problem reported at Amazon [Rollout]. Separate deployments allow different dates while the data contract still constrains the order.
 
 **Operating judgment.** For one modest sender, keep the common release if both roles routinely change together and share an owner. Give the worker its own process when an unhandled exit is a material booking risk. That adds a supervised process, resource limits and a database connection budget. An independent release also needs its own rollout and rollback decisions, version visibility and checks against still-live writers and rows. Pending-age monitoring and reconciliation belong to every variant. If the limiting incident is a shared-store stall, first identify the conflicting operations and how long they hold the store. Moving the executable alone left that failure intact.
 
@@ -103,7 +116,7 @@ All sources accessed **2026-12-16**. These are original notes on the named passa
 
 ## Reproduction
 
-Ran both probes with CPython 3.9.6 on Darwin arm64, SQLite 3.54.0, using standard input. The first block is the baseline. Each pair of routes prints failures against the original, cleanup and label expectations in that order. In separate runs replace both `+ 0` expressions with `+ 15` in (1) `desk` only and (2) all three predicates, then (3) change only the baseline display's returned success string to `Reserved`. Compare each edit with its corresponding expectation. The shared design binds both route entries directly to `reserve`. The name stands for the conflict decision alone.
+Ran the following checks with CPython 3.9.6 on Darwin arm64, SQLite 3.54.0, using standard input. The first block is the baseline. Each pair of routes prints failures against the original, cleanup and label expectations in that order. In separate runs replace both `+ 0` expressions with `+ 15` in (1) `desk` only and (2) all three predicates, then (3) change only the baseline display's returned success string to `Reserved`. Compare each edit with its corresponding expectation. The shared design binds both route entries directly to `reserve`. The name stands for the conflict decision alone.
 
 ```python
 def forward(s, e):
@@ -200,6 +213,7 @@ for mode in ('embedded', 'joint', 'separate'):
         for p in {app, mail}:
             stop(p)
         db.close()
+```
 
 ### Mail restart probe
 
@@ -260,4 +274,77 @@ for mode in ("direct","deferred"):
             subprocess.run(cmd+["1" if cut=="before" else "2","restart"],cwd=d,check=True)
     print(mode, min(times),statistics.median(times),max(times))
 ```
+
+### Release rehearsal
+
+Run with assertions enabled. Each process loads its role and version at startup. The transport fix changes a local adapter from rejecting every send to accepting one. Its reply stands in for provider acceptance. The second fixture runs three different reader bodies against the same saved rows. Neither fixture contacts a provider.
+
+```python
+import json, sqlite3, subprocess, sys, tempfile
+
+role = """
+import sqlite3, sys
+db = sqlite3.connect("desk")
+name, version = sys.argv[1:]
+for line in sys.stdin:
+    if name == "desk":
+        with db:
+            db.execute("insert into pending values (?)", (line.strip(),))
+        result = "saved"
+    else:
+        key, = db.execute("select id from pending order by id limit 1").fetchone()
+        result = "rejected"
+        if version == "2":
+            with db:
+                db.execute("delete from pending where id=?", (key,))
+            result = key
+    print(result, flush=True)
+"""
+def start(name, version):
+    return subprocess.Popen([sys.executable, "-B", "-c", role, name, version],
+                            cwd=d, text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+def ask(p, key):
+    print(key, file=p.stdin, flush=True)
+    return p.stdout.readline().strip()
+def stop(p):
+    p.stdin.close()
+    assert p.wait() == 0
+    p.stdout.close()
+
+for joint in (True, False):
+    with tempfile.TemporaryDirectory() as d:
+        db = sqlite3.connect(d + "/desk")
+        db.execute("create table pending(id text primary key)")
+        desk, mail = start("desk", "1"), start("mail", "1")
+        original = desk.pid
+        assert ask(desk, "A") == "saved" and ask(mail, "send") == "rejected"
+        for frozen in (True, False):
+            if frozen and joint:
+                assert ask(mail, "send") == "rejected"
+                assert db.execute("select * from pending").fetchall() == [("A",)]
+                continue
+            stop(mail)
+            if joint:
+                stop(desk)
+                desk = start("desk", "2")
+            assert ask(desk, "B") == "saved"
+            mail = start("mail", "2")
+            assert [ask(mail, "send") for _ in range(2)] == ["A", "B"]
+            assert db.execute("select count(*) from pending").fetchone() == (0,)
+            print(joint, frozen, desk.pid == original)
+            break
+        stop(mail)
+        stop(desk)
+        db.close()
+
+rows = [json.dumps(x) for x in ({"to":"A"}, {"recipients":["B"]}, {"to":"C"})]
+def old(x): return [x["to"]]
+def new(x): return x["recipients"]
+def both(x): return old(x) if "to" in x else new(x)
+for read in old, new, both:
+    for row in rows:
+        try:
+            print(read(json.loads(row)))
+        except KeyError:
+            print("blocked")
 ```

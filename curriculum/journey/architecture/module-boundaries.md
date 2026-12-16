@@ -35,13 +35,15 @@ In B both paths get the new decision when the module changes. Each visit occupie
 
 The last row catches a tempting shortcut. Extending only visits already in the store misses cleanup owed by a proposed visit that comes first.
 
+**Can the change go live on Monday?** Suppose another room already has confirmed visits at 10:00–11:00 and 11:00–12:00. Neither check creates the missing fifteen minutes. Find these pairs before rollout. Arrange an agreed move. If that fails, tell the venue it cannot meet both requirements as written. Quietly shortening a confirmed visit breaks the promise.
+
 **Coupling** shows up when changing one decision forces other code to change with it. A needs edits to two conflict checks. B needs one. In a local test both designs used the same six examples for both routes. Three expected answers changed. Updating only the desk in A left exactly three wrong approvals on the site. Updating B's shared check fixed both routes. Run both even with a shared rule to catch a bypass. Check that the printed visit still ends at 11:00. For the label change, edit the desk formatter and its expected text alone. Run the self-service response test unchanged.
 
 ## Would you always hide the rule?
 
 The desk starts arranging visits to private homes. Hosts set the time they need between guests. Does that justify bringing back A?
 
-If each host supplies a number, pass that fact to the common rule from a trusted schedule. If independent venues own genuinely different allocation policies, give each venue a policy selected by the reservation module. Keeping one universal rule now costs repeated exceptions. Either way, switching from the desk to self-service must never let a customer choose the weaker check for the same room.
+If the desk only previews gaps for a host to choose from, A can serve that purpose. The final booking still needs an authoritative check. If each host supplies a number, pass that fact to the common rule from a trusted schedule. If independent venues own genuinely different allocation policies, give each venue a policy selected by the reservation module. Keeping one universal rule now costs repeated exceptions. Either way, switching from the desk to self-service must never let a customer choose the weaker check for the same room.
 
 *Evidence.* The venue is fictional. Tests of the [paired edits](../../../research/extensions/architecture.md#module-boundaries) compare where the rule lives. [Shared validation](../../../research/investigations/dependencies.md#where-sharing-stops) shows how real callers can share a finding and still act differently.
 
