@@ -1,60 +1,42 @@
 # Module boundaries and coupling
 
-A supervisor adds half an hour of phone duty to a timecard. The form flags a missing break. She uploads exactly the same hours in a spreadsheet. *All clear.*
+When you add a second way to enter data, how much code should it share with the first? Imagine you maintain a call center’s timecard app. Supervisors already use a form to record when an operator worked the phones. Now they want to upload a spreadsheet of hours at the end of the day.
 
-Both routes call the same function. How could a change to the break rule reach only one of them?
+You have a **module** for timecards, a piece of code that looks after the recorded hours. Other code can call a function to get a list of the stretches an operator worked. That public interface marks the **module boundary**. You can change how the module stores the hours without changing either caller, as long as it still returns the list they expect.
 
-## Where does the comparison happen?
+Both the form and the spreadsheet importer have to warn about missed breaks. Should the timecard module also tell them when a break is too short?
 
-The timecard has one saved stretch of calls, 14:00–15:00. The supervisor wants to add 15:10–15:40. No one else is editing the card.
+## A shared list leaves the decision to each caller
 
-Yesterday the call center only flagged overlapping stretches. One stretch could start the minute another ended. Today operators need **at least 15 minutes off the phones** between stretches. Every minute worked must still appear on the timecard, even when it triggers a warning.
+Suppose you give the importer its own copy of the form’s check. At first, both warn only when two stretches of work overlap. Then the call center introduces a new rule. Operators need **at least 15 minutes off the phones** between stretches. You update the form’s check and miss the copy in the importer.
 
-Consider two ways to organize the code.
+Take an operator who worked from 14:00 to 15:00, then took calls again from 15:10 to 15:40. The first hour is already on the timecard. A supervisor enters the second stretch in the form. Before saving, she tries uploading the same times in a spreadsheet instead.
 
-- Both callers ask `stretchesFor(operator)` for the recorded times. Each compares the proposed stretch with the list.
-- Both callers ask `checkBreaks(operator, stretch)` for a finding. Each displays it in its own format.
+The form warns because the break lasted only ten minutes. The importer sees that the second stretch started after the first ended and gives the all clear. Both read the right times. Each had to know what counted as enough rest.
 
-**Pick a design and change only the comparison the form uses.** Follow the new stretch through the form and the importer. Which design can reproduce the supervisor's two answers? Count how many comparisons you'd need to edit to bring both routes up to date.
+That dependence is **coupling**. Here both callers depend on the details of the break policy. You can spot the cost in a code review. A change to one rule requires coordinated edits to two comparisons, and testing just the form won’t catch the missed edit.
 
-<Exercise id="timecard-paths" title="Apply one rest rule to both entry paths" />
+## Move the comparison behind the boundary
 
-The two stretches leave **ten minutes** free. That's a short break, and there's no overlap. With a shared list, the form can report the first fact while the untouched importer reports the second. It takes two edits to change the policy everywhere. With a shared finding, both paths pass through the same comparison. One edit changes both answers.
+Give the timecard module a function called `checkBreaks`. A caller supplies the operator and the proposed stretch. The module reads the recorded hours and returns a finding such as *Short break, 10 minutes*. Both callers still depend on the meaning of that finding. Now the calculation can change in one place.
 
-A **module** is a piece of code with an interface other code can use. The interface determines which decisions callers still have to make. The list leaves each caller responsible for the break rule. You can see the **coupling** when one policy change forces both callers to change.
+There’s a tempting smaller change. Share the number 15 and let each caller do the arithmetic. That works for a change from 15 to 20 if both already apply the number correctly. Suppose the importer checks for overlap by adding 15 minutes to the end of the saved hour. That catches a new stretch starting at 15:10. What if the spreadsheet contains work from **before** the saved hour?
 
-Try a different request. The supervisor wants *All clear* changed to *No break issues* on the form. In either design you can edit the form's label and leave every comparison alone.
+Keep the saved hour at 14:00–15:00. This time the supervisor uploads a stretch from 13:16 to 13:46. The importer treats the saved hour as busy until 15:15 and finds no overlap. But the earlier stretch ends at 13:46. The operator needs until **14:01** to rest and is back on the phone at 14:00. Extending the saved finish can’t catch that missing minute. End the earlier stretch at 13:45 and the break is exactly long enough.
 
-## How much does a shared number buy?
+The shared check can handle both orders with one rule. **Take the end of whichever stretch comes first, add 15 minutes and compare it with the next start.** Equality is fine. Keep the actual times intact. Saving 15:15 as the finish would invent a quarter hour of work.
 
-A reviewer suggests keeping the list and sharing a constant called `BREAK_MINUTES`. Set it to 15. When checking for overlap, treat the saved stretch as if it ended at 15:15.
+I’d test both entry paths with the same examples. Try breaks of 14 and 15 minutes on either side of the saved hour, then a stretch starting at 15:00 and one starting at 14:45. An overlap-only check misses three warnings here. It passes both 14-minute breaks and the stretch with no break at all. Even with a shared check, both callers have to pass the right times and act on the result.
 
-**Try an earlier stretch ending at 13:45, then move it one minute later.** Where should the operator's rest end? For each entry below, mark the actual gap or overlap on a fresh copy of the 14:00–15:00 card. Which entries would the old importer approve by mistake? Can you find one the shortcut would approve too?
+## Keep the response with the caller
 
-| Before the saved hour | During or touching it | After it |
-|---|---|---|
-| 13:15–13:45 | 14:45–15:15 | 15:14–15:44 |
-| 13:16–13:46 | 15:00–15:30 | 15:15–15:45 |
+Every minute worked belongs on the timecard, even when someone missed a break. Suppose the form should ask the supervisor for a reason before saving. The importer has nobody there to answer. It must save every row and send one report.
 
-<Exercise id="rest-gap" title="Check the break between two shifts" />
+For the ten-minute break, return the same warning to both. Let the form pause for a reason and the importer put the row in its report. If the timecard module refused to save whenever it found a short break, it would make the upload impossible. And if the form changes *All clear* to *No break issues*, only its wording should change.
 
-At 13:45 the operator has exactly enough time. At 13:46 the required rest runs until **14:01**. Extending the saved finish to 15:15 can't catch that missing minute before 14:00. Both callers can agree on the number and still apply it on the wrong side.
+I’d share the check here because both callers owe supervisors the same warning. The cost is that changing the check changes both paths at once. If a third caller only draws a chart of hours worked, give it the list. It has no reason to depend on break policy.
 
-Yesterday's importer flags only the overlap at 14:45. It gives **three false approvals** under today's rule. The stretches ending at 13:46 and starting at 15:14 each leave 14 minutes. The one starting at 15:00 leaves none. The other two give exactly 15 minutes.
-
-I'd put the comparison inside `checkBreaks` and run all six cases through both routes. I'd also check that the saved hour still ends at 15:00. Writing 15:15 into the timecard would invent fifteen minutes of phone duty and invite the next check to add the break again.
-
-## Who should act on a warning?
-
-The form now needs a reason before it saves a short break. A bulk upload must save every row and send one report. **What should each caller do with the ten-minute gap at 15:10?**
-
-Let the form pause for a reason and the importer save the row and include it in the report. A shared check can give both callers the same finding. An unconditional refusal inside that check would break the upload. A chart that simply draws the day's activity can still use the list.
-
-If the policy applies to the whole week, run the check over Monday's entries too. Two stretches already recorded back to back leave no break. Flag them for review. Changing tomorrow's form can't give anyone yesterday's rest.
-
-## Optional · Check the gap in either direction
-
-Write a stretch as `[start, end)`. It includes the start and stops just before the end. For two positive stretches `[a, b)` and `[s, e)`, measured in minutes, either one can come first. They have enough separation when **`e + 15 ≤ a` or `b + 15 ≤ s`**. Equality gives exactly the required break. Set the required break to zero and the only remaining problem is overlap. Two stretches overlap when each starts before the other ends. That catches a stretch entirely inside another one, even when their start times differ.
+In your next review, try two changes. **Which rule would you expect to change everywhere? Which request should affect just one caller?** Trace each to the code you’d have to edit. That tells you which decision belongs behind the boundary and where to stop.
 
 <Editorial>
 
