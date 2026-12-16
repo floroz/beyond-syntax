@@ -46,7 +46,7 @@ Suppose the database loses its connection just as it commits. Once that transact
 
 Both paths leave **$20** for lunch. That’s an **exactly-once effect** in the report for position 41. The worker may have read that position twice.
 
-We pay for a database transaction on each advance and process this partition in order. If workers can overlap during a handover, also record the new owner’s generation number on that row when control changes. Check the generation in the same update so a former owner can’t keep writing.
+We pay for a database transaction on each advance and process this partition in order. If workers can overlap, the old worker might still hold entry 41 when a replacement takes over. The offset alone would let either one write first. To exclude the former owner, have the service assigning the work advance an ownership number on the report row from 5 to 6 at handover. Check that number in the same update. The old worker still presents 5 and changes nothing.
 
 ## What counts as the same expense?
 

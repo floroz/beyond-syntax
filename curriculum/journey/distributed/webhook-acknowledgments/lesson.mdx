@@ -65,7 +65,7 @@ What should `ensureJob` look up? A job per event builds `p8` twice. A job per re
 
 That’s **three receipts and two jobs**. Both database calls in the handler reuse matching records even when deliveries overlap. A duplicate can receive 200 while the saved job is still pending. Keep the match available for repeat deliveries even after the job finishes.
 
-A separate build runner can still start a job twice. Suppose it accepts job 17 just before your worker dies, leaving the database showing it as unfinished. Before launching another build, check with the runner using the saved job ID. Preventing duplicate starts requires cooperation from the runner too.
+A separate build runner can still start a job twice. Suppose it accepts job 17 just before your worker dies, leaving the database showing it as unfinished. Look up job 17 at the runner. A match lets you follow the existing build. A missing result is weaker. Your lookup could overtake a launch still in flight. To prevent a duplicate, have the runner accept only one launch per job ID, even when two arrive together, and return the same build reference on repeats. Otherwise budget for repeated builds.
 
 ## A current branch can hide missing pushes
 

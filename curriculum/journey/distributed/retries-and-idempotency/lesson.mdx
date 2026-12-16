@@ -52,7 +52,7 @@ The processor collects £12 for the shelter. The donor now wants to give it £0.
 
 I’d block new shelter attempts and use a read-only status check to investigate any earlier payment. The pantry gift can proceed. If the shelter payment went through, follow the charity’s agreement with the donor about returning it.
 
-A worker could read “still wanted,” pause, then send after the withdrawal. Make the decision to authorize each send and the decision to withdraw take turns in transactions on the same gift record. If withdrawal wins, block the send, including automatic retries. If authorization wins, treat that attempt as potentially on its way even after a crash. A promise that no later debit can occur also requires the processor to stop every outstanding attempt.
+A worker could read “still wanted,” pause, then send after the withdrawal. Have both operations lock the same gift row before reading it and hold the lock until the transaction commits. The one that waits must check the updated row. If withdrawal wins, block the send, including automatic retries. If authorization wins, treat that attempt as potentially on its way even after a crash. A promise that no later debit can occur also requires the processor to stop every outstanding attempt.
 
 ## When another call won’t help
 
@@ -69,7 +69,7 @@ Suppose the original leaves at hour 0 and gets delayed. The retry arrives **firs
 - At hour 24 the processor still recognizes the key. The donor pays £12.
 - At hour 25 or 26 the processor may still have the key. If it has dropped the key, the original can start another charge and bring the total to £24.
 
-Budget from the earliest possible send. Allow for queue delays, automatic retries, clock error and time in transit. At hour 23 a job that might wait two hours in a queue is already too risky. I’d stop automatic sends and have the payments team check the records. Without a bound on every copy’s arrival, a local timer alone can’t guarantee a single charge.
+Budget from the earliest possible send. Allow for queue delays, automatic retries, clock error and time in transit. At hour 23 a job that might wait two hours in a queue is already too risky. I’d stop automatic sends. But a lookup showing one charge at hour 24 can still miss the original on its way to arrive at hour 26. Ask the processor to block outstanding copies if possible. Keep the case open until they can no longer act and reconcile the final charges. Without a bound on every copy’s arrival, a local timer alone can’t guarantee a single charge.
 
 Even timely retries compete with new gifts. Suppose the processor allows 100 calls per second across all workers. New gifts use 80 and status checks use five. Only 15 of 30 waiting retries fit this second. Spread the rest out and check permission and time again before sending.
 

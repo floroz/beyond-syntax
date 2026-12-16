@@ -54,6 +54,8 @@ upToDate(
 
 The result is `false`. C is running in term 8, but its last entry comes from term 6. B refuses. If B compared only entries it knew were committed, both logs would appear to end at 40. C could win and offer the band’s hour to somebody else.
 
+Test the comparison on two other logs, separate from the station’s history. Try a candidate with 50 entries whose last term is 6. B still refuses because 6 loses to 7, even though 50 beats 41. Change the candidate’s last term to 7 and its index to 40. The terms now tie, so 40 loses to 41.
+
 The pair that saved the concert was A and B. The only pair that can elect a leader now is B and C. **B belongs to both pairs.** Its vote protects the booking even though B never heard the outcome.
 
 ## How the new leader catches up
@@ -66,13 +68,25 @@ B adds entry 42 in term 9, a **no-op**. It changes nothing on the calendar. Its 
 - B backs up to the last match, entry 40 from term 6. C can now store the concert followed by the no-op and acknowledge both.
 - B receives the acknowledgment. Two servers have stored 42 from term 9. B commits through 42, applies the concert and tells C how far to commit. C applies the concert too.
 
-Why add an entry when B could just count copies of 41? We know A committed 41. B lacks that evidence. In other elections an older, uncommitted entry can reach a majority under a later leader and still be replaced by a rival with a newer last entry. Raft lets B count copies of a **current-term** entry to settle everything through it. A new booking request could do that job too.
+We know A committed 41. B lacks that evidence. Raft lets B count copies of a **current-term** entry to settle everything through it. A new booking request could do that job too.
 
 Now a producer asks for a phone-in from 10:30 to 11:30. B and C store the request as entry 43 in term 9. **Can the request commit even though the programme won’t fit?**
 
 Yes. Applying the committed request gives *Refused*. Each server runs the same check in the same order and finds the first half hour belongs to the band. If the reply goes missing, retrying with the same request ID and details returns the saved answer.
 
 When A reconnects it learns of term 9 and steps down. It keeps the concert, replaces its conflicting entry 42 with B’s no-op and accepts 43. The gardening request disappears. A confirmation based on A’s lone copy would have left the station owing airtime it had forgotten.
+
+## Why count only entries from the leader’s term?
+
+Try a separate election with three servers whose identical logs end in term 1. Follow the next empty log position. This time nobody has confirmed a booking.
+
+1. In term 2, A writes a concert in that position on A alone.
+2. In term 3, B wins with C’s vote. Both still have the original log. B writes a play in the same position on B alone.
+3. In term 4, A wins with C’s vote. A copies the old concert to C, then stops before copying anything from term 4.
+
+Two servers now hold the concert. **Can B still win?** Once B has learned about term 4, it starts term 5 and asks C for a vote. The play’s term 3 beats the concert’s term 2. B can win with C and replace the concert. Counting the two copies in term 4 would have made a promise the next leader could break.
+
+Had A also stored a term 4 entry on both A and C, the play’s term 3 would lose to 4 on either server. That’s the protection the no-op buys.
 
 ## What the station pays for agreement
 

@@ -61,7 +61,7 @@ Waiting for the board costs time. If the station requires exclusion from the ins
 
 Suppose a separate screen queues commands from the database. It might still play a platform 2 command after the database has installed 18. The screen must enforce the handover too, or the station needs proof that old commands can no longer play. Trace every path to the point where a passenger can see the change.
 
-A grant identifies a writer’s turn in charge. Two changes from the same winner both carry 18. If those can arrive out of order, give them sequence numbers within the grant and reject older changes. Use request IDs to recognize repeats. Requiring a strictly higher grant for every message would discard the winner’s second legitimate update.
+A grant identifies a writer’s turn in charge. Two changes from the same winner both carry 18. For replacement platform numbers, keep a sequence number **per train** within the grant and reject older changes for that train. A single number across the board could let the second update, for York, suppress the first, for Bath, if York arrived first. Use request IDs to recognize repeats. Requiring a strictly higher grant for every message would discard the winner’s second legitimate update.
 
 For a display of yesterday’s passenger count, the station might tolerate an older figure until a newer one arrives. I’d skip the installation wait there and remember the highest revision displayed, comparing the grant first and then the update number within it.
 

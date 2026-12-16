@@ -4,7 +4,7 @@ Your directory of illustrators serves thousands of profile views for every edit.
 
 Try it on your profile. Change your city from Leeds to York. The site says *Saved*. You refresh and see **Leeds**. Your edit is already on disk on both machines.
 
-**Replication** keeps copies of the data on different machines. **Read consistency** describes which changes a read must reflect. You can give visitors a slightly older profile and still promise the illustrator that every refresh after a successful save includes their edit. That promise is called **read-your-writes**. A later correction to “Near York” counts too.
+**Replication** keeps copies of the data on different machines. **Read consistency** describes which changes a read must reflect. Visitors can tolerate a slightly older profile. For the illustrator, we want every refresh after a successful save to show a version that includes their edit or report that it can’t verify one. That promise is called **read-your-writes**. A later correction to “Near York” counts too.
 
 ## A change can be safe on disk and invisible to a query
 
@@ -32,7 +32,7 @@ At 819 you still get Leeds. Start after 820 and you get **York, 8**. The disk he
 
 For a handful of editors, I’d bypass stored answers and start a fresh query on the primary after each save. Visitors can keep using East. That puts a few reads back on the machine we wanted to protect, but editors don’t have to wait for East to replay their edits.
 
-Sending the editor back to East after a second is tempting. If replay takes three seconds, a refresh after two seconds can still show Leeds. Instead, carry the save’s log position, **820**, with the editor’s reads. Use East once it has applied at least that much of the same log, then take a fresh snapshot there.
+Sending the editor back to East after a second is tempting. If replay takes three seconds, a refresh after two seconds can still show Leeds. Instead, have the save return the profile revision, **8**, and the log position of its commit, **820**. Carry 820 with the editor’s reads. Use East once it has applied at least that much of the same log, then take a fresh snapshot there.
 
 Suppose two editor requests arrive together. One has **60 milliseconds** to finish and the other has **25**. Each needs its own 10 ms query. East will apply 820 in 35 ms and has room for both. The primary can start either query immediately. Ignore routing time. How many reads can you keep off the primary?
 
@@ -46,10 +46,16 @@ If most reads need this guarantee, you could wait for East to **apply** each edi
 
 Suppose East is caught up and the page still says Leeds. A cache can reuse an old answer without running the query. Or a slow reply from before the save can arrive after a newer one. Routing the next query correctly solves neither problem.
 
-Here’s a final check for profile 27 in one open tab, assuming all replies follow one history. When the save succeeds, the app remembers the highest revision it has saved for that profile. It checks every reply, including cached ones, before changing the screen.
+Suppose we want the promise to survive reloading the page or switching devices. Before confirming a save, the service records the highest revision this editor has saved for profile 27. It updates that record and the edit together on the primary. When opening the page, the app reads that minimum from the primary with a fresh snapshot before showing any cached answer. In our example the minimum is 8.
+
+Here’s the check inside the page for profile 27. All versions here belong to the same history. A save acknowledgment can raise the minimum while the page is open.
 
 ```ts
 let saved = 8
+
+function onSave(rev: number) {
+  saved = Math.max(saved, rev)
+}
 
 function showCity(
   city: string,
@@ -64,9 +70,11 @@ showCity("Leeds", 7)
 showCity("York", 8)
 ```
 
-The question mark makes the revision optional. The first check rejects missing revisions. The Leeds reply fails the second check and leaves the screen alone. The York reply calls `render` with `"York"`. On save, replace the old city with the saved value or a waiting message. If a reply is too old or lacks a revision, seek a verified answer within the remaining time. An ignored reply alone won’t clear old text.
+The question mark makes the revision optional. The first check rejects missing revisions. The Leeds reply fails the second check and leaves the screen alone. The York reply calls `render` with `"York"`.
 
-A second device needs the same evidence if the promise follows the account. The service could store each editor’s highest saved revision per profile before confirming the save and look it up on every device. That lookup must itself see the latest saved minimum. For one tab, keeping the minimum locally is cheaper.
+Now imagine a save of revision 9 followed by a late acknowledgment for 8. Calling `onSave(9)` and then `onSave(8)` leaves the minimum at 9. Both replies above would be rejected. Whenever the minimum rises, replace older text with the verified save result or a waiting message. Ignoring a reply won’t clear old text.
+
+An open phone page won’t hear the laptop’s save acknowledgment. For an account-wide promise, check the latest saved minimum on each refresh too. That extra primary lookup may cost as much as fetching the city itself. For this small profile I’d take the fresh primary read. For a large page assembled from many cached fields, checking one small revision may be worth it.
 
 ## When a higher number misleads
 
