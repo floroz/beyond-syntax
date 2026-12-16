@@ -14,7 +14,7 @@ That agreement on a common sequence is **consensus**. The station uses a protoco
 
 Each election starts a numbered round called a **term**. The entry `41/7` is instruction 41, written by the leader of term 7. Two votes win. Each server adopts any higher election term it hears about and can vote once per term, including for itself. A voter refuses a candidate whose log trails its own. Compare the **term of the last entry** first. On a tie, compare entry numbers.
 
-B is in term 7 and has the concert at `41/7` on disk. Its last known commitment is 40 and its calendar includes decisions through 40. C votes for itself in election term 8 and asks B for a vote. C reports a last entry of `40/6`.
+All three servers have applied the same decisions through 40. B is in term 7 and has the concert at `41/7` on disk. Its last known commitment is 40. C votes for itself in election term 8 and asks B for a vote. C reports a last entry of `40/6`.
 
 **Which two numbers decide B's vote?** Write down B's new election term and its answer to C. Does B need to hear from A about the concert before voting?
 
@@ -50,9 +50,9 @@ B starts term 9 and votes for itself. C can vote for B. Now B leads, with the co
 <details>
 <summary>Interactive experience · Rebuild the Sunday schedule one message at a time</summary>
 
-Begin with the three disks above. Deliver C's vote to elect B in term 9. Let the reader choose the preceding entry for an append. At a mismatch show the missing predecessor and let B back up. On a match, copy the suffix and return a storage acknowledgment. Keep separate markers for stored, known committed and applied beside each calendar. Allow commitment by copy count only when B knows a majority holds its current-term entry.
+Begin with the three disks above. Deliver C's vote to elect B in term 9. Have B store the no-op. Let the reader send just 42 or both 41 and 42. Check the preceding entry's number and term on C. At a mismatch show the missing predecessor and let B back up. On a match, copy the suffix and return a storage acknowledgment. Keep separate markers for stored, known committed and applied beside each calendar. Allow commitment by copy count only when B knows a majority holds its current-term entry.
 
-Step through applying on B, sending the commit position and applying on C. Add a 10:30–11:30 phone-in at `43/9`. Compare its place in the log with the calendar's answer, then reconnect A and highlight the changed suffix. Rewind the local trace to drop C immediately after its vote. Leave unsatisfied steps visible with the evidence each still needs.
+Step through applying on B, sending the commit position and applying on C. Repeat the copy, acknowledgment, commitment and application steps for a 10:30–11:30 phone-in at `43/9`. Compare its place in the log with the calendar's answer, then reconnect A and highlight the changed suffix. Rewind the local trace to drop C immediately after its vote. Leave unsatisfied steps visible with the evidence each still needs.
 
 </details>
 

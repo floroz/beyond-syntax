@@ -13,7 +13,7 @@ The button starts a **separate** €18 payment. You could replace it with *Check
 <details>
 <summary>Interactive experience · Behind the till at 11:45</summary>
 
-Show one €18 attempt, two seconds elapsed, no reply and the empty list. Offer *Take another €18 payment* and *Check this attempt*. Keep the seller's view fixed above two possible journeys for the original request. Reveal them after the choice. Advance one event at a time through the check, the chosen action and the completion of any pending payments. Each completed charge prints its own row on the buyer's statement.
+Show one €18 attempt, two seconds elapsed, no reply and the empty list. Offer *Take another €18 payment* and *Check this attempt*. Keep the seller's view fixed above two possible journeys for the original request. Reveal them after the choice. Run the chosen action immediately. A lookup checks only completed charges for the original reference. Then finish any pending original before the second payment. Each completed charge prints its own row on the buyer's statement.
 
 Rewind to compare the other button. Let the reader move the original completion just before the check and lose its reply. Redraw the list at the line. These are scripted possibilities in the browser, with no live payments or odds attached.
 

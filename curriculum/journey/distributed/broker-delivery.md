@@ -40,7 +40,7 @@ Finance sends approval L7 from position 41 again at 58. At 59 comes L8, another 
 <details>
 <summary>Interactive experience · Two lunches, three approvals</summary>
 
-Reset to an empty report. Show 41 and 58 with expense ID L7 and 59 with L8, each worth $20. Select one row per position, amount or expense ID. Feed the three entries to the local report in order. Mark the row each approval creates or finds, and move the bookmark past every processed entry even when the total holds still. Allow a rewind to compare which lunches actually got counted.
+Reset to an empty report. Show 41 and 58 with expense ID L7 and 59 with L8, each worth $20. Select one row per position, amount or expense ID. Feed the three entries to the local report in order. Mark the row each approval creates or finds, and move the bookmark past every processed entry even when the total holds still. Show 42 through 57 as a group processed before 58, outside the lunch subtotal. Allow a rewind to compare which lunches actually got counted.
 
 </details>
 

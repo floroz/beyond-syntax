@@ -47,13 +47,13 @@ How would a refresh from your phone know about an edit you made on your laptop? 
 
 ## Which reads can you move?
 
-You've added a second replica. Here are the readings 20 ms after the save. All deadlines run from **now**. Each query starts with a fresh snapshot, skips any previously saved answers and takes 10 ms. Assume you already know the minimum and ignore routing time.
+You've added a second replica. Here are the readings 20 ms after the save. All three databases follow the same log. Entry 819 leaves the city unchanged. All deadlines run from **now**. Each query starts with a fresh snapshot, skips any previously saved answers and takes 10 ms. Assume you already know the minimum and ignore routing time.
 
 | Database | Saved to disk through | Applied through | Capacity and replay |
 |---|---:|---:|---|
 | Primary | 820 | 820 | 12 extra queries can start together now, then no more this second |
 | East | 820 | 818 | Applies 820 in 35 ms, plenty of room |
-| West | 819 | 819 | Next update unknown |
+| West | 819 | 819 | Room for these three queries now, next update unknown |
 
 Two requests for the editor's profile arrive together. Both need at least 820. One has 60 ms to finish and the other has 25 ms. A directory report can use data up to a minute old, and a separate measurement puts East's view half a second behind.
 
@@ -64,11 +64,11 @@ Two requests for the editor's profile arrive together. Both need at least 820. O
 
 Reset to the table's common instant. Keep the two positions on each database, East's measured age and its 35 ms replay marker visible. Give the primary twelve slots available only at time zero. Place the report and two editor requests beside a shared clock with deadline marks at 25 and 60 ms.
 
-Assign a destination and start condition to each request before advancing time. Reserve primary slots immediately. Draw each wait, pin the snapshot when the query starts and extend its bar by 10 ms. Compare version or measured age separately from finish time. Leave an unknown wait open without inventing a speed for West. Reallocate from zero to try another plan. Calculate the bars locally using the given times. Queries run independently with no network cost.
+Assign each request to a database. Offer an immediate start or, on a lagging replica, a wait for 820. Reserve primary slots immediately. Draw each wait, pin the snapshot when the query starts and extend its bar by 10 ms. Compare version or age separately from finish time. Leave an unknown wait open without inventing a speed for West. Reallocate from zero to try another plan. Calculate the bars locally using the given times. Queries run independently with no network cost.
 
 </details>
 
-I'd send the report to East immediately. It finishes in 10 ms. The half-second age measurement puts the snapshot inside the minute the report allows. Two log positions alone could span a fraction of a second or an entire afternoon.
+I'd send the report to East immediately. It finishes in 10 ms. The half-second age measurement puts the snapshot inside the minute the report allows. West could serve it now too, since its snapshot includes everything East has applied. Two log positions alone could span a fraction of a second or an entire afternoon.
 
 Start either editor query on East immediately and it too finishes in 10 ms, with Leeds. The 60 ms request can wait for East instead. Its snapshot includes 820 and it finishes in **35 + 10 = 45 ms**.
 

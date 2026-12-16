@@ -55,9 +55,9 @@ Keep the diary on Cedar's writer. Dock must claim the actor there and its own st
 <details>
 <summary>Interactive experience · Lose the link halfway through a booking</summary>
 
-Reset to free calendars on separate writers. Choose *Save Dock's stage* or *Save the actor* and cut the connection. Keep the surviving reservation visible beside the missing one. Replay with a shared commit decision. Distinguish an unresolved request waiting for that decision from a confirmed booking.
+Reset to free calendars on separate writers. Choose *Save Dock's stage* or *Save the actor* and cut the connection. Keep the surviving reservation visible beside the missing one. Replay with both claims held pending a shared decision. Keep the crew waiting while the link is down. Reconnect and deliver either a commit that confirms both claims or an abort that releases both.
 
-Restore the link and give both crews all-or-nothing writes. Let them both check free and insert separate complete bookings. Overlay their actor claims. Next let the crews take turns. Each transaction checks every overlapping claim on the stage and actor before saving both reservations. Choose Dock or Cedar to go first. Display the interval that blocks the other crew, then move Dock to 17:30–17:55 and retry. The local model allows back-to-back bookings with zero travel time.
+Start each comparison with empty calendars. Give both crews all-or-nothing writes. Let them both check free and insert separate complete bookings. Overlay their actor claims. Next let the crews take turns. Each transaction checks every overlapping claim on the stage and actor before saving both reservations. Choose Dock or Cedar to go first. Display the interval that blocks the other crew, then rerun both orders with Dock at 17:30–17:55. The local model allows back-to-back bookings with zero travel time.
 
 </details>
 

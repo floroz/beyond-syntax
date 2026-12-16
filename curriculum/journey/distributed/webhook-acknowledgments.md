@@ -17,9 +17,9 @@ Event `e51` announces push `p8` of revision B to the release branch. Allow enoug
 <details>
 <summary>Interactive experience · Recover the build after the reply</summary>
 
-Show the host's outstanding delivery, the receiver's memory and its durable records beside a two-second reply window. Choose a save plan and step through it. Let the reader send 200 at a step boundary. Retire the host copy on timely receipt and restart the receiver immediately. If time runs out first, show the host scheduling another delivery. Mark the six-minute build on a compressed clock so the reply deadline stays visible.
+Show the host's outstanding delivery, the receiver's memory and its durable records beside a two-second reply window. Choose a save plan and step through it. Let the reader send 200 at a step boundary. Retire the host copy on timely receipt and restart the receiver immediately. If the reader waits for the build, show the host scheduling a retry at two seconds. Compress the remaining build time. Save the result against the push and restart after the late reply, with the retry still due.
 
-Switch to the worker's view. Hide the original payload. Let the reader inspect surviving rows, try an event lookup or fetch code by branch or recorded revision. Compare the chosen build with the promised push. Rewind and lose the database's commit confirmation. Keep the result unknown until a check reveals the saved state. All deliveries, commits and code lookups use local fictional records.
+Switch to the worker's view. Hide the original payload. Let the reader inspect surviving rows, try an event lookup or fetch code by branch or recorded revision. Compare the chosen build with the promised push. Rewind the receipt-and-job plan and lose the database's commit confirmation. Withhold 200 through the deadline. On redelivery, check both possible outcomes. Reuse the committed pair or save both rows if the transaction aborted. All deliveries, commits and code lookups use local fictional records.
 
 </details>
 

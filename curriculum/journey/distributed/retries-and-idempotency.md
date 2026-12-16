@@ -17,11 +17,13 @@ Predict the statement twice. In one history the original succeeded and its reply
 
 Lay out the two £12 authorizations beside three outgoing slips, with a restart between slips one and two. Let the reader create a label or reuse any earlier one on each slip. Dispatch locks the labels. Run both histories side by side in the browser. At the processor, group arrivals by account and label. Add a statement row for each new payment and mark a returned copy of an earlier receipt as *reused*. Lose the first reply in the completed history.
 
-Trace each answer the worker actually receives back to its charge and forward to the charity's gift records. Leave both statement totals and any unmatched or shared charges visible. Rewind before dispatch to change the scheme. Use the fictional processor's sequential success case throughout this run.
+Trace each answer the worker actually receives back to its charge and forward to the charity's gift records. Mark which gift first caused each charge, even if its reply was lost. Leave both statement totals and any unmatched, shared or misassigned charges visible. Rewind before dispatch to change the scheme. Use the fictional processor's sequential success case throughout this run.
 
 </details>
 
 Give each send a fresh label and the statement reads £36 if the first request succeeded, £24 if it vanished. Use the donor's ID everywhere and both statements read £12. The worker has two answers, but the pantry and the shelter are claiming the same money.
+
+Try `A`, `B`, `A`. Both statements show £24. If the original succeeded, the shelter caused both charges. The pantry gets a copy of the first shelter receipt.
 
 I'd use `shelter-83`, `shelter-83`, `pantry-29`. Both statements now read £24. In one history the shelter retry retrieves a receipt. In the other it creates the charge. Each gift has its own **idempotency key**, a name the processor recognizes across attempts to carry out that one operation.
 
@@ -67,11 +69,11 @@ An early retry can arrive *first*. Suppose it reaches the processor at hour 1 an
 <details>
 <summary>Interactive experience · Follow a payment that arrives a day late</summary>
 
-On a local timeline, send the original at hour 0 and hold it in transit. Deliver the retry at hour 1. Start a 24-hour band at that arrival. Move the original from hour 24 to hour 26 and compare the statement under two permitted processor histories, *still retained* and *forgotten once protection ended*. Keep the charity's saved key visible throughout.
+On a local timeline, send the original at hour 0 and hold it in transit. Deliver the retry at hour 1. Start a 24-hour band at that arrival. Let the original arrive at hour 24, 25 or 26. Compare a processor that keeps the key throughout with one that forgets it the instant protection ends. Keep the charity's saved key visible throughout.
 
 </details>
 
-Protection runs to hour 25. At hour 26 a retained label still ties both requests to one shelter charge. A forgotten label allows a second charge. To guarantee a single charge you need a bound on the arrival of every copy, including automatic retries, with room for clock error and time in transit. Keeping the key forever at the charity can't extend the processor's memory.
+At hour 24 both histories give one charge. In this example protection ends exactly at hour 25. From that instant, including hour 26, a retained label still ties both requests to one shelter charge. A forgotten label allows a second charge. To guarantee a single charge you need a bound on the arrival of every copy, including automatic retries, with room for clock error and time in transit. Keeping the key forever at the charity can't extend the processor's memory.
 
 ---
 
