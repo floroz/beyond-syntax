@@ -1,52 +1,57 @@
 # API contracts
 
-It's 11:59 on the last day of a free trial. You tap *Cancel renewal*. A green tick appears beside a reference number. There's enough money in your account for one July subscription. Can you spend it on a different one now?
+An **API contract** tells you what other code can rely on when it calls yours. It sets out what the caller must supply, what each result guarantees and what the caller can assume if the call fails.
 
-## Write the message beside the tick
+Imagine you’re building the confirmation screen for a subscription service. A customer wants to stop their next monthly payment. Your web app is the caller. It runs this line of TypeScript.
 
-At 11:58 the account page showed *July renewal scheduled*. At 11:59 the app asked support to open a case. Support saved it, returned the reference and promised to follow up.
+```ts
+await cancelSubscription(subscriptionId)
+```
 
-Billing keeps its own schedule. At noon it checks that schedule and records any charge still due. Once recorded, the charge is final. A support agent will first contact billing at 12:02.
+The `await` pauses this function until the call succeeds or fails. When it succeeds, can you tell the customer “You won’t be charged” or only “We received your request”?
 
-**Choose what to print at 11:59.** Would you say *July renewal cancelled* or *Request received. We'll confirm what happened to July*? Write down the entry you expect on the July statement. Would you make the other purchase?
+## What a successful response guarantees
 
-<Exercise id="support-promise" title="Match the confirmation to the billing record" />
+I’d follow the request to the record that controls the payment. In this service, the web app sends the subscription ID to support. Support saves a case and returns a reference. Only billing can change the renewal schedule.
 
-July is on the statement. The support reference proves there's a case for an agent to open. At noon billing still saw the instruction to charge you.
+The next payment is for July. At noon, billing charges every renewal still due. Watch what happens when the customer selects *Cancel renewal* one minute earlier.
 
-*Request received* is honest. It also leaves you unable to spend the money safely. That's a reason to change the operation behind the button.
+<Illustration id="cancellation-timeline" />
 
-An **API contract** tells a caller what it can count on when an operation returns a particular result. Here the app is the caller. Even if support opens a case every single time, the app still needs an answer from whoever controls the charge.
+At 11:59 support saved case S-41. The app can show *Request received* and give the customer a reference. At noon billing still had July scheduled, so it charged the customer. When support contacted billing at 12:02, the charge was final. A refund is a separate operation.
 
-## Which renewal did you mean?
+Both systems did exactly what we asked. We gave the web app a way to open a case and named it as though it cancelled a subscription.
 
-The team gives the app and support a direct line to billing. You can ask it to stop *the next unpaid renewal* or name a month. Assume July and August are scheduled and that each request affects just one month.
+## Ask the system that controls the outcome
 
-Billing processes one decision at a time for this account. Both the renewal program and the cancellation operation use the same record. Billing saves the result under a reference the caller chooses before sending. The caller can look it up later.
+Consider two ways to design this API. For either one the caller must be authorized to manage the subscription and identify the renewal by month. That detail matters after noon, when “the next unpaid renewal” would mean August.
 
-**Send each kind of request at 12:02, starting fresh each time.** Write down what happens to July and August. Which request answers the question you had at 11:59 without changing the other month?
+- **Record a request with support.** A reference guarantees a saved case for follow-up. July may still be charged.
+- **Ask billing to cancel July.** Billing checks and updates the same record its noon job uses. *July cancelled* guarantees the job will skip July. *July already charged* means the charge stands. Either result leaves August alone.
 
-Now put the July cancellation and the July charge together at noon. Try each order and write down the statement entry. **What can the app print if it looks up the reference before billing saves the result and finds nothing?** Let billing finish, lose the cancellation reply and look again. When would you make the other purchase?
+Billing handles one change at a time for this subscription. If a cancellation and a charge arrive together at noon, whichever billing records first wins. A promise to honor every tap before noon would require a different design.
 
-<Exercise id="renewal-order" title="Decide which July request goes first" />
+**Try asking billing directly at 11:59.** Then move the tap past noon or cut the connection to billing. Which answer can the app give immediately? What ends up on the statement?
 
-At 12:02 the next unpaid renewal is **August**. You could get a genuine cancellation confirmation and still pay for July. Asking about July by name gets you *July already charged* and leaves August alone. You can decide separately whether to stop August or request a refund for July.
+<Exercise id="cancellation-designs" title="Compare the reply with the July statement" />
 
-At noon the first decision matters. If billing records the cancellation first, the renewal program sees it and skips July. If the renewal program records the debit first, the cancellation returns *July already charged*. This policy gives priority to processing order. A business that promises to honor every tap received before noon must also account for timely requests still waiting to run.
+With a working connection at 11:59, billing records the cancellation before the noon job runs. The customer can safely spend the money elsewhere. At 12:02 the same call gives a definite answer, but the money has already gone.
 
-Losing the reply changes what the app knows. An early lookup can come back empty in either order. Keep *Checking July renewal* on screen until a result arrives and arrange follow-up if it stays unclear. I'd spend the money only once the lookup says *July cancelled*.
+## A timeout leaves the outcome open
 
-I'd ask billing directly about a specific month when someone needs to spend the money now. That puts billing outages in the customer's way. For changes decided at a monthly review, I'd keep the support queue. It can take requests while billing is down, provided someone finishes each case and tells the customer.
+When the direct call times out in this example, the request never reaches billing. The noon job still runs. From inside the web app, a lost reply after a successful cancellation would look the same. **A timeout alone can’t tell you which happened.**
 
-## Audit two batches
+Keep *Checking July renewal* on screen and look up July’s status with billing when the connection recovers. If it’s still scheduled, the customer still needs a decision. Arrange follow-up until there’s a final answer.
 
-The team wants **99 decisions within one second for every 100 requests**. Stop the clock when the app displays *July cancelled* or *July already charged*.
+I’d use the direct call when a customer needs to know whether they can spend the money now. The cost is that a billing outage can leave them waiting. For changes reviewed at the end of the month, I’d take requests through support. Customers can get a reference while billing is unreachable, and the team takes on the work of resolving every case.
 
-In one batch all 100 support references arrive in 80 milliseconds. Only 98 customers see a decision in the first second. In another, all 100 see a decision on time, but two customers told *July cancelled* get charged for July.
+## Review the next line of code
 
-**Which batch misses the timing target? Which one breaks the promise beside the tick?**
+Suppose the app promises a decision within a second for 99 out of 100 requests. A hundred fast support references tell you nothing about that target. Count how many customers actually saw *July cancelled* or *July already charged* in time.
 
-The first misses by one decision. The second meets the timing target and breaks the contract twice. The team can budget for a slow answer. A cancellation that billing later ignores is wrong every time it happens.
+A slow decision can miss the target and still be correct. Even one *July cancelled* followed by a July renewal charge breaks the contract.
+
+On your next review, finish **“After this call, the caller can safely…”** for each result. Find the operation that makes that sentence true. Then decide what the caller should do if the reply never arrives.
 
 <Editorial>
 

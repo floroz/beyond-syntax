@@ -1,22 +1,24 @@
-You change how your app sends invitations. Now the screen says “Sent” as soon as the app adds an email to a list of jobs. A teammate asks whether it’s safe to delete the original invitation. What would you need to know?
+When I review a design, I start with a change the team expects to make. If we replace our email provider, which parts of the app will we have to edit? If the new provider goes offline, which parts will stop working?
 
-**Software design** includes deciding which part of a program owns each job and what other parts can rely on. Those choices shape the **architecture** of the whole system. They determine, for instance, how many teams have to change their code when you replace the mail service.
+**Software design** gives each part of a program a responsibility and defines what other parts can rely on. Those choices shape the **architecture** of the whole system, including how changes and failures spread.
 
-## What did the mail service keep?
+## What a caller needs to know
 
-Suppose the job contains only the invitation number. When the mail service gets around to sending the message, it looks up the invitation. Delete the original too soon and the service has nothing to send.
+Suppose an invitation screen calls `sendInvitation`. To switch email providers, we’d like to change only the code behind that function. We can hide the provider’s address and credentials there. We still have to tell the screen what a successful call means.
+
+Our current provider takes a copy of the message before replying. The screen can safely delete its draft. The replacement accepts just a draft ID and fetches the message later. Keep the same function name and delete the draft as before, and the invitation may never arrive.
 
 <details>
-<summary>What if the job contains a copy of the message?</summary>
+<summary>How could we keep the screen working as it does today?</summary>
 
-Now the service can send the email after the original disappears. That helps if deletion is just housekeeping. If users expect deletion to cancel delivery, the copy creates a new problem.
+Save a copy of the message in our own system before returning success. Give the new provider access to that copy. Now we own the work of keeping it until the provider has fetched it and cleaning it up afterward.
 
 </details>
 
-A useful design review starts with a sentence a caller can act on. “Once we accept the message, you may delete your copy” settles a question that a function name like `send` leaves open.
-
 ## Where to start
 
-If you’ve called a function and used its result, you’re ready. You’ll practice deciding what belongs behind a function, what changes its callers must see and when a piece of software deserves its own release.
+Start with **API contracts** to decide what a successful call lets you tell a customer. Then look at **module boundaries** to decide where a shared rule belongs, and **library compatibility** to check whether an upgrade changes what your code does.
 
-Start with a cancellation button. An app gets a reference number back. Can it tell you that you won’t be charged? The promise a program makes about a result like that is part of its **API contract**.
+The last two lessons look at work that runs elsewhere. Decide when an **asynchronous handoff** makes it safe to close a tab, then choose **process and service boundaries** to contain a crash or release a fix independently.
+
+You can start anywhere. In the first lesson, we’ll review a cancellation button and ask who can actually stop the charge.

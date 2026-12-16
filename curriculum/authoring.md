@@ -1,0 +1,22 @@
+# Writing an engineering lesson
+
+Use [API contracts](journey/architecture/api-contracts/lesson.mdx) as a worked example. Before drafting, identify the engineering decision, the observation that explains it and one changed constraint that would make you reconsider. Check the evidence behind each claim. Keep invented assumptions distinct from observed behavior and retain source links in `<Editorial>`.
+
+## Give the reader a reason to care
+
+1. **Start with the engineer’s decision.** Name the subject and show where it affects the reader’s work. A call to `cancelSubscription` matters because the next line might promise the customer they won’t be charged. Define the concept in the language of that decision.
+2. **Show one case before asking for a choice.** Introduce each actor, who controls the outcome and just enough detail to follow the example. Place the explanation next to the first diagram. Save extra edge cases for when they change the decision.
+3. **Let the reader change something consequential.** Invite one concrete comparison. Show what happened, explain why in prose, recommend an approach under stated assumptions and name its cost. Give the worked answer even if the reader skips every control.
+4. **Return to practice.** Leave a question the reader can use on unfamiliar code. Read the headings alone. They should name the principles. Read the lesson without its neighbors. It should need no prior lesson, puzzle solving or unexplained notation.
+
+## Give each visual one job
+
+- **Illustrate** with `<Illustration id="…" />`. Draw the relationship in a still when space alone explains it. For timing or causality, let a recognizable object move between stable, labeled places. Change the receiving state on arrival. Keep the unaffected record visible. [Sequence](journey/architecture/Sequence.tsx) supplies playback, captions, replay and reduced-motion stepping for architecture illustrations. Render the settled scene for each zero-based step.
+- **Investigate** with `<Exercise id="…" title="…" />`. Start with a useful result. A reader should see which decision changes which consequence, repeat it and change their mind freely. Skip setup screens, scores and progress tracking.
+- Use the reader’s warm paper, indigo accents and type. Give the cause and result more space than controls. Build the actual objects in the story, such as a ticket and a billing calendar. Reserve motion for the mechanism. Label states in words and offer the same explanation with motion off.
+
+## Deliver the working lesson
+
+Keep the slug and archived `original.mdx` intact. Give each new visual a fresh ID. Under `illustrations/<id>/` or `exercises/<id>/`, pair `prompt.md` with a no-props default export in `Illustration.tsx` or `Exercise.tsx`. Record purpose, what the reader already knows, labels, causal changes, assumptions, accessibility and checkable outcomes in every brief. Briefs stay out of the running app.
+
+Check every branch against the prose. Open both editions in the [prototype](../PROTOTYPE.md), inspect desktop and 320 px screenshots, then try keyboard operation, reduced motion, replay and skipping ahead. Verify the outline and next lesson after switching editions.

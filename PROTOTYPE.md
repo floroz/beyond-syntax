@@ -4,6 +4,14 @@
 
 This slice includes two lessons each from 01 and 05. The scenarios, timestamps and workloads are fictional. The recaps identify the sources behind the concepts. The full first release still needs the remaining lessons and review with practicing engineers.
 
+## Compare Software Architecture and Design
+
+Open the [introduction](http://127.0.0.1:5173/preview/architecture) or jump straight to [API contracts](http://127.0.0.1:5173/preview/architecture/api-contracts). Choose **Original** to read the [earlier manuscript](http://127.0.0.1:5173/preview/architecture/api-contracts?version=original). The introduction, outline and neighboring lessons follow your edition. The old exercise placeholders are preserved for comparison.
+
+In the revised API lesson, pause when the app gets a reference. Which record changed? Compare the two designs at 11:59, then interrupt the connection to billing. What can the app promise before it gets a reply?
+
+When writing a lesson or designing an illustration or exercise, follow the [authoring guide](curriculum/authoring.md).
+
 ## Review Performance and Scalability
 
 Open the [discipline preview on the learning map](http://127.0.0.1:5173/map#performance). Read the [introduction](http://127.0.0.1:5173/preview/performance) or choose any of the six lessons. Before opening [Tail latency and throughput](http://127.0.0.1:5173/preview/performance/tail-latency-and-throughput), can you explain how two ticket queues can sell at the same rate while the last buyers have very different waits? The [preview index](http://127.0.0.1:5173/preview) also includes the other manuscripts and [closing incident](http://127.0.0.1:5173/preview/reopening).
