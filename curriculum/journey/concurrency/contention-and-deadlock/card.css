@@ -1,0 +1,15 @@
+.arcade-pass svg {
+  display: block;
+  width: 100%;
+  max-width: 154px;
+  margin: auto;
+}
+.arcade-pass text {
+  font:
+    700 19px DM,
+    sans-serif;
+  fill: #242654;
+}
+.arcade-pass text:last-child {
+  font: 500 17px var(--mono);
+}

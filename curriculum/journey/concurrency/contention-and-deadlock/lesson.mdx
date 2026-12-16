@@ -23,6 +23,8 @@ West gets 27 and asks for 14. For now only West is waiting for a lock. East coul
 - East holds 14 and needs West to release 27.
 - West holds 27 and needs East to release 14.
 
+<Illustration id="wait-cycle" />
+
 Neither can reach the code that releases its locks. Both balances are still ten, just as they were when East had both locks and was about to debit. A third kiosk can transfer a credit from 42 to 63 in either case.
 
 For diagnosis, record the lock each blocked transfer is requesting and who holds it **at the same instant**. Follow those links. A chain ending at a slow holder gives you somewhere to investigate, even if you have no idea when it will finish. A closed cycle of these exclusive waits requires intervention.
@@ -40,6 +42,8 @@ If cancellation can arrive after a debit, releasing the locks alone can leave a 
 ## Put every lock request in the same order
 
 Replay the original transfers with the original card owners. The arcade wants transfers on unrelated cards to keep moving. **Compare one lock for the whole arcade with a rule that takes the lower card number first.** Pause East after its first lock. What can West and the third kiosk do?
+
+<Exercise id="arcade-locks" title="Can the other kiosks finish while East is paused?" />
 
 With one lock, both wait behind East. I’d consider that simple design if transfers were rare and a pause across the arcade were acceptable.
 

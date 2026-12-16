@@ -1,0 +1,83 @@
+.arcade-cycle {
+  max-width: 480px;
+  color: #242654;
+  margin: auto;
+  padding: 14px 6px;
+  text-align: center;
+  font-size: clamp(14px, 4cqi, 16px);
+}
+.arcade-holders {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.arcade-holders > div {
+  padding: 6px clamp(6px, 2cqi, 18px);
+}
+.arcade-holders strong {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 7px;
+  animation: arcade-latch 400ms backwards;
+}
+.arcade-wait {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: space-between;
+  align-items: center;
+  height: 61px;
+  color: #595a66;
+}
+.arcade-wait[data-east] {
+  flex-direction: column;
+}
+.arcade-wait:has(svg) span {
+  color: #30359f;
+  font-weight: 700;
+}
+.arcade-wait > div {
+  width: 50%;
+  position: relative;
+}
+.arcade-wait:not([data-east]) > div {
+  transform: rotate(180deg);
+}
+.arcade-wait svg {
+  display: block;
+  width: 100%;
+  height: 30px;
+  overflow: visible;
+}
+.arcade-wait path {
+  stroke: #4146c8;
+  stroke-width: 3;
+  fill: none;
+  stroke-dasharray: 1;
+  animation: arcade-request 850ms ease-out backwards;
+}
+.arcade-wait i {
+  position: absolute;
+  right: 0.5%;
+  bottom: 0;
+  transform: translateX(50%);
+  border-top: 11px solid #4146c8;
+  border-inline: 7px solid transparent;
+  animation: arcade-tip 160ms 800ms backwards;
+}
+@keyframes arcade-tip {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes arcade-request {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes arcade-latch {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
