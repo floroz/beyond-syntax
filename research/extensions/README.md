@@ -58,9 +58,9 @@ The second judgment distinguishes a **retained** reviewed conclusion from a **de
 |---|---|---|---|
 | Partial failure | Supported | **Retained.** [One timeout fits three remote states](../investigations/uncertain.md#two-histories-and-a-third-possibility). | Only joined records can establish what a provider actually did. |
 | Idempotent retries | Supported | **Retained.** [A retry after withdrawal can create the first charge](../review/effects.md#uncertain-effects). | Duplicate protection depends on provider scope, retention and concurrent attempts. |
-| Messaging and delivery | Partial | **Open.** Which output survives a crash around a saved position? | Compare a local output with a remote refund. |
+| Messaging and delivery | Partial | **Demonstrated locally.** [Atomic updates recovered the right total at every tested interruption](distributed.md#messaging-and-delivery). An external refund can escape a broker transaction. | Kafka and provider outcomes are contract deductions. Verify duplicate protection, retention and replay at the receiver. |
 | Replication and consistency | Supported | **Retained.** [Receive, flush and replay support different conclusions](../review/placement.md#0508--three-histories-and-a-failed-remedy). | Verify the actual reader and fallback capacity. Seeing one's own edit does not establish current permission. |
-| Consensus and elections | Partial | **Open.** Can the elected owner preserve an acknowledged booking? | Trace votes, commit rules and delayed writes to another destination. |
+| Consensus and elections | Partial | **Derived.** [Raft's voting rule protects a committed booking. A separate destination can still accept an obsolete writer](distributed.md#consensus-and-elections). | A destination enforcing only the highest observed token has a window before the successor acts. Check authority where effects commit. |
 | Cross-shard transactions | Supported | **Retained.** [A split can separate claims on one scarce resource](../investigations/conflicts.md#when-two-different-rooms-must-compete). | Test cross-owner coordination during failure and compare moving whole table groups. |
 
 ## Reliability and production engineering
