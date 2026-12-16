@@ -1,0 +1,127 @@
+.editor-lab {
+  container-type: inline-size;
+  display: grid;
+  gap: 12px;
+}
+.editor-swap {
+  display: flex;
+  gap: 11px;
+  min-height: 44px;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+.editor-swap input {
+  flex: none;
+  min-width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.editor-west {
+  display: block;
+  padding: 8px 14px;
+  background: #f0f0f8;
+  border-radius: 6px;
+}
+.editor-west input {
+  display: block;
+  width: 100%;
+  margin: 0;
+  height: 38px;
+}
+.editor-key,
+.editor-key span,
+.editor-heading {
+  display: flex;
+  align-items: center;
+}
+.editor-key {
+  gap: clamp(9px, 3cqi, 18px);
+  font-size: 13px;
+}
+.editor-key span {
+  gap: 4px;
+}
+.editor-key span::before {
+  content: '';
+  width: 16px;
+  height: 12px;
+}
+.editor-key span:first-child::before,
+.editor-delay {
+  background: repeating-linear-gradient(120deg, #cdceeb 0 3px, #e5e6f5 3px 6px);
+}
+.editor-key span:nth-child(2)::before,
+.editor-fetch {
+  background: #4147cb;
+}
+.editor-key span:last-child::before,
+.editor-limit {
+  border-left: 2px solid #99391f;
+  width: 0;
+  height: 18px;
+}
+.editor-read {
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid #dedde5;
+  padding: 14px 0 4px;
+}
+.editor-heading {
+  justify-content: space-between;
+}
+.editor-heading b {
+  color: #983b26;
+}
+.editor-heading b[data-usable='true'] {
+  color: #006453;
+}
+.editor-read .exercise-controls {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: stretch;
+  gap: 6px;
+}
+.editor-lab .editor-read .exercise-controls button:not(.button) {
+  padding: 4px 5px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.editor-axis {
+  position: relative;
+  margin: 6px 9px 22px 5px;
+  height: 20px;
+  background: repeating-linear-gradient(to right, #c0c1cb 0 1px, transparent 1px 25%), #f1f1f7;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 500 12px/1 var(--mono);
+  color: #505168;
+}
+.editor-axis span {
+  white-space: nowrap;
+  position: relative;
+  top: 24px;
+  width: 0;
+  display: grid;
+  justify-content: center;
+}
+.editor-axis > div {
+  position: absolute;
+  height: 100%;
+}
+.editor-axis .editor-limit {
+  height: 30px;
+}
+.editor-fetch {
+  width: calc(100% / 6);
+  border-radius: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .editor-fetch,
+  .editor-delay {
+    transition:
+      left 0.35s ease,
+      width 0.35s ease;
+  }
+}

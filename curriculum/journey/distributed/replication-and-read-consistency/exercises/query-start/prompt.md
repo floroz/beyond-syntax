@@ -1,0 +1,3 @@
+# Move the snapshot along the replay history
+
+Use a compact no-props `Exercise.tsx` here after [the worked snapshot](../../lesson.mdx). The reader has watched a single query keep Leeds throughout replay. Keep the disk fixed at 820 and the profile history fixed. Let a reader start that same query at applied position 818, 819 or 820. Move a visible pointer over the history of the row and display the result. Distinguish the other profile’s edit at 819 from the York edit at 820. Starting at 818 or 819 returns Leeds at revision 7 even after East catches up. Starting at 820 returns York at revision 8. Give each position a keyboard button, a pressed state and a spoken result. Keep the history legible on a 320 px screen with or without motion.

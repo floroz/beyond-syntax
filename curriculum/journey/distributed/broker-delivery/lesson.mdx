@@ -14,6 +14,8 @@ First let the worker add $20 in the report database, then save 42 at the broker.
 
 Now let the worker crash just after the addition. The database keeps $20. The broker still says to read 41. A replacement adds the same $20 and saves 42. The report now shows **$40** for one lunch.
 
+<Illustration id="lunch-replay" />
+
 **Would saving 42 first fix the total?** Stop the worker between the same two writes, in the opposite order.
 
 This time the replacement starts at 42 with **$0** on the report. It skips the lunch entirely. We’ve traded a possible repeat for a possible omission.
@@ -44,7 +46,11 @@ Suppose the database loses its connection just as it commits. Once that transact
 | 0 | 41 | Read the lunch and apply the update. |
 | 2,000 | 42 | Continue with the next entry. |
 
-Both paths leave **$20** for lunch. That’s an **exactly-once effect** in the report for position 41. The worker may have read that position twice.
+**Try all three write plans.** Move the crash between the two separate writes. Where could you interrupt the single transaction to get the same result?
+
+<Exercise id="crash-window" title="What can the next worker recover?" />
+
+Both paths through the single transaction leave **$20** for lunch. That’s an **exactly-once effect** in the report for position 41. The worker may have read that position twice.
 
 We pay for a database transaction on each advance and process this partition in order. If workers can overlap, the old worker might still hold entry 41 when a replacement takes over. The offset alone would let either one write first. To exclude the former owner, have the service assigning the work advance an ownership number on the report row from 5 to 6 at handover. Check that number in the same update. The old worker still presents 5 and changes nothing.
 

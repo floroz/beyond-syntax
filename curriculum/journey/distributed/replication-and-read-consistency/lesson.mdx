@@ -24,7 +24,11 @@ WHERE id = 27
 
 This query takes a **snapshot**, a view of committed data fixed when the query starts. Start it while East is at 818. Let East apply 819 and 820 while the query runs. The query still returns **Leeds, 7**, so the page shows Leeds even though a new query on East would now see York.
 
+<Illustration id="east-snapshot" />
+
 **Move only the start of the query.** What will the page show just after East applies 819? What if you wait one more entry?
+
+<Exercise id="query-start" title="Which city reaches the page?" />
 
 At 819 you still get Leeds. Start after 820 and you get **York, 8**. The disk held the same instructions in all three cases. Only the last snapshot included your edit.
 
@@ -39,6 +43,10 @@ Suppose two editor requests arrive together. One has **60 milliseconds** to fini
 The longer request can wait for East and finish in **35 + 10 = 45 ms**. The shorter one can wait only **25 − 10 = 15 ms** before it must start. Send that one to the primary. An immediate query on East would be fast enough and still return Leeds.
 
 Now suppose the primary is full. A second replica, West, has applied 819. Is that close enough? We need evidence that West can apply 820 **and start the query** within 15 ms. A start at 15 finishes exactly on time. At 16 the reply arrives a millisecond late. If no copy qualifies in time, tell the editor the updated profile is temporarily unavailable.
+
+**Route both refreshes.** Start with room on the primary. Then fill it and try West instead. Assume West can take both reads as soon as it applies 820.
+
+<Exercise id="editor-deadlines" title="How many editor reads can you keep off the primary?" />
 
 If most reads need this guarantee, you could wait for East to **apply** each edit before showing *Saved*. Then a fresh query there can see it right away. Every save now depends on East’s replay, even when nobody refreshes. If replay stops, saves can hang. And West still needs its own check.
 

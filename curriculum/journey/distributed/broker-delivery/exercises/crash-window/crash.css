@@ -1,0 +1,104 @@
+.crash-lab {
+  display: grid;
+  gap: 16px;
+  container-type: inline-size;
+}
+.crash-lab .exercise-controls {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+  align-items: stretch;
+}
+.crash-lab .exercise-controls button:not(.button) {
+  line-height: 1.25;
+  padding: 5px 2px;
+  text-wrap: balance;
+}
+.crash-cut {
+  display: grid;
+  gap: 11px;
+}
+.crash-tape {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  position: relative;
+  padding-top: 21px;
+}
+.crash-tape::before {
+  content: '';
+  position: absolute;
+  height: 2px;
+  width: 100%;
+  top: 8px;
+  background: #8488ac;
+}
+.crash-tape > i {
+  position: absolute;
+  height: 19px;
+  width: 5px;
+  top: 0;
+  transform: translateX(-50%) skewX(-15deg);
+  background: #973b19;
+  outline: 2px solid var(--white);
+}
+.crash-tape > div {
+  padding: 9px 3px;
+  text-align: center;
+  font-weight: 650;
+  color: #585772;
+  border: 1.5px dashed #7e8093;
+  border-radius: 6px;
+}
+.crash-tape > div[data-kept='true'] {
+  background: #eeeeff;
+  color: #303483;
+  border-color: #6468b9;
+  border-style: solid;
+}
+.crash-tape[data-combined='true'] > div {
+  grid-column: 1 / -1;
+}
+.crash-tape span {
+  display: block;
+  font-weight: 500;
+  font-size: 13px;
+}
+.crash-books {
+  background: #f5f2e7;
+  padding: 14px 0;
+  border-radius: 6px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  text-align: center;
+}
+.crash-books > span {
+  font-size: 22px;
+  color: #44458c;
+}
+.crash-books > div > div {
+  font: 520 34px/1.1 var(--serif);
+  margin: 6px 0 2px;
+}
+.crash-books > div > span {
+  color: #373962;
+  font: 500 14px/1.3 var(--mono);
+  border-top: 1px solid #c9c4b1;
+  padding: 3px 8px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .crash-tape > i {
+    transition: left 0.3s ease-in-out;
+  }
+  .crash-books > div + span + div > div {
+    animation: lunch-total 0.35s ease-out;
+  }
+}
+@keyframes lunch-total {
+  from {
+    opacity: 0.3;
+    transform: translateY(4px);
+  }
+}

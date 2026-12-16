@@ -1,0 +1,205 @@
+.lunch-ledger {
+  width: min(94%, 490px);
+  margin: 20px auto;
+  position: relative;
+  color: #242955;
+  font-size: clamp(13px, 4.5cqi, 15px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px 6%;
+  text-align: center;
+}
+.lunch-broker {
+  grid-column: 1 / -1;
+}
+.lunch-broker > strong {
+  display: block;
+  line-height: 22px;
+}
+.lunch-track {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 6%;
+  border-block: 1.5px solid #494d7f;
+  padding: 5px 0;
+  background: #d3d5ef;
+}
+.lunch-track > div {
+  padding: 6px 0;
+  height: 92px;
+  background: var(--white);
+  border: 1px solid #575c94;
+  border-radius: 3px;
+  display: grid;
+  grid-template-rows: 20px 1fr;
+  align-items: center;
+  justify-items: center;
+}
+.lunch-track > div > b {
+  font: 500 14px/20px var(--mono);
+}
+.lunch-track > div + div {
+  background: #eef0ff;
+}
+.lunch-bookmark {
+  display: grid;
+  width: 47%;
+  margin: 5px 0 12px;
+  position: relative;
+}
+.lunch-bookmark > span,
+.lunch-value > span {
+  grid-area: 1/1;
+}
+.lunch-bookmark > span {
+  justify-self: center;
+  font-weight: 600;
+  min-width: 90px;
+  line-height: 26px;
+  color: white;
+  background: #393eb3;
+  border-radius: 4px;
+}
+.lunch-bookmark::after {
+  content: '';
+  border: 8px solid transparent;
+  border-top-color: #393eb3;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.lunch-bookmark[data-advanced='true'] {
+  transform: translateX(112.77%);
+  animation: lunch-advance 0.94s ease-in-out;
+}
+.lunch-slip {
+  background: #fff3cc;
+  border: 1px solid #79613f;
+  border-radius: 4px;
+  width: min(100%, 135px);
+  height: 51px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  line-height: 18px;
+  box-shadow: 1px 2px #c2ab76;
+  color: #3d2c20;
+}
+.lunch-slip svg {
+  width: min(47%, 65px);
+}
+.lunch-station,
+.lunch-report {
+  display: grid;
+  grid-template-rows: 24px 64px 32px;
+  align-items: center;
+  padding: 10px 0;
+  border-radius: 5px;
+  border: 1.5px solid #383f7e;
+  background: #e4e6ff;
+}
+.lunch-station[data-off='true'] {
+  border-style: dashed;
+  background: transparent;
+  color: #833b26;
+}
+.lunch-track .lunch-slip {
+  width: min(90%, 135px);
+}
+.lunch-intake,
+.lunch-lines {
+  width: 90%;
+  justify-self: center;
+}
+.lunch-intake > div {
+  display: grid;
+  justify-items: center;
+}
+.lunch-intake > [data-read='true'] {
+  animation: lunch-read 1s ease-in-out;
+}
+.lunch-report {
+  background: var(--white);
+  box-shadow: 2px 3px #c5c6e0;
+}
+.lunch-lines > div {
+  border-bottom: 1px solid #c1c4d2;
+  height: 30px;
+}
+.lunch-lines span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  line-height: 28px;
+  padding-inline: 8px;
+  font-family: var(--mono);
+}
+.lunch-lines [data-post='true'] {
+  animation: lunch-arrival 0.94s step-end;
+}
+.lunch-value {
+  display: grid;
+  font-weight: 650;
+  font-size: 16px;
+  background: inherit;
+}
+.lunch-value span {
+  background: inherit;
+}
+.lunch-report .lunch-value {
+  font: 550 24px/1.2 var(--serif);
+}
+.lunch-previous {
+  z-index: 1;
+  visibility: hidden;
+  animation: lunch-old 0.94s step-end;
+}
+.lunch-flying {
+  display: grid;
+  justify-items: center;
+  visibility: hidden;
+  position: absolute;
+  width: 47%;
+  bottom: 49px;
+  animation: lunch-add 1s ease-in-out;
+}
+@keyframes lunch-read {
+  from {
+    transform: translateY(-136px);
+  }
+  45% {
+    transform: translateY(-75px) rotate(5deg);
+  }
+}
+@keyframes lunch-advance {
+  from {
+    transform: translateX(0);
+  }
+}
+@keyframes lunch-old {
+  from {
+    visibility: visible;
+  }
+}
+@keyframes lunch-arrival {
+  from {
+    visibility: hidden;
+  }
+}
+@keyframes lunch-add {
+  from {
+    visibility: visible;
+    transform: translate(0);
+  }
+  90%,
+  96% {
+    visibility: visible;
+    transform: translate(112.77%) scale(0.8);
+  }
+  to {
+    visibility: hidden;
+    transform: translate(112.77%) scale(0.8);
+  }
+}
