@@ -2,51 +2,78 @@
 
 Two arcade kiosks have been showing *Moving credit…* for a full minute. One is moving a credit from game card 14 to card 27. The other is moving a credit the opposite way. Across the arcade, a transfer from card 42 to card 63 just went through.
 
-Do you give the kiosks another minute?
+You can check the elapsed time, the card balances or the locks each kiosk holds and wants. **Which would tell you whether another minute could help?**
 
-## Recreate the freeze
+## Pause the same transfer twice
 
-Put ten credits on each card. Each card has a **lock** that only one transfer can hold at a time. A transfer takes the source card's lock first, then the destination's. Once it holds both, it subtracts a credit from the source, adds it to the destination and releases both locks. While waiting it keeps any lock it already has. There's no automatic timeout.
+Start each card at ten credits. A **lock** on a card lets only one transfer at a time work on it. Each kiosk follows these steps.
 
-Run two tests. Pause the first transfer at the indicated line and let the other run as far as it can.
+1. Take the source card's lock.
+2. Take the destination card's lock, keeping the first lock while waiting.
+3. Subtract a credit from the source and add it to the destination.
+4. Release both locks.
 
-| Test | Moving 14 → 27 | Moving 27 → 14 |
-|---|---|---|
-| Pause just before the debit | Holds 14 and 27 | Waiting for 27, holds nothing |
-| Pause just before asking for the second lock | Holds 14 | Holds 27, waiting for 14 |
+There's no automatic timeout. Call the transfer from 14 to 27 *East* and the reverse transfer *West*. In two fresh runs, pause East first. In one run stop it just before the debit. In the other stop it just before it asks for the second lock. Let West go as far as it can, then let the third kiosk try 42 → 63.
 
-**Release the pause in each test. Which credit moves first?** For each waiting transfer, draw an arrow to whoever can release the lock it needs.
+**Draw an arrow from each waiting kiosk to the one holding the card it needs. Label it with the card number.** Now resume East. Which arrows change? Which transfer can get to step 4?
 
-In the first test the only arrow points to the transfer from 14. It already has everything it needs. It can move the credit and release both locks. Then the transfer from 27 can run. Both balances end up back at ten. That's **contention**. One slow transfer makes another wait.
+<details>
+<summary>Interactive experience · Resume the transfer at East</summary>
 
-In the second test, the transfer from 14 resumes and asks for 27. Add the return arrow.
+Open on two identical *Moving credit…* displays and a receipt at the third kiosk. Let the reader inspect clocks, balances and lock ownership in either paused run. Place each numbered lock beside its holder and keep the next line of each transfer visible. Ask the reader to connect a waiting kiosk to its blocker.
+
+Step East once. Draw a dependency only when a kiosk actually asks for a lock someone else holds. Remove the arrow at release. Let the reader keep stepping or advance the clock alone. The local browser replay uses fixed turns and an invented clock. Reset restores ten credits per card and runs up to the chosen pause.
+
+</details>
+
+With East paused before the debit, West wants 27 from East. East already holds both locks. It can move a credit, release both and let West move one back. The two balances end at ten apiece. That's **contention**. A slow transfer makes another wait.
+
+With East paused after taking just 14, West can take 27 and then has to wait for 14. There's still only one arrow. The decisive moment comes when you resume East.
 
 ```text
-14 → 27 needs the second transfer to release card 27
-27 → 14 needs the first transfer to release card 14
+West  ── needs 14 ──▶  East
+East  ── needs 27 ──▶  West
 ```
 
-Neither transfer can get to the line that releases its lock. This is a **deadlock**. Another minute won't help. To tell the two cases apart in the arcade, record which transfer holds each lock as well as which lock each transfer wants.
+Each release now depends on the other release. That's a **deadlock**. Another minute won't help. The balances, the clock and the receipt for 42 → 63 all looked the same at the two pauses. Record who holds each lock and who has actually requested it.
 
-## Get the kiosks moving
+## Get the customers moving
 
-Suppose you can cancel the transfer from 27 while it's waiting. Its cleanup releases 27 and neither transfer has touched a balance yet. The transfer from 14 can finish. Card 14 now has **nine** credits and card 27 has **eleven**. One customer is still waiting for a transfer.
+You can cancel West while it's waiting, before either kiosk has touched a balance. Its cleanup releases any locks it holds. **Work out what each customer has after East finishes.** Would you retry West automatically if card 27 had just been reassigned to a new customer?
 
-Before retrying, imagine the arcade has replaced card 27 and assigned its number to a different customer. Crediting 14 would still work. Whose credit would pay for it?
+<details>
+<summary>Interactive experience · Cancel one transfer and examine the retry</summary>
 
-With both locks held, check that the source still belongs to the expected account, has a credit to spend and can send it to the intended destination. Reject the retry if the card has changed hands. If cancellation can happen *after* a debit, the program also needs a way to finish the matching credit or restore the original balances before releasing either lock.
+Start at the two-arrow cycle, with customer names attached to 14 and 27. Let the reader cancel West, step through cleanup and follow the surviving transfer to its receipt. Leave West's original instruction visible with its expected owners.
 
-## Which lock comes first?
+Before the retry, let the reader reassign 27 to a different customer. Under both locks, compare the instruction with the current cards. Preview whose balance would fall if the kiosk trusted the number alone. Let the reader accept or reject the retry. This is a local hypothetical extension of the pre-debit cancellation run.
 
-The arcade wants transfers on unrelated cards to keep moving. Suppose every transfer takes the lower card number first. **Pause the transfer from 14 after it takes its first lock. How far can the transfer from 27 get?**
+</details>
 
-The transfer from 27 waits for 14 with empty hands. When the pause ends, the first transfer can take 27 and finish. The second can then take 14 and 27, in that order. It still debits 27.
+East finishes with **nine on 14 and eleven on 27**. West still owes its customer a transfer. Trusting the card numbers alone could take a credit from the new owner.
 
-I'd use this rule for the whole arcade. It works for longer chains too. Each successive lock in a chain of waits would have to be larger than the previous one. You can't follow increasing numbers back to the start.
+Before retrying, hold both locks and check that the source still belongs to the expected account, has a credit to spend and can send it to the intended destination. Reject the retry if the card changed hands. Cancellation after a debit would also require finishing the matching credit or restoring the balances before releasing either lock.
 
-For a small arcade where transfers are rare and short, one lock for all transfers could be simpler. Here a pause before debiting 14 would stall the transfer from 42 to 63 too.
+## Keep the third kiosk open
 
-**Try the nightly correction job.** It takes 42 before 14. Can an ordinary transfer still get stuck? Let a transfer from 14 to 42 take 14 while the job takes 42. Each can now wait for the other. The job needs to collect the affected card numbers, remove duplicates and take the locks in the same order too. That rule covers only the locks that follow it. It puts no upper bound on a slow operation.
+The arcade wants transfers on unrelated cards to keep moving. Try one lock for the whole arcade, then try taking the lower card number first on every transfer. Keep the debit direction on each customer's instruction.
+
+**Pause East after its first lock. What can West and the third kiosk do now?** Then try an ordinary transfer from 14 to 42 alongside a nightly correction that takes 42 before 14. Give each its first lock. Can both finish?
+
+<details>
+<summary>Interactive experience · Change the order of the locks</summary>
+
+Pin the debit and credit instructions above the kiosks. Switch the rule and reorder only the lock requests below them. Step from the first pause and watch what West holds while it waits and when the third receipt prints.
+
+Reset to a fresh pair for the nightly job. Alternate requests, then let the reader reorder the correction's locks and replay. Use the same browser rules for ownership and wait arrows in every run.
+
+</details>
+
+One lock for the whole arcade is simple, but the pause stalls 42 → 63 too. With the lower number first, West waits for 14 empty-handed. East can take 27 and finish. West then takes 14 and 27 in that order and still debits **27**. The third kiosk can run throughout.
+
+I'd use the lower-number rule across the arcade. In a cycle, each successive card requested would have to be larger than the last, all the way back to the first. That's impossible.
+
+The nightly job breaks the proof. It can hold 42 while waiting for 14, which the ordinary transfer holds while waiting for 42. Every path has to collect the affected card numbers, remove duplicates and take those locks in the same order. Even then, the rule puts no upper bound on how long a slow holder can keep someone waiting.
 
 ---
 

@@ -1,23 +1,32 @@
 # Borrowed memory and retention
 
-The parcel sorter works perfectly when you feed it one box at a time. Then someone stops the conveyor to clear a jam. The scanner keeps reading labels, and when the belt starts up again, a parcel slides down the wrong chute.
+The parcel sorter works perfectly when you feed it one box at a time. Then someone stops the conveyor to clear a jam. The scanner keeps reading labels. When the belt starts up again, a parcel slides down the wrong chute.
 
-Replay two scans with the belt stopped.
+## Stop the belt
+
+Keep these two boxes in front of you. Their labels stay put throughout the test.
 
 | Parcel number | Depot code on the box |
 |---:|---|
 | 381 | LIMA |
 | 382 | OSLO |
 
-The scanner has four bytes of scratch space, one per letter. It writes each new code into the same four positions. For each scan, the program adds a fresh instruction to a queue. The instruction contains the parcel number as an integer and a **view** of the code. A view tells the sorter where to look for the letters.
+The scanner has four bytes of scratch space, one per letter. It writes each new code into the same four positions. For each scan the program adds a fresh instruction to a queue. The instruction contains the parcel number as an integer and a **view** of the code. A view tells the sorter where to look for the letters.
 
-**When the belt starts up, which chute does each parcel take?** A teammate suggests making the sorter's view read-only. Would you ship that fix?
+Draw four squares. Scan 381, fill the squares and draw the first instruction with an arrow to its letters. Leave the belt stopped.
 
-## Open the queue
+**Predict both routes before you scan 382.** Now scan it and read the queued instructions in order. A teammate suggests making the sorter's views read-only. Would you ship that fix?
 
-After the first scan there's one instruction. If you run it now, it looks in the scanner's four bytes, finds `LIMA` and sends parcel 381 down the right chute.
+<details>
+<summary>Interactive experience · Follow parcel 381 through the jam</summary>
 
-After the second scan, here's everything the program has kept.
+Put the two printed labels above the stopped conveyor. After the first scan, let the reader look through instruction 381's four-letter window and pin a route prediction for each box. On the second scan, keep the first instruction open. Show which cells the scanner writes and which parts of each instruction change.
+
+Start the belt. Route each parcel by reading its window at that moment and lay the result beside its printed label. Reset to an empty queue and try read-only windows. Show who can write the cells in each run. All scans and belt movements are discrete steps in a local browser model.
+
+</details>
+
+After the second scan, the program has kept exactly this information.
 
 ```text
 parcel 381  ──┐
@@ -25,25 +34,47 @@ parcel 381  ──┐
 parcel 382  ──┘
 ```
 
-Both parcels go to **OSLO**. The first instruction still points exactly where it did before. A read-only view prevents the sorter from changing the letters. The scanner can still replace them. One thread can run every step in sequence and get this wrong.
+Both parcels go to **OSLO**. The first instruction still says 381. Its arrow still points to the same four bytes. A read-only view prevents the sorter from changing the letters. The scanner can still replace them. One thread can run every step in sequence and get this wrong.
 
-The scanner lends you those bytes until the next scan. That's the lifetime of the **borrow**. The scratch space itself can live for the entire shift.
+The scanner lends you the code until the next scan. That's the lifetime of the **borrow**. The storage itself can last the entire shift.
 
-## What does the sorter need to keep?
+## When would you copy the letters?
 
-To keep scanning during a jam, I'd give each queued instruction its own four bytes. Copy the letters **before requesting the next scan**. The queue pays four bytes of storage per code plus any overhead, and the scanner does a little more work.
+Intake has to keep running through a jam. You can copy each code into four private bytes when the instruction enters the queue or when it leaves. You can also insist on finishing each route before scanning again.
 
-Try the jam again. Make the scanner reuse the same storage, then drain the queue and check for **381 → LIMA** and **382 → OSLO**. Counting two instructions would pass with the bug intact. So would checking only the last parcel.
+**Choose where to spend the four bytes, if at all.** Stop the belt, scan as many boxes as your rule allows and restart it. For each copy, write down the letters available at the instant you make it. Check both destinations and how many labels the scanner read during the jam.
 
-If a new machine can finish routing each box before scanning the next, it can read the borrowed code directly. A jam now stops scanning too. Check what the routing call does before it returns. If it just puts the view on another queue, you've moved the bug.
+<details>
+<summary>Interactive experience · Move the copy along the conveyor</summary>
 
-A counter that only tracks how many boxes are bound for Lima needs even less. Compare the code during the scan and increment a number. The counter can forget all four letters immediately.
+Start each trial with the same two unscanned labels. Place a copy step at entry or exit, or connect the scanner directly to the sorter. When a copy fires, draw four new cells, fill them from the current source and redirect that instruction's arrow. In direct routing, hold the scanner on the first box until the belt moves.
+
+Compare the completed routes, labels read during the jam and bytes copied for each choice. Count only the four-letter payload. Replay the invented sequence locally with a fresh queue and scratch space.
+
+</details>
+
+Copying on the way out gives you two independent copies of **OSLO**. The last chance to save LIMA passed when the scanner started writing the next code.
+
+I'd copy on the way in, before asking for another scan. Now the queue can drain hours later and still give **381 → LIMA** and **382 → OSLO**. It costs four bytes per queued code plus overhead and a little work on every scan. A test that counts two instructions or checks only the last parcel would pass with the bug intact.
+
+If a jam can stop intake, finish routing before accepting the next scan and use the borrowed code directly. Check that the routing call really finishes the job. A call that just puts the view on another queue moves the bug.
+
+A counter that only tracks how many boxes are bound for Lima can compare the code during the scan, increment a number and forget the letters immediately.
 
 ## Optional · Can a copy save memory?
 
-Now the sorter reads archived shipping manifests. Each manifest occupies a separate 2 MiB array in memory. The data never change. The queue holds 50 four-byte depot codes, each a view into a different manifest. Those views are the only reason the program can still reach the arrays.
+Now the sorter reads archived shipping manifests. Each occupies a separate 2 MiB array. The data never change. The queue holds 50 four-byte depot codes, each a view into a different manifest. Those views are the only way the program can still reach the arrays.
 
-**Would you copy all 50 codes to save memory?** Work out how much storage the program could reclaim if it dropped the views. Then suppose an audit is still using every manifest.
+**Would you copy all 50 codes to save memory?** Add up the bytes the sorter needs and the storage that could be reclaimed if you replaced every view. Repeat while an auditor is still reading every manifest.
+
+<details>
+<summary>Interactive experience · Zoom out from the depot codes</summary>
+
+Begin with 50 four-letter windows. Zoom out to reveal one backing array per window and trace the queue's references. Let the reader replace the views with independent copies. Mark an array eligible for collection only when its last reference disappears.
+
+Restore the views, add a second set of references from the auditor and repeat. Keep separate totals for code payload and eligible backing storage. Compute reachability in the browser from the diagram alone, without sampling process memory or predicting collection.
+
+</details>
 
 The codes occupy just 50 × 4 = **200 bytes** within 50 × 2 = **100 MiB** of arrays. A view keeps its entire underlying array reachable. This is **retention**. With independent copies, all 100 MiB of arrays become eligible for collection. The process might keep that memory for future allocations.
 

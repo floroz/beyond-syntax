@@ -1,59 +1,77 @@
 # Cancellation and cleanup
 
-You press *Record* in a music app. After 50 ms without a sound sample, the app should show *Waiting for audio*. Leave it recording. The opening notes of the session matter, and there's no way to rewind a live microphone.
+You press *Record* in a music app. After 50 ms without a sound sample, the app should show *Waiting for audio*. Leave it recording. The opening notes matter, and there's no way to rewind a live microphone.
 
-The recorder rents an array from a pool to hold the incoming sound. A developer suggests giving it back when the timer fires. Why tie up memory for a microphone that's still silent?
+The recorder rents an array from a pool. A developer suggests giving it back when the timer fires. Why tie up memory for a microphone that's still silent?
 
-## Try it with two microphones
+## Stop at 50 ms
 
-The microphone driver writes straight into the rented array. It may deliver fewer bytes than requested. Once the pool gets an array back it can lend it out immediately. Asking the driver to cancel a read sends a request. The driver reports the outcome separately.
+The microphone driver writes straight into the rented array. It may deliver fewer bytes than requested. The pool can lend a returned array out immediately. Asking the driver to cancel a read sends a request. The driver reports the outcome separately.
 
-**At 50 ms, what would you let the app do immediately?** Consider showing the message, asking for cancellation and returning the array. Here's one possible run if it does all three.
+Draw six cells for one stereo **frame**, an instant of sound. Positions 0–2 are the left channel and 3–5 are the right. At 0 ms the app starts a piano read into those cells. At 50 ms the timer fires. There's still no result from the driver.
 
-| Time | What happens |
-|---|---|
-| 0 ms | The recorder starts a read for the left and right channels of a piano microphone. |
-| 50 ms | The wait expires. The app asks the read to cancel, shows *Waiting for audio* and returns the array. |
-| 51 ms | A drum microphone gets the same array and fills it with six bytes. |
-| 54 ms | The piano read beats the cancellation request and successfully writes three bytes at the start of the array. |
-| 55 ms | The mixer takes the six bytes that were meant to be drums. |
+**Make three separate decisions.** Would you update the display? Ask the driver to cancel? Return the rental? Mark the owner of the six cells. Then play out this possible sequence, even if you requested cancellation.
 
-Each stereo **frame** holds one instant of sound. The first three bytes belong to the left channel and the next three to the right.
+- At 51 ms a drum microphone rents an array and fills all six cells. It gets the piano array if available, otherwise a fresh one.
+- At 54 ms the piano read succeeds. It writes three bytes at the start of its original array and reports completion.
+- At 55 ms the mixer takes the six bytes from the drums' rental.
 
-**Which instrument supplied each channel of that frame? Which line of the schedule would you change to keep them separate?**
+**Which instrument supplied each channel at the mixer?** Change one decision at 50 ms and trace both writes again.
 
-Piano in the left ear, drums in the right. The writes happened three milliseconds apart.
+<details>
+<summary>Interactive experience · Hand out the next six audio cells</summary>
 
-At 50 ms the app can stop waiting. It can also *ask* the read to stop. In this example the read promises to stop using the array only when it reports its own final result, whether success, failure or completed cancellation. Keep the array until then, and through any remaining use of the bytes it produced.
+Pause the clock at 50 ms with a piano read pointing into a numbered rental. Place the display, cancellation request and return controls beside it. Keep the driver's pending operation and the pool's record of who holds the array on separate lines.
+
+Step to 51, 54 and 55 ms. Assign the drums the first available rental and label each cell with the instrument that last wrote it. Let the mixer read through the drums' rental number. Show the driver's final outcome beside any cancellation request. On replay, let the reader save the piano bytes after completion, choose when to return each rental and check for outstanding or duplicate returns.
+
+Run a fixed fictional history in the browser. The clock moves by events, with no audio driver, live timer or sound required.
+
+</details>
+
+If you returned the piano array at 50 ms, the drums filled it at 51. The piano replaced the first three bytes at 54. The mixer gets **piano on the left and drums on the right**. The two writes happened three milliseconds apart.
+
+Keep the rental and the drums get their own six cells. Showing a message changes neither write. Asking for cancellation still permits the late success we just traced.
+
+In this example the driver promises to stop using the array only when it reports its final outcome, whether success, failure or completed cancellation. Keep the rental until then and through any remaining use of its contents. Return it **exactly once**. For this recording I'd update the display at 50 ms and leave the piano read running.
 
 ## Give the piano its own array
 
-That fixes the mix-up between instruments. There's still a way to scramble the piano.
-
-Label the first twelve bytes from the piano with letters so we can follow them through two frames. Each successful read advances the microphone stream by the number of bytes it returns.
+Start fresh with one microphone. The first twelve bytes from the piano have these labels so we can follow them across two frames. Each successful read advances the stream by the number of bytes it returns.
 
 | Frame | Left | Right |
 |---|---|---|
 | First | `ABC` | `DEF` |
 | Second | `GHI` | `JKL` |
 
-The read at 54 ms returned `ABC`. **If the app discards that late result and takes the next six bytes as a new frame, what plays on the left and right?**
+The first read returns `ABC` after the display timer fires. You can keep the three bytes or discard them. The next deliveries are `D`, then `EF`, then as much of the remaining stream as you ask for.
 
-`DEF` plays on the left. `GHI` plays on the right. The first frame's right channel and the second frame's left channel have become a perfectly plausible six-byte result.
+**Assemble the next six bytes for the mixer under each policy.** Cross off each delivery on the stream. Which original frame supplied each half? Then start over with `ABCD` already saved and only `E` arriving late. Write down where the next read should start in the array and how many bytes to request.
 
-For a handful of busy microphones, I'd give each one its own reader with a private array. Only that reader can start a read on its microphone, and it finishes one read before starting another. Start the reader before the app begins its 50 ms wait. When the timer fires, update the display and leave the reader alone.
+<details>
+<summary>Interactive experience · Rebuild the left and right channels</summary>
 
-The reader saves the count alongside the bytes. With `ABC` in positions 0–2, it asks for up to three more bytes starting at position 3. If only `D` arrives, it asks for two at position 4. Once it has `ABCDEF`, it hands an independent copy to the mixer. Now it can reuse the array for `GHIJKL`.
+Put the twelve source letters above a six-cell array numbered from zero. Keep the original frame boundaries visible. Step the stream cursor past the late bytes and let the reader keep or discard them. For each following read, choose a destination position and maximum count within the array. Each delivery stops at that count, leaving any excess for the next read. Show which cells were filled, skipped or overwritten. Send a frame to the mixer and connect each half back to its source letters.
 
-Run the timer again with `ABCD` already saved and a read for two more in progress. Let just `E` arrive late. The next request should ask for **one** byte at position 5. Check both complete frames at the mixer.
+Reset to the four-byte start and test the next request against both complete frames. In a separate failure case, hide how far the driver advanced. Leave a visible gap at the last known position. The local model uses scripted short reads and never supplies an invented count after that failure.
+
+</details>
+
+Discarding `ABC` leaves `DEF | GHI` for the mixer. The first frame's right channel and the second frame's left channel have become a perfectly plausible six-byte result. Giving the piano its own array protected it from the drums. It couldn't put the consumed letters back.
+
+Keep `ABC` and save the count alongside it. Ask for up to three bytes at position 3. When only `D` arrives, ask for two at position 4. Now hand an independent copy of `ABC | DEF` to the mixer. Reuse the array for `GHI | JKL`.
+
+With `ABCD` saved and `E` just delivered, ask for **one byte at position 5**. The mixer should get the same two complete frames.
 
 If the stream ends partway through a frame, report a truncated recording. If a failure or cancellation leaves the number of consumed bytes unknown, stop and flag the gap. The next six bytes alone can't tell you where a frame begins.
 
 ## When is a pool worth it?
 
+For a handful of busy microphones, I'd give each one a reader with a private array. Only that reader starts reads on its microphone, one at a time. Start it before the app begins its 50 ms wait. It can finish assembling a frame even while the display says *Waiting for audio*.
+
 Imagine hosting 10,000 mostly idle audio streams. A six-byte array per stream costs 60,000 bytes before overhead. If the reader batches many frames in a 64 KiB buffer, keeping one per stream costs **625 MiB** (10,000 × 64 KiB ÷ 1,024 KiB per MiB).
 
-If few streams are reading at once and measurements show those idle buffers matter, rent a buffer only when a read is needed. The reader keeps any unfinished frame and returns each rental exactly once after all uses end.
+If few streams are reading at once and measurements show those idle buffers matter, rent a buffer only when a read is needed. Save any unfinished frame separately before returning the rental.
 
 Limit open streams and outstanding reads to what you can keep until cleanup finishes. Someone still has to observe late failures. A stalled read occupies its place even after the display closes.
 
