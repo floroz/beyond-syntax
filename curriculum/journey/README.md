@@ -6,6 +6,12 @@ If you can follow a function call or a request and do basic arithmetic, you can 
 
 As you read, predict something you could check. Which handler runs? How many rows come back? When can the last request finish? Then test what happens when one condition changes.
 
+Leave **Interactive experience** sections closed while you work on paper. Some give away the result.
+
+## Reviewing the proposed interactions
+
+In any lesson or the closing incident, expand **Interactive experience** below a question. Read the brief alongside the choice above it and the worked answer below. What could you change on screen, and what would you see that might change your mind? These are proposals for activities that would run entirely in the browser, without a server.
+
 ## The full sequence
 
 ### 1 · [Software Architecture and Design](architecture/README.md)

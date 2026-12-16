@@ -4,6 +4,8 @@ This selection takes **19 lessons and a closing incident** from the [full sequen
 
 You’ll need to follow a function call, read a small table and do some arithmetic. You can work through the database examples without running SQL. Pause at a decision and predict a result before reading the explanation. If your prediction differs, find the first step where the two paths diverge.
 
+Leave **Interactive experience** sections closed while you make your prediction. They describe [proposed activities](README.md#reviewing-the-proposed-interactions) and may reveal the result.
+
 At the foot of a lesson, follow **short route** to continue. When both routes lead to the same topic, they share one link. **Route map** brings you back to your week.
 
 ## Week 1 · Choosing boundaries and sharing resources

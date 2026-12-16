@@ -6,6 +6,8 @@ A code review gets interesting when two reasonable designs make different promis
 
 Each lesson gives you a problem you can solve on its own. Make a prediction, follow the worked example and look for the change that would make you choose differently. The full sequence starts with a single call and builds toward decisions about a running system under failure.
 
+[Review the proposed interactions](journey/README.md#reviewing-the-proposed-interactions) alongside the questions they explore.
+
 | Discipline | Share of editorial effort | Starting question |
 |---|---:|---|
 | 1 · [Software Architecture and Design](journey/architecture/README.md) | 15% | What can a caller rely on? |
