@@ -16,7 +16,7 @@ Suppose East has both locks and pauses just before the debit. West asks for 27, 
 
 ## One more request can close the cycle
 
-Move East’s pause just one step earlier. It holds 14 and hasn’t asked for 27 yet. Let West run, then resume East. At what point does waiting become useless?
+Move East’s pause just one step earlier. It holds 14 and hasn’t asked for 27 yet. Let West run, then resume East. When can you first see a cycle in the outstanding lock requests?
 
 West gets 27 and asks for 14. For now only West is waiting for a lock. East could still be paused for any number of reasons. The cycle closes **when East actually asks for 27**.
 

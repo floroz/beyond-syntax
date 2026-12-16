@@ -42,7 +42,9 @@ The last check and the addition run in one turn. Neither can pause or call back 
 
 ## Priority changes how long to hold the lock
 
-Now suppose the first connection to start validation on a file gets first choice if its token passes. That’s priority by validation order. A lock needn’t admit waiting requests in arrival order. Meanwhile, a third connection needs bytes 0–999 of a **photo**. It has a valid token and should be able to finish while the original video request waits.
+Now suppose the first connection to start validation on a file gets first choice if its token passes. A lock needn’t admit waiting requests in arrival order, so an earlier arrival could still start validation later.
+
+Meanwhile, a third connection needs bytes 0–999 of a **photo**. It has a valid token and should be able to finish while the original video request waits.
 
 Go back to the original code. Take a lock before the overlap check and keep it through validation and the decision. A request waiting for the lock gives the thread back. **Try one lock for the entire server, one per file, or one for each combination of file and starting byte.** Which gives the original video request priority and lets the photo through? Then move the second video request to 1000–1999.
 

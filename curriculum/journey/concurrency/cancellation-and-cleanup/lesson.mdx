@@ -43,7 +43,9 @@ Take the piano alone. Label the first two frames so we can follow each byte.
 
 The late read delivered `ABC`. Throw those bytes away and the next six are `DEF | GHI`. That looks like a full frame. It combines the right channel of the first frame with the left channel of the second.
 
-Keep `ABC` in positions 0 through 2 of the reader’s private frame array. Save the count of three before starting another read. The rental has gone back to the pool. Ask the driver to write up to three more bytes directly into positions 3 through 5 of the private array. If only `D` arrives, save the new count of four and ask for two bytes at position 4. If only `E` arrives next, request **one byte at position 5**. Once `F` arrives, hand the mixer its own copy of `ABC | DEF`. The next frame starts at `G`.
+Keep `ABC` in positions 0 through 2 of the reader’s private frame array. Save the count of three before starting another read. The rental has gone back to the pool. Ask the driver to write up to three more bytes directly into positions 3 through 5 of the private array. Even a private array must stay untouched until the driver finishes, including after a tap on *Stop*.
+
+If only `D` arrives, save the new count of four and ask for two bytes at position 4. If only `E` arrives next, request **one byte at position 5**. Once `F` arrives, hand the mixer its own copy of `ABC | DEF`. The next frame starts at `G`.
 
 Let each reader finish one read and save its progress before starting the next. If the stream ends with a partial frame, report a truncated recording. If a failure or cancellation leaves the number of consumed bytes unknown, stop and flag the gap. This format gives you no way to find the next frame boundary from the bytes alone.
 
@@ -55,9 +57,7 @@ That cost changes with scale. Suppose a service keeps 10,000 audio streams open.
 
 A pool of 160 such arrays takes **10 MiB**. That’s enough if only 160 readers need buffers at once and the other 9,840 haven’t started reads. If all 10,000 have a read waiting for its first byte, they need the full 625 MiB. The display timers free **zero** rentals.
 
-I’d pool the larger arrays if measurements showed that most sat unused and the service could defer new reads when the pool was full. Save any partial frame and its count separately before returning a rental. Count a stalled read against the limit until cleanup finishes, even after its caller leaves.
-
-If we drop the 50 ms display deadline, the code that starts the read can wait for its outcome and release the buffer itself. That simplifies ownership, but a stalled read could delay the message well past 50 ms.
+I’d pool the larger arrays if measurements showed that most sat unused and the sender could pause without losing audio when the pool was full. A live microphone that drops samples during a delay would rule out that plan. Save any partial frame and its count separately before returning a rental. Count a stalled read against the limit until cleanup finishes, even after its caller leaves.
 
 On your next timeout review, draw the timeline through the **last possible use** of the resource. Which event proves that use is over? If the caller leaves earlier, name the code that will observe the result, preserve any progress and release the resource.
 

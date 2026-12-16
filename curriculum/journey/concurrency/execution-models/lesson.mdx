@@ -32,17 +32,19 @@ I’d move just the **blocking download** to a worker thread. The build submits 
 
 Now the font is already here and the build spends 120 ms compressing it. An uninterrupted calculation on the loop makes the report wait from 12 to 120 ms. Declaring the function asynchronous won’t create a pause in the middle of the calculation.
 
-In a small experiment with the CPython 3.9.6 interpreter, two Python calculations stood in for compression and report preparation. They needed at least 120 ms and 40 ms of CPU time respectively. The first job set a marker in memory, like our build number. A controller sent the report job about 12 ms in. These are the times it received the report’s messages, including delivery delays, rounded to whole milliseconds.
+In a small experiment with the CPython 3.9.6 interpreter, two Python calculations stood in for compression and report preparation. They needed at least 120 ms and 40 ms of CPU time respectively. The first job set a marker in memory, like our build number. A controller started the clock when it sent the first job and sent the report job about 12 ms later. This time the target was for the controller to hear that the report was done before 120 ms and see the right marker. The times below include message delivery and are rounded to whole milliseconds.
 
-| Where the jobs ran | Report started | Report finished | Saw the marker? |
+| Where the jobs ran | Report completion received | Both completions received | Report saw marker? |
 |---|---:|---:|---|
-| One loop | 122 ms | 163 ms | Yes |
-| Two threads | 25 ms | 107 ms | Yes |
-| Two processes | 13 ms | 54 ms | No |
+| One loop | 163 ms | 163 ms | Yes |
+| Two threads | 107 ms | 162 ms | Yes |
+| Two processes | 54 ms | 122 ms | No |
 
 Only the two-thread run gave the right answer before 120 ms. Tighten the target to 80 ms and none of these runs qualifies. These are individual observations with workers already running. A different machine or a busy worker could change the times.
 
-How did two threads help? This interpreter lets only one thread at a time execute Python code. The threads could take turns during the calculations. The report finished sooner even though the two jobs together still took about 162 ms. **Parallelism** means actually executing at the same time. The two processes used at least 160 ms of CPU time in about 122 ms of elapsed time. Some of their work had to run in parallel.
+How did two threads help? This interpreter lets only one thread at a time execute Python code. The threads could take turns during the calculations. The report finished sooner even though the two jobs together still took about 162 ms.
+
+**Parallelism** means actually executing at the same time. In the two-process run the controller heard from the report at 54 ms and had both completion messages by about 122 ms. The two jobs needed at least 120 + 40 = 160 ms of CPU time between them. Some of that work had to run in parallel.
 
 With a spare core and an expensive calculation, I’d test a split the table doesn’t cover. Keep the report and history on the loop. Send just the font, compression options and build number to a worker process. Check the build number again when the result comes back. A newer save may have started build 38.
 
