@@ -1,5 +1,7 @@
 # Three possible curricula for Beyond Syntax
 
+**[Revised proposal · How software behaves in production](systems.md)** brings together named disciplines, practical entry points and recurring principles. It gives the most space to operating and understanding production systems. The three earlier alternatives below document how we arrived there.
+
 Imagine an engineer opening Beyond Syntax twice. On Monday they have fifteen minutes and a colleague has just proposed sharding the database. On Saturday they have no urgent question. They enjoyed learning something on Monday and would like to come back for a month. What should they find?
 
 **I’d start with A.** A familiar subject gives Monday’s visitor a way in. A single calendar that keeps acquiring new constraints gives Saturday’s reader a reason to return. The strongest challenge comes from C. Someone who can explain the calendar perfectly may still miss the same problem in a few lines of unrelated code.
