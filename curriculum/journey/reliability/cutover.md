@@ -1,6 +1,6 @@
 # Cutover · How late can we turn back?
 
-At 07:50 the desk announces a four-minute pause to move booking authority from A to B. The last public change is still on A and has been copied to B. Both paths are closed to new public work. **By 07:54 a customer must be able to book again**, even if B fails its last test.
+At 07:50 the desk announces a four-minute pause to move booking authority from A to B. The last public change is still on A and has been copied to B. For the timing exercise assume all writers have stopped and the private test leaves no lasting effects. **By 07:54 a customer must be able to book again**, even if B fails its last test.
 
 The team has rehearsed these costs, including the queued requests waiting at reopening.
 
@@ -29,7 +29,7 @@ An overnight job read yesterday's balance on A. It can wake up after the route c
 
 Block obsolete commits at the store and obsolete dispatches where payments are authorized. Account for work already in progress, including sends outside the store. Require each trial to fail safely or revalidate before acting. Reconcile actual writers against schedules, active sessions and committed work. A silent job need never appear in a sample of morning requests.
 
-An unknown payment destroys the premise that A alone describes the world. Hold that operation and investigate even if the timer expires. The desk needs a revised opening time and an explicit list of unaffected services.
+An unknown payment can put a refund on hold while independent bookings resume. An unidentified writer that could still change bookings puts both opening times in doubt. Tell the desk which decisions are blocked and when to expect another update.
 
 ## One change after opening
 

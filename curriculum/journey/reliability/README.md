@@ -2,7 +2,7 @@
 
 At 08:30 the desk has a line of customers. Your service is answering every request. The clerk says nobody is getting a room. Start with what each caller actually received. By the end of the shift you'll have to tell the clerk which promises still hold after a failed release.
 
-The desk issues a **receipt** when it owes someone a review. A **confirmation** grants exclusive use of a room from the start up to, but excluding, the end. Cancellation takes effect at commit. A refund may settle later. Each fictional shift supplies its own traffic, deadlines and failure conditions.
+A **receipt** means the desk owes a decision. A **confirmation** grants exclusive use of a room from the start up to, but excluding, the end. Two active confirmations for the same room may meet at 11:00 but must never overlap. Cancellation takes effect at commit. A refund may settle later. Each fictional shift supplies its own traffic, deadlines and failure conditions.
 
 ## Operate a small service
 

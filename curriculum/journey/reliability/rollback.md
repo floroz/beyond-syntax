@@ -27,14 +27,16 @@ A teammate kept a version that understands partial amounts but never offered par
 | Edit the billing address, then reload | Keep R1 and its amount. A fresh request for 100 must still fail. |
 | Deliver a delayed job requesting the full original deposit | Recheck the balance before sending. No obsolete worker can bypass that check. |
 
-Run all four against the actual candidate, with a recording substitute for the provider. Exercise slow replies under the desk's expected load too. If those trials pass and the candidate covers every reachable state, returning to it can restore service sooner. Deploying a compatible reader everywhere before enabling the first partial write would have preserved this option.
+Run all four against the actual candidate, with a recording substitute for the provider. Exercise slow replies under the desk's expected load too. If those trials pass and the candidate covers every reachable state, returning to it can restore service sooner. Keep that version available and verify its refund decisions everywhere before enabling partial writes. A reader can preserve R1 and still authorize 100.
 
 ## A harder case
 
 The remaining 70 was already sent under R3. Its reply is missing. How much may a fresh request spend now?
 
-Reserve the full 70 until R3 is resolved. Zero is safely available for a new send. The customer may still be owed 70. A fallback that simply subtracts settled amounts would pass the first four trials and fail this one.
+Reserve the full 70 until R3 is resolved. Zero is safely available for a new send. The customer may still be owed 70. A fallback that simply subtracts settled amounts could pass the first four trials and fail this one.
 
-*Evidence.* The releases are fictional. See [the downgrade comparison](../../../research/knowledge/return.md) and [what a missing payment reply permits](../../../research/knowledge/commitment.md#after-the-reply-disappears).
+Reset B to just R1. Let two workers each check the balance before either records a new refund of 70. Both see 70 available. Paying both would return 170 in total. Require each worker to check the remaining balance and reserve its amount in one indivisible step before sending. The second worker must see zero.
+
+*Evidence.* The releases and the uncapped provider are fictional. [Stripe limits total refunds on one charge](../../../research/extensions/distributed.md#when-the-output-is-a-refund). With that limit the bad request can fail at the provider while the customer still awaits the correct refund. See [the downgrade comparison](../../../research/knowledge/return.md) and [what a missing payment reply permits](../../../research/knowledge/commitment.md#after-the-reply-disappears).
 
 [Reliability](README.md) · [Next, the writer goes silent →](failover.md) · [Month · day 18](../month.md#week-4--operate-the-service-people-already-depend-on)

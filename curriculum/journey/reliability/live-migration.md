@@ -4,17 +4,17 @@ The booking store needs a longer maintenance window than the desk can tolerate. 
 
 At 08:00 the snapshot is loaded. B has 1,800 changes left to apply and verify. At the measured rehearsal rate it can do 30 per second alongside normal traffic. A produces 24 per second until 08:04, then 36 per second through the morning rush. Assume steady rates, one ordered stream and no other work.
 
-**Pick a plan.** Keep copying until 08:05, ask the desk for a brief pause at 08:04, or wait for the quiet afternoon. The desk can spare 15 seconds at 08:04. Five of those seconds are needed to stop writers, verify the final position and change routes. How many changes can you afford to leave for the pause?
+**Pick a plan.** Keep copying until 08:05, ask the desk for a brief pause at 08:04, or wait for the quiet afternoon. The desk can spare 15 seconds at 08:04. Allow five seconds for stopping writers, verifying the final position and restoring usable service. Assume no additional changes after the pause starts. How many changes can you afford to leave for the pause?
 
 ## Count the work arriving behind you
 
 With the desk open, each second erases six changes from the backlog. Four minutes remove 1,440. At 08:04 there are **360 left**. Stopping every producer gives B ten seconds to clear 300. You'd need 12 seconds for the changes alone, or 17 in all. Leaving A open another minute increases the gap to 720.
 
-Keep A serving this morning. If the measured rates return to 24 and 30, allow at least another minute per 360 outstanding changes. Check whether holding the log until then would fill the source disk. Starting a fresh copy later may cost less than keeping this one alive. Tomorrow, finishing the same base load 20 seconds earlier with the same backlog at the quieter rate leaves 240 at the pause, eight seconds of replay and two seconds of slack. A job that keeps writing during the pause can consume that margin.
+Keep A serving this morning. If the measured rates return to 24 and 30, allow at least another minute per 360 outstanding changes. Check whether holding the log until then would fill the source disk. Starting a fresh copy later may cost less than keeping this one alive. Tomorrow, finishing the same base load 20 seconds earlier with the same backlog at the quieter rate leaves 240 at the pause, eight seconds of replay and two seconds of slack. An extra 61 changes would exceed that margin. Even one change after the final check invalidates the handoff. Test reopening with the waiting customers before relying on five seconds.
 
 ## The interrupted copy
 
-The afternoon rehearsal reports zero outstanding changes. The copier crashed once. Its progress display uses the highest change number any worker finished. Compare these extracts at the same intended stopping point.
+The afternoon rehearsal reports zero outstanding changes. The copier crashed once. Its progress display uses the highest change number any worker finished. Compare these complete booking lists for one hour at the same intended stopping point. Numbers are room revisions, separate from the shared log position.
 
 | A | B |
 |---|---|
@@ -23,9 +23,9 @@ The afternoon rehearsal reports zero outstanding changes. The copier crashed onc
 
 Would you resume after the highest number, repair just Room 1, or rebuild? Predict what the clerk will do wrong after each shortcut.
 
-A count of two conceals a lost booking and a phantom one. Fixing those identities still leaves the clerk honoring a cancelled booking. A stalled worker can leave a hole below the highest number. A late snapshot row can also overwrite a cancellation already applied. Running that same copy twice repeats the damage.
+Skipping ahead leaves Room 1 occupied after cancellation. Repairing only Room 1 still lets the clerk double-book Room 2 and turn customers away from an empty Room 3. Both lists have two rows. A stalled worker can leave a hole below the highest number. A late snapshot row can also overwrite a cancellation already applied. Running that same copy twice repeats the damage.
 
-Resume from the last **continuous** sequence known to have been saved together with its effects, provided the log covers every change from the snapshot onward and repeats are safe. Load the base before replay, or reject older writes even after deletion. If the missing interval cannot be recovered, take a fresh snapshot paired with a continuous log. The extra copying buys a known starting point.
+With only these records, rebuild. Resume instead if you can prove the base was complete, find the last log position with **every earlier effect saved**, and safely replay everything after it. Preserve whole transactions and their retry records. Load the base before replay, or reject older writes even after deletion. If the missing interval cannot be recovered, take a fresh snapshot paired with a continuous log. The extra copying buys a known starting point.
 
 Check independently enumerated identities in both directions. Compare the resulting lists, cancellations, amounts and answers to repeat requests at the same position. Then try the next booking privately. A copied set of rows can still leave the next generated identifier colliding with an existing one.
 

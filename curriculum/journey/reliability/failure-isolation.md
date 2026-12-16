@@ -14,7 +14,7 @@ Enforce the limit before a payment occupies a worker. If the third and fourth ca
 
 ## The provider comes back slowly
 
-A breaker can still help. While open it refuses new calls. After two more minutes it admits one real payment as a trial. If that works, this particular breaker restores normal admission in the next minute. Suppose the provider can now complete two payments per minute. A larger simultaneous batch makes **every** payment in that batch hang.
+A breaker can still help. While open it refuses new calls. After two more minutes it admits one real payment as a trial and refuses others until the result. A failed trial restarts that wait at timeout. A successful trial restores normal admission in the next minute. Suppose the provider can now complete two payments per minute. A larger simultaneous batch makes **every** payment in that batch hang.
 
 Predict the next minute after a successful trial when four new payments arrive. The breaker alone admits all four and causes another stall. Keeping the two-call limit admits two that finish. One success proved the provider could handle one.
 
@@ -30,7 +30,7 @@ I'd combine them if investigating ambiguous deposits is costly. Compared with th
 
 ## Lower the recovery rate to one
 
-Does the combined policy still avoid renewed overload? The successful trial now consumes the provider's entire capacity. A return to two calls still fails. Increase admission gradually under observed load, reduce it again on renewed timeouts, and check list deadlines throughout. Keep confirmations that require a deposit pending until settlement is known. If a temporary hold expires first, recheck availability before allocating the room. A late payment may need a refund. Keep the operation reference and tell the customer when to expect an update.
+Does the combined policy still avoid renewed overload? The successful trial now consumes the provider's entire capacity. A return to two calls still fails. Increase admission gradually under observed load, reduce it again on renewed timeouts, and check list deadlines throughout. While a required deposit is uncertain, give the customer a pending status and withhold confirmation. If the hold expires first, check for overlaps and claim the room in one indivisible step after payment succeeds. A late payment may need a refund. Keep the operation reference and tell the customer when to expect an update.
 
 *Evidence.* These are constructed schedules. [Shared worker exhaustion](../../../research/investigations/placement.md#isolation-can-justify-a-split-on-an-idle-fleet) supports the isolation mechanism. The simulated provider's abrupt overload behavior needs checking against the actual dependency.
 

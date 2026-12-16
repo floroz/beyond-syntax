@@ -1,6 +1,6 @@
 # Observability · Why did a cancellation vanish?
 
-At 08:31 Jo cancels West 2. The reply says “Cancelled, revision 42.” At 08:32 the desk opens the list and sees Jo booked at revision 41. At 08:33 you refresh it. Jo disappears.
+At 08:31 Jo cancels West 2. Cancellation takes effect when the writer commits the change. The reply says “Cancelled, revision 42.” At 08:32 the desk opens the list and sees Jo booked at revision 41. At 08:33 you refresh it. Jo disappears.
 
 The revisions belong to one room on a single, unbroken history. No later edit restored the booking. For now the desk can verify a name against the current writer before admitting anyone. That costs a clerk a call each time.
 
@@ -12,16 +12,16 @@ The ordinary request log says only that the list returned successfully in 22 ms.
 
 Save the trace. A **trace** connects the work performed for a request across processes. Match the clerk's request ID to the room, returned revision and source of the answer. Follow the branch that supplied the result. A database query in the same trace might have been refreshing the cache for the *next* caller.
 
-Suppose you find these events in order.
+The trace identifies which cache entry supplied 41. Match its fill ID to the earlier request and the cache’s record of discarded entries. Suppose those records establish this order.
 
 1. An earlier list request reads 41 and starts preparing a cache entry.
-2. The cancellation commits 42. A message tells the cache to discard its previous entry.
+2. The cancellation commits 42. The cache processes the message to discard its previous entry.
 3. The earlier request finishes preparing 41 and puts it in the empty cache.
 4. The desk request returns that entry. It makes no database call.
 
 Bypass this cache for verified lists while measuring the added load on the writer. Waiting for a standby to catch up cannot remove that entry. Clearing it once can work today and fail again tomorrow.
 
-To test a repair, pause a fill carrying 41, process the invalidation for 42, evict the ordinary entry, then release the fill. The cache must remember the newest invalidation long enough to reject 41. Compare the revision and publish the entry in one indivisible step. Otherwise a cancellation can slip between the check and the write. A message still in transit leaves a different gap. For a list that must be current, verify against the authority when issuing it and account for changes before use.
+To test a repair, pause a fill carrying 41, process the invalidation for 42, evict the ordinary entry, then release the fill. The cache must remember the newest invalidation long enough to reject 41. Compare the revision and publish the entry in one indivisible step. Otherwise a cancellation can slip between the check and the write. A message still in transit leaves a different gap. Even a fresh list can age. If a cancellation commits between printing the list and opening the door, check again at admission before letting anyone in.
 
 ## Trade records with the next shift
 
