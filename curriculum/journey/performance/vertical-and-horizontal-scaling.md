@@ -55,13 +55,13 @@ The database allows 24 application connections after reserving enough for the su
 <details>
 <summary>Interactive experience · Divide 24 connections among the machines</summary>
 
-Lay four pools beside a strip of 24 places. Begin at eight per pool. Set a common cap from one to eight and add or remove a fifth machine during rollout. Label the maximum claims separately from connections actually in use. Show claims beyond the strip as possible contention.
+Lay four pools beside a strip of 24 places. Begin at eight per pool. Set a common cap from one to eight and add or remove a fifth machine during rollout. Show claims beyond the strip as possible contention. Actual use during rollout is unknown.
 
-For the four steady machines, switch the hold among 50, 200 and 300 ms. Stack each machine’s 25 holds into one second of available time per connection. Compare demand with each pool’s cap. Show the fleet’s rate limit if it could share all 24 perfectly, still bounded by the other stages. Calculate from these durations locally, with labelled totals for each setting. Reset to four pools of eight at 50 ms.
+For the four steady machines, switch the hold among 50, 200 and 300 ms. Compare the average connection time needed for 25 readings per second with the time each pool can supply. Allow holds to cross second boundaries. Divide the smaller of 24 and the four pools’ combined cap by the hold in seconds. Limit that rate to 120/s for the other stages and compare it with perfect sharing of all 24. Calculate locally and reset to four pools of eight at 50 ms.
 
 </details>
 
-Four pools of eight could claim **32** places. Six each fits exactly until the fifth machine joins and the possible claims rise to 30. A fixed cap can also leave a busy machine waiting while its neighbours have spare connections. Sharing one pool across machines could help at the price of another service to operate.
+Four pools of eight could claim **32** places. Six each fits exactly until the fifth machine joins and the possible claims rise to 30. With five machines, four each is the largest common cap that fits. A fixed cap can also leave a busy machine waiting while its neighbours have spare connections. Sharing one pool across machines could help at the price of another service to operate.
 
 To keep up, each of the four machines must handle 25 readings a second. At 50 ms each, that’s 1,250 milliseconds of connection time every second. One connection alone can supply only 1,000.
 

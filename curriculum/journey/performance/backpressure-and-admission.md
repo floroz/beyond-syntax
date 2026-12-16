@@ -30,7 +30,7 @@ Step through starts and finishes. Fill each end of the route only when its coord
 
 ## What did the cyclist get?
 
-Sending one coordinate and one batch looks like a fair split. The first coordinate comes back at 5. Even the place it frees can’t help the other address, which needed to start at 4. The cyclist has a pin on the map and nowhere to go.
+Sending one coordinate and one batch looks like a fair split. The first coordinate comes back at 5. Even the place it frees can’t help the other address, which needed to start at 4. The last batch takes that place from 5 to 9. The cyclist has a pin on the map and nowhere to go.
 
 Oldest first sends both batches. They finish at 8 and both coordinates expire. Send the two coordinates together instead and the cyclist has a route at 5. The final batches then run from 5 to 9, with a second to spare.
 
@@ -49,7 +49,7 @@ Start over with earliest deadlines first. The planner knows both places are free
 
 Start an independent replay at zero, with the six jobs in arrival order and a row for each second. Choose periodic attempts or free-place notices. For each tick, reveal completions, notices received, attempts and replies in order. Separate refusals from starts in the running totals and align both schedules by job ID.
 
-Delay notices by one second and stop at *Places released*. At 4 compare actual vacancies with the planner’s last known count. Offer a check of current availability at 4 before advancing to *Route due*. Mark the check separately from job submissions and reconcile late notices by release time so the same vacancy can’t be spent twice. Use the fixed local job calendar above. Keep the tick record available for stepping backwards and reset each comparison to zero.
+Delay notices by one second and stop at *Places released*. At 4 compare actual vacancies with the planner’s last known count. In the notice run, offer one instant check at 4. Each vacancy it finds allows one submission. Count the check separately and ignore later notices for releases the check already covered. Step to *Route due*. Use the fixed local job calendar above. Keep the tick record available for stepping backwards and reset each comparison to zero.
 
 </details>
 
