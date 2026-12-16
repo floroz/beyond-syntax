@@ -1,12 +1,12 @@
 # Observability and diagnosis
 
-A ranger closes the Ridge Trail after a footbridge washes out. The park’s database records *Closed · revision 67*. A minute later a hiker opens the trail page and sees *Open · revision 66*. Nobody has reopened the trail. When you refresh the page, it says *Closed*.
+You’re on call for a park app that tells hikers which trails are open. A hiker reports a dangerous mistake that you can’t reproduce. Which records should you save before they expire? **Observability** is the ability to reconstruct what a running system did from the evidence it leaves behind.
 
-Staff are checking with the ranger before letting anyone through. You need to find out which part of the app handed out an old answer so you can stop it happening again. **Observability** is the ability to answer questions like that from the evidence a running system leaves behind.
+A ranger closed the Ridge Trail after a footbridge washed out. The park’s database recorded *Closed · revision 67*. A minute later the hiker opened the trail page and saw *Open · revision 66*. Nobody reopened the trail. When you refresh the page, it says *Closed*. Staff are checking with the ranger before letting anyone through while you find the source of the old answer.
 
 ## Save the request that went wrong
 
-The ordinary log says the hiker’s page loaded successfully on the server in 22 milliseconds. A support code in the screenshot links to a **trace**, a record of the work the service did for that particular request. The trace expires in a minute.
+The ordinary log says the hiker’s page loaded successfully on the server in 22 milliseconds. A support code in the hiker’s screenshot links to a **trace**, a record of the work the service did for that particular request. The trace expires in a minute.
 
 I’d save it before testing all the servers. The app can reuse a saved page from a cache or read from a copy of the database that’s still catching up. Either could have caught up by the time you ran a fresh test. The next visitor’s result tells you little about which path the hiker’s request took.
 
@@ -32,13 +32,13 @@ Suppose P3 read revision 66 just before the ranger saved the closure. It took an
 
 **Would recording when the ranger’s app sent the instruction tell you what to fix?** Compare these two possible histories on the cache that answered. In both, the app sent the instruction at the instant the closure was saved.
 
-| Order | Delayed instruction | Late write by P3 |
+| Order | Late removal | Late write by P3 |
 |---|---|---|
 | First | P3 stores 66. | Cache removes versions below 67. |
 | Second | Hiker gets 66. | P3 stores 66. |
 | Third | Cache removes versions below 67. | Hiker gets 66. |
 
-In the first history, investigate the delivery delay. The cache was still waiting to hear about 67 when it served the hiker. In the second, the cache did exactly what it was told. **P3 put the stale page back.** Faster delivery alone won’t fix that.
+In the first history the removal took effect too late. Did the instruction arrive late, or sit waiting in the cache’s own queue? Record when the cache received it as well as when it acted. In the second, the cache did exactly what it was told. **P3 put the stale page back.** Faster delivery alone won’t fix that.
 
 I’d record the order of removals, writes and reads on each cache. Include the trail, cache instance, request ID and revision. Those let you link P3’s write to the hiker’s read without assuming that clocks on separate machines agree.
 
@@ -65,7 +65,7 @@ const stored = store(66)
 
 P3 gets `false`. The cache stays empty, so the next visitor needs a fresh lookup. The comparison and write must happen together. If P3 checks a minimum of 66, pauses while the cache processes 67 and then writes 66 anyway, you’ve recreated the bug.
 
-Try the same rule with the delayed instruction. The minimum is still 66 when P3 writes, so the cache accepts the page. I’d keep the direct read wherever even that delay is unacceptable.
+Try the same rule with the late removal. The minimum is still 66 when P3 writes, so the cache accepts the page. A minimum of 67 also allows a late 67 to overwrite a newer 68. To prevent that, raise the minimum on newer writes too. I’d keep the direct read wherever even a short delay in learning about a closure is unacceptable.
 
 ## Follow the evidence if the cache missed
 

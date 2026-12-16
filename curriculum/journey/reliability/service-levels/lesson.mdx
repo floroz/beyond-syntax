@@ -1,8 +1,8 @@
 # Service levels and monitoring
 
-A shopper taps *Apply* on a €50 basket. The checkout server takes 80 milliseconds to acknowledge the discount code. Three seconds after the tap, the price on screen finally drops to €40. Should that purchase go into this morning’s report as a fast checkout?
+Your team owns the discount feature at checkout. You’re deciding what counts as a fast response in the morning report. The **service level** you care about is how often shoppers see the right price within one second of asking. Which events should start and stop your clock?
 
-That depends on the promise you’re monitoring. Suppose your team wants shoppers to know **what they’ll pay within one second of asking**. When the server replied, the screen still said *€50 · Checking…*. The shopper was deciding whether to tap again.
+A shopper taps *Apply* on a €50 basket. The checkout server takes 80 milliseconds to acknowledge the discount code. At that point the screen still says *€50 · Checking…*. Three seconds after the tap, the price finally drops to €40. The very same request looks fast on the server and slow to the shopper.
 
 ## Time the decision the shopper needs
 
@@ -21,7 +21,7 @@ const display = {
 
 The report matches C17 to the original basket and the promotion rules at the time. SAVE10 takes €10 off this basket. The amount is right, but 3,000 ms exceeds 1,000 ms, so C17 is a miss. Keep the 80 ms measurement too. It lets you investigate where the rest of the wait went.
 
-If the shopper taps three more times while waiting, keep C17 and its original start time. Count the extra attempts when you measure server load. Giving each retry a fresh second would make a long wait look short. A change to the basket creates a new pricing question and gets a new ID.
+If the shopper taps three more times while waiting, keep C17 and its original start time. Count the extra attempts when you measure server load. Giving each retry a fresh second would make a long wait look short. Changing the basket or the code starts a new pricing question with its own ID.
 
 ## Count everyone who asked
 

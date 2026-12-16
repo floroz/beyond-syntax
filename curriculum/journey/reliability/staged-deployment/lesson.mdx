@@ -1,8 +1,8 @@
 # Staged deployment
 
-Your library has changed how it chooses a welcome message for people who sign up for alerts. English is the default. Choose Welsh and you should get a Welsh message naming your branch. You’re deciding whether to let the new sender handle every signup.
+You’re releasing a new version of the service that sends welcome messages to library readers. In a **staged deployment** you release a change to a small group first, watch what happens and decide whether to expand. That first group is often called a **canary**. What would you need to see before letting the new version handle every signup?
 
-In a **staged deployment** you release a change to a small group first, watch what happens and decide whether to expand. That first group is often called a **canary**. It can warn you in time to protect other readers if someone in the group uses the changed behavior and you see the result soon enough.
+This release changes how the service selects a language. English is the default. Choose Welsh and you should get a Welsh message naming your branch. The canary can warn you about a broken translation only if someone in the group asks for Welsh and you see what they received.
 
 ## Which messages tested the change?
 
@@ -15,10 +15,11 @@ In this trial ten people sign up each minute. The first goes to the new sender, 
 
 All 30 messages are right. The only reader who asked for Welsh got a message from the old sender. You’ve seen the new sender use the default three times. **You’ve seen it choose Welsh zero times.**
 
-Would another three minutes at the same percentage settle it? That depends on who signs up first each minute. I’d send a test through the new version now. Here the test helper signs up a private inbox and waits for the delivered message.
+Would another three minutes at the same percentage settle it? That depends on who signs up first each minute. I’d send a test through the new version now. The test helper pins a private signup to the requested sender, checks which version sent the message and returns the text delivered to the test inbox.
 
 ```ts
 const message = await testSignup({
+  sender: "new",
   language: "cy",
   branch: "Canton"
 })
@@ -44,9 +45,9 @@ Change the defect so every new signup fails immediately on the new version. Now 
 
 Suppose instead the signup service puts a job in a queue. A worker sends the message four minutes later. In this trial every job from the new version fails when the worker runs it. Stopping new signups on that version leaves its queued jobs intact.
 
-The first job from minute 0 fails in minute 4. The alarm comes at the end of minute 4, so new work stops at the start of minute 6. Compare two plans at that instant.
+The first job from minute 0 fails in minute 4. The alarm comes at the end of minute 4, so new work stops at the start of minute 6. Compare the jobs created by the new version up to that instant.
 
-| Plan | Jobs created | Failed | Still waiting |
+| Plan | New version’s jobs | Failed | Still waiting |
 |---|---:|---:|---:|
 | Expand at minute 3 | 33 | 2 | 31 |
 | Stay at one per minute | 6 | 2 | 4 |

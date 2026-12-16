@@ -6,7 +6,7 @@ The ferry app records who’s owed a voucher. A partner issues the vouchers. **R
 
 ## Two sends, one batch
 
-The ferry app split the passengers into two batches. It sent Gull for 18 passengers twice after a lost reply. It sent Tern for the other 34 once. The partner guarantees it will issue each batch at most once under the same ferry account and batch ID, even if requests overlap. Each batch succeeds or fails as a whole.
+The ferry app split the passengers into two batches. It sent Gull for 18 passengers, lost the reply and sent Gull once more. It sent Tern for the other 34 once. The partner guarantees it will issue each batch at most once under the same ferry account and batch ID, even if requests overlap. Each batch succeeds or fails as a whole.
 
 The partner offers a report for completed batches. Here’s the lookup for Gull on your account.
 
@@ -32,11 +32,13 @@ Now `await issued("Tern")` returns `null`. There’s no completed batch under th
 
 Zero. Tern may still finish. A fresh ID would let the partner issue another 34 vouchers to the same passengers. You have **18 confirmed and 34 unresolved**.
 
-Keep the dispatch records and ask the partner to trace Tern. Give the group travel lead responsibility for those 34 names and a time to update the operator. If the partner allows retries, the authorization still stands and the guarantee still covers Tern, resend the identical request under Tern. A matching report settles the batch. A definitive failure with no attempt left able to finish means you still owe 34. Arrange a replacement with the partner.
+Keep the dispatch records and ask the partner to trace Tern. Give the group travel lead responsibility for those 34 names and a time to update the operator. If the partner allows retries, the authorization still stands and the guarantee still covers Tern, resend the identical request under Tern. A matching report settles that batch. A definitive failure with no attempt left able to finish means you still owe 34. Arrange a replacement with the partner.
+
+Before closing the sailing, compare the company’s list with the partner’s complete list for F12 in both directions. Check that each of the 52 names has exactly one €40 voucher and that every voucher belongs on the list. A second batch under an unexpected ID could otherwise escape both lookups.
 
 ## When the missing work has a deadline
 
-On another sailing, the app has accepted 90 passenger corrections that the terminal confirms it hasn’t applied. This time you know the work is missing. You have to decide whether to call for help.
+On another sailing you compare the app’s accepted passenger corrections with the terminal’s boarding list. The terminal confirms 90 are missing and none are in progress. This time you know the work is missing. You have to decide whether to call for help.
 
 It’s 08:50. Forty corrections must be on the boarding list by 09:00. The other 50 have until 09:30. Every minute, starting now, six new corrections arrive. Each is due by the end of that minute. Every correction affects a different passenger.
 

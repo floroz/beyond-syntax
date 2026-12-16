@@ -1,10 +1,12 @@
 # Cutover
 
-At 07:50 you pause a coffee shop’s loyalty program. The tills promise customers they can spend points again by 07:54. One customer has 500 points, exactly enough for breakfast.
+You’re moving a coffee shop’s loyalty program to a new database. Today the tills ask the old database to approve each purchase made with points. During the **cutover**, you take that authority away from the old database and give it to the new one. If both can approve purchases, a customer could spend the same points twice.
 
-You’re responsible for the **cutover**, the moment control of the balances passes from the old database to the new one. You want exactly one database able to approve that breakfast. You also need enough time to reopen the old one if the last check fails.
+You can pause the program for four minutes. How late can you keep testing the new database and still have time to reopen the old one if a check fails?
 
 ## Budget for a failure on the last step
+
+You pause at 07:50. The tills promise customers they can spend points again by 07:54. One customer has 500 points, exactly enough for breakfast.
 
 It’s 07:51:50. Both databases agree on every balance and receipt. In this rehearsal, all programs that award or spend points have stopped. The remaining test runs a private redemption on the new database and leaves no lasting changes. It can fail in its final second.
 
@@ -46,7 +48,9 @@ The job could reconnect to the new database and write zero there. I’d revoke t
 
 Suppose the customer has already bought breakfast. Checking for 500 available points stops V8. Now suppose V8 already succeeded and the customer has since earned another 500. **What stops the same conversion from spending those new points?**
 
-Keep a record of V8. In one transaction check for a previous conversion, check the balance, deduct the points and record the instruction to issue the voucher. A repeat finds the record. A separate sender can deliver the instruction using V8 if the issuer guarantees one voucher per ID. If a reply went missing, check what the issuer already did before sending again.
+Give each conversion a unique ID and enforce that uniqueness in the database. In one transaction, lock account 17, check for a previous V8, then check and deduct the points and record the voucher instruction. A repeat finds the saved result and stops. A separate sender can deliver the instruction using V8 if the issuer guarantees one voucher per ID. Investigate any earlier send that might already have reached the issuer.
+
+Now race a fresh conversion against breakfast with 500 points available. Both must take the same account lock before checking the balance and hold it through commit. If breakfast wins, the conversion finds zero. If the conversion wins, the till finds zero. Without that coordination, two transactions could each see 500 and approve both benefits.
 
 One uncertain voucher might let you hold just that account and reopen the rest. A job that can still change any balance invalidates both timed plans. Find out where it can act and what it already did before reopening.
 

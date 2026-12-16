@@ -15,7 +15,7 @@ The receipt says change 805 assigned `acorn` to Team Fern. Through change 804 th
 | North | 805 | 803 |
 | South | 804 | 804 |
 
-Here’s the registry’s read on North. The first argument selects the database. A missing owner comes back as `null`.
+The registry’s lookup takes a database and a name. The declaration describes the existing service. After waiting for its reply, you get a team name or `null` if that copy sees no owner.
 
 ```ts
 declare function owner(
@@ -39,7 +39,7 @@ Suppose an administrator could still reach the original database over an existin
 
 I’d pause registrations, transfers and publication. Have the storage team block the old writer from committing changes, including work already in progress. Preserve its history and compare it with both copies. Find the last committed change and verify the replacement has applied the whole history through that point. An unreachable machine can’t give you that evidence on its own.
 
-In this drill the team proves the history ends at 805. Both spares catch up. You can now let Fern publish if every route checks that ownership and a transfer can’t slip between the check and the publication. Here the registry locks the name, checks the owner and records the publication in one transaction. Transfers take the same lock. Assume team membership is already verified.
+In this drill the team proves the history ends at 805. Both spares catch up. Once you put one spare in charge, you can let Fern publish if every route checks that ownership and a transfer can’t slip between the check and the publication. Here the registry locks the name, checks the owner and records the publication in one transaction. Transfers take the same lock. Assume team membership is already verified.
 
 ## Can the replacement keep up?
 
@@ -49,7 +49,7 @@ Under normal lookup traffic, including that wait, North can handle 18 requests a
 
 **Which spare can clear the queue? Who waits if you put new arrivals first?**
 
-I’d choose South. At steady rates it serves all 24 arrivals and has **35 − 24 = 11** places left each minute. All 55 retries finish in five minutes. Put retries first and they finish in the second minute, while new callers wait. Either way the whole queue clears at the end of minute five. On North it grows by six a minute, from 55 to 85 in five minutes.
+I’d have the controllers replace their vote for North and give South exclusive control before routing requests there. At steady rates it serves all 24 arrivals and has **35 − 24 = 11** places left each minute. All 55 retries finish in five minutes. Put retries first and they finish in the second minute, while new callers wait. Either way the whole queue clears at the end of minute five. On North it grows by six a minute, from 55 to 85 in five minutes.
 
 Route ownership checks through the primary while its partner is still applying changes. Test a transfer through every publishing route. The new owner should get in and the old owner should be refused. If the partner goes down, pause new confirmations until you can keep the two-copy promise again.
 

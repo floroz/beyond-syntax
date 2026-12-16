@@ -1,8 +1,8 @@
 # Live migration
 
-A listener moves the last song on *Long Run* to the front. The app confirms the edit. The listener makes no more edits. Tomorrow, when you move playback to a bigger database, that song should still play first.
+You’re moving a music app’s playlists to a bigger database. Copying the library takes most of the night. You can pause editing for just 15 seconds. A **live migration** lets people keep editing while you copy. How will you know when you can finish the move inside that pause?
 
-Copying every playlist takes most of the night. The app can pause edits for just 15 seconds. A **live migration** lets people keep editing while you copy. You need a way to capture every edit made during the copy, and a point when you can finish the remaining work inside that pause.
+Take one edit you need to protect. A listener moves the last song on *Long Run* to the front. The app confirms the edit and the listener makes no more changes. When playback switches to the new database, that song should still play first.
 
 ## Give the copy a starting point
 
@@ -47,7 +47,9 @@ Suppose instead the snapshot finishes 20 seconds earlier with the same 1,800 cha
 
 ## Verify the last edit you can trust
 
-In a rehearsal, workers copy different playlists in parallel. One finishes edit 44 while another crashes before saving 42. A progress bar based on the highest number finished can reach 100% with an edit missing. Save a restart point only through the last **unbroken run** of changes safely applied and checked. If everything through 41 is complete, replay from 42 with the repeat protection above.
+Workers can copy different playlists in parallel. Keep edits for each playlist in log order. Even applying each edit exactly once could give the wrong result if a move runs before the song it moves has been added.
+
+In a rehearsal, one worker finishes edit 44 while another crashes before saving 42. A progress bar based on the highest number finished can reach 100% with an edit missing. Save a restart point only through the last **unbroken run** of changes safely applied and checked. If everything through 41 is complete, replay from 42 with the repeat protection above.
 
 Even a complete progress report deserves an independent check. Compare both libraries at the same point in the log. Here are all the records for one listener, including markers kept for deletions.
 

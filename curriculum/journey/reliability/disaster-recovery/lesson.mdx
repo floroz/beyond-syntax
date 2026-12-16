@@ -4,7 +4,7 @@ You’re responsible for the design files at an architecture studio. A cleanup j
 
 Your **disaster recovery** plan needs to get the architect back to work while protecting everyone else’s edits. You have a backup and a continuous log of database changes. You can restore the backup and replay the log in order up to a point you choose. Where should you stop, and where should you put that copy?
 
-## A minute too early for the roof
+## What a full restore would undo
 
 | Time | What happened in the studio |
 |---|---|
@@ -28,7 +28,7 @@ The cleanup job left a marker on design 71. It cleared the content and advanced 
 
 You inspect revision 48. While you prepare the import, the architect uploads a replacement from a laptop. A repair that writes unconditionally would erase the new drawing.
 
-Make the database check the marker **as it writes**. In this example the application supplies the recovered drawing, notes and model together as the first SQL parameter, `$1`. The update runs in the studio’s live database.
+Make the database check the marker **as it writes**. In this example the application supplies the recovered drawing, notes and model together as the first SQL parameter, `$1`. The update runs in the studio’s live PostgreSQL database.
 
 ```sql
 UPDATE designs
@@ -40,7 +40,7 @@ WHERE id = 71
 RETURNING revision;
 ```
 
-If the deletion is still current, the update restores the content and returns one row with **49**. If the laptop save committed before the update starts, the revision is already 49. The repair updates zero rows and returns none. Stop and compare the two drawings with the authorized owner. If the database reports a concurrent update error, inspect the latest version before trying again.
+If the deletion is still current, the update returns one row with **49**. The repair takes effect when the transaction commits. If the laptop save committed before the update starts, the revision is already 49. The repair updates zero rows and returns none. Stop and compare the two drawings with the authorized owner. If the database reports a concurrent update error, inspect the latest version before trying again.
 
 ## How long was the design unusable?
 

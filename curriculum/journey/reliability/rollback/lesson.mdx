@@ -1,8 +1,8 @@
 # Rollback
 
-A shopper returns a €30 scarf, then comes back with the €70 coat from the same order. Today’s checkout is the first version that lets shoppers return items separately. It also freezes whenever the payment company is slow.
+You’re responsible for a checkout release that freezes the tills whenever the payment company is slow. You could put yesterday’s software back into service in seconds. That’s a **rollback**. The old version starts cleanly on today’s database and opens every order. Can you trust it to issue the next refund?
 
-You could put yesterday’s software back into service in seconds. That’s a **rollback**. It starts cleanly on today’s database and opens every order. Before you send it to the tills, check what it would pay the shopper holding the coat.
+Today’s release is the first that lets shoppers return items separately. One shopper has already returned a €30 scarf. Now she’s back with the €70 coat from the same order. Before you roll back, check what yesterday’s code would offer her.
 
 ## Two orders look identical to yesterday’s code
 
@@ -57,7 +57,9 @@ The shop sent the coat refund under request C9 and lost the connection. The shop
 
 **How much can you safely send under a new ID while C9 is unresolved?** If C9 fails permanently, a new €70 payment brings the customer to €100. If C9 succeeds too, the total reaches **€170**.
 
-Reserve the €70 for C9 before sending it. That leaves **zero available for a fresh request**, even though the shopper may still be owed €70. Show the refund as pending. Check C9 with the payment company. On confirmation, turn the reservation into a completed refund. Release it only on a definite failure that rules out a later payment.
+For this order **zero is available for a fresh request**, even though the shopper may still be owed €70. Check today’s dispatch records against the payment company’s records. Can the fallback see that C9 might still pay? If the frozen till sent it without leaving a pending refund, reserve the €70 now while new refunds are paused. Keep affected orders paused wherever you can’t establish what was sent.
+
+Test the fallback on that pending order. It should show C9 as pending and refuse a fresh refund. On confirmation, turn the reservation into a completed refund. Release it only on a definite failure that rules out a later payment. For future requests, save the reservation before sending any money.
 
 Try two tills at once, starting again with just the scarf refunded. If both check before either reserves, each sees €70. Make the check and reservation one indivisible database operation for that order. The first till reserves €70, the second sees zero. Every worker that sends money must honor that decision.
 

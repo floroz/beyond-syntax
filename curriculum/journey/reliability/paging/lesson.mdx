@@ -1,8 +1,8 @@
 # Paging and incident response
 
-A taxi driver’s phone lights up with an offer for a station pickup. The offer has already expired. It’s the only one dispatch sent in the last minute. Should that wake the engineer on call?
+You set the alerts for a taxi dispatch service. A **page** wakes the engineer on call. A ticket can wait for the next shift. To decide which one to send, work out what the engineer can still change by the time they’ve responded.
 
-A **page** interrupts someone now. A ticket can wait for the next shift. To decide which one to send, work out what the engineer can still change by the time they’ve responded.
+A driver’s phone lights up with an offer for a station pickup. The offer has already expired. It’s the only one dispatch sent in the last minute. Is one late offer enough to justify a page?
 
 ## Count the offers a switch can save
 
@@ -21,9 +21,10 @@ const expired = [
 const pageMinute = 1
 const switchMinutes = 1
 
-const saved = expired.slice(
-  pageMinute + switchMinutes
-)
+const savedByMinute =
+  expired.slice(
+    pageMinute + switchMinutes
+  )
 ```
 
 The call to `slice(2)` skips two completed minutes. It leaves `[1, 1, 1, 1]`. Add those counts to get four offers. Wait for a second minute with expiries before paging and only three remain.
@@ -51,7 +52,7 @@ I’d spend the two extra wake-ups for three more offers if losing one strands a
 
 Paging when all computers are busy gives two pages here. One wakes someone for a healthy rush on A. The other saves four offers on C. The busy warning misses D entirely.
 
-Now suppose the switch takes four minutes. In a longer rush, the computers fill up in minute 1. Queued work still reaches drivers in time until minute 3, then four offers expire each minute through minute 8.
+Now suppose the switch takes four minutes. In a longer rush, the computers fill up in minute 1. All offers arrive on time in minutes 1 and 2. Four expire each minute from minute 3 through minute 8.
 
 A warning in minute 1 lets the engineer finish switching at the end of minute 5, saving **12 offers**. Waiting for the first expiry in minute 3 saves only the four in minute 8. I’d add the busy warning where that lead time reliably buys us an intervention. Keep watching phones for failures that leave the computers idle.
 

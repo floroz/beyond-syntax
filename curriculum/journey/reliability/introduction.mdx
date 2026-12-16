@@ -1,8 +1,10 @@
-You’re on call for a messaging service. For six minutes, customers could send messages but some never saw a delivery receipt. You’ve restarted the delivery workers. A test message arrives on your phone. What can you tell the customer who sent a shift change to her crew’s shared inbox five minutes ago?
+As the engineer on call for a messaging service, you have two decisions to make after an outage. Can you keep taking new messages? What should you do about the ones you already accepted?
 
 **Reliability** is how consistently people get the result they depend on. **Production engineering** is the work of running, changing and repairing the live service so it can keep that promise.
 
 ## Two receipts for one message
+
+You’ve restarted the delivery workers. A test message arrives on your phone. A customer asks whether the shift change she sent to her crew’s shared inbox during the outage got through too.
 
 In this service, *Sent* means your server has saved a message and agreed to deliver it. *Delivered* means the recipient’s inbox has saved it. Only the inbox can issue that second receipt. Neither tells you whether anyone has read the message.
 
@@ -10,9 +12,11 @@ Here’s how one receipt can go missing. A worker takes message 42 from your ser
 
 Now look at the outage. Your server accepted 100 messages. You can match 90 to delivery receipts. **Would you send the remaining ten again?**
 
-I’d keep new deliveries running if they’re coming through reliably, and put someone in charge of the ten open cases. Ask each inbox to look up the original message ID. A match can settle a case. An empty result can mean a worker is still on the way. If the inbox guarantees it will store only one copy per ID, you can retry the same message under that ID while the guarantee holds.
+The test on your phone shows one delivery worked. I’d keep taking new messages if receipts and wait times across normal traffic are back to usual and the queue is keeping up. Otherwise, limit new work while the workers catch up. Either way, put someone in charge of the ten open cases.
 
-If the shift change is one of those ten, give the customer a specific update. “New messages are arriving again. We’re still checking your shift change. We’ll update you in ten minutes.”
+Ask each inbox to look up the original message ID. A match can settle a case. An empty result can mean a worker is still on the way. If the inbox guarantees it will store only one copy per ID, you can retry the same message under that ID while the guarantee holds.
+
+Once new deliveries are healthy, if the shift change is still one of those ten, give the customer a specific update. “New messages are arriving again. We’re still checking your shift change. We’ll update you in ten minutes.”
 
 ## Where to start
 
