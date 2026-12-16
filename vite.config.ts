@@ -9,7 +9,7 @@ export default defineConfig({
     journeyIndex(),
     {
       ...mdx({
-        include: '**/curriculum/journey/**/*.mdx',
+        include: ['**/curriculum/journey/**/*.mdx', '**/src/lessons/introductions/*.mdx'],
         remarkPlugins: [remarkGfm, readerEdition],
       }),
       enforce: 'pre',

@@ -1,9 +1,10 @@
 import { useRef, type ReactNode } from 'react'
 import { ArrowRight, ArrowLeft, Play, RotateCcw } from 'lucide-react'
+import { IntroductionLink } from './IntroductionLink'
 import type { ClassicProps as ReaderProps } from './Reader'
 import type { LabHandle } from './lessons/Playback'
 import { essays } from './lessons/essays'
-import { lessons } from './catalog'
+import { lessons, sections } from './catalog'
 import { Compare, comparisons } from './Compare'
 import { Illustration } from './Illustrations'
 import type { Anchor, Settings } from './model'
@@ -136,6 +137,10 @@ export function Guide(props: ReaderProps & { step: Anchor; children: ReactNode }
         {index === 0 ? (
           <div className="situation">
             <div>
+              <IntroductionLink
+                title={sections[lesson.section].title}
+                href={'/discipline/' + lesson.section}
+              />
               <div className="eyebrow">
                 <span className="slashes" />
                 {lesson.title}

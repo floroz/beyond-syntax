@@ -6,7 +6,8 @@ export const sections: Record<
 > = {
   '01': {
     title: 'Problem framing',
-    summary: 'Find the constraint behind a request before you start building.',
+    summary:
+      'Someone asks for a faster system. Would it actually solve their problem? Find out which part of the process you need to change.',
     lessons: ['01.01', '01.03'],
     recap:
       'Before changing a process, pin down the outcome you need. Can a faster payroll import save a late payment? Will clearing a queue once keep it from growing again?',
@@ -33,7 +34,8 @@ export const sections: Record<
   },
   '05': {
     title: 'Architecture and distributed systems',
-    summary: 'Trace the costs of keeping a promise across several machines.',
+    summary:
+      'Why can a successful save look like it failed? See how to keep data up to date without overloading the machines that store it.',
     lessons: ['05.08', '05.11'],
     recap:
       'A read can shift work to the primary database. A retry can multiply requests downstream. Trace what each decision costs and who needs the guarantee it provides.',

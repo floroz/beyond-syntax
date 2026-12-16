@@ -8,6 +8,7 @@ import {
   PanelsTopLeft,
   Mail,
 } from 'lucide-react'
+import { IntroductionLink } from './IntroductionLink'
 import { lessonTitle, lessons, sections } from './catalog'
 import { LessonBreadcrumb } from './LessonBreadcrumb'
 import { updateEntry, type Entry, type Id, type Anchor } from './model'
@@ -256,6 +257,10 @@ function ClassicReader(props: ClassicProps) {
         <>
           <div className="reading-grid">
             <div className="opening">
+              <IntroductionLink
+                title={sections[lesson.section].title}
+                href={'/discipline/' + lesson.section}
+              />
               <div className="eyebrow">
                 <span className="slashes" />
                 {lesson.title}

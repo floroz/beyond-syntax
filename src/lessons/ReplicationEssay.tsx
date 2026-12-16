@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react'
 import { ChevronDown, Clock3 } from 'lucide-react'
+import { IntroductionLink } from '../IntroductionLink'
 import { EssayOutline } from '../EssayOutline'
 import { EssayUtilities } from '../EssayUtilities'
 import { LessonBreadcrumb } from '../LessonBreadcrumb'
-import { lessons } from '../catalog'
+import { lessons, sections } from '../catalog'
 import type { ReaderProps } from '../Reader'
 import { chapters, topics, type Topic } from './replicationOutline'
 import { WriteJourney } from './WriteJourney'
@@ -59,18 +60,11 @@ export function ReplicationEssay({
         <EssayOutline chapters={chapters} duration={<LessonDuration />} />
         <div className="essay-column">
           <header>
+            <IntroductionLink title={sections['05'].title} href="/discipline/05" />
             <h1>Replication lag</h1>
             <div className="article-duration">
               <Clock3 /> About <LessonDuration /> including experiments
             </div>
-            <aside className="previous-lesson" aria-labelledby="previous-lesson-title">
-              <strong id="previous-lesson-title">From lesson 7 · Write skew</strong>
-              <p>
-                Two dispatchers each saw the other on duty, so both signed off. Serializable
-                transactions can prevent that outcome. Even when only one person signs off, a copy
-                of the roster can briefly show both names.
-              </p>
-            </aside>
             <p>
               A service with users on several continents can speed up reads by keeping a copy of its
               data near each group of users. Every write then has to travel to those copies. Until

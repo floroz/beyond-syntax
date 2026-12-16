@@ -30,8 +30,14 @@ test('Vite renders the active essays and matches each decision to its brief', as
       'reopening',
     ],
   )
-  for (const { slug, lessons } of journeys.slice(0, -1)) {
+  for (const { slug, summary, Introduction, lessons } of journeys.slice(0, -1)) {
+    assert.ok(Introduction, slug)
+    assert.ok(summary, slug)
     const readme = readFileSync(join(journey, slug, 'README.md'), 'utf8')
+    assert.ok(readme.includes(summary), slug)
+    for (const lesson of lessons) {
+      assert.ok(lesson.question && readme.includes(lesson.question), lesson.slug)
+    }
     const sequence = Array.from(
       readme.matchAll(/\]\(([\w-]+)\/lesson\.mdx\)/g),
       (match) => `${slug}/${match[1]}`,

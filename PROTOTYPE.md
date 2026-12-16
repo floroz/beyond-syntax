@@ -6,11 +6,15 @@ This slice includes two lessons each from 01 and 05. The scenarios, timestamps a
 
 ## Review Performance and Scalability
 
-Open the [discipline preview on the learning map](http://127.0.0.1:5173/map#performance). Start with [Tail latency and throughput](http://127.0.0.1:5173/preview/performance/tail-latency-and-throughput) or choose any of the six lessons. The [preview index](http://127.0.0.1:5173/preview) also includes the other manuscripts and [closing incident](http://127.0.0.1:5173/preview/reopening).
+Open the [discipline preview on the learning map](http://127.0.0.1:5173/map#performance). Read the [introduction](http://127.0.0.1:5173/preview/performance) or choose any of the six lessons. Before opening [Tail latency and throughput](http://127.0.0.1:5173/preview/performance/tail-latency-and-throughput), can you explain how two ticket queues can sell at the same rate while the last buyers have very different waits? The [preview index](http://127.0.0.1:5173/preview) also includes the other manuscripts and [closing incident](http://127.0.0.1:5173/preview/reopening).
 
 Use the outline to jump between sections. On a phone, open it from the current heading. Follow the links at the end of each essay to move through the discipline. The homepage and map offer to reopen the last lesson you opened, including previews. Exercises are optional. If one is still in development, you can read its worked answer and move on.
 
 ### Authoring a preview
+
+Give each discipline an unnumbered `introduction.mdx` beside its README. In the [journey index](curriculum/journey/README.md), follow the introduction link with ` · ` and a short reason to read. After each numbered lesson link, use the same separator and a question from the actual case. Those lines appear on the map and preview index.
+
+Start the introduction with a situation a newcomer can recognize. Explain the decision this subject helps them make, work through a small example and let them consider one change. Name any background they need. End with the question that makes the first lesson worth opening. Ask a reader to explain why they would start there before they see the lesson. Introductions are optional and leave the last lesson link alone.
 
 The [journey index](curriculum/journey/README.md) supplies the order. The folder below `curriculum/journey/` supplies the URL after `/preview/`. Keep its slug stable. Edit the essay in `lesson.mdx`. Its first heading supplies the title. Second- and third-level headings supply the numbered outline. Tables, inline calculations and fenced code render in the essay. Local components can be imported directly for custom layouts. The compiler strips `<Editorial>` content from the reader.
 
@@ -20,7 +24,7 @@ Vite discovers implementations automatically. The application never invokes a ge
 
 ## Review the homepage
 
-The [homepage](http://127.0.0.1:5173/) introduces the purpose of the lessons. [What you’ll learn](http://127.0.0.1:5173/#curriculum) shows a question from each available discipline and the estimated time for its lessons. Open a row to see its lesson table or expand the list of five disciplines in development.
+The [homepage](http://127.0.0.1:5173/) introduces the purpose of the lessons. [What you’ll learn](http://127.0.0.1:5173/#curriculum) shows a question from each available discipline and the estimated time for its lessons. Open a row to read its introduction and choose a lesson or expand the list of five disciplines in development.
 
 Open [Try an example](http://127.0.0.1:5173/#example) and ask the replica immediately. Why does it show the old address even though the save succeeded? Then ask the primary or wait for the replica. Both show the saved address. Predict which will be faster if the replica takes 360 ms to catch up, then check the comparison.
 

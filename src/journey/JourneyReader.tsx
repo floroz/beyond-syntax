@@ -1,5 +1,6 @@
 import { Suspense, useLayoutEffect, useMemo, type ComponentProps } from 'react'
 import { ArrowLeft, ArrowRight, ChevronRight, Map as MapIcon } from 'lucide-react'
+import { IntroductionLink } from '../IntroductionLink'
 import { EssayOutline } from '../EssayOutline'
 import { EssayUtilities } from '../EssayUtilities'
 import type { JourneyLesson } from './catalog'
@@ -72,6 +73,9 @@ function LoadedEssay({ lesson, group }: Props) {
       <div className="essay-layout">
         <EssayOutline chapters={chapters} />
         <div className="essay-column">
+          {group.Introduction && (
+            <IntroductionLink title={group.title} href={'/preview/' + group.slug} />
+          )}
           <div className="mdx-body">
             <Essay components={components} />
           </div>

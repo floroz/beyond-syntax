@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight, BookOpen, Clock3 } from 'lucide-react'
+import { IntroductionLink } from './IntroductionLink'
 import type { Id, Section } from './model'
 import type { LastLesson } from './lastLesson'
-import { sections, lessons, planned, disciplineMinutes, lessonNumber, lessonTitle } from './catalog'
+import { sections, lessons, planned, disciplineMinutes, lessonNumber } from './catalog'
 import { Pilot } from './journey/Preview'
 import { Illustration } from './Illustrations'
 import { essays } from './lessons/essays'
@@ -31,6 +32,7 @@ function Discipline({ section }: { section: Section }) {
         <p>{info.summary}</p>
       </div>
       <div className="lesson-list">
+        <IntroductionLink href={'/discipline/' + section} />
         {info.lessons.map((id) => (
           <LessonRow key={id} id={id} />
         ))}
@@ -55,7 +57,9 @@ export function LearningMap({ current }: { current?: LastLesson }) {
           <h1>
             Choose a <em>lesson.</em>
           </h1>
-          <p>Start anywhere or follow the lessons in order.</p>
+          <p>
+            New to a subject? Start with its introduction. You can also open any lesson directly.
+          </p>
         </div>
         {current && (
           <div className="resume-card">
@@ -192,8 +196,8 @@ export function Recap({ section }: { section: Section }) {
       </section>
       <div className="actions">
         {section === '01' && (
-          <a href="/lesson/05.08" className="button">
-            Continue to {lessonTitle('05.08')} <ArrowRight />
+          <a href="/discipline/05" className="button">
+            Continue to {sections['05'].title} <ArrowRight />
           </a>
         )}
         <a className={section === '01' ? 'text-link' : 'button'} href="/map">

@@ -28,6 +28,8 @@ test('accessibility of the entry points, essays, dialogs and credits', async ({ 
     ...['situation', 'decision', 'trade-off', 'practice'].map(
       (step) => '/lesson/01.01?view=guided#' + step,
     ),
+    '/discipline/01',
+    '/preview/performance',
     '/recap/01',
     '/recap/05',
     '/preview',

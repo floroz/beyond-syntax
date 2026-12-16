@@ -1,6 +1,7 @@
 import { StrictMode, useEffect, useLayoutEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ArrowRight, Map as MapIcon } from 'lucide-react'
+import { Introduction, introductionRoute } from './Introduction'
 import { Home } from './Home'
 import { useLastLesson } from './lastLesson'
 import { anchors, isId, type Entry } from './model'
@@ -67,7 +68,8 @@ function App() {
   const path = url.pathname.replace(/\/+$/, '') || '/'
   const [, page, slug = ''] = path.split('/')
   const preview = previewRoute(path)
-  const previewTitle = preview?.lesson.title
+  const introduction = introductionRoute(path)
+  const readerTitle = introduction ? 'Introduction to ' + introduction.title : preview?.lesson.title
   const lesson = path === '/lesson/' + slug && isId(slug) ? slug : null
   const recap = path === '/recap/' + slug && (slug === '01' || slug === '05') ? slug : null
   const guidedStep =
@@ -81,8 +83,8 @@ function App() {
     if (home) return () => setSample(undefined)
   }, [home])
   useLayoutEffect(() => {
-    const title = previewTitle
-      ? previewTitle
+    const title = readerTitle
+      ? readerTitle
       : path === '/preview'
         ? 'Lesson previews'
         : lesson
@@ -108,7 +110,7 @@ function App() {
     target?.focus({ preventScroll: true })
     if (guidedStep) window.scrollTo(0, 0)
     else scrollToFragment()
-  }, [url, lesson, recap, page, home, guidedStep, previewTitle, path])
+  }, [url, lesson, recap, page, home, guidedStep, readerTitle, path])
   return (
     <>
       <a className="skip" href={guidedStep ? '#' + guidedStep : '#main'}>
@@ -140,6 +142,8 @@ function App() {
           <LearningMap current={current} />
         ) : path === '/preview' ? (
           <PreviewIndex current={current} />
+        ) : introduction ? (
+          <Introduction key={path} {...introduction} />
         ) : preview ? (
           <JourneyReader key={preview.lesson.slug} {...preview} />
         ) : lesson ? (

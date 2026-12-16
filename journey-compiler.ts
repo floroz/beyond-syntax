@@ -87,7 +87,12 @@ export function readerEdition() {
 
 function readingOrder(source: string) {
   const tree = createProcessor({ format: 'md' }).parse(source)
-  const groups: { slug: string; title: string; slugs: string[] }[] = []
+  const groups: {
+    slug: string
+    title: string
+    summary?: string
+    entries: { slug: string; question?: string }[]
+  }[] = []
   let section = ''
   for (const node of tree.children) {
     if (node.type === 'heading' && node.depth === 2) {
@@ -95,14 +100,22 @@ function readingOrder(source: string) {
     } else if (node.type === 'heading' && node.depth === 3) {
       const link = node.children.find((child) => child.type === 'link')
       if (link?.url.endsWith('/README.md')) {
-        groups.push({ slug: dirname(link.url), title: toString(link), slugs: [] })
+        groups.push({ slug: dirname(link.url), title: toString(link), entries: [] })
       }
     } else if (groups.length && (node.type === 'list' || node.type === 'paragraph')) {
-      visit(node, 'link', (link) => {
-        if (!/^[\w-]+(?:\/[\w-]+)?\/lesson\.mdx$/.test(link.url)) return
-        const slug = dirname(link.url)
-        if (node.type === 'list') groups.at(-1)?.slugs.push(slug)
-        else groups.push({ slug, title: section, slugs: [slug] })
+      const group = groups.at(-1)!
+      visit(node, 'link', (link, index, parent) => {
+        // The text after each index link is the reader-facing summary or question.
+        const caption = toString(parent?.children.slice((index ?? 0) + 1))
+          .replace(/^\s*·\s*/, '')
+          .trim()
+        if (link.url === group.slug + '/introduction.mdx') {
+          group.summary = caption
+        } else if (/^[\w-]+(?:\/[\w-]+)?\/lesson\.mdx$/.test(link.url)) {
+          const slug = dirname(link.url)
+          if (node.type === 'list') group.entries.push({ slug, question: caption })
+          else groups.push({ slug, title: section, entries: [{ slug }] })
+        }
       })
     }
   }
@@ -118,18 +131,18 @@ export function journeyIndex(): Plugin {
       if (!id.endsWith('/curriculum/journey/README.md?journey')) return
       const groups = readingOrder(source)
       const sequence = await Promise.all(
-        groups.map(async ({ slug, title, slugs }) => {
+        groups.map(async ({ slug, title, summary, entries }) => {
           const lessons = await Promise.all(
-            slugs.map(async (lessonSlug) => {
+            entries.map(async ({ slug: lessonSlug, question }) => {
               const path = join(dirname(id), lessonSlug, 'lesson.mdx')
               this.addWatchFile(path)
               const tree = parser.parse({ path, value: await readFile(path, 'utf8') })
               const lesson = prepareLesson(tree, lessonSlug)
               if (!lesson.title) throw new Error(`Missing lesson title in ${lessonSlug}`)
-              return lesson
+              return { ...lesson, question }
             }),
           )
-          return { slug, title, lessons }
+          return { slug, title, summary, lessons }
         }),
       )
       return `export default ${JSON.stringify(sequence)}`

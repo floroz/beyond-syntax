@@ -1,0 +1,22 @@
+You save a new delivery address. The shop says “Saved”, then shows your old address on the next page. Should you save it again?
+
+A shop can use several computers to handle a single purchase. **Architecture** is partly about deciding which computer does which job. Once those computers depend on messages from one another, you have a **distributed system**. The order in which the messages arrive can change what a customer sees.
+
+## Two machines, two answers
+
+Suppose one computer records the change and a second keeps a copy for nearby customers. The first can confirm the save while the update is still travelling to the second. Ask the second for your address just then and it gives you the old one.
+
+<details>
+<summary>Why not always ask the computer that took the save?</summary>
+
+It has the new address, but it may be far away and it already handles every edit. Sending every page view there adds work. You could reserve that trip for moments when an older answer would matter, such as confirming where a parcel will go.
+
+</details>
+
+You’ll learn to decide when a reader can use a copy and when to wait for an update. Then you’ll see how several services trying the same request again can overwhelm the very machine they need.
+
+## Where to start
+
+If you know what it means to save a record and read it back, you’re ready. The two available lessons keep their original numbers. You can start at lesson 8 without reading anything first.
+
+The delay before a copy shows your edit is called **replication lag**. While the update travels, how would you make sure a customer sees the address they just saved?

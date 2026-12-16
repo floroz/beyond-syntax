@@ -48,7 +48,7 @@ function Curriculum() {
       <ul className="subjects">
         {published.map(({ id, title, aim, lessons: entries }) => (
           <li key={id}>
-            <a href={'/recap/' + id}>
+            <a href={'/discipline/' + id}>
               <Illustration section={id} />
               <span>
                 <strong>{title}</strong>

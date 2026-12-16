@@ -10,7 +10,18 @@ test('the map reopens the last preview without recording headings or exercises',
   const group = page.getByRole('region', { name: 'Performance and Scalability' })
   await expect(group.locator('.preview-row')).toHaveCount(6)
   if (process.env.CAPTURE) await page.screenshot({ path: info.outputPath('map.png') })
-  await group.getByText('Start the preview').click()
+  await expect(
+    group.getByText('How can a speed test miss the people who wait longest?'),
+  ).toBeVisible()
+  await group.getByText('Start with the introduction').click()
+  await expect(page).toHaveURL('/preview/performance')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Performance and Scalability')
+  await expect(page.getByText('The tenth person in line')).toBeVisible()
+  if (process.env.CAPTURE) {
+    await page.evaluate(() => document.fonts.ready)
+    await page.screenshot({ path: info.outputPath('intro.png'), fullPage: true })
+  }
+  await page.locator('a[rel=next]').click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tail latency and throughput')
   if (process.env.CAPTURE) {
     await page.evaluate(() => document.fonts.ready)

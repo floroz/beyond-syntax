@@ -1,4 +1,5 @@
 import { ArrowRight, ChevronRight } from 'lucide-react'
+import { IntroductionLink } from '../IntroductionLink'
 import type { LastLesson } from '../lastLesson'
 import { journeys, type JourneyLesson } from './catalog'
 
@@ -22,7 +23,6 @@ export function previewParent(group: Discipline) {
 
 function PreviewDiscipline({ group, featured = false }: { group: Discipline; featured?: boolean }) {
   const { lessons, slug, title } = group
-  const start = lessons[0]
   return (
     <section
       className="discipline preview-discipline"
@@ -38,23 +38,17 @@ function PreviewDiscipline({ group, featured = false }: { group: Discipline; fea
           </div>
         )}
         <h2 id={slug + '-title'}>{title}</h2>
-        {featured && (
-          <p>
-            Follow a request from arrival to completion. Which resource sets the pace, and when will
-            you need more of it?
-          </p>
-        )}
-        {featured && start && (
-          <a className="text-link" href={previewLink(start)}>
-            Start the preview <ArrowRight />
-          </a>
-        )}
+        {group.summary && <p>{group.summary}</p>}
       </div>
       <div className="lesson-list">
+        {group.Introduction && <IntroductionLink href={'/preview/' + slug} />}
         {lessons.map((lesson, i) => (
           <a className="preview-row" key={lesson.slug} href={previewLink(lesson)}>
             <span className="mono">{String(i + 1).padStart(2, '0')}</span>
-            <span>{lesson.title}</span>
+            <span>
+              {lesson.title}
+              {lesson.question && <span className="preview-question">{lesson.question}</span>}
+            </span>
             <ChevronRight />
           </a>
         ))}
@@ -84,7 +78,10 @@ export function PreviewIndex({ current }: { current?: LastLesson }) {
           <h1>
             Lesson <em>previews.</em>
           </h1>
-          <p>Choose any essay. Some exercises are still in development.</p>
+          <p>
+            Start with a discipline introduction or go straight to a lesson. Some exercises are
+            still in development.
+          </p>
           {current?.path.startsWith('/preview/') && (
             <a className="text-link" href={current.path}>
               Resume {current.label} <ArrowRight />

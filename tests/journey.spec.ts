@@ -37,7 +37,7 @@ test('the homepage distinguishes published disciplines from the planned curricul
     ['05', 'Architecture and distributed systems'],
   ] as const) {
     await curriculum.getByRole('link', { name: new RegExp(title) }).click()
-    await expect(page).toHaveURL(new RegExp('/recap/' + section + '$'))
+    await expect(page).toHaveURL(new RegExp('/discipline/' + section + '$'))
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
     await page.goBack()
     await expect(curriculum).toBeInViewport()
@@ -143,7 +143,9 @@ test.describe('manual playback', () => {
     await expect(page.locator('.timeline')).toContainText('600 pending')
     await page.getByText('Discipline recap').click()
     await expect(page.getByText('Sources and further reading')).toBeVisible()
-    await page.getByText('Continue to Lesson 8').click()
+    await page.getByText('Continue to Architecture and distributed systems').click()
+    await expect(page).toHaveURL('/discipline/05')
+    await page.getByText('Start with Replication lag').click()
     await expect(page).toHaveURL(/05.08$/)
     await map(page)
     await page.locator('[href="/lesson/01.01"]').first().click()

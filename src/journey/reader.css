@@ -2,8 +2,17 @@
   display: block;
   padding-bottom: 40px;
 }
-.preview-discipline > div:first-child a {
-  margin-top: 20px;
+.preview-discipline {
+  align-items: start;
+}
+.preview-question {
+  display: block;
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.45;
+  letter-spacing: normal;
+  color: var(--muted);
+  margin-top: 4px;
 }
 .preview-row {
   display: flex;
