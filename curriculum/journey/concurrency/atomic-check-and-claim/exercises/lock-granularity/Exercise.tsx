@@ -1,0 +1,83 @@
+import { useState } from 'react'
+import { LockKeyhole } from 'lucide-react'
+import { claims, scopes, type Scope } from './claims'
+import './ranges.css'
+
+export default function Exercise() {
+  const [scope, setScope] = useState<Scope>('Per file')
+  const [start, setStart] = useState(500)
+  const { held, videoWaits, photoWaits, overlap, refused } = claims(scope, start)
+
+  return (
+    <>
+      <div className="exercise-controls upload-choices" role="group" aria-label="Lock scope">
+        {scopes.map((option) => (
+          <button key={option} aria-pressed={scope === option} onClick={() => setScope(option)}>
+            {option}
+          </button>
+        ))}
+      </div>
+      <div className="exercise-stage upload-test">
+        <div className="upload-window">
+          <div>
+            First video <b>0–999</b>
+          </div>
+          <div className="upload-bars" aria-hidden="true">
+            <div />
+            <div style={{ left: `${start / 20}%` }} />
+            <i style={{ width: `${overlap / 20}%` }} />
+          </div>
+          <label>
+            Second video
+            <strong>
+              {start}–{start + 999}
+            </strong>
+            <input
+              type="range"
+              min="0"
+              max="1000"
+              value={start}
+              aria-label="Second video start"
+              aria-valuetext={`Byte ${start}, range ${start}–${start + 999}`}
+              onChange={(event) => setStart(event.currentTarget.valueAsNumber)}
+            />
+          </label>
+        </div>
+        <div className="exercise-controls upload-presets">
+          <button onClick={() => setStart(500)}>Start at 500</button>
+          <button onClick={() => setStart(1000)}>Start at 1000</button>
+        </div>
+        <div className="upload-held">
+          <LockKeyhole aria-hidden="true" />
+          <span>
+            During validation the first request locks <b>{held}</b>.
+          </span>
+        </div>
+        <div className="upload-replies">
+          <span /> <strong>During</strong> <strong>Final reply</strong>
+          <span>Second video</span>
+          <span key={String(videoWaits)}>{videoWaits ? 'Waits' : 'Granted'}</span>
+          <b>{refused ? 'Refused' : 'Go ahead'}</b>
+          <span>Photo</span>
+          <span key={`photo-${photoWaits}`}>{photoWaits ? 'Waits' : 'Granted'}</span>
+          <b>Go ahead</b>
+        </div>
+      </div>
+      <div className="exercise-result" role="status" aria-atomic="true">
+        <strong>
+          {overlap === 0 ? 'No overlap.' : `${overlap} shared byte${overlap === 1 ? '' : 's'}.`}
+        </strong>{' '}
+        {refused
+          ? 'The second request checks after the first records its claim. Only the first gets permission on those bytes.'
+          : overlap > 0
+            ? 'Different starts give the connections different locks. Both see free bytes, and both get permission.'
+            : videoWaits
+              ? 'Both video requests succeed. The second still waits for the first to release their shared lock.'
+              : 'The second video request finishes before the first. Each gets its own bytes.'}{' '}
+        {photoWaits
+          ? 'The server lock delays the photo too.'
+          : 'The photo can finish during the first validation.'}
+      </div>
+    </>
+  )
+}

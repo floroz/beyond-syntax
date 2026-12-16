@@ -22,6 +22,8 @@ The second connection finds the list empty. Its validation comes back quickly, s
 
 Now the original validation comes back. The server resumes at the token check. The token passes, so the server adds the original claim and sends another *Go ahead*. **Both connections can write byte 750.** Neither permission has expired or been released. Even deleting one claim from the list now would leave a writer with permission in hand.
 
+<Illustration id="two-permissions" />
+
 A **lock** lets only one request at a time enter a section of code guarded by that lock. Suppose we lock the list for each read and each addition separately. Every one of those steps already ran alone. The second connection can still claim the bytes while the first waits for validation with the lock released.
 
 ## Make the decision when validation finishes
@@ -47,6 +49,8 @@ Now suppose the first connection to start validation on a file gets first choice
 Meanwhile, a third connection needs bytes 0–999 of a **photo**. It has a valid token and should be able to finish while the original video request waits.
 
 Go back to the original code. Take a lock before the overlap check and keep it through validation and the decision. A request waiting for the lock gives the thread back. **Try one lock for the entire server, one per file, or one for each combination of file and starting byte.** Which gives the original video request priority and lets the photo through? Then move the second video request to 1000–1999.
+
+<Exercise id="lock-granularity" title="Which requests have to wait for the first video?" />
 
 I’d use **one lock per file**. The original holds the video lock during validation. The photo uses its own lock and proceeds. Once the original records its claim and releases the lock, the second connection sees the overlap and gets refused. Release the lock on every exit, including validation failure and cancellation. On success, the recorded claim stays in force after the lock is free.
 

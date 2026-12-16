@@ -1,0 +1,108 @@
+#exercise-lock-granularity {
+  container-type: inline-size;
+}
+.journey-exercise .upload-choices,
+.journey-exercise .upload-presets {
+  gap: 7px;
+}
+.upload-test {
+  color: #242654;
+}
+.upload-window > div:first-child,
+.upload-window label {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  font-weight: 600;
+}
+.upload-window :is(strong, b) {
+  font: 500 14px/1.5 var(--mono);
+  color: #303499;
+}
+.upload-bars {
+  position: relative;
+  background:
+    linear-gradient(90deg, #cdd0e5 1px, transparent 1px) 0 0/25% 100%,
+    #e6e8f7;
+  margin-block: 8px;
+  height: 58px;
+  border-radius: 5px;
+}
+.upload-bars > * {
+  position: absolute;
+  width: 50%;
+  height: 25px;
+  border: 1.5px solid #222657;
+  border-radius: 4px;
+  background: #565cdc;
+}
+.upload-bars div:nth-child(2) {
+  bottom: 0;
+  background: #b6baff;
+}
+.upload-bars i {
+  right: 50%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: repeating-linear-gradient(120deg, #ffdb77 0 5px, #95581f 5px 7px);
+}
+.upload-window input {
+  width: 100%;
+  margin: 0;
+  height: 44px;
+  cursor: ew-resize;
+}
+.upload-test .upload-presets button:not(.button) {
+  font-size: 13px;
+  padding: 6px 10px;
+  background: var(--white);
+}
+.upload-held {
+  padding: 12px 0;
+  border-top: 1px solid #c5c6e1;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.upload-replies {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 6px;
+  align-items: center;
+}
+.upload-replies > :nth-child(3n + 2),
+.upload-replies b {
+  text-align: center;
+}
+.upload-replies span:nth-child(3n + 2) {
+  padding-block: 4px;
+  background: #e2e3ff;
+  color: #293084;
+  border-radius: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .upload-replies span:nth-child(3n + 2) {
+    animation: upload-arrive 320ms;
+  }
+}
+@keyframes upload-arrive {
+  from {
+    transform: translateX(-8px);
+    opacity: 0;
+  }
+}
+@container (max-width: 430px) {
+  .upload-test,
+  .upload-window :is(b, strong) {
+    font-size: 13px;
+  }
+  .journey-exercise .upload-choices button:not(.button),
+  .upload-test .upload-presets button:not(.button) {
+    flex-grow: 1;
+    padding: 6px 5px;
+    font-size: 13px;
+  }
+}
