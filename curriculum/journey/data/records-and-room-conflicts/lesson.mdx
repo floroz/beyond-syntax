@@ -76,7 +76,7 @@ For 26 the second test asks whether 11:00 comes before 11:00. It doesn’t. If t
 
 Two editors can both see an empty slot before either saves. An import can skip the button’s checks altogether. I’d use a **constraint**, a rule the database enforces on every write.
 
-Keep only approved showings in `promotion`. Give each screen a permanent code such as `Bread`. Store the occupied span in `during`, a PostgreSQL time range that includes the start and releases the end. Require a valid screen and a nonempty range with finite endpoints. Use full dates and times so a showing that runs past midnight still blocks the next morning.
+Keep only approved showings in `promotion`. Give each screen a permanent code such as `Bread`. Store the occupied span in `during`, a PostgreSQL time range that includes the start and releases the end. Enforce those bounds separately. Reject missing fields, unknown screens and empty or unbounded ranges before checking for overlap. Use full dates and times so a showing that runs past midnight still blocks the next morning.
 
 With PostgreSQL’s `btree_gist` extension installed to support equality on the screen code, add this **exclusion constraint**.
 
@@ -89,7 +89,7 @@ EXCLUDE USING gist (
 );
 ```
 
-The database rejects a pair when the screen codes match (`=`) and the spans overlap (`&&`). Moving 17 to Window at 16:00 would collide with 24. The move fails and 17 stays on Bread at 10:00. Wait for the database to commit the change before reporting success. The cost is an extra index, a lookup structure PostgreSQL maintains as the schedule changes. Competing saves may also have to wait.
+The database rejects a pair when the screen codes match (`=`) and the spans overlap (`&&`). Suppose the baker changes both the screen and the time of 17, asking for Window from 16:00 to 17:00. That edit would collide with 24. The move fails and 17 stays on Bread at 10:00. Wait for the database to commit the change before reporting success. The cost is an extra index, a lookup structure PostgreSQL maintains as the schedule changes. Competing saves may also have to wait.
 
 ## Choose the size of an edit
 

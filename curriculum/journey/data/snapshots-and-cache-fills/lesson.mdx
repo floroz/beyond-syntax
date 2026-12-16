@@ -93,7 +93,7 @@ For a handful of editors, I’d bypass the cache on the link from *Saved* and ta
 
 If that gets expensive, carry the saved revision with the editor’s request. Check every answer against it, even before the invalidation arrives. For an older or unversioned reply, try the main database within the page’s time budget. If that fails, tell the editor the updated price couldn’t be verified.
 
-**Would the same minimum work at checkout?** Suppose a colleague cuts the price again to £50 at revision 43 before checkout begins. Revision 42 passes the editor’s test and would still overcharge the buyer by £10. If checkout must honor every completed change, I’d check the current price on the main database and pause checkout if I can’t verify it.
+**Would the same minimum work at checkout?** Suppose a colleague cuts the price again to £50 at revision 43 before checkout begins. Revision 42 passes the editor’s test and would still overcharge the buyer by £10. Suppose the shop promises to honor every change committed before the price check begins. I’d take a fresh snapshot on the main database and pause checkout if I can’t verify the price. A change after that snapshot falls outside this promise.
 
 Sometimes you want to keep an older snapshot. A report counts coats over £70 just before the sale and coats at or below £70 just after. Using a fresh view each time counts the same coat twice. One snapshot for both counts puts it in exactly one band.
 

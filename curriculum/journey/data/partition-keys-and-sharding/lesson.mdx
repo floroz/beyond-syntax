@@ -8,7 +8,7 @@ You run checkout for two shops. Orders are starting to miss their deadlines, and
 
 ## Keep competing decisions on the same writer
 
-Today, a single PostgreSQL database holds one stock row for each warehouse and product. Every order ships from one warehouse. Warehouses never borrow from each other.
+Today, a single PostgreSQL database holds the stock. A primary key on the warehouse and product together allows just one row for each pair. Every order ships from one warehouse. Warehouses never borrow from each other.
 
 At noon two orders arrive together.
 
@@ -52,7 +52,7 @@ The cost shows up when Camping asks for its order history. If it sells goods fro
 
 Before paying that cost, I’d replay the busiest minute and find out what makes orders late.
 
-Suppose a report reads every stock row to list the tents at Coast. I’d narrow the query and test an index on warehouse and item. If the report can tolerate older data, a read-only copy could serve it. Measure the combined change, including what happens when the copy falls behind and reports return to the writer.
+Suppose a report reads every stock row to list the tents at Coast. I’d narrow the query to those rows and check whether PostgreSQL can already use the primary key’s index, a lookup structure ordered by warehouse and item. If the report can tolerate older data, a read-only copy could serve it. Measure the combined change, including what happens when the copy falls behind and reports return to the writer.
 
 If deleting old orders stalls checkout, the database might keep finished orders in monthly **partitions**, parts of one table it can retire together. That still leaves one writer. Check what’s safe to retire. A cart that holds the tent from 23:30 to 00:30 still owns the claim at 00:15, even though its record dates from yesterday.
 
@@ -77,7 +77,7 @@ Suppose Coast wins a contract. In the new peak minute, Coast needs 115 units, Va
 
 Two numbers can rule out a plan quickly. The busiest writer must carry at least the average load and at least the heaviest single key. Passing both checks still leaves you with the job of finding an assignment that fits. The first example passed with an average of 90 and a heaviest key of 60.
 
-I’d test a larger writer for Coast. If Coast has two depots with separate stock, I’d also measure each depot in the same peak minute and try routing by depot. Let one order draw from both depots and we’re back to coordinating a sale across writers.
+We’ve already tested the largest suitable writer. Can we split Coast’s work safely? If it has two depots with separate stock, I’d measure each depot in the same peak minute and try routing by depot. Let one order draw from both depots and we’re back to coordinating a sale across writers.
 
 When you review a proposed split, **trace two requests for the last unit and then place the busiest key**. If the existing writer meets the forecast after cheaper changes, I’d keep it while there’s still time to rehearse a move and retry it. A split adds routing, temporary space for copies and a recovery problem. After a restore, the service must still know which writer owns every last tent.
 

@@ -8,7 +8,7 @@ Suppose the shop saves one row per order. Order 73 contains two books and cost �
 
 **Now give the customer a discount on just one copy. Can you still work out the refund from the order total?**
 
-The same €24 could mean €14 and €10. Even if you know those two prices, you still need to tell which book came back. So the shop puts a different sticker on each copy at packing time and records the price paid against that sticker.
+The same €24 could mean €14 and €10. Even if you know those two prices, you still need to tell which book came back. So the shop labels each copy at packing time and records what the customer paid for it. Sticker letters can repeat across orders. Within one order each letter identifies exactly one copy.
 
 | Order | Sticker | Euros paid |
 |---|---|---:|
@@ -26,7 +26,7 @@ WHERE order_id = 73
 
 Read from `FROM`. In the `sold_copy` table, keep the row matching **both** the order and the sticker. `SELECT` tells the database which value to return. You get **10**. The screen can offer a €10 refund.
 
-The shop has to label each copy and keep that link intact through a return. If copies always sell at the same price within an order and the shop only needs the amount per book, I’d keep the quantity and total and skip the stickers.
+The shop has to label each copy and keep that link intact through a return. If every copy of a title in an order always costs the same and all we need is the amount per book, I’d skip the stickers. Keep the quantity and subtotal for that title in the order and divide one by the other.
 
 ## Where to start
 

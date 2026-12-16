@@ -28,7 +28,7 @@ WHERE during &&
 
 For this single day we store times as minutes since midnight. `int4range(840, 900)` covers 14:00 up to, but excluding, 15:00. The `&&` operator tests whether two ranges overlap. The query asks for the IDs of all runs that would use the meter during that time.
 
-It returns no rows. The scheduler continues in the same transaction, using the submission ID for the run. Each copy handles a different pending submission. It commits only if the approval update affects exactly one row.
+It returns no rows. The scheduler continues in the same transaction, using the submission ID for the run. Each copy handles a different pending submission.
 
 ```sql
 INSERT INTO run
@@ -40,14 +40,14 @@ VALUES (
 
 UPDATE submission
 SET status = 'approved'
-WHERE id = 81;
-
-COMMIT;
+WHERE id = 81
+  AND status = 'pending'
+RETURNING id;
 ```
 
-`COMMIT` makes both writes final. If the approval update fails, the scheduler rolls back the transaction and the run disappears too. This all-or-nothing property is **atomicity**. Only a successful commit earns a green light.
+`RETURNING` gives the scheduler the ID it approved. Here it gets one row containing 81, so it sends `COMMIT` to make both writes final. An update that matches no rows can still succeed as a SQL statement. If the scheduler gets no ID or either write fails, it sends `ROLLBACK` and the run disappears too. This all-or-nothing property is **atomicity**. Only a successful commit earns a green light.
 
-Now start the check for 92. Its check uses `int4range(870, 930)` and returns 81. The meter is busy for the first half hour. The scheduler leaves 92 pending.
+Now the scheduler checks 92. It uses `int4range(870, 930)` and returns 81. The meter is busy for the first half hour. The scheduler leaves 92 pending.
 
 ## Two consistent views can produce an impossible calendar
 

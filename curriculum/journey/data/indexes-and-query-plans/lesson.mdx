@@ -8,7 +8,7 @@ You choose which indexes to build. The database chooses a **query plan**, the st
 
 ## An index can find a row and still need the table
 
-Here’s a measured SQLite experiment with a made-up schedule. The table holds 100,000 bookings across 100 rooms. Every hour, one booking starts in each room. Booking IDs run from 1 to 100 for the first hour, 101 to 200 for the next, and so on. Fees cycle from 100 through 106 in ID order.
+Here’s a measured SQLite experiment with a made-up schedule. The table holds 100,000 bookings across 100 rooms. Every hour, one booking starts in each room. Each hour, the system numbers bookings in room order. The first 100 IDs go to rooms 1 through 100 at minute zero. The next 100 follow the same order at minute 60. Fees start at 100 for ID 1 and cycle from 100 through 106.
 
 The desk asks for bookings in room 7 that start in a ten-hour window. Times are minutes from the start of the schedule. Include a start at minute 30,000 and stop just before 30,600. A booking that started earlier stays out even if it runs into the window.
 
@@ -29,7 +29,9 @@ CREATE INDEX by_room_start
 ON booking(room, start_min);
 ```
 
-The index groups entries by room and orders each group by start time. SQLite can go straight to room 7 at minute 30,000. The first entry gives it booking ID 50007. Like a cookbook index pointing to a page for the cooking time, this entry points to the table for the fee.
+The index groups entries by room and orders each group by start time. Each entry also carries a number SQLite uses to find the original row, called the **rowid**. Here the table declares `id INTEGER PRIMARY KEY`, so the booking ID doubles as that rowid.
+
+SQLite can go straight to room 7 at minute 30,000. That’s 500 hours in, so the booking ID is 500 × 100 + 7 = **50007**. The fee is missing from the index. SQLite uses 50007 to look it up in the table.
 
 | Start minute | Booking ID in the index | Fee in the table |
 |---:|---:|---:|
@@ -62,7 +64,7 @@ To check the choice, the experiment replaced `FROM booking` with `FROM booking N
 | Search the index | 90,000 | 19.455 ms |
 | Scan the table | 100,000 | 5.431 ms |
 
-To see the choice yourself, put `EXPLAIN QUERY PLAN` before `SELECT`. Look for `SEARCH booking USING INDEX by_room_start` or `SCAN booking`. Those lines describe the route. You still need to time the query to find out which is faster.
+To see the choice yourself, put `EXPLAIN QUERY PLAN` before `SELECT`. Look for `SEARCH booking USING INDEX by_room_start` or `SCAN booking`. Those lines describe the route. The estimate and visit counts come from a separate run with the SQLite shell’s `.scanstats est` feature enabled. You still need to time the query to find out which is faster.
 
 Each of the 90,000 index entries in the first plan also requires a table lookup. The scan already has the fee when it tests a row. That helps explain how examining 10,000 extra entries could finish sooner.
 
@@ -102,7 +104,7 @@ When you review a plan, **which values does the query still have to fetch after 
 
 ---
 
-*Sources.* The cookbook is an analogy. The [SQLite lab](../../../../research/extensions/data.md#query-plans) records the data generator, plans, counters and timings. [Buttondown's production account](../../../../research/investigations/placement.md#hold-the-promise-fixed) describes several changes together, so its improvement can't be attributed to an index alone.
+*Sources.* The [SQLite lab](../../../../research/extensions/data.md#query-plans) records the data generator, plans, counters and timings. [Buttondown's production account](../../../../research/investigations/placement.md#hold-the-promise-fixed) describes several changes together, so its improvement can't be attributed to an index alone.
 
 [Data Systems](../README.md) · [Route map](../../month.md#week-2--storing-and-querying-data) · [Full sequence and short route · Snapshots and cache invalidation →](../snapshots-and-cache-fills/lesson.mdx)
 
