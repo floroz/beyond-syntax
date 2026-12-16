@@ -1,0 +1,22 @@
+A customer orders two copies of the same book. One arrives damaged. When you click “Refund”, how does the shop know whether to return the price of one book or both?
+
+A **data system** keeps facts that other parts of a program use to make decisions. Choosing which facts to keep determines which questions you’ll be able to answer later, even if the code that saved them is long gone.
+
+## One row per what?
+
+Suppose the shop keeps a list of orders. Each line contains a customer, a book title and the total paid. You find a line for €24. Can you tell from that line alone how much to refund?
+
+<details>
+<summary>What would you add to the record?</summary>
+
+A quantity of two lets you calculate €12 each if both copies cost the same. If one was on sale and the refund must match the damaged copy’s price, you also need a way to identify that copy and find its price.
+
+</details>
+
+Now imagine counting sales from that list. Does a row count as one order, one book or one customer? A report can give you a perfectly accurate count of the wrong thing. You’ll learn to check that a change preserves the facts you need, then weigh how much work it takes to find them.
+
+## Where to start
+
+If you can read a table, you’re ready. The lessons explain the SQL they use to ask a database questions. You won’t need to install anything.
+
+Start at a bakery where the same offer appears twice. You need to move just the morning showing. Which part of the record tells the two showings apart?
