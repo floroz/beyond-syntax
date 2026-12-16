@@ -27,13 +27,13 @@ except json.JSONDecodeError:
 
 One exception can belong to both categories. That’s what changed between two releases of Requests. With the shop’s text encoding set to UTF-8, version 2.26.0 raises a JSON error for `oops`. In 2.27.0 the same failure also counts as a Requests error.
 
-Follow one click in each version. Suppose the supplier sends a readable code on any second attempt.
+Follow one click in each version. The supplier issues card A41, but `response.json()` raises an exception on `oops` before checkout can read the code. Suppose a second purchase, if there is one, returns a readable code for card B72.
 
 <Illustration id="first-catch" />
 
 In the older version the exception doesn’t match the Requests handler. The JSON handler saves the reply for investigation and stops checkout from retrying. The shop has **one £25 card and no readable code**. Someone has to recover it.
 
-In our fictional shop, the first handler sends another purchase after the upgrade. Checkout shows the code from the second card. **The shop owes £50.** Requests classified the error. The shop’s own recovery code spent the extra £25.
+In our fictional shop, the first handler sends another purchase after the upgrade. Checkout shows B72. **The shop owes £50.** Requests classified the error. The shop’s own recovery code spent the extra £25.
 
 A test that catches the JSON error on its own passes in both versions. It tells you that the handler *can* run. To find out whether it *does* run, exercise the real checkout code against a fake supplier and count the cards it issues.
 

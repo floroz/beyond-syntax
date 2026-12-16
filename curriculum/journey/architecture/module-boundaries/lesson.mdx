@@ -20,7 +20,30 @@ That dependence is **coupling**. Here both callers depend on the details of the 
 
 ## Move the comparison behind the boundary
 
-Give the timecard module a function called `checkBreaks`. A caller supplies the operator and the proposed stretch. The module reads the recorded hours and returns the affected stretches and a finding such as *Short break, 10 minutes*. Both callers still depend on the meaning of that finding. Now the calculation can change in one place.
+Give the timecard module a function called `checkBreaks`. Both callers pass it the operator’s ID and the proposed stretch. The module reads that operator’s saved hours. We’re working on one day’s timecard, so each stretch needs just a start and finish. Here’s the TypeScript interface. The word `declare` lets us see how to call the function without showing its implementation.
+
+```ts
+type Stretch = [string, string]
+type Finding = {
+  kind: "short" | "overlap"
+  minutes: number
+  earlier: Stretch
+  later: Stretch
+}
+
+declare function checkBreaks(
+  operatorId: string,
+  proposed: Stretch
+): Finding[]
+
+const issues = checkBreaks(
+  "A12", ["15:10", "15:40"]
+)
+```
+
+With just 14:00–15:00 saved for operator A12, `issues` contains one finding. Its `kind` is `"short"` and `minutes` is 10, the length of the break. It names 14:00–15:00 as the earlier stretch and 15:10–15:40 as the later one. For an overlap, `minutes` measures the time worked in common. An empty list means all clear.
+
+Both callers still depend on the meaning of a finding. Now the calculation can change in one place.
 
 There’s a tempting smaller change. Share the number 15 and let each caller do the arithmetic. That works for a change from 15 to 20 if both already apply the number correctly. Suppose the importer checks for overlap by adding 15 minutes to the end of the saved hour. That catches a new stretch starting at 15:10. What if the spreadsheet contains work from **before** the saved hour?
 

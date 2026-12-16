@@ -4,9 +4,16 @@ When I review a design, I start with a change the team expects to make. If we re
 
 ## What a caller needs to know
 
-Suppose an invitation screen calls `sendInvitation`. To switch email providers, we’d like to change only the code behind that function. We can hide the provider’s address and credentials there. We still have to tell the screen what a successful call means.
+Suppose an invitation screen sends a draft, then deletes it. To switch email providers, we’d like to change only the code behind `sendInvitation`. We can hide the provider’s address and credentials there. What does the screen still need to know?
 
-Our current provider takes a copy of the message before replying. The screen can safely delete its draft. The replacement accepts just a draft ID. Later, it uses that ID to fetch the message from our app. Keep the same function name and delete the draft as before, and the invitation may never arrive.
+```ts
+await sendInvitation("D7")
+await deleteDraft("D7")
+```
+
+Here `"D7"` identifies the draft. The first `await` means the screen reaches the second line only if the send succeeds. It gets no other information back.
+
+Our current provider takes a copy of the message before replying. The screen can safely delete D7. The replacement accepts just the ID. Later, it uses that ID to fetch the message from our app. By then the second line may have deleted the only copy.
 
 <details>
 <summary>How could we keep the screen working as it does today?</summary>

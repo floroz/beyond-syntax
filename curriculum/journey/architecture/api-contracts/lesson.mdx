@@ -2,17 +2,18 @@
 
 An **API contract** tells you what other code can rely on when it calls yours. It sets out what the caller must supply, what each result guarantees and what the caller can assume if the call fails.
 
-Imagine you’re building the confirmation screen for a subscription service. A customer wants to stop their next monthly payment. Your web app is the caller. It runs this line of TypeScript.
+Imagine you’re building the confirmation screen for a subscription service. A customer wants to stop the next monthly payment on subscription 108. Your web app makes this call in TypeScript.
 
 ```ts
-await cancelSubscription(subscriptionId)
+const reply =
+  await cancelSubscription(108)
 ```
 
 The `await` pauses this function until the call succeeds or fails. When it succeeds, can you tell the customer “You won’t be charged” or only “We received your request”?
 
 ## What a successful response guarantees
 
-I’d follow the request to the record that controls the payment. In this service, the web app sends the subscription ID to support. Support saves a case and returns a reference. Only billing can change the renewal schedule.
+I’d follow the request to the record that controls the payment. In this service, the web app sends the subscription ID to support. Support saves a case. Here the value of `reply` is `{ caseId: "S-41" }`. Only billing can change the renewal schedule.
 
 The next payment is for July. At noon, billing charges every renewal still due. Watch what happens when the customer selects *Cancel renewal* one minute earlier.
 
@@ -26,10 +27,27 @@ Both systems did exactly what we asked. We gave the web app a way to open a case
 
 Looking at the original call, I’d change the input first. The subscription ID tells us whose schedule to change. Which payment does the customer mean? After noon, “the next unpaid renewal” would mean August.
 
-When the customer selects July, keep the unique ID of that renewal with the request. Call it `julyRenewalId`. Only someone authorized to manage the subscription may use it. Now we can offer two different operations.
+When the customer selects July, keep the unique ID of that renewal with the request. Suppose it’s `"R7"`. Only someone authorized to manage the subscription may use it. Now we can offer two different operations.
 
-- **Record a request with support.** `openCase(julyRenewalId)` returns a reference for follow-up. July may still be charged.
-- **Ask billing to cancel July.** `cancelRenewal(julyRenewalId)` checks and updates the same record the noon job uses. On *July cancelled*, the app can promise the job will skip July. On *July already charged*, tell the customer the charge stands. Either result leaves August alone.
+- **Record a request with support.** `openCase("R7")` returns a reference for follow-up. July may still be charged.
+- **Ask billing to cancel July.** `cancelRenewal` checks and updates the same record the noon job uses.
+
+Here’s the public signature of the billing call and how the app uses it. The type `Decision` lists the two answers the app can get back. The `Promise` means the app has to wait for one of them or handle a failure.
+
+```ts
+type Decision =
+  | "cancelled"
+  | "already charged"
+
+declare function cancelRenewal(
+  renewalId: string
+): Promise<Decision>
+
+const decision =
+  await cancelRenewal("R7")
+```
+
+If billing removes R7 from the schedule, `decision` is `"cancelled"`. The app can promise the job will skip July. If it gets `"already charged"`, tell the customer the charge stands. Either result leaves August alone.
 
 Billing handles one change at a time for this subscription. If a cancellation and a charge arrive together at noon, whichever billing records first wins. A promise to honor every tap before noon would require a different design.
 
