@@ -1,0 +1,138 @@
+import { readFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { createProcessor } from '@mdx-js/mdx'
+import type { Root } from 'mdast'
+import { toString } from 'mdast-util-to-string'
+import remarkGfm from 'remark-gfm'
+import { SKIP, visit } from 'unist-util-visit'
+import type { Plugin } from 'vite'
+import type { LessonOutline } from './src/journey/catalog'
+
+function prepareLesson(tree: Root, slug: string): LessonOutline {
+  const lesson: LessonOutline = { slug, title: '', chapters: [], exercises: [] }
+  const ids = new Set<string>()
+
+  visit(tree, (node, index, parent) => {
+    if (node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement') {
+      if (node.name === 'Editorial' && parent && index !== undefined) {
+        parent.children.splice(index, 1)
+        return [SKIP, index]
+      }
+      if (node.name === 'Exercise') {
+        const attribute = (name: string) => {
+          const attr = node.attributes.find((a) => a.type === 'mdxJsxAttribute' && a.name === name)
+          if (
+            attr?.type !== 'mdxJsxAttribute' ||
+            typeof attr.value !== 'string' ||
+            !attr.value.trim()
+          ) {
+            throw new Error(`${slug} needs a literal Exercise ${name}`)
+          }
+          return attr.value
+        }
+        lesson.exercises.push({ id: attribute('id'), title: attribute('title') })
+      }
+    }
+
+    // Keep an inline citation's words without publishing the private research path.
+    if (
+      node.type === 'link' &&
+      parent &&
+      index !== undefined &&
+      /^(?:\.\.\/)+research\//.test(node.url)
+    ) {
+      parent.children.splice(index, 1, ...node.children)
+      return [SKIP, index]
+    }
+
+    if (node.type !== 'heading' || node.depth > 3) return
+    const title = toString(node)
+    if (node.depth === 1) {
+      lesson.title = title
+      return
+    }
+
+    const base =
+      title
+        .toLowerCase()
+        .replace(/['’]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '') || 'section'
+    let id = base
+    for (let n = 2; ids.has(id); n++) id = `${base}-${n}`
+    ids.add(id)
+    node.data = { ...node.data, hProperties: { id, tabIndex: -1 } }
+
+    const { chapters } = lesson
+    if (node.depth === 2) {
+      chapters.push({ id, title, number: String(chapters.length + 1), children: [] })
+    } else {
+      const chapter = chapters.at(-1)
+      if (!chapter) throw new Error(`${slug} has a subsection before its first chapter`)
+      chapter.children.push({
+        id,
+        title,
+        number: `${chapter.number}.${chapter.children.length + 1}`,
+      })
+    }
+  })
+  return lesson
+}
+
+export function readerEdition() {
+  return (tree: Root, file: { path: string }) => {
+    prepareLesson(tree, file.path)
+  }
+}
+
+function readingOrder(source: string) {
+  const tree = createProcessor({ format: 'md' }).parse(source)
+  const groups: { slug: string; title: string; slugs: string[] }[] = []
+  let section = ''
+  for (const node of tree.children) {
+    if (node.type === 'heading' && node.depth === 2) {
+      section = toString(node)
+    } else if (node.type === 'heading' && node.depth === 3) {
+      const link = node.children.find((child) => child.type === 'link')
+      if (link?.url.endsWith('/README.md')) {
+        groups.push({ slug: dirname(link.url), title: toString(link), slugs: [] })
+      }
+    } else if (groups.length && (node.type === 'list' || node.type === 'paragraph')) {
+      visit(node, 'link', (link) => {
+        if (!/^[\w-]+(?:\/[\w-]+)?\/lesson\.mdx$/.test(link.url)) return
+        const slug = dirname(link.url)
+        if (node.type === 'list') groups.at(-1)?.slugs.push(slug)
+        else groups.push({ slug, title: section, slugs: [slug] })
+      })
+    }
+  }
+  return groups
+}
+
+// Parse only the outline here. Vite compiles each essay into its own lazy chunk.
+export function journeyIndex(): Plugin {
+  const parser = createProcessor({ remarkPlugins: [remarkGfm] })
+  return {
+    name: 'journey-index',
+    async transform(source, id) {
+      if (!id.endsWith('/curriculum/journey/README.md?journey')) return
+      const groups = readingOrder(source)
+      const sequence = await Promise.all(
+        groups.map(async ({ slug, title, slugs }) => {
+          const lessons = await Promise.all(
+            slugs.map(async (lessonSlug) => {
+              const path = join(dirname(id), lessonSlug, 'lesson.mdx')
+              this.addWatchFile(path)
+              const tree = parser.parse({ path, value: await readFile(path, 'utf8') })
+              const lesson = prepareLesson(tree, lessonSlug)
+              if (!lesson.title) throw new Error(`Missing lesson title in ${lessonSlug}`)
+              return lesson
+            }),
+          )
+          return { slug, title, lessons }
+        }),
+      )
+      return `export default ${JSON.stringify(sequence)}`
+    },
+  }
+}

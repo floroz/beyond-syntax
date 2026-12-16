@@ -16,5 +16,5 @@
     "allowImportingTsExtensions": true,
     "types": ["node", "vite/client", "mdx"]
   },
-  "include": ["src", "tests", "curriculum/journey/**/*.tsx", "*.config.ts"]
+  "include": ["src", "tests", "curriculum/journey", "*.config.ts"]
 }
