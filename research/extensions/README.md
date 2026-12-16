@@ -8,7 +8,7 @@ A schedule that's cheap to read can be expensive to correct. A worker that handl
 
 The starting inventory had **18 supported decisions, 12 partial and 6 gaps**. “Supported” meant a defensible comparison under stated assumptions. “Partial” meant an important condition or rival was missing. A “gap” lacked the decisive comparison. These were judgments about the available work, not ratings of the fields.
 
-The second judgment distinguishes a **retained** reviewed conclusion from a **demonstrated** result in a bounded experiment or a **derived** result from a contract, schedule or model. **Open** identifies a material comparison we still lack. A derived counterexample can disprove a guarantee. A count from an invented arrival schedule cannot estimate how frequently the failure occurs in production.
+The second judgment distinguishes a **retained** reviewed conclusion from a **demonstrated** result in a bounded experiment or deterministic simulation, or a **derived** result from a contract, schedule or model. **Open** identifies a material comparison we still lack. A derived counterexample can disprove a guarantee. A count from an invented arrival schedule cannot estimate how frequently the failure occurs in production.
 
 ## Software architecture and design
 
@@ -47,9 +47,9 @@ The second judgment distinguishes a **retained** reviewed conclusion from a **de
 |---|---|---|---|
 | Tail latency and throughput | Supported | **Retained.** [Changing when arrivals come due can reverse a result](../review/observation.md#measurement--keep-the-warning-condition-the-rollout). | Recover the actual demand process before choosing a generator. |
 | Worker and connection pools | Supported | **Retained.** [Another worker can merely relocate a wait](../investigations/capacity.md#the-marginal-job-worked-through). | Sizing requires occupancy through release, even after abandonment. |
-| Admission and backpressure | Partial | **Open.** Which waits moved upstream? | Match a slowing producer against one that retries. |
-| Vertical or horizontal growth | Partial | **Open.** Which change helps under the same spending limit? | Compare application capacity and database growth under equivalent protection. |
-| Load balancing | Gap | **Open.** Does the routing decision improve timely outcomes? | Slow one instance, then constrain the shared store. |
+| Admission and backpressure | Partial | **Demonstrated.** [Waiting for a slot eliminated refused attempts. Changing who went next saved the two customer deadlines](performance.md#admission-and-backpressure). | Producers still owe delayed work. The modeled turns assume reliable capacity signals. |
+| Vertical or horizontal growth | Partial | **Derived.** [Equal spending lifts different limits when the bottleneck moves](performance.md#vertical-or-horizontal-growth). A larger fleet can exhaust the writer's connection budget. | The prices, protection and capacity rates are assumptions. No matched production cost comparison is available. |
+| Load balancing | Gap | **Demonstrated.** [Fewest-active routing helped with one slow instance but failed to save bookings at a saturated database](performance.md#load-balancing). | Count deadlines by class. A routing policy can make a report late even with the same number of timely bookings. |
 | Capacity planning | Supported | **Retained.** [A faster forecast can consume a whole retry window](../review/placement.md#independent-recomputation). | Validate the actual launch curve, maintenance and restore limits. |
 
 ## Distributed systems
