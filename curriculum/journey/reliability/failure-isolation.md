@@ -4,7 +4,7 @@ You open your cloud drive to find a spreadsheet. The file list spins. Across tow
 
 How did a problem buying space make it impossible to see the files you already own?
 
-In this invented service, four workers handle both jobs. Each worker does one thing at a time. At the start of a minute, four purchases arrive just ahead of two requests for file lists. A payment holds a worker for two minutes before the worker gives up waiting. A list takes one minute and must finish in that minute. It needs no payment information. Everything else has room.
+Four workers handle both jobs. Each worker does one thing at a time. At the start of a minute, four purchases arrive just ahead of two requests for file lists. A payment holds a worker for two minutes before the worker gives up waiting. A list takes one minute and must finish in that minute. It needs no payment information. Everything else has room.
 
 ## Who gets a worker?
 

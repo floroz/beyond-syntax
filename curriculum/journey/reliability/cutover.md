@@ -1,42 +1,50 @@
-# Cutover · How late can we turn back?
+# Cutover
 
-At 07:50 the desk announces a four-minute pause to move booking authority from A to B. The last public change is still on A and has been copied to B. For the timing exercise assume all writers have stopped and the private test leaves no lasting effects. **By 07:54 a customer must be able to book again**, even if B fails its last test.
+A customer at the coffee counter wants to spend 500 loyalty points on breakfast. The till says *Points available again at 07:54*. That's the promise you made when you paused the loyalty program at 07:50.
 
-The team has rehearsed these costs, including the queued requests waiting at reopening.
+You're switching which database can change a points balance. This handoff is called a **cutover**. The new database has every change the old one accepted. It's 07:51:50. There's one test left, and a successful test would put you back in business with more than a minute to spare.
 
-| Step | Time |
+## Do you start the test?
+
+For this rehearsal, assume every program that can spend or award points has stopped. The test makes a private redemption and leaves no lasting changes. It can fail on the last instruction. Once it passes, assume opening the new database always works.
+
+| Rehearsed step | Time |
 |---|---:|
-| Test B privately, with no external effects | 45 s |
-| Open B after a successful test | 15 s |
-| Recognize a failure and decide to return | 20 s |
-| Restore usable service on A after that decision | 70 s |
+| Test a redemption privately | 45 seconds |
+| Open the new database after a pass | 15 seconds |
+| Recognize a failure and decide to return | 20 seconds |
+| Restore usable service on the old database after that decision | 70 seconds |
 
-The private test can fail on its last instruction. Opening after a pass is assumed reliable here. At 07:51:50 the copy checks finish. You can start the private test immediately. Do you?
+The opening times include serving the waiting customers. You must make it possible to spend points by 07:54 even if the test fails.
 
-## Run the clock both ways
+**Start the test now or return to the old database? Write down the latest time a customer could spend points again under each choice.**
 
-Start now and a pass gets you to 07:52:50. A last-instruction failure arrives at 07:52:35. The team decides by 07:52:55 and A opens at **07:54:05**. Even the fast failure response breaks the promise.
+Go back now and even allowing 20 seconds to decide, you're ready at 07:53:20. Start the test and a pass gets you there at 07:52:50. A failure at 07:52:35 leaves you deciding until 07:52:55. Then you need 70 seconds. The till works again at **07:54:05**.
 
-Work backward. Reserve 90 seconds to recognize trouble and return, leaving 07:52:30 as the latest failure. Subtract the entire test. Start by **07:51:45**. At 07:51:50 I'd begin returning to A, losing the morning's migration opportunity. If a rehearsal can safely shorten the private test by ten seconds, the same choice flips with five seconds to spare.
+I'd give up this morning's move. Working backward from 07:54, reserve 90 seconds to recognize trouble and get back. The test has to finish by 07:52:30, so it has to **start by 07:51:45**. If a rehearsal shows you can run the same checks safely in 35 seconds, starting at 07:51:50 leaves five seconds to spare.
 
-## Someone finds a sleeping job
+## The job that ran last night
 
-An overnight job read yesterday's balance on A. It can wake up after the route change and issue a refund. Is there still a timed exit? Try switching the route in a rehearsal, then waking the job in three ways.
+Someone finds a scheduled job that converts unused points into coffee vouchers. It read balances last night and then went to sleep. The job still has a connection to the old database.
 
-1. **Keep the old connection.** Can its open transaction still finish on A? If so, B's certified final position can miss a change.
-2. **Reconnect the old program.** It now reaches B. Can it write yesterday's balance there or send a payment directly?
-3. **Deliver the old message to a new worker.** Does it trust the amount embedded yesterday, or check the current balance and operation identity again?
+Would switching every till to the new database stop that job from spending the customer's 500 points? Try waking it three different ways in rehearsal.
 
-Block obsolete commits at the store and obsolete dispatches where payments are authorized. Account for work already in progress, including sends outside the store. Require each trial to fail safely or revalidate before acting. Reconcile actual writers against schedules, active sessions and committed work. A silent job need never appear in a sample of morning requests.
+1. **Leave its connection open.** If the old database still lets the transaction finish, the copy you verified can be missing a deduction.
+2. **Make the old program reconnect.** Now it reaches the new database. Can it overwrite this morning's balance with last night's figure, or issue a voucher directly?
+3. **Give its queued message to the new program.** Does the new program trust yesterday's amount or check today's balance and whether this conversion already ran?
 
-An unknown payment can put a refund on hold while independent bookings resume. An unidentified writer that could still change bookings puts both opening times in doubt. Tell the desk which decisions are blocked and when to expect another update.
+Require the database to reject obsolete writes when they try to finish. Require the voucher issuer to reject obsolete instructions too. Account for work already sent. Compare schedules and access grants with actual connections and completed changes. A sample of daytime till activity could miss every overnight job.
 
-## One change after opening
+If one voucher is in doubt, you may be able to hold just that account and give its owner a time for an update. If the job could still change any balance, neither opening time is dependable until you establish where it can act and what it already did.
 
-B accepts its first public cancellation. A still shows the room occupied. Could you use the rehearsed 70-second return now?
+## After the first free breakfast
 
-Only if that rehearsal included transferring and verifying the new cancellation, its retry result and any later work under exclusive control. Otherwise switching back could admit someone whose booking was cancelled. A late return now needs its own migration plan.
+The new database accepts the 500-point redemption. The old one still shows those points available. Does your 70-second return still work?
 
-*Evidence.* These times are invented. [The failed opening test](../../../research/review/histories.md#migration) and [the writer inventory](../../../research/investigations/migration.md#prove-who-can-still-act) explain the assumptions. GitLab's account describes missed scheduled work in rehearsal. It doesn't establish that a job escaped during its move.
+Only if you rehearsed moving that redemption, the result a retry should get and all later changes back under exclusive control within that time. A quick switch of the tills alone could buy a second breakfast with the same points.
 
-[Reliability](README.md) · [Next, test yesterday's release on today's data →](rollback.md)
+---
+
+*Sources.* The [timing exercise](../../../research/extensions/review/reliability.md#independent-checks-and-editorial-decisions) and [restart trials](../../../research/investigations/migration.md#prove-who-can-still-act) are hypothetical. [GitLab reported overlooking scheduled work during practice](../../../research/review/histories.md#migration). That account leaves open whether any such job could have changed data during the actual move.
+
+[Reliability and Production Engineering](README.md) · [Full sequence · Rollback →](rollback.md)

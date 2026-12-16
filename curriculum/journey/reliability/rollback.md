@@ -1,42 +1,53 @@
-# Rollback · Can yesterday's release refund 100?
+# Rollback
 
-The new release supports partial refunds. It also hangs when the payment provider is slow. The previous release starts in seconds on the current database, reads every order and passes its health check. The desk wants it back before the next cancellation.
+A shopper returns a €30 scarf, then comes back with the €70 coat from the same order. The shop used to accept only whole orders for return. Today's software lets people bring things back one at a time.
 
-Try the old program on two deposits in an isolated rehearsal. Both began at 100. Neither carries a “fully refunded” marker. Deposit A has no payments back. Deposit B has a provider receipt for a settled refund of 30 under operation R1. Assume no other attempts and that the full unused balance may be returned on request.
+There's a problem. Whenever the payment company is slow, today's software freezes at the till. Yesterday's version starts in seconds on the current database, opens every order and passes its health check. Putting that version back into service would be a **rollback**.
 
-Yesterday's program looks up receipts when it recognizes a repeated operation. On a fresh request it checks only the marker and original amount.
+## Try it at a spare till
 
-**Choose the fallback.** Restore yesterday's database, run yesterday's program on today's database, or leave refunds on hold while fixing the current release. Write what the old program will offer for each deposit when the desk requests 100 under a new identifier.
+The old program has two rules. For a request it's seen before, it looks up the receipt and repeats the recorded answer. For a fresh request, it looks only at the original price and a box marked *Fully refunded*. If the box is empty, it offers the whole original price.
 
-## The receipt that changes nothing
+You copy two orders into a test till. Both customers are entitled to return everything. There are no other payments in progress.
 
-Yesterday's program sees the same inputs for both fresh decisions. It offers 100 twice. On B that would bring the total returned to **130**. The provider may recognize a repeat of R1, but the desk just created a different request. Assume the provider enforces no independent cap here.
+| Order | Original price | Fully refunded | Payment company's records |
+|---|---:|---|---|
+| Boots | €100 | No | Nothing returned |
+| Scarf and coat | €100 | No | €30 paid back for the scarf under request S8 |
 
-Restoring yesterday's data can hide R1 altogether. The provider will still have paid 30. Even a perfect copy of today's records cannot make the old program consult them on the new path.
+The old till will create a fresh request for each return. Assume the payment company prevents duplicates of the same request and puts no cap on the sum of separate requests.
 
-Hold new sends, preserve incoming results and isolate workers that might still dispatch. Continue independent desk work where you can. The price is real. People owed money now have to wait. Give the payments lead a list of held requests and a time to update those customers.
+**What will the till offer each shopper? Would you put it back, restore yesterday's database too, or hold refunds while you fix the freeze?**
 
-## Audition a third release
+The till offers €100 twice. On the second order the shopper could receive **€30 + €100 = €130**. The payment company has never seen this new request. Its protection for S8 won't help.
 
-A teammate kept a version that understands partial amounts but never offered partial refunds to customers. Which of these trials would you insist on before using it?
+Yesterday's database might erase the shop's only copy of the scarf receipt. The shopper keeps the €30. Even a perfect copy of today's database leaves the old till reading just those same two fields.
 
-| Trial on B, each starting from the same state | Required behavior |
+I'd pause new refunds, stop any background workers that could still send them and keep recording results from the payment company. Independent sales can continue. Put someone in charge of the waiting returns and tell shoppers when they'll hear back.
+
+## There's another version in the archive
+
+Last week the team installed a version that understood partial refunds before anyone could request one. It might let you reopen sooner. Run the actual program with a substitute payment service that records every call. Start each trial from the scarf receipt alone.
+
+| Try this | What you need to see |
 |---|---|
-| Ask for 100 under R2 | Reject it. At most 70 remains. |
-| Repeat R1 with identical details | Return the recorded result without another payment. |
-| Edit the billing address, then reload | Keep R1 and its amount. A fresh request for 100 must still fail. |
-| Deliver a delayed job requesting the full original deposit | Recheck the balance before sending. No obsolete worker can bypass that check. |
+| Request €100 under a new identifier | Refuse it. Only €70 remains. |
+| Repeat S8 with identical details | Return the original result without sending money again. |
+| Edit the billing address, then reload | Keep S8 and its amount. Still refuse a fresh €100. |
+| Wake a delayed job asking for the full order price | Check the balance again. No older worker can skip the check. |
 
-Run all four against the actual candidate, with a recording substitute for the provider. Exercise slow replies under the desk's expected load too. If those trials pass and the candidate covers every reachable state, returning to it can restore service sooner. Keep that version available and verify its refund decisions everywhere before enabling partial writes. A reader can preserve R1 and still authorize 100.
+Also try the slow replies that froze the tills under the load you expect. If this version can handle every state the shop has created, keep it available for future releases. Verify those decisions on every till before turning on a feature that creates new kinds of records.
 
-## A harder case
+## Optional · Two ways to spend the same €70
 
-The remaining 70 was already sent under R3. Its reply is missing. How much may a fresh request spend now?
+**A missing reply.** The shop already sent the €70 for the coat under request C9. The connection closed before the answer arrived. How much could you safely send under a new request?
 
-Reserve the full 70 until R3 is resolved. Zero is safely available for a new send. The customer may still be owed 70. A fallback that simply subtracts settled amounts could pass the first four trials and fail this one.
+Zero. Reserve the entire €70 until you know what happened to C9. The customer may still be owed all of it. A program that subtracts only completed refunds could pass the first four trials and fail here.
 
-Reset B to just R1. Let two workers each check the balance before either records a new refund of 70. Both see 70 available. Paying both would return 170 in total. Require each worker to check the remaining balance and reserve its amount in one indivisible step before sending. The second worker must see zero.
+**Two cashiers.** Start again with just the scarf refunded. Two tills each check the balance before either records a new €70 refund. Both see €70. If both send, the total reaches **€170**. Check the balance and reserve the amount in one indivisible step before sending. The second till then sees zero available.
 
-*Evidence.* The releases and the uncapped provider are fictional. [Stripe limits total refunds on one charge](../../../research/extensions/distributed.md#when-the-output-is-a-refund). With that limit the bad request can fail at the provider while the customer still awaits the correct refund. See [the downgrade comparison](../../../research/knowledge/return.md) and [what a missing payment reply permits](../../../research/knowledge/commitment.md#after-the-reply-disappears).
+---
 
-[Reliability](README.md) · [Full sequence · the writer goes silent →](failover.md) · [Month · day 18](../month.md#week-4--operate-the-service-people-already-depend-on) · [Day 19 →](disaster-recovery.md)
+*Sources.* The shop and payment contract are fictional. The [downgrade example](../../../research/knowledge/return.md) and [missing-reply cases](../../../research/knowledge/commitment.md#after-the-reply-disappears) are constructed. [Stripe caps total refunds against one charge](../../../research/extensions/distributed.md#when-the-output-is-a-refund). With that protection an excessive request could fail while the shopper still waits for the correct amount.
+
+[Reliability and Production Engineering](README.md) · [Full sequence · Redundancy and failover →](failover.md) · [Route map](../month.md#week-4--operating-and-recovering-a-service) · [Short route · Disaster recovery →](disaster-recovery.md)

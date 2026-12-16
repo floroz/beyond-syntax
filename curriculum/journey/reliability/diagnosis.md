@@ -2,7 +2,7 @@
 
 A ranger closes the Ridge Trail after a footbridge washes out. The park app says *Closed · revision 67*. A minute later a hiker opens the trail page and sees *Open · revision 66*. The hiker sends you a screenshot. You refresh the page. It says *Closed*.
 
-In this fictional incident the database saved the closure before the hiker opened the page. The trail has one history and nobody reopened it. While you investigate, staff can check the current status directly with the ranger before letting anyone through. A line starts to form.
+The database saved the closure before the hiker opened the page. The trail has one history and nobody reopened it. While you investigate, staff can check the current status directly with the ranger before letting anyone through. A line starts to form.
 
 ## One minute until the records expire
 

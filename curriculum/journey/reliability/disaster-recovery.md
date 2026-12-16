@@ -1,31 +1,51 @@
-# Disaster recovery · How much should we restore?
+# Disaster recovery
 
-At 08:02 a cleanup job deletes the access instructions for West 2, including an attached floor plan. The standby faithfully copies the deletion. At 08:03 a clerk changes the instructions for East 1. At 08:04 a former contractor loses access to both rooms.
+The architect opens the design for a library staircase. Yesterday's drawing, the notes and the attached model are gone. You check the spare database. It copied the deletion perfectly.
 
-At 08:05 the desk discovers the loss. Bookings and access rules are intact. The cleanup job has stopped. A backup taken before 08:01 plus a continuous history of changes can reproduce the entire database from 08:01 through 08:05. The floor plan itself is stored there. Replaying a change repeats its original effect.
+There's a backup. Before you restore it, look at what else happened in the studio.
 
-**Pick a recovery point and a destination.** Restore the live database to 08:01, replay to 08:05, or recover into an isolated copy and move selected content. Decide what the former contractor should see and which version of East's instructions should survive.
+| Time | Change |
+|---|---|
+| 08:01 | The staircase design is intact. |
+| 08:02 | A cleanup job deletes it by mistake. |
+| 08:03 | An architect corrects a measurement on the roof plan. |
+| 08:04 | The studio withdraws a former contractor's access to both designs. |
+| 08:05 | The team discovers the loss and stops the job. |
 
-## Use the backup as a source
+In this invented drill, a backup plus a continuous record of changes can reproduce the whole database at any point in those four minutes. Playing a change again repeats its effect. The attached model lives in the database. No one edited the staircase between 08:01 and the deletion.
 
-At 08:01 West's instructions exist. So does the contractor's access. Replacing the whole database would also remove East's edit and potentially other bookings. Replaying straight through 08:05 preserves the withdrawal and East's edit but loses the instructions again. The bad deletion is part of the history.
+**Where would you restore the backup, and at what point would you stop playing back changes?** Predict what happens to the staircase, the roof and the contractor if you replace the live database with the 08:01 copy or the 08:05 copy.
 
-Assume West had no valid edits between 08:01 and deletion. Otherwise aim just before the bad change. Recover 08:01 in a protected environment where old jobs cannot send mail, issue refunds or publish files. Inspect the floor plan and its references. Verify that West still belongs to the same venue and that the deletion was mistaken. Use **current** access rules. Move only the missing content and required attachment. As part of that write, require the live deletion to have the revision you inspected.
+## Open the old drawing somewhere private
 
-In a separate trial the clerk uploads a replacement while you prepare the import. Predict the result. The condition must fail. Compare the replacement with the recovered copy and ask the authorized room owner which content to keep. A restore that always succeeds can silently erase the repair already made by the clerk.
+At 08:01 you get the staircase back. You also lose the corrected roof measurement and give the contractor access again. At 08:05 the roof and permissions are right. The cleanup job has deleted the staircase all over again.
 
-If the backup contained only a link, restoring it could leave the plan missing. Check the referenced file and its permissions separately. Before declaring success, open the attachment as an authorized clerk, verify denial for the contractor, check East's edit and compare changes outside West against the planned repair. Check the desk's actual view too. It may still remember a missing file.
+I'd recreate 08:01 in a separate, protected environment. Keep the old copy from publishing drawings, running scheduled jobs or emailing collaborators. If the architect had saved a change at 08:01:30, I'd aim for the last instant before the deletion instead.
 
-## Start the recovery clock at the failure
+Check the model opens and belongs to the design, that the studio still owns it and that this deletion really was a mistake. Copy over just the missing content and its attachment under the studio's **current** permissions. Keep a record of the exact deletion you inspected. Require that same deletion to be the latest change when you write the repair.
 
-The venue allows 15 minutes without usable instructions and loss of at most five minutes of recent edits. These are its **recovery time objective** and **recovery point objective**. In the drill, discovery takes three minutes, fetching and replaying the backup takes eight more, and validation, import and a successful desk read under load take six.
+While you prepare the import, the architect uploads a replacement from a laptop. **What should your import do now?**
 
-Did the team meet either objective? The desk works again at **08:19**, 17 minutes after the deletion. It misses the time objective by two minutes. In the original drill, if comparison proves every legitimate change survived, the actual loss of valid edits is zero, within the five-minute limit. The age of the base backup alone tells you neither result.
+It should fail the check and leave the replacement alone. Compare both designs and have the authorized owner choose what to keep. Checking the version before starting the import would leave time for the laptop upload to slip through.
 
-## Try a smaller system
+## When does the clock stop?
 
-A separate kiosk database contains only yesterday's published map. Every copy is damaged, the entire kiosk can return to the same point, and nothing valid changed since publication. A verified full replacement may be quicker here. Rehearse the full route through the first successful lookup. If the kiosk also took offline orders this morning, preserve those before considering that shortcut.
+The studio can tolerate 15 minutes without a usable design and at most five minutes of lost edits. The first limit is its **recovery time objective**. The second is its **recovery point objective**.
 
-*Evidence.* This drill and its targets are invented. [The recovery investigation](../../../research/investigations/recovery.md#can-this-backup-repair-this-unit) describes restore boundaries and cases where related records complicated real recoveries.
+Return to the original drill, with no laptop upload. Discovery takes three minutes. Fetching the backup and playing it forward takes eight more. Checking the content, importing it and opening it successfully under normal load take another six. A comparison shows every valid edit survived.
 
-[Reliability](README.md) · [Full sequence · the queue is shrinking and time is running out →](reconciliation.md) · [Month · day 19](../month.md#week-4--operate-the-service-people-already-depend-on) · [Day 20 →](../reopening.md)
+**Which objective did you meet?**
+
+The architect can work again at **08:19**. The clock started at the deletion, giving **3 + 8 + 6 = 17 minutes**, two minutes over the time limit. The studio lost zero minutes of legitimate work, inside its five-minute limit. The backup could be days old if a complete history carries it far enough forward.
+
+Include the actual application in those six minutes. Open the attachment as the architect, verify the contractor is denied, check the roof measurement and look for changes outside the repair. A cached *File missing* can outlive the repair. If the backup contained only a link to the model, you'd also have to recover the file and verify its permissions wherever it lives.
+
+## When the whole copy will do
+
+A separate display in the studio lobby shows yesterday's approved design. Its local database contains only that publication. Every copy is damaged and nothing has changed since publication. A verified full replacement may get the display working faster. If the display also collected visitor comments today, preserve those before using that shortcut.
+
+---
+
+*Sources.* The [restore exercise and incident accounts](../../../research/investigations/recovery.md#can-this-backup-repair-this-unit) distinguish a hypothetical repair from recovery work at GitLab, Atlassian and Google. The [17-minute calculation](../../../research/extensions/review/reliability.md#independent-checks-and-editorial-decisions) assumes the attachment is recoverable. The studio's targets are illustrative.
+
+[Reliability and Production Engineering](README.md) · [Full sequence · Reconciliation →](reconciliation.md) · [Route map](../month.md#week-4--operating-and-recovering-a-service) · [Short route · Closing incident →](../reopening.md)

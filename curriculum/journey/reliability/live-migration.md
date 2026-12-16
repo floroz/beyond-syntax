@@ -1,34 +1,57 @@
-# Live migration · Can the new copy ever catch up?
+# Live migration
 
-The booking store needs a longer maintenance window than the desk can tolerate. You can move one venue first. Store A handles every booking while B loads a snapshot, a picture of A taken at one point. A separate log records changes in order. Only A may make decisions during the copy.
+You're moving saved playlists to a bigger database. Before the copy finishes, a listener drags the last song on *Long Run* to the top. On the old database it plays first. On the new one it's still the finale.
 
-At 08:00 the snapshot is loaded. B has 1,800 changes left to apply and verify. At the measured rehearsal rate it can do 30 per second alongside normal traffic. A produces 24 per second until 08:04, then 36 per second through the morning rush. Assume steady rates, one ordered stream and no other work.
+You could block edits for the entire copy. The music app can spare 15 seconds. The copy takes most of the night.
 
-**Pick a plan.** Keep copying until 08:05, ask the desk for a brief pause at 08:04, or wait for the quiet afternoon. The desk can spare 15 seconds at 08:04. Allow five seconds for stopping writers, verifying the final position and restoring usable service. Assume no additional changes after the pause starts. How many changes can you afford to leave for the pause?
+Only the old database accepts edits during the move. You take a **snapshot**, a picture of all the playlists at one instant, and save an ordered record of changes from that instant onward. Once the picture loads, the new database can play through the changes in order. The listener's edit is in there somewhere. So are all the edits people keep making while you catch up.
 
-## Count the work arriving behind you
+## Fifteen seconds without edits
 
-With the desk open, each second erases six changes from the backlog. Four minutes remove 1,440. At 08:04 there are **360 left**. Stopping every producer gives B ten seconds to clear 300. You'd need 12 seconds for the changes alone, or 17 in all. Leaving A open another minute increases the gap to 720.
+At 08:00 the picture finishes loading. You have 1,800 changes left to apply and check. Rehearsals give you these rates under normal load.
 
-Keep A serving this morning. If the measured rates return to 24 and 30, allow at least another minute per 360 outstanding changes. Check whether holding the log until then would fill the source disk. Starting a fresh copy later may cost less than keeping this one alive. Tomorrow, finishing the same base load 20 seconds earlier with the same backlog at the quieter rate leaves 240 at the pause, eight seconds of replay and two seconds of slack. An extra 61 changes would exceed that margin. Even one change after the final check invalidates the handoff. Test reopening with the waiting customers before relying on five seconds.
+| Time | Changes arriving each second | Changes the new database can apply and check each second |
+|---|---:|---:|
+| 08:00 to 08:04 | 24 | 30 |
+| From 08:04 through the morning rush | 36 | 30 |
 
-## The interrupted copy
+You can pause at 08:04. Five of your 15 seconds go to stopping writers, verifying the final change and getting people editing again. Assume no changes arrive once the pause begins. All the rates hold steady.
 
-The afternoon rehearsal reports zero outstanding changes. The copier crashed once. Its progress display uses the highest change number any worker finished. Compare these complete booking lists for one hour at the same intended stopping point. Numbers are room revisions, separate from the shared log position.
+**Can you finish in the pause? Would another minute of copying with edits open help?**
 
-| A | B |
+Each second before the rush clears six old changes. Four minutes clear 240 × 6 = 1,440. At 08:04, **360 remain**. Ten seconds of copying buys you 300. You need 12 seconds for those 360 changes and five for everything else, **17 seconds** overall.
+
+Once the rush starts, the gap grows by six a second. At 08:05 it reaches 720. I'd keep the old database serving and wait for a quieter period. At the original rates, allow a minute per 360 outstanding changes. Check whether the old database can store the growing record of changes that long. Starting a fresh copy later might be cheaper.
+
+## The progress bar says 100%
+
+In an afternoon rehearsal the copier crashes and restarts. It declares victory when the highest change number any worker finished matches the last change on the original. You compare **all** the playlists for one listener at that same point. A deleted playlist leaves a record of its deletion. Each playlist has its own revision numbers.
+
+| Original | New copy |
 |---|---|
-| Room 1, cancelled at 18 | Room 1, confirmed at 17 |
-| Room 2, confirmed at 9 | Room 3, confirmed at 4 |
+| *Rain*, deleted at revision 18 | *Rain*, playable at revision 17 |
+| *Long Run*, playable at revision 9 | *Kitchen*, playable at revision 4 |
 
-Would you resume after the highest number, repair just Room 1, or rebuild? Predict what the clerk will do wrong after each shortcut.
+**Both sides have two rows. If you fix the deletion and skip ahead to the next change, what will this listener see?**
 
-Skipping ahead leaves Room 1 occupied after cancellation. Repairing only Room 1 still lets the clerk double-book Room 2 and turn customers away from an empty Room 3. Both lists have two rows. A stalled worker can leave a hole below the highest number. A late snapshot row can also overwrite a cancellation already applied. Running that same copy twice repeats the damage.
+*Rain* disappears as intended. *Long Run* is still missing and *Kitchen* has appeared from nowhere. Checking every original against the copy would catch the missing playlist. Checking the other direction catches the extra one.
 
-With only these records, rebuild. Resume instead if you can prove the base was complete, find the last log position with **every earlier effect saved**, and safely replay everything after it. Preserve whole transactions and their retry records. Load the base before replay, or reject older writes even after deletion. If the missing interval cannot be recovered, take a fresh snapshot paired with a continuous log. The extra copying buys a known starting point.
+One worker may have finished while another left a gap. Or an old row from the snapshot may have arrived after the copier applied a deletion, bringing the playlist back to life. Repeating that sequence faithfully brings it back again.
 
-Check independently enumerated identities in both directions. Compare the resulting lists, cancellations, amounts and answers to repeat requests at the same position. Then try the next booking privately. A copied set of rows can still leave the next generated identifier colliding with an existing one.
+With only this evidence, I'd take a fresh snapshot and pair it with an unbroken record of subsequent changes. Load the snapshot first, or make sure older rows can never replace newer revisions, even after deletion.
 
-*Evidence.* The desk rates and rows are invented. The [migration investigation](../../../research/investigations/migration.md#establish-what-the-two-copies-mean-at-the-same-instant) covers restart and comparison. The [critical review](../../../research/review/histories.md#migration) explains why a brief pause also needs a test under returning traffic.
+## When could you resume instead?
 
-[Reliability](README.md) · [Next, spend the maintenance window →](cutover.md)
+Find a point where the base copy is complete and **every change through that point** is safely recorded on the new side. Save that progress alongside the changes. If you can safely repeat everything after it, resume there. Keep each complete edit together with its result so a repeated request to add a song doesn't add it twice.
+
+Compare playlist identities in both directions again, then track order, deletions and replies to repeated edits. Try creating a playlist privately too. Copying all the identifiers can still leave the number generator ready to reuse one.
+
+## Optional · Buy twenty seconds
+
+Suppose tomorrow the snapshot finishes loading 20 seconds earlier with the same 1,800 changes left and the same quiet rates. That clears an extra 120. The remaining 240 take eight seconds, leaving two seconds spare. Another 61 changes would break the limit. Even one edit accepted on the old side after the final check makes the comparison obsolete. Rehearse the five seconds of overhead with listeners already waiting to save.
+
+---
+
+*Sources.* The playlists adapt a [constructed comparison of interrupted copies](../../../research/investigations/migration.md#establish-what-the-two-copies-mean-at-the-same-instant). The [pause calculation](../../../research/extensions/review/reliability.md#independent-checks-and-editorial-decisions) uses invented rates. [PostgreSQL's sequence behavior](../../../research/review/histories.md#independent-reading-notes) is one concrete reason to try the next write.
+
+[Reliability and Production Engineering](README.md) · [Full sequence · Cutover →](cutover.md)

@@ -1,34 +1,50 @@
-# Failover · Which standby can take bookings?
+# Redundancy and failover
 
-A broken link cuts the desk off from its primary database. Two of three controllers agree to move leadership to the other building. They can nominate a new writer. The booking records travel separately.
+A drummer has an email promising the band exclusive use of the River Stage for soundcheck from 10:00 to 11:00. The festival app shows that hour free. Another band wants it.
 
-A clerk holds confirmation C granting exclusive use of West 2 from 10:00 until 11:00. The old primary issued C at position 805 for the last available room. The two replacement candidates follow the same history so far.
+A network link just failed. The app can't reach the main database that assigns stages. Two of the three computers that choose a replacement agree the job should move to a different building. The stage schedules travel there separately.
 
-| Candidate | Last change saved to disk | Last change visible to queries | Sustained bookings per minute with desk reads running |
+Keeping extra copies gives you **redundancy**. Putting one of those copies in charge when the original fails is **failover**. Which copy would you trust with the next soundcheck?
+
+## Look for the drummer's hour
+
+The original database assigned the band its hour at change 805. Both spare databases follow the same numbered history so far. A spare saves a change to disk before it applies the change to the schedule people can see.
+
+| Spare | Saved to disk through | Visible on the schedule through | Schedule changes per minute with normal lookups running |
 |---|---:|---:|---:|
 | North | 805 | 803 | 18 |
 | South | 804 | 804 | 35 |
 
-The desk expects 24 bookings per minute. Each new confirmation must survive the loss of either remaining machine. You cannot yet reach the old primary or prove it has stopped accepting work.
+Across all the festival sites the app expects 24 changes a minute. Every new assignment must survive the loss of either remaining machine. You can't yet tell whether the original database is still accepting changes from people who can reach it.
 
-**Pick the first answer to give the desk.** Open South, promote North immediately, offer a verified current list, or hold the affected room decisions. What could each faster answer get wrong?
+**Can you assign the hour, publish a verified current schedule, or only report what the drummer's email proves?** Decide what each spare might get wrong.
 
-## Follow one claim through the copies
+South can handle the traffic and has no record of the band. North has the record, yet a lookup can still show the hour free. Even after North applies 805, the old database could have accepted a later change through another connection. The vote that chose a building never examined a single stage assignment.
 
-South is fast enough but can offer C's room again. North has the bytes for C. Until it applies them, a query there can also show the room free. Even after it catches up, 805 is only the latest change you *know about*. The original writer could commit 806 through another route. No controller vote here reads those bookings.
+I'd tell the second band that the hour was granted and its current status is under review. Hold affected changes and keep repeat requests under their original identifiers. People will call back while you're checking.
 
-Hold the affected decisions, including claims that the current list is complete. A clerk may report that C was issued, with current status pending verification. The hold costs time and generates repeat calls. Record them under the same request identities.
+## Now you have the last change
 
-At 08:40 the storage team establishes that the old writer cannot commit again, even over an existing connection. Its complete log ends at 805. Both candidates have now applied every change through 805. You verify their booking records against that log. The team can make either one the sole writer and require a durable copy on its peer before acknowledging. The table's capacity measurements include that protection.
+The storage team proves the original database can no longer accept changes, even over existing connections. Its complete history ends at 805. Both spares have now applied every change through 805 and their schedules match that history.
 
-Now choose South. At 35 per minute it can cover the expected 24 and has room for 11 extra per minute. Assume each repeat costs as much as a booking. With 55 repeats waiting and new traffic served first, the last repeat finishes five minutes later at steady rates. With repeats first, those 55 finish within two minutes but new callers wait. Either way the total queue drains in five minutes. Test the actual waiting times and the first confirmation followed by a list read on every enabled route. If the second machine fails, the promised two-copy protection disappears. Keep verified reads available while withholding new confirmations under that promise.
+Either spare can take sole control and wait for its partner to save each new change to disk before confirming. The measured rates above include that wait. **Which would you put in charge? If 55 repeat requests are waiting, when will the line clear?**
 
-## Two people arrive with the same room
+Choose South. At steady rates, serving new requests first leaves **35 − 24 = 11** places a minute for repeats. If each repeat costs as much as a new change, the last of the 55 finishes in five minutes. Serve repeats first and they finish within two minutes while newcomers wait. The whole line still takes five minutes to clear.
 
-Change one fact. While isolated, the old primary and South each confirmed West 2 for 10:00–11:00 to different customers. South's log has a higher final number. East 1 uses separate staff and inventory, has no disputed changes and now meets the operating checks above.
+Measure actual waits. Make a change and check the resulting schedule through every route people use. If the second machine fails, keep verified lookups going while withholding new confirmations that require two durable copies.
 
-Which records should survive? Preserve both histories back to their last shared change and both confirmations. Freeze every request overlapping the disputed hour. A 10:45–11:15 request conflicts. An 11:00–12:00 request can proceed if the rest of the schedule is verified and no remedy needs that hour. A database uniqueness check can reject the second import without resolving a single customer claim. Have the venue lead contact both parties before 10:00 and arrange a remedy. East 1 can reopen. Add a shared instructor to both rooms and East's independence needs proving again.
+## Optional · Two bands turn up
 
-*Evidence.* These machines and bookings are invented. The [GitHub incident review](../../../research/review/histories.md#recovery) distinguishes controller election from surviving application changes. It does not report this pair of competing confirmations.
+Change the history. During the split the original and South each promised the River Stage to a different band for 10:00–11:00. South has the higher final change number. The Hill Stage has separate staff and equipment, a verified schedule and all the operating checks above.
 
-[Reliability](README.md) · [Next, every replica agrees on a deletion →](disaster-recovery.md)
+**What can you still offer at 10:45? What about 11:00?**
+
+Preserve both histories from their last shared change and keep both promises visible. A database rule that rejects overlapping entries could throw away one band's evidence. Give the festival producer both contacts and time to arrange a remedy before 10:00.
+
+A 10:45–11:15 soundcheck overlaps the dispute. An 11:00 start can go ahead if the later schedule is verified and the remedy doesn't need that time. The Hill Stage can run independently. Give both stages the same sound engineer and you'll need to check that person's schedule too.
+
+---
+
+*Sources.* The [GitHub incident analysis](../../../research/review/histories.md#recovery) describes a real leadership decision with application changes still missing. The competing stage assignments and [queue calculation](../../../research/extensions/review/reliability.md#independent-checks-and-editorial-decisions) are invented. The [conditions for reopening](../../../research/investigations/recovery.md#what-can-reopen-while-the-dispute-remains) explain the checks used here.
+
+[Reliability and Production Engineering](README.md) · [Full sequence · Disaster recovery →](disaster-recovery.md)

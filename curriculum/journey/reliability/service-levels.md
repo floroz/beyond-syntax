@@ -6,7 +6,7 @@ The checkout team sees a response time of 80 milliseconds. You spent three secon
 
 ## Settle the price
 
-In this invented shop, the team agrees to show a correct price or a correct explanation for declining a code **within one second of the first tap**, at least **99%** of the time. This morning's report covers valid submissions from 08:00 to 08:30. A well-formed code that expired yesterday still deserves an answer. “We're too busy” leaves the price unsettled.
+The checkout team agrees to show a correct price or a correct explanation for declining a code **within one second of the first tap**, at least **99%** of the time. This morning's report covers valid submissions from 08:00 to 08:30. A well-formed code that expired yesterday still deserves an answer. “We're too busy” leaves the price unsettled.
 
 A separate record on shoppers' devices shows 200 distinct submissions. The last deadline has passed. Every request the application accepted got an immediate acknowledgment.
 

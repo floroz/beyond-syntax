@@ -1,31 +1,49 @@
-# Reconciliation · Which obligations expire first?
+# Reconciliation
 
-The desk is serving again. A transport partner still needs the passenger changes for confirmed bookings. At 08:50 the partner verifies that 90 old changes are still unapplied. Each affects a different passenger. Forty concern the first shuttle and must be accepted by 09:00. The other 50 are due by 09:30.
+At 08:50 the ferry company's app says a passenger's surname has been corrected. The terminal still has the old spelling. Boarding staff close the passenger list at 09:00.
 
-Six new changes arrive at the start of every minute. Each must finish by the end of that minute. The partner accepts nine distinct changes per minute including the cost of retries. Work is independent and equally expensive. Nothing is partly complete. Assume a steady rate with no other limits.
+You have two records of what happened. What did the terminal actually accept? Which passengers still need help? Matching the records, investigating differences and settling the work that's still owed is **reconciliation**.
 
-**Give the shift lead a schedule.** Would you run oldest first, reserve space for new changes, or call the partner now? Decide how many old changes will still be missing from the first shuttle's list at 09:00.
+## Ten minutes to close the list
 
-## Check the first departure
+The terminal checks its records and confirms **90 old changes** are still missing. Each affects a different passenger. Forty must reach the terminal by 09:00. The other 50 have until 09:30.
 
-In ten minutes the partner can accept 90 changes. New passengers need 60 of those places. Even reserving all 30 remaining places for the first shuttle delivers only 30 of its 40 changes. Processing all 40 first moves at least ten misses to new passengers.
+Six new changes arrive at the start of every minute, each due by the end of that minute. The terminal can accept nine distinct changes a minute, including the time spent on retries. All take equal work, none depend on another and none are halfway done.
 
-Call the partner now. At nine per minute the queue could empty in 30 minutes while at least ten passengers miss their update deadlines. If the partner had already applied ten urgent changes and only their acknowledgments were missing, verifying those ten would let the original capacity suffice.
+**Can you meet every deadline by changing the order?** Decide how many names will still be wrong at 09:00 if you keep up with new arrivals. Would you call the terminal for help now?
 
-Suppose the partner guarantees eleven completed changes per minute immediately. Reserve six for live traffic and spend five on the old work in departure order. The first 40 finish at **08:58**, all 90 at **09:08**. Confirm that the partner accepted each change. Removing an expired item from a local queue can make the graph look just as good.
+Ten minutes give you 90 completions. New arrivals need 60 of them. Even if every remaining place goes to the first sailing, **ten of its 40 changes will be missing**. Do all 40 first and at least ten new changes miss their deadlines instead.
 
-Now suppose the increase takes six minutes to arrive. In the first ten minutes old work gets six lots of three and four lots of five, only **38** places. Five minutes of delay would leave exactly 40. Arrange a verified phone handoff for at least two passengers before departure, with the dispatcher recording which identities were handled. Suppress conflicting replays. If nobody can authorize that route, tell the desk whom to contact while there is still time to arrange alternatives.
+I'd call now. At three old changes a minute the entire backlog could disappear in half an hour. For the passengers turned away at 09:00, that's small comfort. And if ten urgent corrections were actually in the terminal's records with only the replies missing, verifying them would make nine per minute enough.
 
-## A payment queue that already says zero
+## The terminal offers two more places a minute
 
-A restored order shows a deposit of 100. A provider statement contains a settled refund of 30 for operation R1. The dispatch journal lists R1 twice and a separate R2 for 70 once. R2's reply was lost. The provider search returns settled payments only. Assume the full refund is authorized, the journal covers all sends and the provider guarantees one settlement per operation here.
+At eleven a minute, reserve six for new arrivals and use five for the old changes in departure order. The first 40 finish at **08:58**. All 90 finish at **09:08**. Confirm that each change appears on the terminal's list. A local queue can shrink just as fast by discarding expired requests.
 
-Write down the amount proven returned, the amount safe to send again under a fresh identifier and the amount that needs an owner.
+The supervisor needs six minutes to bring the extra capacity online. **How many passengers need another way to get their records corrected?**
 
-Match the provider account, currency, order, operation and amount. Two log entries for the same R1 with one verified settlement establish **30** returned. R2 may still settle, so **zero** is safe to send afresh and **70** needs investigation. Preserve the journal and request status from the provider before its evidence expires. Assign the payments lead a next check at 09:00 and a customer update even if the answer is still missing.
+For six minutes you get three old changes through each minute. Then you get five for four minutes. That's **6 × 3 + 4 × 5 = 38**. Five minutes of delay would have fit exactly 40. Arrange a verified phone handoff for at least **two** passengers before the list closes. Record which changes the supervisor accepted and prevent automated retries from undoing them. If nobody can authorize that handoff, tell boarding staff who needs alternatives while there's still time.
 
-If the provider can settle repeated sends of R1 twice, check both attempts before treating R2 as the only uncertainty. Under the stated guarantee, a matched settlement closes R2 once. A definitive failure with no attempt left able to settle leaves 70 owed, subject to the original refund authorization. Recover it through the agreed payment procedure. An empty local queue proves neither outcome.
+## A queue that's already empty
 
-*Evidence.* This timetable and statement are invented. The [backlog review](../../../research/review/histories.md#recovery) tests deadlines against useful completions. [Payment histories](../../../research/knowledge/commitment.md#after-the-reply-disappears) explain why a search can leave work unresolved.
+A sailing was cancelled. A tour operator is owed 52 replacement travel vouchers, one for each named passenger. The ferry company sends them in batches through a partner.
 
-[Reliability](README.md) · [Final exercise, the desk opens in eight minutes →](../reopening.md)
+| Record | What it shows |
+|---|---|
+| Ferry company's dispatch log | Batch Gull for 18 sent twice. Batch Tern for the other 34 sent once. |
+| Partner's issued-voucher report | Gull issued once to the expected 18 passengers. |
+| Reply for Tern | Missing |
+
+Assume the log covers every send, the partner issues each batch identifier at most once and its report shows only completed batches. The local queue is empty.
+
+**How many vouchers can you prove were issued? How many can you safely request under a fresh batch name? How many need someone to follow up?**
+
+Match the partner account, sailing, passenger list, voucher value and batch identifier. Gull establishes **18 issued**. Tern may still finish. **Zero** are safe to request afresh and **34** need investigation. Preserve the dispatch records and ask the partner for Tern's status before its records expire. Give the group travel lead a time to check again and update the tour operator even if the answer is still missing.
+
+A matching issue report closes Tern. A definitive failure with no attempt left able to finish leaves 34 vouchers owed. Verify the authorization still stands and arrange to issue them. If the partner can issue Gull twice under the same name, investigate both sends before treating Tern as the only discrepancy.
+
+---
+
+*Sources.* The ferry and voucher service are fictional. The [deadline arithmetic](../../../research/extensions/review/reliability.md#independent-checks-and-editorial-decisions) is illustrative. [GitHub reported dropping expired work](../../../research/investigations/recovery.md#can-the-backlog-finish-before-it-expires), a reason to count deliveries separately. The voucher batches adapt [a missing payment reply](../../../research/knowledge/commitment.md#after-the-reply-disappears) by analogy. The partner's guarantee is an assumption.
+
+[Reliability and Production Engineering](README.md) · [Full sequence · Closing incident →](../reopening.md)
