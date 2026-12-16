@@ -26,9 +26,11 @@ test('the map reopens the last preview without recording headings or exercises',
   if (process.env.CAPTURE) {
     await page.evaluate(() => document.fonts.ready)
     await page.screenshot({ path: info.outputPath('wide.png') })
+    await page.goto(pilot + '?version=original')
     const figure = page.locator('#exercise-tournament-latency')
     await expect(figure.getByRole('button').first()).toBeVisible()
     await figure.screenshot({ path: info.outputPath('tournament-latency.png') })
+    await page.goto(pilot)
   }
   const nav = page.getByRole('navigation', { name: 'In this lesson' })
   const chapter = nav.getByRole('link').nth(1)
@@ -167,8 +169,23 @@ test('the original introduction and lesson links stay in the same edition', asyn
   await expect(page.locator('a[rel=next]')).toHaveAttribute('href', api)
   await page.goto(pilot + original)
   await expect(page.locator('h1')).toHaveText('Tail latency and throughput')
+  await expect(versions.getByRole('link', { name: 'Original' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  await expect(page.locator('.intro-link')).toHaveAttribute(
+    'href',
+    '/preview/performance' + original,
+  )
+  await expect(page.locator('.preview-end > a')).toHaveAttribute('href', '/map#performance')
+  await page.locator('.intro-link').click()
+  await expect(page.locator('.intro-parent')).toHaveAttribute('href', '/map#performance')
+  await expect(page.locator('a[rel=next]')).toHaveAttribute('href', pilot + original)
+  await versions.getByRole('link', { name: 'Revised' }).click()
+  await expect(page.locator('a[rel=next]')).toHaveAttribute('href', pilot)
+  await page.goto('/preview/reopening' + original)
+  await expect(page.locator('h1')).toContainText('Closing incident')
   await expect(versions).toHaveCount(0)
-  await expect(page.locator('.intro-link')).toHaveAttribute('href', '/preview/performance')
 })
 
 test('switching editions replaces the outline and embeds while preserving reader preferences', async ({

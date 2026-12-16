@@ -39,7 +39,7 @@ test('the map opens a continuous six-lesson path even when every exercise is ski
 test('the tournament misses the target until the graphic gives players enough time', async ({
   page,
 }) => {
-  await page.goto(pilot + 'tail-latency-and-throughput')
+  await page.goto(pilot + 'tail-latency-and-throughput?version=original')
   const race = exercise(page, 'tournament-latency')
   await click(
     race,
@@ -64,7 +64,7 @@ test('the tournament misses the target until the graphic gives players enough ti
 })
 
 test('an extra worker needs a free connection and a retry holds one longer', async ({ page }) => {
-  await page.goto(pilot + 'worker-and-connection-pools')
+  await page.goto(pilot + 'worker-and-connection-pools?version=original')
   const chart = exercise(page, 'chart-wait')
   await click(chart, 'Pickup', 'First releases', 'Last save')
   await expect(chart.getByRole('status')).toContainText('saves at 8 s')
@@ -82,7 +82,7 @@ test('an extra worker needs a free connection and a retry holds one longer', asy
 test('dispatching pins first works only if the planner knows both slots are free', async ({
   page,
 }) => {
-  await page.goto(pilot + 'backpressure-and-admission')
+  await page.goto(pilot + 'backpressure-and-admission?version=original')
   const planner = exercise(page, 'job-admission')
   await click(
     planner,
@@ -118,7 +118,7 @@ test('dispatching pins first works only if the planner knows both slots are free
 test('scaling the bottleneck still leaves connection and burst limits', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto(pilot + 'vertical-and-horizontal-scaling')
+  await page.goto(pilot + 'vertical-and-horizontal-scaling?version=original')
   const fleet = exercise(page, 'fleet-bottleneck')
   await click(fleet.getByRole('group', { name: 'Predicted queue in fleet A' }), 'Before writer')
   await click(fleet.getByRole('group', { name: 'Predicted queue in fleet B' }), 'Before checks')
@@ -155,7 +155,7 @@ test('scaling the bottleneck still leaves connection and burst limits', async ({
 })
 
 test('rerouting improves thumbnail deadlines until storage slows down', async ({ page }) => {
-  await page.goto(pilot + 'load-balancing')
+  await page.goto(pilot + 'load-balancing?version=original')
   const thumbnail = exercise(page, 'thumbnail-route')
   await click(thumbnail, 'Send to A', 'Resize starts', 'Save starts', 'Displayed')
   await expect(thumbnail.getByRole('status').filter({ hasText: 'Preview 4 → A' })).toContainText(
@@ -187,7 +187,7 @@ test('rerouting improves thumbnail deadlines until storage slows down', async ({
 test('moving maintenance buys one evening while compounding savings change the forecast', async ({
   page,
 }) => {
-  await page.goto(pilot + 'capacity-planning')
+  await page.goto(pilot + 'capacity-planning?version=original')
   const expansion = exercise(page, 'expansion-start')
   await click(expansion, 'Today', '12,000 ops/s', 'Last evening →')
   await expect(expansion.getByRole('status')).toContainText('on the old system · month 4')

@@ -74,7 +74,7 @@ test('Vite renders each manuscript with its own outline and matches every embed 
     lessons.map(({ slug }) => join(slug, 'lesson.mdx')).sort(),
     globSync('**/lesson.mdx', { cwd: journey }).sort(),
   )
-  const pilot = lessons.find((lesson) => lesson.slug === 'performance/tail-latency-and-throughput')
+  const pilot = archived.find((lesson) => lesson.slug === 'performance/tail-latency-and-throughput')
   assert.deepEqual(pilot?.chapters[0], {
     id: 'what-happened-during-those-85-milliseconds',
     title: 'What happened during those 85 milliseconds?',

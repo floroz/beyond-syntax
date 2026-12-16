@@ -4,10 +4,8 @@ const lesson = '/preview/performance/tail-latency-and-throughput'
 const clocks = '#exercise-tournament-latency'
 const passes = '#exercise-graphic-passes'
 
-test('switches both experiments in place and keeps the original as the default', async ({
-  page,
-}) => {
-  await page.goto(lesson)
+test('the archived tournament switches both experiments in place', async ({ page }) => {
+  await page.goto(lesson + '?version=original')
   const first = page.locator(clocks)
   const second = page.locator(passes)
   await expect(first.getByRole('button', { name: 'Original' })).toHaveAttribute(
@@ -39,6 +37,11 @@ test('requests travel between events and the full race can be inspected and repl
   page,
 }) => {
   await page.goto(lesson + '?version=live')
+  await expect(page.locator('.journey-reader')).toHaveAttribute('data-version', 'original')
+  await expect(page.locator('a[rel=next]')).toHaveAttribute(
+    'href',
+    '/preview/performance/worker-and-connection-pools?version=original',
+  )
   const race = page.locator(clocks)
   const lanes = race.locator('.tl-machine')
   await race.getByText('Pause preview').click()

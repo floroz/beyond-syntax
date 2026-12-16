@@ -30,14 +30,18 @@ const pilot = journeys.find((group) => group.slug === 'performance')!
 export function previewRoute(path: string, version?: string | null) {
   if (!path.startsWith('/preview/')) return
   const slug = path.slice('/preview/'.length)
-  for (const group of version === 'original' ? [...originals, ...journeys] : journeys) {
+  // The pilot's two archived tournament exercises share a live playback variant.
+  const archived =
+    version === 'original' ||
+    (version === 'live' && slug === 'performance/tail-latency-and-throughput')
+  for (const group of archived ? [...originals, ...journeys] : journeys) {
     const lesson = group.lessons.find((item) => item.slug === slug)
     if (lesson) return { lesson, group }
   }
 }
 
 export function previewParent(group: Discipline) {
-  return (group === pilot ? '/map#' : '/preview#') + group.slug
+  return (group.slug === pilot.slug ? '/map#' : '/preview#') + group.slug
 }
 
 function PreviewDiscipline({ group, featured = false }: { group: Discipline; featured?: boolean }) {
