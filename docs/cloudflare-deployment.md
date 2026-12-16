@@ -1,8 +1,12 @@
 # Deploying Beyond Syntax from GitHub
 
-**Research note · Sources accessed 16 December 2026 · Proposed setup**
+**Deployment guide for [ADR 0001](adr/0001-mvp-stack-hosting-and-analytics.md) · Sources checked 16 December 2026**
 
-Use **Workers Static Assets** and let **GitHub Actions** publish the Vite build that passed the browser tests. This fits the [MVP architecture](adr/0001-mvp-stack-hosting-and-analytics.md). Cloudflare [recommends Workers for new sites](https://developers.cloudflare.com/pages/get-started/). We can [serve a static directory](https://developers.cloudflare.com/workers/static-assets/) without writing a Worker script. Cloudflare lists [static asset requests as free and unlimited](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/).
+GitHub Actions checks the code. Cloudflare Workers Builds publishes previews and the public site. Cloudflare [recommends Workers for new sites](https://developers.cloudflare.com/pages/get-started/). We can [serve a static directory](https://developers.cloudflare.com/workers/static-assets/) without writing a Worker script. [Static asset requests are free and unlimited](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/). [Build minutes have a separate free allowance](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/).
+
+## Choose the public address
+
+Use the [included hostname](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/#configure-workersdev) at `https://<worker-name>.<account-subdomain>.workers.dev`. For example, a Worker named `beyond-syntax` under an account subdomain of `example` would serve `https://beyond-syntax.example.workers.dev`. Choose the names before sharing the site. Cloudflare recommends a custom domain for production, but its free address suits this early, non-critical MVP.
 
 ## Shared lesson links
 
@@ -19,18 +23,18 @@ Cloudflare’s [SPA configuration](https://developers.cloudflare.com/workers/sta
 }
 ```
 
-## One workflow, one build per run
+## GitHub Actions checks
 
 1. On `pull_request` and pushes to `main`, check out the commit, select Node 24, run `npm ci`, then `npm run check`. The [project scripts](../package.json) check formatting, lint, run unit tests, type-check and build `dist/`.
 2. Run `npx playwright install --with-deps chromium`, then `BROWSER_CHANNEL=chromium TEST_PREVIEW=1 npm run test:e2e`. The [Playwright configuration](../playwright.config.ts) starts Vite preview against that build. The `test:preview` shortcut would rebuild it.
-3. In the same job, give the final deploy step [this GitHub condition](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#github-context) — `if: github.event_name == 'push' && github.ref == 'refs/heads/main'`. GitHub also [requires earlier steps to succeed by default](https://docs.github.com/en/actions/reference/workflows-and-actions/expressions#status-check-functions). Deploy the existing `dist/` with `cloudflare/wrangler-action@v4` and `command: deploy`.
+3. Wait for checks to pass before merging. Use [required status checks on the protected branch](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) where the repository plan allows. Cloudflare builds independently on push, so a failed check on `main` cannot stop an ongoing deployment.
 
-Follow Cloudflare’s [GitHub Actions authentication and workflow example](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/#1-authentication). Create an **Edit Cloudflare Workers** token scoped to the target account. Store `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as GitHub Actions secrets and pass them only to the deploy step as `apiToken` and `accountId`.
+## Cloudflare builds and previews
 
-**Alternative.** [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/#get-started) can connect to GitHub and build on push. Choose it if Cloudflare should own builds and deployments. Leave it disconnected when Actions publishes production to avoid two deployments for one push.
+1. Connect the GitHub repository to [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/). Use the same Worker name as in `wrangler.jsonc`. Build with `npm run build` and deploy with `npx wrangler deploy` on `main`. Keep deployment credentials and deploy steps out of GitHub Actions.
+2. Under **Settings → Build → Branch control**, [enable Preview Builds](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/#configure-preview-builds) for other branches. Use `npx wrangler preview` with [Wrangler 4.135.0 or later](https://developers.cloudflare.com/workers/previews/). Each push builds that branch. Preview URLs are public by default.
+3. Open a PR and check the [Cloudflare comment](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/#pull-request-comment). Push a revision and verify that the same preview link shows the change. Use the immutable deployment URL to compare a specific revision. Preview and public hosts have separate browser storage.
 
 ## First deployment check
-
-Use the provided [`workers.dev` address](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/) for initial checks. Pick a stable [custom domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) before inviting learners to save progress. [Browser storage is scoped to the origin](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage), so the new hostname cannot read progress saved on the old one.
 
 In a fresh browser, open `/lesson/05.08` directly as in the [journey tests](../tests/journey.spec.ts). Refresh and check that the lesson renders both times. A 200 response alone cannot confirm that React rendered the lesson. Once Web Analytics is enabled, verify [History API navigation](https://developers.cloudflare.com/web-analytics/get-started/web-analytics-spa/). Page views cannot establish completion, and Cloudflare [does not support custom events](https://developers.cloudflare.com/web-analytics/faq/#does-web-analytics-support-custom-events).
