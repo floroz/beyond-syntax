@@ -6,24 +6,24 @@ Take a sheet of paper. Leave space for three answers from your shift team — wh
 
 ## 08:52 · Read the receipts
 
-Confirmation gives exclusive use of a room for the interval on the receipt. An acknowledgment only promises review. A cancellation takes effect when the service commits it. Money can be returned separately. A verified desk list must include every current confirmation and exclude every cancellation.
+A receipt means the desk owes a decision. A confirmation grants exclusive use of a room from the agreed start until the end, when the next booking can begin. A cancellation takes effect when the service commits it. Money can be returned separately. A verified desk list must include every current confirmation and exclude every cancellation.
 
 Last night a release added partial refunds. This morning the new worker began hanging on payment calls. The previous release starts cleanly on a current copy of the database. Here's what else you know.
 
 | Record | Evidence at the desk |
 |---|---|
 | West 2 | Jo holds a confirmation for 09:00–10:00. The single authoritative database shows a committed cancellation at revision 42. A printed list from revision 41 still shows Jo. |
-| West 2 | Lee has a later acknowledgment for the same hour. Nobody has approved it. |
-| Jo's payment | Jo is entitled to the full deposit of 100 back. The provider has settled a refund of 30. A second refund for the remaining 70 was dispatched under a different, recorded identifier. The connection closed without a reply. |
+| West 2 | Lee has a later receipt for the same hour. Nobody has approved the request. |
+| Jo's payment | Jo is entitled to the full deposit of 120 back. The provider has settled a refund of 30. A second refund for 70 was dispatched under a different, recorded identifier. The connection closed without a reply. The dispatch journal is complete. These are the only two attempts. |
 | East wing | The database contains every acknowledged change. No East room, staff allocation or payment account depends on West. Its list can be read separately. |
 
-The old release interprets every order without a full-refund marker as refundable for its original amount. Jo's order has no such marker. For this exercise the provider allows distinct requests to exceed the deposit in total. The old and new workers both know how to take a queued job. Stopping requests at the front door leaves those jobs running.
+The old release interprets every order without a full-refund marker as refundable for its original amount. Jo's order has no such marker. Here “settled” means the money has reached Jo. Each attempt can settle only once, but distinct requests can exceed the deposit in total. The old and new workers both know how to take a queued job. Stopping requests at the front door leaves those jobs running.
 
 **Make a call before continuing.** Would you restore last night's backup, put the old release back in service, leave the new one running unchanged, or stop selected operations? What could go wrong before 09:00 with each of the first three choices?
 
 ## 08:53 · Separate the three answers
 
-Restoring yesterday's data can reinstate Jo's booking and erase the second dispatch. Going back to old code on today's data can offer **another 100** even if only 30 has settled so far. Waiting for the new workers to sort things out can occupy the people and machines needed for the desk. A working health check settles none of these.
+Restoring yesterday's data can reinstate Jo's booking and erase the second dispatch. Going back to old code on today's data can offer **another 120** even if only 30 has settled so far. Waiting for the new workers to sort things out can occupy the people and machines needed for the desk. A working health check settles none of these.
 
 A defensible response keeps the current database. Suspend new refund attempts at the point that authorizes sends, including retries from existing workers. Test that a paused worker waking with an old job cannot send. Keep recording incoming settlement evidence. Check the provider for attempts already sent. Killing a local process cannot recall a payment.
 
@@ -41,15 +41,17 @@ This calculation assumes a coherent list remains valid through use. If bookings 
 
 ## 08:56 · The provider's search says “no result”
 
-The search lists only settled refunds. A delayed request can still settle. Decide what to tell Jo if the provider later returns each of these answers for the **same second operation**.
+The search lists only settled refunds. A delayed request can still settle. A colleague says, “If the 70 went through we're done.” Before reading the table, split the 120 into three amounts. How much has definitely been returned? How much could still settle? How much has never been sent? Decide what to tell Jo if the provider later reports each of these outcomes for the **same second operation**. Assume dispatch stays paused throughout.
 
 | New evidence | Defensible next action |
 |---|---|
-| Settled for 70 | Match the provider, operation, order, currency and amount. Record the settlement once. The full 100 has been returned. Suppress further sends. |
-| Definitively failed, with no outstanding attempt able to settle | The remaining 70 is still owed. Verify the obligation and use the provider's documented recovery procedure once the corrected path is safe. |
-| Still missing from settled results | Keep the 70 unresolved. A fresh request could pay 70 twice. Give the payments lead the original dispatch record, require a status check with the provider and set a next update even if no evidence arrives. |
+| Settled for 70 | Match the provider, operation, order, currency and amount. Record the settlement once. Jo has received 100. The desk still owes 20. |
+| Definitively failed, with no outstanding attempt able to settle | Only 30 has been returned. The desk owes 90. Verify the obligation and use the provider's documented recovery procedure once the corrected path is safe. |
+| Still missing from settled results | Keep the 70 reserved. Sending 90 afresh could bring the total to 190. The remaining 20 has never been sent and is still owed even if the 70 settles. |
 
-A possible handover reads, “The desk lead will call Jo by 09:00. The payments lead owns the unresolved 70 and will report again at 09:15. No new send is authorized while that attempt could settle. The duty engineer will test the repair with the settled 30, the outstanding 70 and an old queued job before enabling dispatch.”
+A possible handover reads, “The desk lead will call Jo by 09:00. The payments lead will check the 70 with the provider, keep the unsent 20 on the work list and report again at 09:15. The duty engineer will test the repair with the settled 30, the outstanding 70 and an old queued job before enabling dispatch.”
+
+No new send is authorized during the pause. Once the repaired path can reserve an amount and check the balance in one operation, **up to 20** could go ahead while the 70 is still unresolved, if the provider permits it. Give the 20 its own identity and check for it again before acting on a late answer about the 70.
 
 ## 08:57:20 · “Lee's here. Can I say yes?”
 
