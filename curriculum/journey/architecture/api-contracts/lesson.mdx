@@ -24,10 +24,12 @@ Both systems did exactly what we asked. We gave the web app a way to open a case
 
 ## Ask the system that controls the outcome
 
-Consider two ways to design this API. For either one the caller must be authorized to manage the subscription and identify the renewal by month. That detail matters after noon, when “the next unpaid renewal” would mean August.
+Looking at the original call, I’d change the input first. The subscription ID tells us whose schedule to change. Which payment does the customer mean? After noon, “the next unpaid renewal” would mean August.
 
-- **Record a request with support.** A reference guarantees a saved case for follow-up. July may still be charged.
-- **Ask billing to cancel July.** Billing checks and updates the same record its noon job uses. *July cancelled* guarantees the job will skip July. *July already charged* means the charge stands. Either result leaves August alone.
+When the customer selects July, keep the unique ID of that renewal with the request. Call it `julyRenewalId`. Only someone authorized to manage the subscription may use it. Now we can offer two different operations.
+
+- **Record a request with support.** `openCase(julyRenewalId)` returns a reference for follow-up. July may still be charged.
+- **Ask billing to cancel July.** `cancelRenewal(julyRenewalId)` checks and updates the same record the noon job uses. On *July cancelled*, the app can promise the job will skip July. On *July already charged*, tell the customer the charge stands. Either result leaves August alone.
 
 Billing handles one change at a time for this subscription. If a cancellation and a charge arrive together at noon, whichever billing records first wins. A promise to honor every tap before noon would require a different design.
 
@@ -41,7 +43,9 @@ With a working connection at 11:59, billing records the cancellation before the 
 
 When the direct call times out in this example, the request never reaches billing. The noon job still runs. From inside the web app, a lost reply after a successful cancellation would look the same. **A timeout alone can’t tell you which happened.**
 
-Keep *Checking July renewal* on screen and look up July’s status with billing when the connection recovers. If it’s still scheduled, the customer still needs a decision. Arrange follow-up until there’s a final answer.
+Keep *Checking July renewal* on screen. When the connection recovers, the app looks up the same July ID. In this example the connection returns three minutes later and billing can confirm the charge.
+
+What if the connection returns before noon and July is still scheduled? A lookup alone won’t stop the charge. I’d make billing accept the same cancellation again. If July is already cancelled it returns *July cancelled* again, with no further effect. With that guarantee the app can retry promptly using the saved ID, even if the first request is still on its way. If the answer is still missing, hand the unresolved request to support for follow-up.
 
 I’d use the direct call when a customer needs to know whether they can spend the money now. The cost is that a billing outage can leave them waiting. For changes reviewed at the end of the month, I’d take requests through support. Customers can get a reference while billing is unreachable, and the team takes on the work of resolving every case.
 

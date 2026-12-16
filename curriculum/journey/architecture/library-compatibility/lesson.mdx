@@ -1,6 +1,6 @@
 # Library compatibility
 
-A library upgrade can change what your application does even when every call still works. **Behavioral compatibility** means the new version preserves the behavior your code relies on. That includes what happens when a call fails.
+A library upgrade can change what your application does even when you haven’t changed a single line of calling code. **Behavioral compatibility** means the new version preserves the behavior your code relies on. That includes what happens when a call fails.
 
 Imagine reviewing an upgrade for a shop that sells £25 gift cards. A customer clicks *Buy* once. Checkout shows one working code. Is that enough evidence that the upgrade is safe to ship?
 
@@ -10,16 +10,26 @@ The shop buys each card from a supplier. Every purchase request creates a fresh 
 
 The shop uses Requests, a Python library, to send the purchase and read the reply. It expects a JSON document containing the code. Suppose the supplier issues the card and sends a success status, but the reply contains just the word `oops`. The library raises an exception, Python’s way of passing a failure back to the caller.
 
-Checkout has two **handlers**, pieces of code that say what to do when an exception belongs to a particular category. They cover both sending the request and decoding the reply. Python checks them in order and runs the first one that matches.
+Checkout has two **handlers**, pieces of code that say what to do when an exception belongs to a particular category. Python checks them in order and runs the first one that matches.
 
-1. **Requests error** — send the purchase once more. The shop added this rule to recover from connection problems.
-2. **JSON error** — stop and save the reply for investigation.
+Here’s the shop’s Python code with the standard library’s `json` decoder. The `try` block covers the purchase and the call to `response.json()` that reads the code. Each `except` names an error category. The shop allows one retry for a general Requests error, hoping to recover from connection problems.
+
+```python
+try:
+    response = send_purchase()
+    response.encoding = "utf-8"
+    purchase = response.json()
+except requests.exceptions.RequestException:
+    retry_purchase_once()
+except json.JSONDecodeError:
+    save_for_investigation(response)
+```
 
 One exception can belong to both categories. That’s what changed between two releases of Requests. With the shop’s text encoding set to UTF-8, version 2.26.0 raises a JSON error for `oops`. In 2.27.0 the same failure also counts as a Requests error.
 
 Follow one click in each version. Suppose the supplier sends a readable code on any second attempt.
 
-In the older version the exception passes the first handler. Checkout stops at the second, leaving the shop with **one £25 card and no readable code**. Someone has to recover it.
+In the older version the exception doesn’t match the Requests handler. The JSON handler stops the purchase, leaving the shop with **one £25 card and no readable code**. Someone has to recover it.
 
 After the upgrade the first handler sends another purchase. Checkout shows the code from the second card. **The shop owes £50.** Requests classified the error. The shop’s own recovery code spent the extra £25.
 
@@ -27,9 +37,9 @@ A test that catches the JSON error on its own passes in both versions. It tells 
 
 ## A small input can take a different path
 
-The shop is fictional. The change in error categories comes from offline tests of the released Python packages. Those tests constructed replies with status 429, meaning *too many requests*. The shop gets a success status. In both cases the code goes straight to decoding the body, without first acting on the status.
+The extra sale is a prediction about this fictional shop. The change in error categories comes from offline tests of the released Python packages. Those tests constructed replies with status 429, meaning *too many requests*. The shop gets a success status. In both cases the code goes straight to decoding the body, without first acting on the status.
 
-The tests used the JSON error class of whichever decoder Requests selected. With the general Requests handler first, these were the handlers that ran.
+The tests used Python’s standard decoder and, separately, an alternative called `simplejson`. In each run the JSON handler named the error class of the decoder Requests actually used. With the general Requests handler first, these were the handlers that ran.
 
 | Reply body | Text encoding | 2.26.0 | 2.27.0 |
 |---|---|---|---|
@@ -49,7 +59,7 @@ But suppose the supplier issues the card and the connection drops before any rep
 
 From checkout’s point of view, losing the reply after a sale can look exactly like losing the request before it reaches the supplier. **What would make another attempt safe in both cases?**
 
-Give each purchase a reference before sending it. First, imagine the supplier simply records the reference. It can help someone find the sale later, but two requests with the same reference still buy two cards.
+Before sending anything, have checkout save a unique reference against the order. Reopening the same unresolved order after a restart or another click must recover that reference. First, imagine the supplier simply records it. It can help someone find the sale later, but two requests with the same reference still buy two cards.
 
 Without a supplier guarantee, I’d hold either failure for review. Save the reference, any status that arrived and whether the body was readable. Use the reference to trace the purchase with the supplier. That costs staff time and leaves the customer waiting, but it avoids another sale while the first is unresolved.
 
@@ -57,7 +67,7 @@ Now suppose the supplier guarantees that repeating a reference returns the origi
 
 I’d retry once using the **same reference**. If the first request never arrived, the supplier issues the card now. If the first sale went through, the supplier sends the original code again. A new reference would describe a new purchase.
 
-For the lost reply after a sale, the test should now expect **two requests, one card issued and the original code at checkout**. A limit of one request would rule out the recovery we want.
+Lose the reply after a sale, restart checkout and reopen the same order. The test should now expect **two requests, one card issued and the original code at checkout**. A limit of one request would rule out the recovery we want.
 
 ## Test the caller’s next action
 

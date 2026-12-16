@@ -8,7 +8,7 @@ Suppose you maintain an invoicing application. A bookkeeper saves an invoice and
 
 A new company logo exposes a bug in the renderer. Loading the image crashes the application. Now nobody can save an invoice, even if they use a different template.
 
-## A process sets the limit of one crash
+## The work that stops when a process exits
 
 A **process** is a running instance of a program. The operating system gives it memory and keeps track of the work running inside it. If a fatal error ends the process, all that work stops together. Even a background task can take the web server down with it.
 
@@ -23,7 +23,9 @@ Consider two consecutive invoices. The first is safely in the database, and its 
 
 The longer list is good news here. It means the bookkeeper got another invoice through. I’d use two processes for this failure and keep a joint release for now.
 
-There’s work to do even with that small change. Someone has to arrange for the renderer to restart. If it always takes the oldest job, the same logo could kill every replacement. After repeated failures, set that job aside for investigation so the next invoice can get its PDF.
+There’s work to do even with that small change. A supervisor program has to restart the renderer. If the renderer always takes the oldest job, the same logo could kill every replacement.
+
+A dead renderer can’t record its own failure. I’d have it increment an attempt count in the database and commit the change **before** it loads the logo. Once the supervisor has confirmed that the old process has exited, its replacement can try the unfinished job again. After three interrupted attempts, have the replacement flag the job for investigation and move on to the next invoice. The flag keeps the first PDF visible as work the team still owes.
 
 ## A shared database can still stop both jobs
 
@@ -35,13 +37,13 @@ Both operations fail, even with separate processes. Each still needs the same da
 
 A **service** takes responsibility for a job behind an agreed interface. For a PDF service, that interface could be the format of the requests it reads from the database. The capability worth examining here is **independent deployment**. Can we update or roll back the renderer while the web server keeps running its current version?
 
-Keep the two processes. Imagine a template bug now prevents every PDF from being produced. The list starts empty, and a repair that can read every existing job is ready. Customers need their PDFs today, but the team has put a 24-hour freeze on changes to invoicing.
+Keep the two processes. Start a fresh comparison. A template bug now stops all PDF production, so the team pauses the renderer. The list starts empty, and a repair that can read every existing job is ready. Customers need their PDFs today, but the team has frozen changes to the web server for 24 hours. A renderer-only release is allowed.
 
 If every release must replace both processes, the repair has to wait. If the renderer can ship alone, you can install the fix immediately. Even a team that produces a single build can do this if it allows the two processes to run different versions.
 
 How much does that day of waiting cost? Suppose ten invoices arrive each hour and the repaired renderer can finish 30 PDFs an hour. Ignore the time it takes to install the fix.
 
-The immediate repair keeps up from the first hour. Waiting a day leaves **240 PDFs** on the list. Once the repair ships, ten of the 30 slots each hour go to new invoices. That leaves 20 for the backlog. Clearing 240 at 20 per hour takes another **12 hours**. The list finally empties 36 hours after the fix was ready.
+The immediate repair keeps up from the first hour. Waiting a day leaves **240 PDFs** on the list. Once the repair ships, ten of the 30 slots each hour go to new invoices. That leaves 20 for the backlog. Clearing 240 at 20 per hour takes another **12 hours**. The list finally empties 36 hours after the fix was ready. An individual customer’s wait depends on where their job sits in the queue.
 
 At a capacity of ten per hour, the renderer would never catch up. And if the team could get an emergency exception to release both processes immediately, the separate release would save no time in this example.
 

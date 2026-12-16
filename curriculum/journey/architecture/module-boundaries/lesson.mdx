@@ -10,7 +10,7 @@ Both the form and the spreadsheet importer have to warn about missed breaks. Sho
 
 Suppose you give the importer its own copy of the form’s check. At first, both warn only when two stretches of work overlap. Then the call center introduces a new rule. Operators need **at least 15 minutes off the phones** between stretches. You update the form’s check and miss the copy in the importer.
 
-Take an operator who worked from 14:00 to 15:00, then took calls again from 15:10 to 15:40. The first hour is already on the timecard. A supervisor enters the second stretch in the form. Before saving, she tries uploading the same times in a spreadsheet instead.
+Take an operator who worked from 14:00 to 15:00, then took calls again from 15:10 to 15:40. The first hour is already on the timecard. Nobody else is editing it. A supervisor enters the second stretch in the form. Before saving, she tries uploading the same times in a spreadsheet instead.
 
 The form warns because the break lasted only ten minutes. The importer sees that the second stretch started after the first ended and gives the all clear. Both read the right times. Each had to know what counted as enough rest.
 
@@ -18,21 +18,23 @@ That dependence is **coupling**. Here both callers depend on the details of the 
 
 ## Move the comparison behind the boundary
 
-Give the timecard module a function called `checkBreaks`. A caller supplies the operator and the proposed stretch. The module reads the recorded hours and returns a finding such as *Short break, 10 minutes*. Both callers still depend on the meaning of that finding. Now the calculation can change in one place.
+Give the timecard module a function called `checkBreaks`. A caller supplies the operator and the proposed stretch. The module reads the recorded hours and returns the affected stretches and a finding such as *Short break, 10 minutes*. Both callers still depend on the meaning of that finding. Now the calculation can change in one place.
 
 There’s a tempting smaller change. Share the number 15 and let each caller do the arithmetic. That works for a change from 15 to 20 if both already apply the number correctly. Suppose the importer checks for overlap by adding 15 minutes to the end of the saved hour. That catches a new stretch starting at 15:10. What if the spreadsheet contains work from **before** the saved hour?
 
 Keep the saved hour at 14:00–15:00. This time the supervisor uploads a stretch from 13:16 to 13:46. The importer treats the saved hour as busy until 15:15 and finds no overlap. But the earlier stretch ends at 13:46. The operator needs until **14:01** to rest and is back on the phone at 14:00. Extending the saved finish can’t catch that missing minute. End the earlier stretch at 13:45 and the break is exactly long enough.
 
-The shared check can handle both orders with one rule. **Take the end of whichever stretch comes first, add 15 minutes and compare it with the next start.** Equality is fine. Keep the actual times intact. Saving 15:15 as the finish would invent a quarter hour of work.
+The shared check can handle both orders with one rule. **Take the end of whichever stretch starts first and add 15 minutes. The other stretch must start at or after that time.** Keep the actual times intact. Saving 15:15 as the finish would invent a quarter hour of work.
 
-I’d test both entry paths with the same examples. Try breaks of 14 and 15 minutes on either side of the saved hour, then a stretch starting at 15:00 and one starting at 14:45. An overlap-only check misses three warnings here. It passes both 14-minute breaks and the stretch with no break at all. Even with a shared check, both callers have to pass the right times and act on the result.
+I’d test both entry paths with the same examples. Start each test with just the saved hour. Try breaks of 14 and 15 minutes on either side of it, then a stretch starting at 15:00 and one starting at 14:45. An overlap-only check misses three warnings here. It passes both 14-minute breaks and the stretch with no break at all. Even with a shared check, both callers have to pass the right times and act on the result.
 
 ## Keep the response with the caller
 
-Every minute worked belongs on the timecard, even when someone missed a break. Suppose the form should ask the supervisor for a reason before saving. The importer has nobody there to answer. It must save every row and send one report.
+Every minute worked belongs on the timecard, even when someone missed a break. Suppose the form should ask the supervisor for a reason before saving. The importer has nobody there to answer. It must save every row and send one report. It checks and saves one row at a time, so each check can see earlier rows in the same upload.
 
-For the ten-minute break, return the same warning to both. Let the form pause for a reason and the importer put the row in its report. If the timecard module refused to save whenever it found a short break, it would make the upload impossible. And if the form changes *All clear* to *No break issues*, only its wording should change.
+Now upload 14:00–15:00 and 15:10–15:40 together on an empty timecard. The second row triggers the warning, whichever row comes first. The report should name both stretches so the supervisor can see the ten-minute gap. The form can use the same finding to pause for a reason. If the timecard module refused to save whenever it found a short break, it would make the upload impossible. And if the form changes *All clear* to *No break issues*, only its wording should change.
+
+If the new rule applies to the whole week, run it over the hours already on file too. A check on new entries alone would miss two stretches that someone recorded back to back on Monday.
 
 I’d share the check here because both callers owe supervisors the same warning. The cost is that changing the check changes both paths at once. If a third caller only draws a chart of hours worked, give it the list. It has no reason to depend on break policy.
 

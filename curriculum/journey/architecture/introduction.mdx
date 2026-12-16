@@ -6,12 +6,12 @@ When I review a design, I start with a change the team expects to make. If we re
 
 Suppose an invitation screen calls `sendInvitation`. To switch email providers, we’d like to change only the code behind that function. We can hide the provider’s address and credentials there. We still have to tell the screen what a successful call means.
 
-Our current provider takes a copy of the message before replying. The screen can safely delete its draft. The replacement accepts just a draft ID and fetches the message later. Keep the same function name and delete the draft as before, and the invitation may never arrive.
+Our current provider takes a copy of the message before replying. The screen can safely delete its draft. The replacement accepts just a draft ID. Later, it uses that ID to fetch the message from our app. Keep the same function name and delete the draft as before, and the invitation may never arrive.
 
 <details>
 <summary>How could we keep the screen working as it does today?</summary>
 
-Save a copy of the message in our own system before returning success. Give the new provider access to that copy. Now we own the work of keeping it until the provider has fetched it and cleaning it up afterward.
+Have `sendInvitation` save its own copy and give the provider the ID of that copy. Once the provider accepts the ID, the screen can safely delete its original. Our app now has to keep the copy available until the provider confirms it has fetched the message, then clean it up.
 
 </details>
 
