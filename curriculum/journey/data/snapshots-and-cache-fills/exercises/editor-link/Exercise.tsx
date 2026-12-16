@@ -35,8 +35,8 @@ export default function Exercise() {
   return (
     <>
       <div>
-        Move the £80 reply across the clear. If the editor’s link misses or rejects a price, it
-        reads the main database afresh.
+        Move the £80 reply across the clear. The editor opens the link at 09:02:02. If the link
+        misses or rejects a price, it reads the main database afresh.
       </div>
       <div className="editor-order">
         <button onClick={() => setArrival(early ? 'late' : 'early')}>
@@ -59,7 +59,7 @@ export default function Exercise() {
       </div>
       <div className="editor-page">
         <div>
-          Cache at 09:02:02 <b>{staleHit ? '£80 · Rev 41' : 'Empty'}</b>
+          Cache before the editor’s lookup <b>{staleHit ? '£80 · Rev 41' : 'Empty'}</b>
         </div>
         <div>
           <Raincoat />

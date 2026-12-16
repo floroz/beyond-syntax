@@ -6,14 +6,14 @@ A **join** pairs rows from two tables. One track can match several credits, so i
 
 ## Trace the rows that reach the sum
 
-The catalog stores releases in `album`, recordings in `track` and songwriting credits in `credit`. The three release IDs are Ink, Tin and Fog. Here’s the track list. The label uses 1 for published and 0 for unpublished. Every published track must have a known duration.
+The catalog stores releases in `album`, recordings in `track` and songwriting credits in `credit`. The three release IDs are Ink, Tin and Fog. Each track below has its ID beside its title. The label uses 1 for published and 0 for unpublished. Every published track must have a known duration.
 
-| Release | Track ID | Title | Seconds | Published |
-|---|---|---|---:|---|
-| Ink | 31 | Blue Room | 180 | 1 |
-| Ink | 32 | Sketch | 180 | 1 |
-| Tin | 47 | Drifter | 240 | 1 |
-| Fog | 53 | Low Sun | 150 | 0 |
+| Release | Track | Time (s) | Published |
+|---|---|---:|---|
+| Ink | 31 · Blue Room | 180 | 1 |
+| Ink | 32 · Sketch | 180 | 1 |
+| Tin | 47 · Drifter | 240 | 1 |
+| Fog | 53 · Low Sun | 150 | 0 |
 
 The credit table contains three rows. Lei and Kit are writer IDs. Each writer can have one credit per track.
 
@@ -71,7 +71,7 @@ Compare the three queries. Add Sol as a third writer on Blue Room. Which running
 
 <Exercise id="sleeve-duration" title="Compare the sleeve with playback" />
 
-There’s one more requirement. The label lists *Fog* even though it has nothing to play yet. Start with all three releases. Attach published tracks to each release with a left join, then attach the grouped credit counts with another. Here’s what reaches the sum this time.
+There’s one more requirement. The label lists *Fog* even though it has nothing to play yet. Start with all three releases. Attach published tracks to each release with a left join, then attach the grouped credit counts with another. Here’s what reaches the sum with the original credits, before adding Sol.
 
 | Release | Track ID | Seconds | Credits |
 |---|---|---:|---:|

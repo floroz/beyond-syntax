@@ -85,6 +85,8 @@ Suppose 81 has inserted its run and hasn’t committed yet. The insert for 92 ca
 
 <Exercise id="competing-inserts" title="What can the waiting scheduler commit?" />
 
+With the **bench and meter** rules in place, the outcome depends on how 81 finishes.
+
 - If 81 commits, the insert for 92 fails. Roll back 92’s transaction and look for another time.
 - If 81 rolls back, the slot opens. With no other changes, 92 can finish and get a green light.
 
@@ -98,7 +100,9 @@ One bench needs a meter from 09:00 to 09:30 and another from 09:30 to 10:00. A t
 
 Move the first finish to 09:31. Demand now peaks at three from 09:30 to 09:31. The scheduler must check **peak simultaneous use**. Count runs active at 09:00, including those starting then. Process later changes before 10:00, counting finishes before starts at a tie. Add the proposed run to the peak and compare with capacity.
 
-For a quiet lab I’d keep one permanent row for the pair of meters. Schedulers, importers and anyone changing capacity must take the same lock before deciding. Keep the bench rule in place. Here’s how a scheduler starts.
+### Lock the pool before reading the calendar
+
+What if two schedulers each see one spare meter and both try to take it? For a quiet lab I’d keep one permanent row for the pair of meters. Schedulers, importers and anyone changing capacity must take the same lock before deciding. Keep the bench rule in place. Here’s how a scheduler starts.
 
 ```sql
 BEGIN ISOLATION LEVEL
@@ -109,9 +113,16 @@ WHERE id = 1
 FOR UPDATE;
 ```
 
-`FOR UPDATE` makes the next writer seeking this lock wait until the holder commits or rolls back. The row exists even on an empty Friday. **Read the runs in a separate query after acquiring the lock.** At Read Committed that query gets a fresh view. At Repeatable Read, the locking query takes its snapshot **before it waits**. Even after the other scheduler commits a run and releases the unchanged pool row, the waiter’s next query still sees the old calendar.
+`FOR UPDATE` locks the pool row, which exists even on an empty Friday. Suppose the first scheduler holds the lock while it books the last spare meter. A second scheduler tries to lock the same row and waits. The first commits, releasing the lock without changing the pool row.
 
-Hold the lock through the calculation and commit. The cost is that a Friday morning import can delay a check for Friday evening, even when the times don’t overlap. If unrelated work waits too long, I’d compare **Serializable** transactions for all participating decisions. Successful transactions must then have an explanation in which they ran one at a time. On a serialization failure, repeat the entire decision, including the reads. Compare the age of the oldest pending request under the same burst of work.
+**Read the runs in a separate query after acquiring the lock.** The isolation level determines what the second scheduler sees.
+
+- At Read Committed the new query gets a fresh view. It sees the booking and turns down the request.
+- At Repeatable Read the locking query took its snapshot **before it waited**. The next query still sees a spare meter.
+
+Hold the lock through the calculation and commit. The cost is that a Friday morning import can delay a check for Friday evening, even when the times don’t overlap.
+
+If unrelated work waits too long, I’d compare **Serializable** transactions for all participating decisions. Successful transactions must then have an explanation in which they ran one at a time. On a serialization failure, repeat the entire decision, including the reads. Compare the age of the oldest pending request under the same burst of work.
 
 ## Check the promise after commit
 

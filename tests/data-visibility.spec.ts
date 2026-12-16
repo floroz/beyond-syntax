@@ -13,19 +13,34 @@ test('the six revised data lessons are readable in sequence with every activity 
 }) => {
   test.setTimeout(90_000)
   await page.goto(intro)
+  await expect(page.locator('.intro-body .mdx-table tbody tr')).toHaveCount(2)
   const links = page.locator('.intro-lessons a')
   await expect(links).toHaveCount(6)
-  const paths = await links.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('href')!))
-  for (const path of paths) {
+  const entries = await links.evaluateAll((nodes) =>
+    nodes.map((n) => ({
+      path: n.getAttribute('href')!,
+      title: n.querySelector('strong')!.textContent!,
+    })),
+  )
+  for (const { path, title } of entries) {
     await page.locator('a[rel=next]').click()
     await expect(page).toHaveURL(path)
     const body = page.locator('.mdx-body')
+    await expect(body.getByRole('heading', { level: 1 })).toHaveText(title)
     await expect(body.locator('.journey-illustration').first().getByRole('figure')).toBeVisible()
     await expect(body.locator('.journey-exercise').getByRole('button').first()).toBeVisible()
     await expect(body).not.toContainText('available yet')
     await expect(body.getByRole('alert')).toHaveCount(0)
     await page.evaluate(() => document.fonts.ready)
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(320)
+    expect(
+      await body
+        .locator('.mdx-table')
+        .evaluateAll((tables) =>
+          tables.filter((t) => t.scrollWidth > t.clientWidth).map((t) => t.textContent),
+        ),
+      path,
+    ).toEqual([])
     const { violations } = await new AxeBuilder({ page })
       .include('.mdx-body')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -97,6 +112,7 @@ test('moving a fill, keeping a minimum and checking a hit protect different poin
   const lab = page.locator('#exercise-editor-link')
   const guard = lab.getByRole('checkbox', { name: /minimum/ })
   const check = lab.getByRole('checkbox', { name: /link/ })
+  await expect(lab.locator('.editor-page')).toContainText('Cache before the editor’s lookup')
   for (const early of [false, true]) {
     if (early) await press(lab, 'Move reply before clear')
     for (const protectCache of [false, true]) {

@@ -10,10 +10,14 @@ Suppose the shop saves one row per order. Order 73 contains two books and cost �
 
 The same €24 could mean €14 and €10. Even if you know those two prices, you still need to tell which book came back. So the shop labels each copy at packing time and records what the customer paid for it. Sticker letters can repeat across orders. Within one order each letter identifies exactly one copy.
 
+<div className="mdx-table">
+
 | Order | Sticker | Euros paid |
 |---|---|---:|
 | 73 | A | 14 |
 | 73 | B | 10 |
+
+</div>
 
 The damaged book bears sticker B. Here’s the question the returns screen sends to the database in SQL, a language for working with tables.
 
@@ -24,7 +28,7 @@ WHERE order_id = 73
   AND sticker = 'B';
 ```
 
-Read from `FROM`. In the `sold_copy` table, keep the row matching **both** the order and the sticker. `SELECT` tells the database which value to return. You get **10**. The screen can offer a €10 refund.
+Start with `FROM sold_copy`. In that table, `WHERE` keeps the row matching **both** the order and the sticker. `SELECT` tells the database which value to return. You get **10**. The screen can offer a €10 refund.
 
 The shop has to label each copy and keep that link intact through a return. If every copy of a title in an order always costs the same and all we need is the amount per book, I’d skip the stickers. Keep the quantity and subtotal for that title in the order and divide the subtotal by the quantity.
 
