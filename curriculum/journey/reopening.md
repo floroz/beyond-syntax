@@ -28,7 +28,7 @@ You can close the operator console or block outgoing instructions at the gateway
 
 Open a shift log beside the editor's two file slots and the sponsor's order. Trace the preview to revision 36. Pulling it leaves the publication slot marked “Revision unverified”. Preview a restore from before the correction by marking later records that need checking. Leave unknown backup contents unknown.
 
-In a rehearsal, close the console or block sends at the gateway and let yesterday's worker pick up the open order. Follow its fresh 120 to the point where it stops or leaves. Try a status inquiry on the same diagram. Ash passed the gateway. Whether the contractor received it remains unknown.
+In a rehearsal, close the console or block sends at the gateway and let yesterday's worker pick up the open order. Follow its fresh 120 to the point where it stops or leaves. If it leaves, put the new run beside Pine and Ash. Show how many bundles could arrive if the new run succeeds, both with and without Ash. Try a status inquiry on the same diagram. Ash passed the gateway. Whether the contractor received it remains unknown.
 
 Run the shift locally in the browser, one dispatch at a time. Save the reader's instructions with the evidence available then. Keep rehearsals separate from the shift and show the editor's actual instruction when resuming. Each step leaves a readable entry the reader can revisit.
 
@@ -55,6 +55,8 @@ Six of ten workers are stuck on the contractor's read-only status checks for oth
 
 Show 24 waiting editions beside the ten workers. Keep the six occupied workers labelled with their jobs. Pair a worker and a connection for each 40-second block. Adjust the loan, switch connection counts and select an edition to see what prevents its next start. Mark the file cutoff separately from publication. Let a block cross the cutoff without counting it as ready.
 
+Offer a second forecast with only two free workers and all four connections. Put its first seven rounds beside the two-connection forecast. Both start out delivering the same number of files. Lend each team the same number of workers and follow the first block that moves, if any.
+
 If the files miss the cutoff, let the editor swap editions into the available places or wait for all 24. Show the last build's finish separately from the next publication time, which the editor hasn't supplied. Keep the projected finish and delayed names in a forecast dated 05:54. Looking ahead never advances the shift clock.
 
 </details>
@@ -62,6 +64,8 @@ If the files miss the cutoff, let the editor swap editions into the available pl
 I'd borrow **no workers**. Four pairs finish four files every 40 seconds. Six rounds put the last file in at **05:58**, a minute early.
 
 With two connections, even ten free workers can only run two builds at once. Five minutes hold seven full rounds and 20 seconds of an eighth. That's **14 editions** by cutoff. Finishing all 24 would take eight minutes. Ask which ten can wait. If the editor insists on a single launch, warn them now that it will slip.
+
+What if you counted 14 finishes in a rehearsal but had **four connections and only two free workers**? This time I'd borrow two. Borrowing one gets you to 21 files. The fourth worker can use the fourth connection and finish the job.
 
 **On shift**, four free workers and four connections started at 05:54. The river edition is among the first twenty.
 
@@ -114,6 +118,8 @@ Ash is still missing from search. Nobody has checked the six stuck workers again
 
 Build a draft from the chosen edition list, score status, last worker check and print log. Let the reader withhold individual files and inspect why a file cannot publish. Attach an owner, next update and release condition to outstanding work. Leave unchecked facts marked with the time of the last observation.
 
+Read the draft from the incoming desk. Advance a copy of the clock with no new evidence. Show which files the desk would publish at six, who is due to call next and any held edition or outstanding job with nobody assigned. Let the reader amend the draft and replay the handover.
+
 Put the worked handover beside the reader's draft on request. Mark where the two schedules differ. Keep the reader's instructions intact, including any decision to defer a verified edition.
 
 </details>
@@ -137,11 +143,13 @@ The duty engineer finds an intermediate release. It counts pending runs against 
 
 On a copy of the shift log, pause each operator after reading the available quantity. Complete both reservations. Compare with a single indivisible operation that checks the balance, reserves the quantity and records the new run ID. Show each operator's answer and the largest possible delivery, including Pine.
 
-Wake an old sender, edit an unrelated field and replay a completion notice. Inspect the gateway and saved run list after each test. From one successful reservation, apply either late Ash outcome and read the remaining allowance. Keep rehearsed runs out of the incident log.
+With one reservation recorded, try yesterday's fresh 120 and the reserved 20 against the closed gateway. Then open it for the reserved run ID and quantity alone. Trace both attempts again. Edit an unrelated field and replay a completion notice. Inspect the gateway and saved run list after each test. Apply either late Ash outcome and read the remaining allowance. Keep rehearsed runs out of the incident log.
 
 </details>
 
 If both operators read 20 before either writes, both can spend it. That's up to **140 bundles** with Ash. Make the check, reservation and run record indivisible. The second operator then finds zero free. Verify the run records survive unrelated edits, duplicate notices count once and an old job can no longer bypass that decision.
+
+Test the gateway on a copy. A blanket hold will stop both yesterday's 120 and a properly reserved 20. Can you let the 20 through while still stopping the 120?
 
 Once every sender is controlled, capacity is safe and the operator has rechecked the live log, reserve the untouched **20** under a new recorded ID and authorize that run alone. Ash can remain unresolved. After that reservation, confirmation of Ash leaves zero free. Definitive failure frees only 70. Keep the new run on the handover until the contractor accounts for it. Permission to send still leaves the sponsor waiting for delivery.
 
