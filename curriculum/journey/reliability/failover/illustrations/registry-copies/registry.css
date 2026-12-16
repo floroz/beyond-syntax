@@ -1,0 +1,85 @@
+.reg-copies {
+  display: block;
+  width: min(100%, 410px);
+  margin: 12px auto;
+  stroke: #313763;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+.reg-copies text {
+  text-anchor: middle;
+  font:
+    650 16px DM,
+    sans-serif;
+  fill: #202952;
+  stroke: none;
+}
+.reg-copies .reg-detail {
+  font:
+    530 14.5px DM,
+    sans-serif;
+}
+.reg-copies .reg-number {
+  font: 600 16px var(--mono);
+}
+.reg-ship,
+.reg-before,
+.reg-apply {
+  opacity: 0;
+}
+.reg-ship {
+  animation: reg-ship 1s ease-in-out;
+}
+.reg-before {
+  animation: reg-before 1s step-end;
+}
+.reg-receive {
+  animation: reg-receive 1s step-end;
+}
+.reg-apply {
+  animation: reg-apply 1s ease-in-out;
+}
+.reg-vote {
+  stroke-dasharray: 29;
+  animation: reg-vote 600ms ease-out;
+}
+@keyframes reg-ship {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  18% {
+    transform: translateY(35px);
+  }
+  68% {
+    transform: translate(-145px, 35px);
+  }
+  100% {
+    transform: translate(-145px, 119px);
+    opacity: 1;
+  }
+}
+@keyframes reg-vote {
+  from {
+    stroke-dashoffset: 29;
+  }
+}
+@keyframes reg-apply {
+  from {
+    opacity: 1;
+  }
+  to {
+    transform: translate(-28px, 58px);
+    opacity: 1;
+  }
+}
+@keyframes reg-before {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes reg-receive {
+  from {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,5 @@
+# Compare the two waiting lines
+
+The histories now match and only one spare at a time will lead. Build a deterministic local experiment with both alternatives visible under the same queue policy and elapsed minute. Give new arrivals or retries first claim, then scrub through minutes one to five. Start with new arrivals first at minute two. Show a mark per waiting request on the same scale, distinguishing earlier retries by pattern and words. Count both kinds and the total under each primary. Make the order and deadline consequences readable without motion or color.
+
+Start each trial with 55 retries, add 24 new requests at each minute’s start, serve 18 on North or 35 on South including the partner wait, and carry over every unfinished request. With new first at minute two South has 33 retries. With retries first it has 33 new callers. At minute five South is clear and North has 85 waiting under either policy. Explain why different callers wait. Use native keyboard controls, a live result, reduced motion and a layout that fits 320 px. Export Exercise with no props.

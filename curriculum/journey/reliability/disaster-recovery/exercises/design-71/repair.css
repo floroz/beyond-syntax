@@ -1,0 +1,45 @@
+.studio-save {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  min-height: 44px;
+  cursor: pointer;
+}
+.studio-save input {
+  width: 19px !important;
+  height: 19px;
+  margin: 0;
+}
+.studio-write {
+  display: block;
+  width: min(100%, 370px);
+  margin: 0 auto;
+  stroke: #263e63;
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+}
+.studio-write text {
+  font:
+    625 14px DM,
+    sans-serif;
+  text-anchor: middle;
+  fill: #20294c;
+  stroke: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio-import {
+    animation: studio-import 0.8s ease-in-out;
+  }
+}
+@keyframes studio-import {
+  from {
+    transform: translate(-152px, -103px);
+  }
+  30% {
+    transform: translate(-74px, -103px) scale(0.5);
+  }
+  66% {
+    transform: translate(-74px, 18px) scale(0.5);
+  }
+}

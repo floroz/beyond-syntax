@@ -28,6 +28,8 @@ You get sailing `"F12"`, exactly the expected 18 passenger IDs and €40 each. T
 
 Now `await issued("Tern")` returns `null`. There’s no completed batch under that name in the report. You never received the reply to the original send.
 
+<Illustration id="ferry-dispatch" />
+
 **How many vouchers can you safely request under a fresh batch ID?**
 
 Zero. Tern may still finish. A fresh ID would let the partner issue another 34 vouchers to the same passengers. You have **18 confirmed and 34 unresolved**.
@@ -55,6 +57,8 @@ Ten minutes give you 90 places. New arrivals need 60 of them. Even the best orde
 ## How long can help take?
 
 The supervisor can add two places a minute. With immediate help you can finish five old corrections each minute, after the six new ones. The urgent 40 finish at **08:58**. All 90 finish at **09:08**.
+
+<Exercise id="boarding-window" title="Move the supervisor’s arrival" />
 
 If help takes five minutes, you have **5 × 3 + 5 × 5 = 40** places for urgent work. A six-minute wait gives you **6 × 3 + 4 × 5 = 38**. That extra minute leaves two passengers needing another way onto the list.
 

@@ -31,6 +31,8 @@ The call returns `null`. North can recover the registration from disk, but its l
 
 You stop the site from offering the name. Three computers called controllers choose which server should lead. Two have voted for North. The registrations travel separately.
 
+<Illustration id="registry-copies" />
+
 **Once North applies 805 and returns `"Fern"`, can Fern publish?**
 
 ## Find the last decision before making another
@@ -48,6 +50,8 @@ The team can give either spare exclusive control. Before confirming a change, th
 Under normal lookup traffic, including that wait, North can handle 18 requests a minute as primary and South can handle 35. There are 55 retries waiting. Each takes as much work as a new request, including checking the original request ID for a saved result. Another 24 requests arrive at the start of every minute.
 
 **Which spare can clear the queue? Who waits if you put new arrivals first?**
+
+<Exercise id="registry-queue" title="Who waits when the primary changes?" />
 
 I’d have the controllers replace their vote for North and give South exclusive control before routing requests there. At steady rates it serves all 24 arrivals and has **35 − 24 = 11** places left each minute. All 55 retries finish in five minutes. Put retries first and they finish in the second minute, while new callers wait. Either way the whole queue clears at the end of minute five. On North it grows by six a minute, from 55 to 85 in five minutes.
 

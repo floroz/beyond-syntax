@@ -1,0 +1,71 @@
+.studio-board {
+  display: block;
+  width: min(100%, 440px);
+  margin: 12px auto;
+  stroke: #263e63;
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+}
+.studio-board text {
+  font:
+    625 15px DM,
+    sans-serif;
+  text-anchor: middle;
+  fill: #20294c;
+  stroke: none;
+}
+.studio-board .studio-note {
+  font:
+    500 14px DM,
+    sans-serif;
+}
+.studio-previous,
+.studio-remove {
+  opacity: 0;
+}
+.studio-previous {
+  animation: studio-before 1s step-end;
+}
+.studio-copy {
+  animation: studio-copy 1s ease-in-out;
+}
+.studio-remove {
+  animation: studio-remove 650ms ease-out;
+}
+.studio-roof {
+  transform-origin: 42px 44px;
+  animation: studio-roof 800ms ease-out;
+}
+.studio-strike {
+  stroke-dasharray: 75;
+  animation: studio-strike 0.5s ease-out;
+}
+@keyframes studio-before {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes studio-copy {
+  from {
+    transform: translateY(-145px);
+  }
+}
+@keyframes studio-remove {
+  from {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+@keyframes studio-roof {
+  from {
+    transform: scaleX(0.82);
+  }
+}
+@keyframes studio-strike {
+  from {
+    stroke-dashoffset: 75;
+  }
+}

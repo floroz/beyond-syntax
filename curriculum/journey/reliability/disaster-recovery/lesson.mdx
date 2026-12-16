@@ -22,6 +22,8 @@ I’d restore to just before the deletion in a private environment. Block ordina
 
 Here the drawing, notes and model live together in one database record. Access rules live separately. Bring back only the missing content and keep the live permissions. If the model lives in a separate file store, recovering a database link leaves you with another job. Find the matching file version and verify who can open it.
 
+<Illustration id="studio-plans" />
+
 ## Protect the architect’s next save
 
 The cleanup job left a marker on design 71. It cleared the content and advanced the revision to 48. Every save or deletion advances that revision, and the studio never reuses a design ID.
@@ -41,6 +43,8 @@ RETURNING revision;
 ```
 
 If the deletion is still current, the update returns one row with **49**. The repair takes effect when the transaction commits. If the laptop save committed before the update starts, the revision is already 49. The repair updates zero rows and returns none. Stop and compare the two drawings with the authorized owner. If the database reports a concurrent update error, inspect the latest version before trying again.
+
+<Exercise id="design-71" title="Can the repair erase a newer drawing?" />
 
 ## How long was the design unusable?
 

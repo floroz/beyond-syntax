@@ -1,0 +1,75 @@
+.reg-scrub {
+  display: grid;
+  gap: 5px;
+  font-weight: 600;
+}
+.reg-scrub input {
+  cursor: pointer;
+  width: 100%;
+  margin: 0;
+  height: 32px;
+}
+.reg-queues {
+  display: grid;
+  gap: 18px;
+}
+.reg-counter {
+  display: grid;
+  gap: 6px;
+}
+.reg-counter > div:not(.reg-line) {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  gap: 5px;
+}
+.reg-counter > div:last-child span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.reg-line {
+  display: grid;
+  grid-template-columns: repeat(17, minmax(0, 1fr));
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid #d6d7e4;
+  border-radius: 6px;
+  background: #f6f7fc;
+}
+.reg-line span,
+.reg-counter > div:last-child span::before {
+  content: '';
+  height: 9px;
+  border-radius: 2px;
+  background: #dfdfeb;
+}
+.reg-counter > div:last-child span::before {
+  width: 13px;
+}
+.reg-line span[data-kind='new'],
+.reg-counter > div:last-child span:last-child::before {
+  background: #464ab7;
+}
+.reg-line span[data-kind='retry'],
+.reg-counter > div:last-child span:first-child::before {
+  background: repeating-linear-gradient(120deg, #fbb761 0 4px, #ae5e19 4px 5px);
+  box-shadow: inset 0 0 0 1px #b26222;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reg-line span {
+    transition: background-color 0.24s;
+  }
+}
+@media (max-width: 400px) {
+  #exercise-registry-queue {
+    gap: 12px;
+  }
+  .reg-line {
+    padding: 6px;
+    gap: 3px;
+  }
+  .reg-queues {
+    gap: 12px;
+  }
+}
