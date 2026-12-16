@@ -43,6 +43,17 @@ An importer can bypass the first process's lock. Move the decision to a store ev
 5. [Snapshots and cache invalidation](data/snapshots-and-cache-fills.md) · Where did the confirmation go?
 6. [Partition keys and skew](data/partition-keys-and-sharding.md) · Will a second writer help?
 
+### 4 · [Performance and Scalability](performance/README.md)
+
+The report is correct and confirmations are late. Measure demand from when it comes due, then test each proposed fix against both deadlines.
+
+1. [Tail latency and throughput](performance/tail-latency-and-throughput.md) · Where did sixteen customers go?
+2. [Worker and connection pools](performance/worker-and-connection-pools.md) · Why is a quiet machine keeping people waiting?
+3. [Backpressure and admission](performance/backpressure-and-admission.md) · Who gets the next two places?
+4. [Scaling up and out](performance/vertical-and-horizontal-scaling.md) · Which purchase raises the limit?
+5. [Load balancing](performance/load-balancing.md) · Can a better route rescue the report?
+6. [Capacity planning](performance/capacity-planning.md) · When must the team start preparing?
+
 ## At the end of the month
 
 [The desk opens in eight minutes. Which bookings can you honor?](reopening.md) puts a stale room list, a delayed refund and an attractive rollback in the same incident. Give the desk a specific answer, name what would change it and leave an owner for every unresolved promise.
