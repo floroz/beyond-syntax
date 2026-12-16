@@ -112,7 +112,7 @@
   margin-top: 2px;
 }
 .cd-reason {
-  margin-top: 14px;
+  margin-top: 4px;
 }
 .cd-lookup {
   margin-block: 10px 6px;
@@ -122,7 +122,7 @@
 @container (max-width: 440px) {
   .cd-lab .exercise-controls {
     grid-template-columns: 1fr 1fr;
-    row-gap: 4px;
+    row-gap: 2px;
   }
   .cd-lab .exercise-controls > span {
     grid-column: 1/-1;
@@ -140,17 +140,19 @@
     font-size: 12px;
   }
   .cd-outcome {
-    grid-template-columns: 1fr;
-    gap: 10px;
-    padding: 12px;
+    grid-template-columns: 1.15fr 1fr;
+    font-size: 13px;
+    gap: 6px;
+    padding: 10px;
+  }
+  .cd-outcome strong {
+    font-size: 14px;
   }
   .cd-outcome > div {
     padding: 0;
   }
   .cd-outcome > div + div {
-    border-left: 0;
-    border-top: 1px dashed #aaacc7;
-    padding-top: 10px;
+    padding-left: 8px;
   }
 }
 

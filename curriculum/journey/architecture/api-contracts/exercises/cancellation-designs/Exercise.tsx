@@ -141,7 +141,7 @@ export default function Exercise() {
             July statement<strong>{result.statement}</strong>
           </div>
         </div>
-        <div className="cd-reason">{result.reason}</div>
+
         {checked && result.checkAt && (
           <div className="cd-lookup">
             <strong>
@@ -156,6 +156,7 @@ export default function Exercise() {
           {checked ? 'Back to timeout' : 'Check July at ' + result.checkAt}
         </button>
       )}
+      <div className="cd-reason">{result.reason}</div>
     </div>
   )
 }

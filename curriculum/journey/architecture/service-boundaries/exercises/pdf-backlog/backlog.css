@@ -127,8 +127,10 @@
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
-.pdf-grid .pdf-trace {
-  stroke: #393edd;
+.pdf-key span[data-selected='true'] {
+  font-weight: 700;
+}
+.pdf-grid polyline[data-selected='true'] {
   stroke-width: 3;
   animation: pdf-draw 600ms ease-out;
 }

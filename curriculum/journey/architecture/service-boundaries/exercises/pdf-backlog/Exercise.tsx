@@ -16,9 +16,9 @@ export default function Exercise() {
   const [capacity, setCapacity] = useState(30)
   const [hour, setHour] = useState(freeze)
   const joint = release === 'joint'
-  const other = joint ? 'renderer' : 'joint'
   const { pending, spare, clearsAt } = backlog(release, capacity, hour)
-  const selected = trace(release, capacity)
+  const jointLine = trace('joint', capacity)
+  const rendererLine = trace('renderer', capacity)
 
   return (
     <div className="pdf-study">
@@ -50,8 +50,8 @@ export default function Exercise() {
           Hour {hour} <strong>{pending} PDFs waiting</strong>
         </div>
         <div className="pdf-key" aria-hidden="true">
-          <span>{joint ? 'Joint release' : 'Renderer only'}</span>
-          <span>{joint ? 'Renderer only' : 'Joint release'}</span>
+          <span data-selected={joint}>Joint release</span>
+          <span data-selected={!joint}>Renderer only</span>
         </div>
         <div className="pdf-plot">
           <div className="pdf-periods" aria-hidden="true">
@@ -63,9 +63,16 @@ export default function Exercise() {
               <span key={n}>{n}</span>
             ))}
             <svg viewBox={`0 0 ${horizon} ${peak}`} preserveAspectRatio="none">
-              <polygon points={`0,${peak} ${selected} ${horizon},${peak}`} fill="#8689f749" />
-              <polyline points={trace(other, capacity)} stroke="#845427" strokeDasharray="5 5" />
-              <polyline key={selected} points={selected} className="pdf-trace" />
+              {joint && (
+                <polygon points={`0,${peak} ${jointLine} ${horizon},${peak}`} fill="#8689f749" />
+              )}
+              <polyline key={jointLine} points={jointLine} stroke="#393edd" data-selected={joint} />
+              <polyline
+                points={rendererLine}
+                stroke="#845427"
+                strokeDasharray="5 5"
+                data-selected={!joint}
+              />
             </svg>
             <div className="pdf-cursor" style={{ left: `${(hour / horizon) * 100}%` }}>
               <span style={{ bottom: `${(pending / peak) * 100}%` }} />

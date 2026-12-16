@@ -12,17 +12,17 @@ The shop uses Requests, a Python library, to send the purchase and read the repl
 
 Checkout has two **handlers**, pieces of code that say what to do when an exception belongs to a particular category. Python checks them in order and runs the first one that matches.
 
-Here’s the shop’s Python code with the standard library’s `json` decoder. The `try` block covers the purchase and the call to `response.json()` that reads the code. Each `except` names an error category. The shop allows one retry for a general Requests error, hoping to recover from connection problems.
+Here’s the shop’s Python code with the standard library’s `json` decoder. The `try` block covers the purchase and the call to `response.json()` that reads the code. Each `except` names an error category. The shop imports `RequestException` from `requests.exceptions`. The shop allows one retry for a general Requests error, hoping to recover from connection problems.
 
 ```python
 try:
     response = send_purchase()
     response.encoding = "utf-8"
     purchase = response.json()
-except requests.exceptions.RequestException:
+except RequestException:
     retry_purchase_once()
 except json.JSONDecodeError:
-    save_for_investigation(response)
+    hold_for_review(response)
 ```
 
 One exception can belong to both categories. That’s what changed between two releases of Requests. With the shop’s text encoding set to UTF-8, version 2.26.0 raises a JSON error for `oops`. In 2.27.0 the same failure also counts as a Requests error.
@@ -33,25 +33,9 @@ Follow one click in each version. Suppose the supplier sends a readable code on 
 
 In the older version the exception doesn’t match the Requests handler. The JSON handler saves the reply for investigation and stops checkout from retrying. The shop has **one £25 card and no readable code**. Someone has to recover it.
 
-After the upgrade the first handler sends another purchase. Checkout shows the code from the second card. **The shop owes £50.** Requests classified the error. The shop’s own recovery code spent the extra £25.
+In our fictional shop, the first handler sends another purchase after the upgrade. Checkout shows the code from the second card. **The shop owes £50.** Requests classified the error. The shop’s own recovery code spent the extra £25.
 
 A test that catches the JSON error on its own passes in both versions. It tells you that the handler *can* run. To find out whether it *does* run, exercise the real checkout code against a fake supplier and count the cards it issues.
-
-## A small input can take a different path
-
-The shop’s bill is fictional. We can check the change in handlers against offline tests of both releases. The tests used status 429 (*too many requests*). Like the shop, they decoded the body without acting on the status first.
-
-Here’s the first handler that ran with Requests first. Python’s standard decoder and an alternative called `simplejson` gave the same results when the JSON handler matched the decoder in use.
-
-| Reply body | Text encoding | 2.26.0 | 2.27.0 |
-|---|---|---|---|
-| `oops` | UTF-8 | JSON | Requests |
-| `oops` | Unset | JSON | JSON |
-| `bad` | Unset | JSON | Requests |
-
-An upgrade test using the middle row would miss the change. With no encoding set, 2.27.0 tried to guess it for bodies longer than three bytes. The four bytes in `oops` took a path that passed the decoder’s error through unchanged. The three bytes in `bad` took the path that added the Requests category.
-
-I’d test with a synthetic reply that preserves the relevant bytes and encoding. That keeps real gift card codes out of the test.
 
 ## A retry needs a guarantee
 
@@ -76,6 +60,22 @@ Swap the handlers, then lose the reply after the sale. *Retry with saved R1* sho
 <Exercise id="reopen-order" title="Trace one order through checkout and the supplier’s bill" />
 
 With the guarantee and the saved reference, a test that restarts checkout after a lost reply should expect **two requests, one card issued and the original code at checkout**. A new reference buys a second card. A limit of one request would rule out the recovery we want.
+
+## Reproduce the input that changed the handler
+
+To test the upgrade, which reply should our fake supplier send? Offline tests of both releases show why even the length of the reply can matter. The tests used status 429 (*too many requests*). Like the shop, they decoded the body without acting on the status first.
+
+The table shows which handler ran when checkout checked Requests errors first. Python’s standard decoder and an alternative called `simplejson` gave the same results when the JSON handler matched the decoder in use.
+
+| Reply body | Text encoding | 2.26.0 | 2.27.0 |
+|---|---|---|---|
+| `oops` | UTF-8 | JSON | Requests |
+| `oops` | Unset | JSON | JSON |
+| `bad` | Unset | JSON | Requests |
+
+An upgrade test using the middle row would miss the change. With no encoding set, 2.27.0 tried to guess it for bodies longer than three bytes. The four bytes in `oops` took a path that passed the decoder’s error through unchanged. The three bytes in `bad` took the path that added the Requests category.
+
+I’d test with a synthetic reply that preserves the relevant bytes and encoding. That keeps real gift card codes out of the test.
 
 ## Test the caller’s next action
 

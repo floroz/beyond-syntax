@@ -67,7 +67,7 @@ function Arrival() {
           </div>
           <div className="lo-needle" aria-hidden="true" style={{ left: position(hour) }} />
         </div>
-        <div className="lo-key">Hours since the first attempt</div>
+        <div className="lo-key">First attempt at 0 h · Retry accepted at 6 h</div>
       </div>
       <div className="lo-verdict" role="status" aria-atomic="true">
         <div className="lo-log">
