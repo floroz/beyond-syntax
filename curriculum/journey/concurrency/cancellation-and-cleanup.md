@@ -16,11 +16,15 @@ At 51 ms the new renter can write a header. At 54 ms the first read can replace 
 
 Even a perfectly timed return can lose a record. If the importer throws away the three bytes and starts a fresh six-byte record, the next six spell `ASTR2W`. The stream moved even though the clerk saw no result.
 
-For a few busy streams, give each stream one continuing reader with a private scratch array. Start it before the clerk waits. The clerk can stop waiting without canceling the import. The reader records the three valid bytes, asks for the missing three, assembles `R1EAST` and hands off an independent record. Only then may it overwrite that space. The next record starts at `R2`. End of input halfway through a record means truncation. If a failure leaves the position unknown, stop and flag the import for recovery.
+For a few busy streams, give each stream one continuing reader with a private scratch array. Start it before the clerk waits. The clerk can stop waiting without canceling the import or closing its stream.
+
+The reader records the three valid bytes and asks for three more **starting at position 3** (counting from zero). If only `A` arrives, it now has `R1EA` and asks for two bytes at position 4. Repeat until the reader can hand off an independent copy of `R1EAST`. Only then may it overwrite that space. The next record starts at `R2`. End of input halfway through a record means truncation. If failure or cancellation leaves the position unknown, stop and flag the import for recovery.
 
 ## What would change the design?
 
-With thousands of idle streams, private arrays can dominate memory. If measurements justify renting, let the continuing reader own the rental too. Limit active reads before starting them. Count each through cleanup, observe late failures and return each rental once after the operation and every consumer have finished. A stalled read occupies its place even after every clerk has left.
+Thousands of idle streams each keeping six bytes may still be cheap. For 10,000 streams, six bytes each total 60,000 bytes before overhead. With a 64 KiB scratch array apiece that's 625 MiB. If measured retention warrants pooling, rent only while assembling a record. Give the continuing reader responsibility for returning each rental once after all uses end.
+
+With either design, bound the number of open streams and admit only as many reads as you can keep through cleanup. Observe late failures. A stalled read occupies its place even after every clerk has left.
 
 If the caller can wait through cleanup, the original handler can keep responsibility and wait for the real result. That simplifies ownership but gives up the fixed response bound when a read stalls.
 

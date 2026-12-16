@@ -2,7 +2,9 @@
 
 The desk can explain what one request does. A second arrives while the first is waiting. Which answer can you still trust?
 
-A **receipt** promises review. A **confirmation** grants exclusive use of a room from the start up to, but excluding, the end. In between, this fictional desk sometimes places a **temporary hold** to keep two clerks in one process from pursuing the same room. Restarting that process loses its holds. Nobody may treat one as a confirmation.
+A **receipt** means the desk owes a decision. The receipt itself claims no room. A **confirmation** grants exclusive use from the start up to, but excluding, the end. Two active confirmations for the same room must never overlap.
+
+While reviewing requests, this fictional desk sometimes places a **temporary hold**. It keeps two clerks in one process from pursuing overlapping times in the same room. Restarting that process loses its holds. Nobody may treat one as a confirmation.
 
 | If you need to… | Start here |
 |---|---|
@@ -14,6 +16,6 @@ A **receipt** promises review. A **confirmation** grants exclusive use of a room
 
 ## Where the local guarantee ends
 
-A second process starts with its own empty list and its own locks. Both can now grant a temporary hold on R for 10:00–11:00. Even perfect coordination within each process leaves the other one free to act. Before either clerk confirms the booking, where will both writers have to make the same check?
+A second process starts with its own empty list and its own locks. Both can now grant a temporary hold on R for 10:00–11:00. Even perfect coordination within each process leaves the other one free to act. Where can both clerks check for conflicts and record the winning confirmation as a single decision?
 
 [← Software Architecture and Design](../architecture/README.md) · [All six disciplines](../README.md) · [Data Systems →](../data/README.md)

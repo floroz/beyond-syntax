@@ -1,6 +1,6 @@
 # Event loops, threads and processes · Can the desk answer while a request waits?
 
-A handler puts a temporary hold on room R, then reads a floor plan over a socket. A moment later the desk asks whether R is held. The status handler needs a little computation to prepare its answer. The desk wants the current answer before the floor plan arrives.
+A handler puts a temporary hold on room R, then reads a floor plan over a network connection. A moment later the desk asks whether R is held. The status handler needs a little computation to prepare its answer. The desk wants the current answer before the sender supplies the plan.
 
 For now the hold lives in one process, an instance of the running program with its own memory. No other store tracks it. The hold lasts through this exercise and disappears on restart. Only a separate approval can confirm a booking.
 
@@ -12,7 +12,7 @@ Pick a route for the desk query. Keep both handlers on one loop, add a second th
 
 ## What changed in a test?
 
-In a controlled CPython 3.9.6 test, the first handler set a hold marker, then waited for one byte to arrive at about 120 ms or did 120 ms of CPU work. The second was dispatched about 12 ms after the start and needed 40 ms of CPU work. Both workers were ready before timing began. Times below come from the controller receiving their start and finish messages.
+In a controlled CPython 3.9.6 test, the first handler set a hold marker, then waited for one byte sent around 120 ms or did 120 ms of CPU work. The second was dispatched about 12 ms after the start and needed 40 ms of CPU work. Both handlers were ready before timing began. The controller timed the messages it received, so the numbers include delivery delays.
 
 | Arrangement | What happened to the desk query? | Room R |
 |---|---|---|
@@ -22,7 +22,9 @@ In a controlled CPython 3.9.6 test, the first handler set a hold marker, then wa
 | Two threads sharing the list | Finished first with either kind of read and with the calculation | Held |
 | Two separate processes with private lists | Could finish early, even during the calculation | Free |
 
-I'd suspend the socket read and let the loop answer. Both requests are then in progress at once. That's **concurrency**. If the library offers only a blocking read, a worker thread can handle it while the loop serves the desk. Declaring the handler asynchronous does little if its next step computes until it finishes.
+I'd use a read that gives the loop a turn while it waits for input. Both requests are then in progress at once. That's **concurrency**. If the library offers only a blocking read, a worker thread can handle it while the loop serves the desk.
+
+**Which finish line counts?** In a second run the query needed 140 ms of CPU work on that same loop. The sender supplied the byte around 125 ms. The query finished around 152 ms, just ahead of the first handler. It missed the desk's target and kept the loop from resuming the read. Even an immediate start would leave too little time for that much work on one thread.
 
 **Parallelism** means actually executing work at the same time. In this CPython build the global interpreter lock let only one thread at a time execute Python bytecode. The two calculations took turns and together took about 162 ms. Native code can release that lock. The separate processes did 160 ms of CPU work in about 122 ms of elapsed time, so some work had to overlap. The desk process also consulted its own empty list.
 

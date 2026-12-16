@@ -15,7 +15,7 @@ The driver writes each label into the same four positions. Draw the contents of 
 
 ## Follow the addresses
 
-The first record holds 71 and a reference to positions 0 through 3. The second holds 72 and a reference to the same positions. By print time those positions spell WEST. The two outer records are already distinct. A read-only view still allows the driver to change its own storage.
+The first record holds 71 and a reference to positions 0 through 3. The second holds 72 and a reference to the same positions. By print time the badges read **71/WEST and 72/WEST**. The two outer records are already distinct. A read-only view still allows the driver to change its own storage.
 
 A **borrow** gives someone use of storage for a limited time. Here the exporter can rely on the current label only until the driver reuses it. For each badge, copy the four bytes into storage owned by the queued job **before advancing**. The printer can now read 71/EAST and 72/WEST in either order. The exporter pays for copying and keeping those bytes for every waiting job.
 
@@ -27,7 +27,7 @@ Test by forcing storage reuse and delaying every consumer. Compare both number�
 
 A different exporter keeps views into immutable input files loaded into memory. Each of 50 labels is the last reference into a **different** 2 MiB array. How much array storage could copying the labels release? What if the audit job still needs all 50 arrays?
 
-The views keep 100 MiB reachable for 200 bytes of labels. Independent copies would allow those arrays to be collected once the views go away. With the audit job still holding them, the immediate saving is zero. Measure which arrays remain reachable and for how long before budgeting a saving.
+The views keep 50 × 2 = 100 MiB of arrays reachable for 50 × 4 = 200 bytes of labels. Independent copies would allow those arrays to be collected once the views go away. The process may still keep the freed memory for later use. With the audit job still holding every array, copying frees none of them and costs another 200 bytes of label storage plus overhead.
 
 *Evidence.* These badges and sizes are invented. [Cursor contracts](../../../research/investigations/lifetime.md#a-cursor-makes-the-loan-explicit) give a real example of a loan with an explicit end. [Array retention](../../../research/investigations/lifetime.md#correct-values-can-retain-too-much) explains the separate cost of a long-lived view.
 

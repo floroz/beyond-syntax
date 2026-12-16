@@ -1,6 +1,6 @@
 # Contention and deadlock · Will either transfer finish?
 
-A clerk moves a morning hold from room A to B. Another clerk moves an afternoon hold from B to A. Both destinations are free at the requested times. Each transfer has to check the destination, move the hold and leave the original intact if the move fails. A third clerk works on C and D.
+A clerk moves a temporary morning hold from room A to B. Another clerk moves an afternoon hold from B to A. Both destinations are free at the requested times. A failed transfer must leave the original hold intact. A third clerk must be able to move a hold between C and D while A and B are busy.
 
 Every transfer takes two exclusive room locks in a single process. It keeps both until the change is complete. A waiting transfer keeps any lock it already holds. There are no automatic timeouts. All three clerks use the same lock objects for the same rooms.
 
@@ -21,7 +21,9 @@ On Monday the afternoon transfer points to the morning one. The morning transfer
 
 On Tuesday the afternoon transfer already points to the morning one. When the morning transfer asks for B, draw the reverse arrow. Neither can reach its release step. That's a **deadlock**. Another minute of waiting cannot break it. Elapsed time alone could never have distinguished the two cases.
 
-On Tuesday you can cancel the afternoon move before it changes anything, provided its cleanup releases B. The morning move can finish. The afternoon clerk still needs a decision, so retry the entire move and check the destination again. If a move can fail after removing the source hold, establish how to restore the original state before releasing the locks. A timer alone cannot do that work.
+On Tuesday, suppose a blocked move accepts cancellation and releases its locks during cleanup. Cancel the afternoon move before it changes anything. Once it releases B, the morning move can finish. The afternoon clerk still needs a decision.
+
+**What if the organizer released the afternoon hold during recovery?** The destination is still free. A retry that checks only A could recreate a canceled hold there. Under both locks, check that B still has the expected hold and that A can take it. In this case refuse the move. If a move can fail after removing its source, restore the original state before releasing the locks. A timer alone cannot do that work.
 
 ## Repair the next shift
 

@@ -1,8 +1,8 @@
 # Atomicity and locks · Can one thread grant the same hold twice?
 
-One event loop looks after temporary room holds. A hold prevents a competing hold in this process until released. It makes no promise across a restart. The desk allows either eligible caller to win. No hold expires during this exercise.
+One event loop runs one handler at a time. A handler can give up its turn while it waits. The desk needs each temporary hold to exclude competing holds in this process until release. Either eligible caller may win. No hold is released or expires during this exercise.
 
-Ada asks for R from 10:00 to 11:00. Ben asks for R from 10:30 to 11:30. Cy asks for S at 10:00. For the same room, two intervals overlap if each starts before the other ends. This lets one session begin exactly when another ends.
+Ada asks for R from 10:00 to 11:00. Ben asks for R from 10:30 to 11:30. Cy asks for S from 10:00 to 11:00. Require each start to precede its end. For the same room, two such intervals overlap if each starts before the other ends. This lets one session begin exactly when another ends.
 
 ## Stop the handler after its first line
 
@@ -30,7 +30,9 @@ A lock lets one participant at a time enter a protected piece of work. Even perf
 
 ## Challenge your repair
 
-Replace Ben's start with 11:00. Both should succeed. A room lock may delay Ben needlessly. A check that refuses every second use of R would reject a legal hold. Check the replies **and** the two stored intervals. Now run the original pair in separate processes with private locks. Each can still say yes.
+Replace Ben's start with 11:00. Both should succeed. A room lock may delay Ben needlessly. A check that refuses every second use of R would reject a legal hold. Check the replies **and** the two stored intervals.
+
+Would one lock per start time avoid the wait? Restore Ben's 10:30 start. Ada locks 10:00, Ben locks 10:30 and both can still see an empty room before either writes. Separate processes with private room locks have the same blind spot.
 
 *Evidence.* The times and eligibility rule are invented. [Forced interleavings](../../../research/extensions/concurrency.md#temporary-holds) test one slot per room. The [interval rule](../../../research/knowledge/authority.md#both-requests-can-be-legitimate) extends that case.
 
