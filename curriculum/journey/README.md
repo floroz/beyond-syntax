@@ -10,6 +10,39 @@ A desk clerk and a self-service client accept requests. A receipt means someone 
 
 Each case changes a few conditions. Some rooms need an instructor. Some bookings need deposits. An importer may write directly to the same store. Figures belong to the case that states them. Carry the promises and the questions forward, and check the new assumptions before reusing a calculation.
 
+## The full sequence
+
+### 1 · [Software Architecture and Design](architecture/README.md)
+
+A preview of an empty calendar becomes a promise when someone commits the room. Keep that decision intact as the callers, dependencies and release boundaries change.
+
+1. [API contracts](architecture/api-contracts.md) · Can the customer buy the train ticket?
+2. [Module boundaries and coupling](architecture/module-boundaries.md) · Who needs to know about the cleaners?
+3. [Shared libraries and compatibility](architecture/library-compatibility.md) · An upgrade changes which error handler runs.
+4. [Asynchronous handoffs](architecture/asynchronous-handoffs.md) · When can the desk reply before sending mail?
+5. [Processes and services](architecture/service-boundaries.md) · Would a separate release contain the crash?
+
+### 2 · [Concurrency and Execution](concurrency/README.md)
+
+Two callers reach the same operation. Find what can overlap, which state they share and how long each may keep using it.
+
+1. [Event loops, threads and processes](concurrency/execution-models.md) · Can a second handler answer while the first waits?
+2. [Atomicity and locks](concurrency/atomic-check-and-claim.md) · One stored hold, two successful replies.
+3. [Contention and deadlock](concurrency/contention-and-deadlock.md) · Will either transfer finish?
+4. [Borrowing and memory retention](concurrency/borrowed-memory.md) · Two badges print the same room.
+5. [Cancellation and cleanup](concurrency/cancellation-and-cleanup.md) · Can the next import have this buffer?
+
+### 3 · [Data Systems](data/README.md)
+
+An importer can bypass the first process's lock. Move the decision to a store every writer reaches. Then check what its readers can infer.
+
+1. [Keys and constraints](data/records-and-room-conflicts.md) · Which two claims must collide?
+2. [Transactions and isolation](data/transactions-and-isolation.md) · One instructor, two classrooms.
+3. [Joins and counts](data/joins-and-counts.md) · Did we really sell three hours in two?
+4. [Indexes and query plans](data/indexes-and-query-plans.md) · Why did the big report get slower?
+5. [Snapshots and cache invalidation](data/snapshots-and-cache-fills.md) · Where did the confirmation go?
+6. [Partition keys and skew](data/partition-keys-and-sharding.md) · Will a second writer help?
+
 ## At the end of the month
 
 [The desk opens in eight minutes. Which bookings can you honor?](reopening.md) puts a stale room list, a delayed refund and an attractive rollback in the same incident. Give the desk a specific answer, name what would change it and leave an owner for every unresolved promise.
