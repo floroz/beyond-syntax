@@ -6,9 +6,12 @@ test('preview examples keep their text, indentation and token colors on a narrow
 }) => {
   test.setTimeout(60_000)
   await page.setViewportSize({ width: 320, height: 760 })
-  const manuscripts = globSync('{architecture,concurrency,data}/**/{introduction,lesson}.mdx', {
-    cwd: 'curriculum/journey',
-  })
+  const manuscripts = globSync(
+    '{architecture,concurrency,data,performance}/**/{introduction,lesson}.mdx',
+    {
+      cwd: 'curriculum/journey',
+    },
+  )
   expect(manuscripts).toContain('architecture/module-boundaries/lesson.mdx')
   for (const path of manuscripts) {
     const source = readFileSync('curriculum/journey/' + path, 'utf8')

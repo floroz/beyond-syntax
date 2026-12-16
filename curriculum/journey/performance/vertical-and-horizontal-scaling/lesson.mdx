@@ -1,94 +1,68 @@
 # Vertical and horizontal scaling
 
-Every van in a delivery fleet sends a signed mileage reading at the end of a trip. A van keeps the reading on its local device until your service says it’s safe to erase it.
+The mileage recorders in your delivery vans are running out of storage. Each van keeps a signed mileage reading for every trip until your service confirms it’s safe to erase. At peak, vans send 100 readings a second and get just 60 confirmations back.
 
-The devices are running out of space. At peak you get 100 readings a second and acknowledge 60. If the vans keep sending and nothing gets dropped, that’s **2,400 more readings waiting every minute**.
+**Vertical scaling** gives one server more resources. **Horizontal scaling** adds servers that share the work. In this example, a bigger database server costs as much per hour as two more application servers. To choose between them, follow one reading through both stages.
 
-You have two quotes at the same hourly price. One buys a bigger database machine. The other doubles the number of machines running your application. Which would you order?
+## Find the stage that limits completions
 
-## Where are the readings piling up?
+One of two application servers checks the signature and calculates the distance. A single database server, the **writer**, records the trip and adds the distance to the van’s total. A standby server keeps a second copy. The service replies only after both servers have saved the change to durable storage.
 
-Trace a reading. One of two application machines checks its signature and works out the distance travelled. Then a single database server, the **writer**, records the trip and credits the distance to the van’s total. A standby machine keeps a second copy. Both must save the change to durable storage before the van can erase it.
+In fleet A, the application servers finish checking 100 readings every second. The writer saves 60. The other 40 join the queue for writes. In one minute that’s **2,400 more trips waiting**. The vans are holding copies of those same trips. Count each trip once.
 
-Upgrading the writer is **vertical scaling**, or scaling up. Adding application machines is **horizontal scaling**, or scaling out. The new machines would all use the same writer.
+Separate tests with plenty of work show that each application server can check 60 readings a second. Together they can check 120. Adding two more would raise that to 240, all feeding the same writer that can finish only 60.
 
-## Two ways to finish 60
+I’d buy the bigger writer for A. Assume the upgrade doubles its tested rate and the standby can keep up. With both stages able to handle 120 readings a second and 100 still arriving, the backlog shrinks by 20 per second. At that pace it takes **two minutes** to clear the minute’s backlog.
 
-Two test fleets, A and B, report identical rates at the vans. Each sends 100 readings a second and gets 60 acknowledgments back. You can ask for one more count inside the service.
+## The same shortfall can call for the opposite purchase
 
-The signature counter reads 100 per second in A and 60 in B. **Where do the 40 extra readings wait in each fleet?** Mark the growing queue. In B, can you tell yet whether the writer could handle 100?
+Fleet B also sends 100 readings a second and gets 60 replies. This time only 60 readings finish the signature check each second. The writer saves every one.
 
-<Exercise id="fleet-bottleneck" title="Find the forty missing acknowledgments" />
+**Would you order two more application servers yet?** First check the writer. A writer that tops out at 60 and one that can handle 120 look identical when fed just 60 a second. Here’s what the separate capacity tests show.
 
-In A all 100 readings reach the writer each second. Only 60 come out. The other 40 join the queue for writes. In B just 60 reach the writer and it saves every one. The queue grows before the signature checks. A writer that tops out at 60 would look exactly the same here as one that can do 120.
-
-For every 40 trips added to a queue, the vans retain those same 40 readings. Counting those copies again would double the apparent backlog.
-
-Here’s what the separate capacity tests found. Each rate assumes enough work to keep that stage busy. We’ve removed a redundant lookup and allowed for the daily fleet summary. Trips are independent, work divides evenly and preparation overlaps earlier writes. The standby can keep up.
-
-| Test | Each application machine | Writer, including standby |
+| Fleet | Checks per second on each app server | Saves per second including the standby |
 |---|---:|---:|
-| A | 60/s | 60/s |
-| B | 30/s | 120/s |
+| A | 60 | 60 |
+| B | 30 | 120 |
 
-**Pick a quote for each fleet.** Double the capacity of the stage you buy. How many readings can get through both stages each second? If 100 keep arriving, how long will it take to clear a backlog of 2,400?
+For B, I’d add the servers. Four can check 120 readings a second and the writer can take all 120. Upgrading the writer alone would leave 40 more trips waiting for checks every second.
 
-In A, doubling the two machines’ combined checking rate from 120 to 240 leaves a writer that can still save only 60. I’d upgrade the writer. In B a bigger writer would spend even more time waiting for something to save. I’d add application machines.
+These rates assume independent trips, even distribution and servers that can check the next reading while earlier writes finish. On a real service, separate time spent checking from time spent waiting for a database connection. A queue outside an application server can grow for either reason.
 
-Either winning offer can sustain 120/s. Only 100/s arrive. Start empty and no backlog builds. With 2,400 trips already waiting, even an extra 20 completions each second would take two minutes to catch up.
+## More servers share the same connection budget
 
-In a real fleet I’d time the actual checks too. If workers spend most of their time trying to get a database connection, work can pile up in front of them even when checking signatures is cheap.
+The writer allows 24 application connections after reserving space for maintenance and a daily summary. Each application server keeps a pool of reusable connections. It borrows one when a write starts and returns it when both copies are safe. Prepared readings wait outside the pool.
 
-## Read the small print on the second quote
+Two servers with a limit of eight each can open 16 connections. Four could ask for 32. Lowering the limit to six fits exactly, until a deployment brings up a fifth server before retiring an old one.
 
-The database allows 24 application connections after reserving enough for the summary and maintenance. Each application machine keeps a pool of up to eight connections ready for reuse. Today that’s at most 16. Prepared readings wait outside the pool until the writer can take them. Each then holds a connection until both copies are safe.
+With five servers, even five connections each would take the total to 25. Four is the largest common limit that fits. **Can four connections each keep up once the deployment ends?** With four servers, each must handle 25 readings a second.
 
-**Set the same limit on all four of B’s machines. Could a fifth join during deployment without the pools claiming more than 24 connections between them?** The quotes assume each connection stays busy for 50 ms per reading. Try 200 ms. Can the four machines still keep up under the limit you’d use for five?
+Multiply the rate per second by the seconds each reading holds a connection. For example, 50 milliseconds is 0.05 seconds.
 
-<Exercise id="connection-budget" title="Divide 24 connections among the machines" />
-
-Four pools of eight could claim **32** places. Six each fits exactly until the fifth machine joins and the possible claims rise to 30. With five machines, four each is the largest common cap that fits. A fixed cap can also leave a busy machine waiting while its neighbours have spare connections. Sharing one pool across machines could help at the price of another service to operate.
-
-To keep up, each of the four machines must handle 25 readings a second. At 50 ms each, that’s 1,250 milliseconds of connection time every second. One connection alone can supply only 1,000.
-
-| Time holding a connection | Average connections needed per machine at 25/s |
+| Time holding one connection | Average connections in use per server at 25/s |
 |---|---:|
-| 50 ms | 25 × 0.05 = 1.25 |
-| 200 ms | 25 × 0.20 = 5 |
-| 300 ms | 25 × 0.30 = 7.5 |
+| 50 milliseconds | 25 × 0.05 = 1.25 |
+| 200 milliseconds | 25 × 0.20 = 5 |
 
-At 200 ms, four connections per machine would let the four machines finish only **80/s** between them. Five connections each could cover 100/s, but a fifth machine with the same allowance could take the total to 25. I’d plan how to redistribute the connections during deployment.
+At 50 milliseconds, the time assumed in both quotes, four connections leave room to spare. At 200 milliseconds each connection can serve only five readings a second. Four servers with four connections each can finish at most **80 a second**. I’d test redistributing the allowance as servers come and go.
 
-At 300 ms the fleet needs 30 connection-seconds every second. Even sharing all 24 perfectly caps the fleet at **24 ÷ 0.30 = 80 readings a second**. I’d reopen both quotes and find out what’s keeping those connections busy.
+At 300 milliseconds even sharing all 24 perfectly gives only `24 ÷ 0.30 = 80` readings a second. I’d investigate what keeps the connections busy before signing either quote.
 
-Before spending real money, replay the fleet’s actual sends, count refusals and verify the daily summary. Send the same trip twice and check the van gets credit once. In a failure drill, take the writer offline and check that every acknowledged trip survives. The rates above assume correct writes and no failures. Price any standby upgrade and measure disruption during the change too.
+## A rate of 120 per second can still miss a deadline
 
-## Optional · The vans all send on the same clock
+Suppose the fleet needs 990 of every 1,000 replies within 100 milliseconds of the original send. Take A with the bigger writer and 50-millisecond writes. Start empty and alternate between its two application servers.
 
-The devices need 990 of every 1,000 readings acknowledged within 100 ms of the original send. Compare two ten-second runs, starting empty. In one, readings arrive 10 ms apart. In the other, twenty arrive together every 200 ms. Both start at zero and average 100 per second.
+Each server checks one reading at a time in 16⅔ milliseconds. The writer can start a write every 8⅓ milliseconds, so several writes can overlap. Ignore network time. With one reading every 10 milliseconds, each server gets 20 milliseconds between readings. Every reply takes 66⅔ milliseconds.
 
-Take A with the bigger writer. Alternate between the two application machines. Each checks one signature at a time in 16⅔ ms. The writer starts the next ready reading every 8⅓ ms if there’s work and a connection available. Ties go in input order. Each write finishes 50 ms after it starts, so several can overlap. A reply at exactly 100 ms counts.
+Now let **20 vans send together every 200 milliseconds**. The average is still 100 a second. How many in the first batch hear back in time?
 
-**How many vans in the first batch hear back in time?**
+The first two checks finish together at 16⅔ milliseconds. The writer starts one immediately and the other at 25. Replies arrive at 66⅔, 75, 83⅓, 91⅔ and exactly 100 milliseconds. The sixth is late.
 
-<Exercise id="van-bursts" title="Send twenty readings at once" />
+The last write starts at 175 milliseconds. By the time the next batch’s first checks finish at 216⅔, the writer can start again, even though the last reply is still due at 225. Each of 50 batches gets five timely replies. That’s **250 out of 1,000**.
 
-The first write starts at 16⅔ ms and finishes at 66⅔ ms. Replies follow every 8⅓ ms. The fifth lands exactly at 100 ms. The sixth is late.
+For B, deal each batch to the four servers in turn. Each check takes 33⅓ milliseconds. The writer still starts one write every 8⅓ milliseconds. The first reply comes at 83⅓, leaving room for just two more by the deadline. That’s **150 out of 1,000**. With readings 10 milliseconds apart, each of B’s servers has 40 milliseconds between readings. Both purchases pass with all 1,000 replies on time under evenly spaced sends. I’d approve neither for the bursts.
 
-The twentieth write starts at 175 ms. The writer could start again at 183⅓ ms. The next batch’s first signature is ready at 216⅔ ms, so it gets straight in, even though the previous batch’s last reply is still due at 225 ms. Five timely replies in each of fifty batches gives **250**.
-
-For B with four machines, checking a signature takes 33⅓ ms. The first reply arrives at 83⅓ ms, leaving time for just two more. For every row below, deal readings to the machines in turn. A machine rated at 30 per second takes 1/30 of a second per check. A writer rated at 120 per second can start a write every 1/120 of a second. Apply the same rule to the other rates. Allow eight connections per machine with two machines and six each with four.
-
-| Test and purchase | Timely out of 1,000, evenly spaced | Timely out of 1,000, batched | Still pending at 10 s, even / batched |
-|---|---:|---:|---:|
-| A, bigger writer | 1,000 | 250 | 6 / 3 |
-| A, four machines | 6 | 3 | 403 / 403 |
-| B, bigger writer | 4 | 2 | 404 / 404 |
-| B, four machines | 1,000 | 150 | 8 / 5 |
-
-Follow even the last reading through its reply. A van that sent at 9.99 seconds can still get a timely reply after the run ends.
-
-For evenly spaced readings both shortlisted offers pass. For the batches I’d sign neither. Test faster checks or shorter writes against the devices’ original clocks. Making vans wait in a queue before starting the timer would hide the delay.
+Before buying, replay the actual send times and follow every trip through its reply, including trips still waiting when the test ends. Check the daily summary still finishes, a repeated trip earns credit once and every confirmed trip survives the loss of the writer. A faster reply is valuable only if the van can safely erase its copy.
 
 <Editorial>
 

@@ -1,75 +1,81 @@
 # Load balancing
 
-You’re picking pictures for a gallery. You click one thumbnail and a preview appears almost immediately. The next one sits there, grey. The one after that pops into focus while the grey one is still loading.
+You click through a photo gallery. One preview stays grey while the next one pops into focus. Two servers resize the pictures. A **load balancer** chooses a server for each request. You can have it take turns or steer work toward the server with fewer unfinished requests.
 
-The gallery has two machines for resizing photos. The **load balancer** sends work to each machine in turn. A gets the contact sheet, a grid of all the photographs. B gets the first preview, A the second, B the third. Keep going and each machine will get half the previews.
+Taking turns, called **round robin**, gives each server half the clicks. In this gallery, a single large job makes those halves very different.
 
-Would you skip its turn?
+## Trace the fourth click
 
-## Take the fourth click
+At second 0, server A starts a contact sheet, a grid showing every photo. It’s due at second 20. A new preview request arrives every second from 1 through 12. Preview 4 means the one requested at second 4. Each preview should appear within four seconds of its click.
 
-Start the clock when A begins the contact sheet. A new preview request arrives every second from 1 through 12. Call each preview by the second it arrived. A preview should appear within four seconds of its click. The contact sheet is due at second 20.
+Each server works on one image at a time in the order it receives them. A is running slowly. It needs 12 seconds for the sheet and three for a preview. B needs just one second per preview.
 
-A machine works on one image at a time, in order. B takes a second per preview and would take four seconds for a contact sheet. A is running at a third of its usual speed. It takes three seconds per preview and twelve for the sheet.
+Both servers send their finished images to the same database. It saves one image at a time, taking one second each. A server can start the next resize immediately, but the viewer sees the image only after the save.
 
-There’s one last step. Each finished image goes into a shared database, which saves one image per second in the order it receives them. If two arrive together, the earlier click wins. The sheet counts as a click at zero. The machine is free to resize another photo immediately. The viewer gets the image only after the save. Ignore all other delays.
+Pause after four clicks and follow each one under round robin.
 
-Here’s the state just as preview 4 arrives.
+- **Second 1.** B takes preview 1, finishes resizing at 2 and hands it off for saving. It appears at 3.
+- **Second 2.** A takes preview 2. It waits behind the sheet.
+- **Second 3.** B takes preview 3. At 4 the database starts saving it and B is free again.
+- **Second 4.** It’s A’s turn. A finishes the sheet at 12, preview 2 at 15 and preview 4 at 18. After the save, preview 4 appears at **19**, eleven seconds past its deadline.
 
-- A is working on the sheet. Preview 2 is waiting behind it.
-- B resized preview 1 from 1 to 2. It appeared at 3. B resized preview 3 from 3 to 4. The database is saving it now.
+Send that fourth click to B instead. B resizes it from 4 to 5, just as the database finishes saving preview 3. Preview 4 appears at **6**. One routing choice cuts a fifteen-second wait to two.
 
-**Send preview 4 to A or B. When would it appear on each path?** It’s due at 8. Pause new clicks while you trace it. Take completions into account before assigning work at the same instant.
+## Count the replies each server still owes
 
-<Exercise id="thumbnail-route" title="Route the fourth thumbnail" />
+A load balancer rarely knows how long a particular resize will take. It can count **outstanding requests**. In our gallery a request counts against its original server from assignment until the picture appears, even while the database is saving it.
 
-A finishes the sheet at 12 and preview 2 at 15. Preview 4 reaches the database at 18 and appears at **19**. B can resize it from 4 to 5, just as the database finishes the previous save. It appears at **6**.
+At second 4, A owes the sheet and preview 2. B owes only preview 3. The **fewest outstanding requests** rule sends work to whichever server owes fewer replies. The last argument gives the original round-robin turn to use when the counts tie.
 
-## How many replies do you owe?
+```ts
+function chooseServer(
+  owedByA: number,
+  owedByB: number,
+  turn: "A" | "B"
+) {
+  if (owedByA < owedByB) {
+    return "A"
+  }
+  if (owedByB < owedByA) {
+    return "B"
+  }
+  return turn
+}
 
-Taking turns is called **round robin**. It sends preview 4 to A. You’d like a rule that can spot the opportunity on B without knowing how long an image will take.
+const server =
+  chooseServer(2, 1, "A")
+```
 
-Count how many replies each machine still owes. Include jobs waiting locally and images being saved. A is free to start another resize as soon as the sheet leaves for storage, but the viewer is still waiting for the sheet. Charge that job to A until it appears.
+The result is `"B"`. At second 2, `chooseServer(1, 1, "A")` returns `"A"`. A sheet with ten seconds of resizing left counted just as much as a preview one second from appearing. Preview 2 still waits until second 16.
 
-Send new work to the machine with the **fewest outstanding requests**. If the counts tie, use the machine whose turn it would be under the original alternating schedule. That’s B for odd previews and A for even ones, regardless of earlier choices. Assume counts are current and free to collect.
+**Which rule would you use for all twelve clicks?** Keep the sheet on A. Break ties in favor of B for odd clicks and A for even ones, regardless of earlier choices. Count any replies at the instant of a click before routing it. The database saves images in order of arrival, breaking ties by the earlier request. Even late work runs to completion.
 
-**Which rule would you use for the twelve clicks?** Start at zero and tally the images each machine owes up to click 4. Cross out a job only when it appears. Does counting send preview 4 where you wanted it?
+With one-second saves, counting sends every preview from 3 through 12 to B. Eleven of twelve appear on time. Round robin sends every even click behind the sheet, so only six make it. The sheet appears at 13 either way. I’d use the counts here.
 
-Now let each save take **three seconds**. Start again and stop at the first click the rules send to different machines. Can that preview still make its deadline on the faster machine? Mark out three-second saves from second 2 to the sheet’s deadline at 20. How many previews can go ahead of the sheet?
+## Faster resizing can delay another image
 
-<Exercise id="gallery-deadlines" title="Test two routing rules over twelve clicks" />
+Keep A slow and let each save take **three seconds**. Does counting still help? Watch what changes for preview 6, due at second 10.
 
-## Follow the image that changed sides
+At second 4 the database is still saving preview 1. B now owes previews 1 and 3. A owes the sheet and preview 2. With two apiece, both rules send preview 4 to A.
 
-With one-second saves, the counts tie at click 2. A owes one sheet and B owes one preview. That’s how preview 2 gets stuck on A under both rules. It finally appears at 16.
+The rules first disagree at second 6. A owes the sheet and previews 2 and 4. B owes previews 3 and 5. Round robin picks A. Counting sends preview 6 to B, so it reaches storage at 7. The database is still saving preview 3, with preview 5 next in line. Preview 6 gets the fourth save, from 11 to **14**. Even on B it misses its deadline.
 
-At click 4, A owes two images and B owes only preview 3. Counting sends preview 4 to B. In fact B gets every preview from 3 through 12. Eleven appear on time. Round robin sends every even number behind the sheet, so only six make it.
+The sheet reaches storage at second 12 either way. Saves run continuously from second 2. Only six three-second saves fit before the sheet’s deadline at 20, including the sheet itself.
 
-Stretch saves to three seconds and look again at click 4. Preview 1 is still being saved. B owes **two** previews. Both rules choose A. The first different dispatch comes at 6. A owes the sheet and previews 2 and 4. B owes previews 3 and 5. Counting sends preview 6 to B.
+| Routing rule | Previews saved ahead of the sheet | Sheet appears |
+|---|---|---:|
+| Round robin | 1, 3, 5, 7, 9 | 20 s |
+| Fewest outstanding | 1, 3, 5, **6**, 7, 9 | 23 s |
 
-The sheet reaches storage at 12 either way. Saves run continuously from second 2. There’s time for six saves in the eighteen seconds before the deadline. The sheet needs one of them, so at most five previews can go first.
+Only preview 1 appears on time under either rule. Even the second save finishes at 8, too late for preview 3, due at 7. Getting preview 6 to storage earlier makes the sheet late without delivering another preview on time. I’d keep round robin for this workload and investigate the shared save queue.
 
-| Routing | Previews ahead of the sheet | Sheet starts saving | Sheet appears |
-|---|---|---:|---:|
-| Round robin | 1, 3, 5, 7, 9 | 17 s | 20 s |
-| Fewest outstanding | 1, 3, 5, **6**, 7, 9 | 20 s | 23 s |
+## Check the result for each kind of work
 
-Preview 6 takes the fourth save and appears at 14. It was due at 10. Its earlier trip to storage buys no extra timely preview and costs the sheet its deadline. Even the second save finishes at 8, too late for preview 3, due at 7. Only preview 1 makes it in either run.
+With both servers healthy, each takes one second per preview and four per sheet. Both rules then deliver eleven timely previews with fast saves and just one with slow saves. Tracking every reply buys little when the servers keep pace with each other.
 
-## Which rule would you deploy?
+Even the order of the first jobs matters. Put the sheet on B, keep A slow and restore one-second saves. A now takes odd clicks under round robin and wins ties on those clicks when counting. Round robin delivers five timely previews and counting delivers six. The gain shrinks from five previews to one.
 
-Here’s the full replay. Every job runs to completion, including late ones. A healthy A works at B’s speed.
-
-| A | Time to save | Timely previews, round robin | Timely previews, fewest outstanding | Sheet finish, round robin / fewest outstanding |
-|---|---:|---:|---:|---:|
-| Healthy | 1 s | 11 of 12 | 11 of 12 | 5 s / 5 s |
-| Slow | 1 s | 6 of 12 | 11 of 12 | 13 s / 13 s |
-| Healthy | 3 s | 1 of 12 | 1 of 12 | 8 s / 8 s |
-| Slow | 3 s | 1 of 12 | 1 of 12 | 20 s / 23 s |
-
-I’d pay to track counts if the machines often differ in speed and saves keep up. With slow storage I’d keep round robin here and investigate the shared queue. Check that the right pictures arrive and the sheet is complete. A machine returning errors quickly can look wonderfully idle.
-
-One last experiment before rolling it out. Keep one-second saves and a slow A, but let **B** take the sheet first and alternate from there. That also switches the tie rule to A for odd previews and B for even ones. Round robin now delivers five previews on time and counting delivers six. The gain shrinks from five to one. Try different starting orders, image costs and delays in updating the counts before you count on that gain.
+Before switching rules, replay different arrival orders and image sizes. Check how fresh the counts are and whether an apparently idle server is returning errors quickly. Compare correct previews delivered within four seconds **and** complete sheets delivered by their own deadline. A count of images per server can’t tell you who waited.
 
 <Editorial>
 

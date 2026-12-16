@@ -1,22 +1,30 @@
-You’re about to open ticket sales for a concert. Buying a ticket takes a second when you try it yourself. How long will it take when the whole fan club clicks at noon?
+Your concert ticket app promises a confirmation within three seconds of tapping **Buy**. A test purchase takes one second. Before sales open at noon, you need to decide how many servers to pay for.
 
-**Performance** is how well the system does its job under a particular workload. Here you care about how long people wait and how many sales finish each second. **Scalability** is about what it takes to keep meeting those goals as more people show up.
+**Performance** describes how well a system meets a goal under a particular workload. The workload includes when requests arrive. **Scalability** is about what it takes to keep meeting that goal as demand grows.
 
 ## The tenth person in line
 
-Imagine one ticket desk. Each sale takes exactly one second. If ten people arrive a second apart, everyone gets a ticket in one second. If they arrive together, the last person waits nine seconds before the sale even starts.
+Imagine one server working like a ticket desk. It handles one purchase at a time, in order. Each sale takes exactly one second. There are plenty of tickets, and we’ll ignore network delays.
 
-Both times the desk sells ten tickets in ten seconds. That rate is its **throughput**. Each buyer’s time from joining the line to getting a ticket is their **latency**. The longest waits sit at the *tail* when you sort those times from shortest to longest.
+Send ten buyers a second apart, starting at noon. Each arrives just as the desk becomes free. The last buyer taps at nine seconds past noon and gets a confirmation at ten seconds past. Everyone waits one second.
+
+Now have all ten tap at noon. The same desk still finishes its tenth sale ten seconds past noon. But the last buyer spends nine seconds in line and one at the desk. Only the first three buyers get a confirmation in time.
+
+Over those ten seconds the **throughput** is identical, one completed sale per second. Each buyer’s **latency** runs from tap to confirmation. Start the timer when the desk takes the order and you’ll report one second even for the buyer who waited ten.
+
+**How many desks would you open for the rush?** Suppose every desk can work independently and the next buyer always goes to a free desk.
 
 <details>
-<summary>Would a second desk get everyone a ticket within three seconds?</summary>
+<summary>Would doubling the number of desks be enough?</summary>
 
-With two independent desks and five people in each line, the last two buyers still take five seconds. You’d need at least four desks to serve ten people in three seconds at this pace. If people arrive a second apart, one desk already meets the goal.
+Two desks can finish six sales in three seconds. Even three desks leave one buyer waiting. Four desks can finish four sales in the first second, four in the next and the last two in the third.
 
 </details>
 
+I’d open four for the simultaneous arrivals and keep just one for the spaced arrivals. Before paying for four servers, check what the desks share. If a single printer has to issue every ticket at one per second, four desks still can’t deliver ten tickets in three seconds.
+
 ## Where to start
 
-You’ll learn to spot waits that a speed test can hide, find where work piles up and decide whether more machines would justify the cost. You only need to follow a request and count elapsed time. A millisecond (ms) is a thousandth of a second.
+If you can follow a request and count elapsed time, you can start anywhere. You’ll trace where work waits, decide what to let in when a service is full and test which upgrade would help. A millisecond (ms) is a thousandth of a second.
 
-Start with a tournament leaderboard. The speed test, or **benchmark**, waits for each reply before asking again. The players have no reason to wait for each other. Whose wait might be missing from the test results?
+The first lesson starts with a tournament leaderboard. The test script waits for one rank before asking for the next. The players all have their own clocks. **Whose wait could the test miss?**

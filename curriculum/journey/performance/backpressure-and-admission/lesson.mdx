@@ -1,72 +1,83 @@
 # Backpressure and admission
 
-A cyclist types two addresses into your route planner. A spinner appears beside each one. You check the service that turns addresses into map coordinates. Its queue has been empty all morning.
+A cyclist enters two addresses in your route planner. Your planner sends them to a service that finds map coordinates. It also uses that service to put bike repair shops on the map. A big shop update can keep a cyclist waiting even when the service reports an empty queue.
 
-You find the two addresses one step earlier, in the planner itself. They’re waiting behind a list of bike repair shops going onto the map.
+You control which requests the planner sends and when. The address service controls **admission**. It runs at most two jobs at once and immediately refuses any it can’t start. When the planner slows its sending in response to signals about available places, that feedback is called **backpressure**. The planner still has to decide who goes next.
 
-## Two places for six jobs
+## Follow one update from the planner
 
-Go back to the start of the map update. The address service can work on two jobs at once. It starts a job immediately or refuses it without doing any work. Once started, a job runs to completion. The planner holds anything still waiting and chooses which jobs to send first.
+Suppose these are the only jobs. The map needs all four batches. The cyclist needs both coordinates to get directions.
 
-| Work reaching the planner | Arrives | Time per job | Results needed by |
+| Job | Arrives | Time per job | Due by |
 |---|---:|---:|---:|
-| Four batches of shop addresses | 0 s | 4 s | 10 s |
-| The cyclist’s two addresses | 1 s | 1 s | 5 s |
+| Four shop batches | 0 s | 4 s | 10 s |
+| Two cyclist addresses | 1 s | 1 s | 5 s |
 
-The map needs all four batches. The cyclist needs both coordinates. Finishing exactly on time counts. The planner knows how long each job takes. If a job misses its last chance to start on time, the planner records the miss and sets it aside for follow-up.
+The planner knows the durations and holds the waiting list. Jobs run to completion. The service reports free places instantly, and sending takes no time. A result right on the deadline counts.
 
-At second 0 the planner starts two batches. By second 1 it has four jobs waiting. At second 4 both batches finish. The planner learns of a free place instantly and sending takes no time.
+At zero the planner sends two shop batches. They occupy both places until second 4. At second 1 the cyclist’s addresses join the two batches still waiting in the planner. The service itself has **zero jobs queued**.
 
-**Pick two jobs to send at second 4. Can you deliver the route and the whole map?** Subtract each job’s duration from its deadline to find its last possible start. Track how long the last batch waits from its original arrival.
+Suppose the planner sends the oldest jobs first. At second 4 it sends the last two batches. They finish at 8, easily in time for the map. But each address needs a full second to run. When the planner gave both places to the shops at 4, the cyclist lost the last chance to get directions by 5.
 
-<Exercise id="job-admission" title="Choose the next two jobs at second four" />
+For every job that misses its last possible start, the planner records a miss, stops trying and flags it for follow-up. Neither address ever appears in the service’s timing data.
 
-## What did the cyclist get?
+## Choose a pair that can finish in time
 
-Sending one coordinate and one batch looks like a fair split. The first coordinate comes back at 5. Even the place it frees can’t help the other address, which needed to start at 4. The last batch takes that place from 5 to 9. The cyclist has a pin on the map and nowhere to go.
+A batch due at 10 can start as late as 6. An address due at 5 must start by 4. With two free places at second 4, would you split them between the map and the cyclist?
 
-Oldest first sends both batches. They finish at 8 and both coordinates expire. Send the two coordinates together instead and the cyclist has a route at 5. The final batches then run from 5 to 9, with a second to spare.
+An even split gets one coordinate back at 5. By then the other can’t finish on time. The last batch can take the free place from 5 to 9. The cyclist has a pin on the map and nowhere to go.
 
-Follow either of those last batches back to its arrival at zero. The planner held it for **five seconds**. The address service recorded zero seconds of queueing. It can start everything it accepts immediately because the planner keeps the waiting list.
+Here’s how the planner can choose by deadline instead. Each waiting job carries its deadline in `due` and its duration in `seconds`.
 
-## What if we keep trying?
+```ts
+const now = 4
+const free = 2
+const next = waiting
+  .filter(job =>
+    now + job.seconds <= job.due
+  )
+  .sort((a, b) => a.due - b.due)
+  .slice(0, free)
+```
 
-The rule about what the service lets in is **admission control**. Here it caps the number of jobs running together at two. When the planner uses signals about free places to slow its sending, that feedback is **backpressure**. We can change how often we send without changing who goes first.
+All four waiting jobs can still finish if started now. Sorting by deadline puts the two addresses first, so `next` contains **both addresses**. They run from 4 to 5. The remaining batches run from 5 to 9. The cyclist gets directions, and the map is ready a second early.
 
-Start over with earliest deadlines first. The planner knows both places are free at zero. It can try every pending job once a second from arrival through its last possible start, or send only when it knows a place is free. At each tick, release completions before attempts. Refusals take no time and guarantee the job never started.
+Each of those last batches waited **five seconds** in the planner. Measure from the job’s original arrival, even if it spends the whole wait upstream of the service.
 
-**Choose a send rule. How many calls buy you a route and a complete map?** Mark attempts beside each job at seconds 0 through 5.
+## Pace the sends separately from choosing the order
 
-Now delay free-place notices by a second. Callers still get results as soon as jobs finish. Under the notice rule, the planner can make one instant check for vacancies instead of waiting for word. **When would you spend that check?** Cross out any later notices for vacancies you’ve already counted. Follow the last batch through to its deadline.
+Keep the earlier deadlines first. Compare two ways of finding out when the service has room.
 
-<Exercise id="vacancy-notices" title="Compare repeated attempts with vacancy notices" />
+- **Try once a second.** Send every waiting job in deadline order at each whole second, starting on arrival. A refusal guarantees the job never started. Try again through the last possible start.
+- **Wait for a free place.** Start with two known places. After that, send one job for each place the service reports free.
 
-## Six starts, two very different bills
+In both cases, jobs finish and release places before new attempts at the same instant. How many calls does each rule take to deliver the route and the map?
 
-The first two batches get in immediately. Under periodic attempts the other two try at 0, 1, 2, 3, 4 and 5. Each address tries at 1, 2, 3 and 4. That’s **2 + 12 + 8 = 22** calls.
+The first two batches get in on the first try. With repeated attempts the other two try at 0, 1, 2, 3, 4 and 5. The addresses try at 1, 2, 3 and 4. That’s **2 + 12 + 8 = 22 calls** for six starts.
 
-| Second | 0 | 1 | 2 | 3 | 4 | 5 |
-|---|---:|---:|---:|---:|---:|---:|
-| Starts | 2 | 0 | 0 | 0 | 2 | 2 |
-| Refusals | 2 | 4 | 4 | 4 | 2 | 0 |
+With instant notices the planner sends just six calls, two each at 0, 4 and 5. It avoids sixteen refusals and delivers exactly the same results. If we’d kept the oldest jobs first, even perfect signals would still have left the cyclist waiting.
 
-Instant notices buy exactly the same six starts in six calls. All sixteen refusals disappear. If we’d kept sending the oldest jobs first, even a call every second would have failed to get the cyclist a route.
+I’d use the notices here. That requires reliable tracking of free places. Either way, the planner has to store up to four pending jobs. In a live system, bound that list and tell callers when you can’t take more work. Watch the age of the oldest batch as well as the number waiting. A steady stream of urgent routes could keep pushing the same batch back.
 
-I’d wait for prompt signals and serve earlier deadlines first. That puts four pending jobs in the planner at the busiest point. Give that queue a limit. Keep the original arrival time and ID of each accepted job until you can account for its result or tell the caller it missed. If routes keep jumping the queue, the age of the oldest shop batch will tell you when the map is in trouble.
+## A late signal can cost the whole route
 
-Delay the notices by a second and at 4 the planner still believes both places are occupied. At 5 the notices arrive too late for the cyclist. The last two batches run from 5 to 9.
+Suppose the service sends each result straight to the map or the cyclist as soon as it’s ready. The part of the planner that schedules jobs sees only free-place notices. Now those notices arrive one second late.
 
-The 22-call policy gets both coordinates in time here. With predictable durations, check once at 4 and send both addresses immediately. Their notices arrive at 6, just in time to run the last batches from 6 to 10. That’s six submissions and one check. In a real service, measure how long signals take and what a refusal costs. If a call simply times out, check what happened before repeating work that could have taken effect.
+At second 4 both places are free and the planner believes neither is. By second 5 the addresses have expired. The batches run from 5 to 9. Repeating calls every second would have found both free places at 4 and delivered everything.
 
-## Optional · Would a rate limit do?
+If you could check for free places just once, when would you do it?
 
-**Allow one start per second.** With one-second jobs a single place can keep up. With four-second batches starting at 0 and 1, the rule allows a third start at 2 while both places are occupied. A **rate limit** controls starts over time. A **concurrency limit** controls how many jobs can still be running.
+I’d check at **second 4**, when I expect the first two batches to finish. Assume the check is instant and identifies the releases it covers. Send both addresses then. Ignore the two notices at 5 for releases already counted. The addresses finish at 5, and their notices arrive at 6. The last batches run from 6 to 10, exactly on time. That costs six submissions and one check.
 
-## Optional · The map needs to go live two seconds sooner
+This works because the durations are predictable and the check is fast. Measure notification delay and the cost of rejected calls before choosing a retry schedule. A timeout is a different signal from a definite refusal. If the first attempt might have taken effect, check its outcome before repeating it.
 
-Move the map deadline to second 8. Could a better order still deliver everything? The four batches need sixteen seconds of work. Two places supply exactly sixteen by second 8. The cyclist needs two more. Start one batch and one coordinate at 4 and you miss both promises. The map is a batch short and the cyclist has only one end of the route.
+## Recognize when no order can work
 
-Before promising that earlier map update, I’d look for a way to shrink the batches or run some elsewhere. If both deadlines are already promised, tell the affected callers what slipped and when to expect a result. Clearing the waiting list won’t get the cyclist a route.
+A **rate limit** restricts starts over time. A **concurrency limit** caps jobs still running together. Allowing one start per second would let four-second batches start at 0, 1 and 2. At 2 you’d need a third place. The service’s two-place admission rule still matters.
+
+Go back to instant notices and move the map deadline to second 8. Four batches need sixteen seconds of work. Two places supply exactly sixteen by then. The cyclist needs two more. Whichever order you choose, someone misses out.
+
+If the map must go live at 8, I’d reserve both places for batches and tell the cyclist immediately that we can’t meet the route deadline. To promise both, we’d have to shorten the work or run some elsewhere. Before tuning retries, check whether the work can fit at all.
 
 <Editorial>
 

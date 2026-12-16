@@ -10,7 +10,7 @@ When working on paper, pause at each exercise before reading the worked answer.
 
 ## Reviewing the proposed interactions
 
-Look for an `<Exercise>` in a lesson or the closing incident. Its ID points to `exercises/<id>/prompt.md` in the same folder. For example, compare the [benchmark exercise](performance/tail-latency-and-throughput/exercises/tournament-latency/prompt.md) with the [question and worked answer](performance/tail-latency-and-throughput/lesson.mdx). What could you change on screen, and what would you see that might change your mind?
+Look for an `<Exercise>` in a lesson or the closing incident. Its ID points to `exercises/<id>/prompt.md` in the same folder. For example, compare the [benchmark exercise](performance/tail-latency-and-throughput/exercises/tournament-latency/prompt.md) with the [original question and worked answer](performance/tail-latency-and-throughput/original.mdx). What could you change on screen, and what would you see that might change your mind?
 
 Each prompt is a brief for an author or an LLM. A reviewed implementation lives beside it in `Exercise.tsx`. See the [authoring decision](../../docs/adr/0003-mdx-lesson-authoring.md) for how the app uses these files. The `<Editorial>` block at the end of each essay keeps sources and route links available here in the repository.
 
@@ -49,13 +49,13 @@ Each prompt is a brief for an author or an LLM. A reviewed implementation lives 
 
 ### 4 · [Performance and Scalability](performance/README.md)
 
-[Introduction](performance/introduction.mdx) · Your app is fast when you’re the only one using it. What happens when everyone signs in at once? Find out where people wait and whether adding servers would help.
+[Introduction](performance/introduction.mdx) · One ticket purchase takes a second. Can ten fans buy tickets at once and all hear back within three seconds? Trace where requests wait and decide when more servers will help.
 
 1. [Tail latency and throughput](performance/tail-latency-and-throughput/lesson.mdx) · How can a speed test miss the people who wait longest?
 2. [Worker and connection pools](performance/worker-and-connection-pools/lesson.mdx) · Why is a chart still loading when the processor is barely busy?
 3. [Backpressure and admission](performance/backpressure-and-admission/lesson.mdx) · Should a cyclist’s directions wait behind a list of repair shops?
 4. [Vertical and horizontal scaling](performance/vertical-and-horizontal-scaling/lesson.mdx) · Would you buy a bigger database server or add more app servers?
-5. [Load balancing](performance/load-balancing/lesson.mdx) · Why does one photo take so long when the next one loads instantly?
+5. [Load balancing](performance/load-balancing/lesson.mdx) · Should the gallery send the next photo to the server with fewer unfinished requests?
 6. [Capacity planning](performance/capacity-planning/lesson.mdx) · Can the forum afford to wait another month before expanding?
 
 ### 5 · [Distributed Systems](distributed/README.md)
