@@ -17,6 +17,8 @@ Player 3 asks at 10 ms. On the old version, player 2 got a reply at 9 ms, so the
 
 On the new version, the graphic finishes at 80 ms. The first two replies go out at 82 and 84 ms. Player 3 gets a rank at 86 ms. That’s **74 ms waiting and 2 ms looking up the rank**. Even an instant lookup would be too late for this player.
 
+The replay slows down after the graphic finishes so you can follow each lookup.
+
 <Illustration id="player-three" />
 
 ## A benchmark that stops asking
@@ -59,7 +61,7 @@ Keep the new leaderboard. If you switch from players to the script, will player 
 
 <Exercise id="arrival-pattern" title="How does the script change the waits?" />
 
-The benchmark gives a different answer. After the first request the script sends 183 more, every 5 ms from 85 through 995 ms. Each takes 2 ms. Position 183 of 184 is the second slowest reply, so p99 is **2 ms** despite the first pause.
+The script asks for player 3’s rank at 90 ms and gets it at 92 ms. After the first request the script sends 183 more, every 5 ms from 85 through 995 ms. Each takes 2 ms. Position 183 of 184 is the second slowest reply, so p99 is **2 ms** despite the first pause.
 
 | First second | Ranks returned | p99 | Within 50 ms |
 |---|---:|---:|---:|

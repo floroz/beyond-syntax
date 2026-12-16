@@ -38,12 +38,11 @@ function Queue({
   const order = saveOrder(jobs)
   const count = jobs.slice(1).filter((job) => job.display <= job.due).length
   const sheet = jobs[0]!
-  const current = jobs[selected]!
   return (
     <div className="save-strip" role="group" aria-label={name}>
       <div className="save-strip-summary">
         <strong>{name}</strong>
-        <span>{count} of 12 previews on time</span>
+        <span>{count}/12 on time</span>
       </div>
       <div className="save-film">
         {order.map((job, index) => (
@@ -70,22 +69,70 @@ function Queue({
       <div className="save-sheet">
         Sheet at {sheet.display} s · {sheet.display <= sheet.due ? 'on time' : 'late'}
       </div>
-      <div className="save-replay">
-        {selected > 0 && (
-          <span>
-            Owed at click {selected} · A {owed(jobs, 'A', selected).length}, B{' '}
-            {owed(jobs, 'B', selected).length}
-          </span>
-        )}
-        <span>
-          {selected ? `Preview ${selected}` : 'Sheet'} on {current.origin} · resized at{' '}
-          {current.ready} s
-        </span>
-        <strong>
-          Save {current.save}–{current.display} s ·{' '}
-          {current.display <= current.due ? 'on time' : `${current.display - current.due} s late`}
-        </strong>
-      </div>
+    </div>
+  )
+}
+
+function PhotoTrace({
+  round,
+  fewest,
+  selected,
+}: {
+  round: Picture[]
+  fewest: Picture[]
+  selected: number
+}) {
+  const policies = [round, fewest]
+  const photos = policies.map((jobs) => jobs[selected]!)
+  const due = photos[0]!.due
+  return (
+    <div role="status" aria-label="Selected picture" aria-atomic="true">
+      <table className="save-trace">
+        <caption>
+          {selected ? `Preview ${selected}` : 'Sheet'} · due at {due} s
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Stage</th>
+            <th scope="col">Round robin</th>
+            <th scope="col">Counting</th>
+          </tr>
+        </thead>
+        <tbody>
+          {selected > 0 && (
+            <tr>
+              <th scope="row">Owed at {selected} s</th>
+              {policies.map((jobs, i) => (
+                <td key={i}>
+                  A {owed(jobs, 'A', selected).length}, B {owed(jobs, 'B', selected).length}
+                </td>
+              ))}
+            </tr>
+          )}
+          <tr>
+            <th scope="row">Resized</th>
+            {photos.map((photo, i) => (
+              <td key={i}>
+                {photo.origin} at {photo.ready} s
+              </td>
+            ))}
+          </tr>
+          <tr>
+            <th scope="row">Save</th>
+            {photos.map((photo, i) => (
+              <td key={i}>
+                {photo.save}–{photo.display} s
+              </td>
+            ))}
+          </tr>
+          <tr>
+            <th scope="row">Result</th>
+            {photos.map((photo, i) => (
+              <td key={i}>{photo.display <= due ? 'On time' : `${photo.display - due} s late`}</td>
+            ))}
+          </tr>
+        </tbody>
+      </table>
     </div>
   )
 }
@@ -94,50 +141,30 @@ export default function Exercise() {
   const [seconds, setSeconds] = useState<SaveTime>(1)
   const [selected, select] = useState(6)
   const { round, fewest } = compare(seconds)
-  const a = round[selected]!
-  const b = fewest[selected]!
   return (
     <div className="save-order">
-      <div>
-        Read each save queue left to right, row by row. Pick a photo or use the arrow keys. S is the
-        sheet, due at 20 s.
-      </div>
+      <div>Read across, then down. Pick a photo or use ← and →. S is the sheet, due at 20 s.</div>
       <div className="exercise-controls" role="group" aria-label="Time per save">
         <strong>Each save</strong>
         {([1, 3] as const).map((value) => (
-          <button key={value} aria-pressed={value === seconds} onClick={() => setSeconds(value)}>
-            {value} {value === 1 ? 'second' : 'seconds'}
+          <button
+            key={value}
+            aria-label={value === 1 ? '1 second' : '3 seconds'}
+            aria-pressed={value === seconds}
+            onClick={() => setSeconds(value)}
+          >
+            {value} s
           </button>
         ))}
       </div>
       <div className="save-verdict" role="status" aria-label="All pictures" aria-atomic="true">
         {seconds === 1
-          ? 'Counting raises timely previews from 6 to 11. Both rules deliver the sheet at 13 s.'
-          : 'Both rules deliver only one preview on time. Counting moves 6 ahead of the sheet, delaying it from 20 to 23 s.'}
+          ? 'Counting delivers 11 previews on time, up from 6. Both rules deliver the sheet at 13 s.'
+          : 'Each rule delivers one preview on time. Counting moves preview 6 ahead of the sheet, delaying it from 20 to 23 s.'}
       </div>
       <Queue name="Round robin" jobs={round} selected={selected} select={select} />
       <Queue name="Fewest outstanding" jobs={fewest} selected={selected} select={select} />
-      <div
-        className="exercise-result"
-        role="status"
-        aria-label="Selected picture"
-        aria-atomic="true"
-      >
-        <strong>
-          {selected ? `Preview ${selected}` : 'Sheet'} · due at {a.due} s
-        </strong>
-        <div>
-          Round robin displays it at {a.display} s. Counting{' '}
-          {a.display === b.display ? 'gives the same time.' : `displays it at ${b.display} s.`}
-        </div>
-        {a.display <= a.due
-          ? b.display <= b.due
-            ? 'Both meet the deadline.'
-            : 'Only round robin meets the deadline.'
-          : b.display <= b.due
-            ? 'Only counting meets the deadline.'
-            : 'Both miss the deadline.'}
-      </div>
+      <PhotoTrace round={round} fewest={fewest} selected={selected} />
     </div>
   )
 }

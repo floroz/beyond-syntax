@@ -5,7 +5,7 @@ import './calendar.css'
 
 const frames = [
   {
-    label: 'Start today',
+    label: 'Start today, no retry',
     text: 'Build for two months, then set up the database and rehearse in month 3. That evening’s peak would be 8,062 operations per second.',
   },
   {

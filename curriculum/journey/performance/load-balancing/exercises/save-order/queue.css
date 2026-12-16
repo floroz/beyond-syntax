@@ -12,8 +12,7 @@
   border-radius: 9px;
   padding: 12px;
 }
-.save-strip-summary,
-.save-replay {
+.save-strip-summary {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
@@ -62,19 +61,47 @@
 .save-sheet {
   font-weight: 600;
 }
-.save-replay {
-  border-top: 1px solid #d5d9ea;
-  margin-top: 8px;
-  padding-top: 8px;
+.save-trace {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
   font-size: 14px;
+  overflow-wrap: normal;
 }
-.save-replay strong {
-  color: #343994;
+.save-trace caption {
+  text-align: left;
+  font-size: 15px;
+  font-weight: 650;
+  padding-bottom: 5px;
 }
-@container (max-width: 515px) {
+.save-trace th,
+.save-trace td {
+  border-top: 1px solid #d5d9ea;
+  padding: 5px 3px;
+}
+.save-trace td {
+  white-space: nowrap;
+}
+.save-trace tr:last-child td {
+  color: #333a84;
+  font-weight: 650;
+}
+@media (max-width: 560px) {
   .save-order {
     gap: 10px;
     font-size: 14px;
+  }
+}
+@container (max-width: 515px) {
+  .save-strip-summary {
+    column-gap: 4px;
+  }
+  .save-trace {
+    font-size: 13px;
+  }
+  .save-film {
+    --slot: 46px;
+    margin: 6px 0;
   }
   .save-strip {
     padding: 9px;
@@ -92,12 +119,8 @@
     gap: 7px;
   }
   .save-order .exercise-controls button:not(.button) {
+    min-width: 52px;
     padding: 8px;
-  }
-}
-@container (max-width: 300px) {
-  .save-order .exercise-controls strong {
-    flex-basis: 100%;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
