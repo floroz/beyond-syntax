@@ -1,80 +1,93 @@
-# The desk opens in eight minutes. Which bookings can you honor?
+# Closing incident · Recovery under a deadline
 
-**A final exercise in recovery.** You run the reservation service for a conference center. At 08:52 the front desk calls. “People are already lining up. Can I print the room lists? And what's the answer for Jo?”
+At 05:52 the night editor calls. “The photo we pulled is still in the river edition. The print contractor's stopped answering. Can we publish at six?”
 
-Take a sheet of paper. Leave space for three answers from your shift team — what the desk can do now, what an engineer must prove before changing that answer, and who will call Jo by 09:00. All records and timings here are invented.
+You run the software for a newspaper with 24 local digital editions. You're also on call for the jobs that send special print orders to a contractor. Those jobs started hanging after last night's release. A teammate has yesterday's software running on a copy of the current database. All the health checks pass.
 
-## 08:52 · Read the receipts
+You have eight minutes. The incident, timings and contractor's terms are fictional.
 
-A receipt means the desk owes a decision. A confirmation grants exclusive use of a room from the agreed start until the end, when the next booking can begin. A cancellation takes effect when the service commits it. Money can be returned separately. A verified desk list must include every current confirmation and exclude every cancellation.
+## 05:52 · Decide what to stop
 
-Last night a release added partial refunds. This morning the new worker began hanging on payment calls. The previous release starts cleanly on a current copy of the database. Here's what else you know.
+First, the editor shows you the offending photo. It appears in a **preview**, a file built from revision 36 of the river edition. The newsroom withdrew the photo and approved replacement text at revision 37. The current database has all approved edits. Only files built from the latest approved text and images may go live. The publishing system lets you withhold any edition independently.
 
-| Record | Evidence at the desk |
-|---|---|
-| West 2 | Jo holds a confirmation for 09:00–10:00. The single authoritative database shows a committed cancellation at revision 42. A printed list from revision 41 still shows Jo. |
-| West 2 | Lee has a later receipt for the same hour. Nobody has approved the request. |
-| Jo's payment | Jo is entitled to the full deposit of 120 back. The provider has settled a refund of 30. A second refund for 70 was dispatched under a different, recorded identifier. The connection closed without a reply. The dispatch journal is complete. These are the only two attempts. |
-| East wing | The database contains every acknowledged change. No East room, staff allocation or payment account depends on West. Its list can be read separately. |
+The print order is for a separate, unchanged insert. The newspaper owes a sponsor **exactly 120 bundles**. Last night's release let operators split a job across several print runs. The job log is complete.
 
-The old release interprets every order without a full-refund marker as refundable for its original amount. Jo's order has no such marker. Here “settled” means the money has reached Jo. Each attempt can settle only once, but distinct requests can exceed the deposit in total. The old and new workers both know how to take a queued job. Stopping requests at the front door leaves those jobs running.
+| Run | Bundles | Evidence |
+|---|---:|---|
+| Pine | 30 | The contractor confirms completion. |
+| Ash | 70 | The instruction went out. The connection closed without a reply. |
 
-**Stop here and write your 08:52 handover.** Would you restore last night's backup, put the old release back in service, leave the new one running unchanged, or stop selected operations? Tell the clerk what to do about East, Jo and Lee. Name the person responsible for the next update. Keep this first answer and amend it as the evidence changes.
+The contractor carries out an instruction at most once per run ID. It accepts different IDs independently, with no limit per order. Yesterday's program sees an order as either complete or open. For an open order, it submits the original quantity under a fresh ID. This order is open.
 
-## 08:53 · Separate the three answers
+You can block outgoing instructions at the gateway every worker must use. You can still receive completion notices and ask about existing runs. Shutting down the operator console alone leaves queued jobs running.
 
-Restoring yesterday's data can reinstate Jo's booking and erase the second dispatch. Going back to old code on today's data can offer **another 120** even if only 30 has settled so far. Waiting for the new workers to sort things out can occupy the people and machines needed for the desk. A working health check settles none of these.
+**Give the editor your first answer.** Would you restore a backup, switch releases, stop everything or disable something specific? What will you let the newsroom do now? Tell the print operator what to do if a queued job appears.
 
-A defensible response keeps the current database. Suspend new refund attempts at the point that authorizes sends, including retries from existing workers. Test that a paused worker waking with an old job cannot send. Keep recording incoming settlement evidence. Check the provider for attempts already sent. Killing a local process cannot recall a payment.
+### A first response
 
-Print East from a fresh, complete view after stopping or accounting for further changes to the list. In West, retire the stale list. Tell Jo that the cancellation stands and that the second refund is being checked. Tell Lee that the request is still pending. If the approval path can commit independently of the disabled worker, recheck every competing claim and staffing limit in the same protected decision as the allocation. Only a successful commit entitles Lee to a confirmation. Otherwise hold approval. The absence of Jo on the next printout cannot grant Lee the room.
+Keep the current database. A backup from before the correction could put the photo back and erase the record of Ash. Pull the stale preview from circulation. Check the revision used to build the actual publication file. The editor has found a bad preview, but we don't yet know what the app would publish.
 
-## 08:54 · Can the desk actually get its lists?
+Block new print instructions at the gateway and verify that an old queued job can't get through. Leave the incoming records and status checks running. The old program could send **another 120 bundles** even with the 30 completed bundles plainly recorded. Starting successfully tells us very little about that decision. Closing the gateway can't call back Ash.
 
-Ten workers serve the desk and the payment queue. Six are stuck waiting on remote calls. They hold no database connections. The other four are free and no more payment jobs can start. There are 24 independent list requests ready now. Each occupies one worker and one database connection for exactly 40 seconds. No other work competes. The last list must be ready **by 08:59**.
+Keep preparing the digital editions. They don't depend on the insert, but the two operations do share machines. The editor needs a publication forecast.
 
-Choose whether to borrow more workers. First assume four free connections, then two. A worker cannot accelerate a list already in progress.
+## 05:54 · Will the files be ready?
 
-With four of each, six waves finish in 240 seconds, at **08:58**. Preserve the minute of slack. With two connections the same work takes twelve waves, or eight minutes. A bigger worker pool buys nothing. In five minutes only seven complete waves fit, so **14 lists** can finish. Get the desk to identify which rooms open first, give the remaining ten a revised time and seek independent capacity. If every list is essential at opening, escalate the delay now.
+The editor freezes the approved content. All 24 editions need a new build, including the river edition. Each build reads the approved revision, produces a file and verifies that the file matches it. This takes exactly 40 seconds with one worker and one database connection held throughout. The files are due by **05:59** for a scheduled 06:00 publication. No other work enters the system.
 
-This calculation assumes a coherent list remains valid through use. If bookings can change while people queue, give the desk a way to receive and acknowledge corrections or verify each booking against current records at entry. Reopening approval for Lee changes the printing plan.
+Six of ten workers are still waiting for the print contractor. They hold no connections. Four workers remain free. You can borrow more workers immediately.
 
-## 08:56 · The provider's search says “no result”
+**How many would you borrow?** First assume four free connections. Then try two. If the files won't all be ready, give the editor a number now.
 
-The search lists only settled refunds. A delayed request can still settle. A colleague says, “If the 70 went through we're done.” Before reading the table, split the 120 into three amounts. How much has definitely been returned? How much could still settle? How much has never been sent? Decide what to tell Jo if the provider later reports each of these outcomes for the **same second operation**. Assume dispatch stays paused throughout.
+Four workers with four connections can build four editions at a time. Six rounds take 240 seconds. The last files arrive at **05:58**, a minute early.
 
-| New evidence | Defensible next action |
-|---|---|
-| Settled for 70 | Match the provider, operation, order, currency and amount. Record the settlement once. Jo has received 100. The desk still owes 20. |
-| Definitively failed, with no outstanding attempt able to settle | Only 30 has been returned. The desk owes 90. Verify the obligation and use the provider's documented recovery procedure once the corrected path is safe. |
-| Still missing from settled results | Keep the 70 reserved. Sending 90 afresh could bring the total to 190. The remaining 20 has never been sent and is still owed even if the 70 settles. |
+With two connections, even ten workers can only run two builds at once. The five minutes available hold seven full rounds of 40 seconds, so **14 editions** can make the cutoff. Finishing all 24 would take eight minutes. Ask the editor which ten can wait, or find more connections without displacing other required work. If the newsroom insists on a single launch, warn them now that it will slip.
 
-No new send is authorized during the pause. Once the repaired path can reserve an amount and check the balance in one operation, **up to 20** could go ahead while the 70 is still unresolved, if the provider permits it. Give the 20 its own identity and check for it again before acting on a late answer about the 70.
+## 05:56 · The print search comes back empty
 
-## 08:57:20 · “Lee's here. Can I say yes?”
+The contractor's search lists completed runs only. An instruction that hasn't appeared yet can still run. The operator proposes a new order for 90 bundles.
 
-You started with four workers and four connections. Twenty lists have finished, including a corrected West 2 list with no one booked at 09:00. The desk has collected the obsolete copies. No other changes are allowed before opening. All 24 lists must now be current by 08:59.
+**Divide the 120 into quantities you know are complete, quantities that could still print and quantities nobody has requested.** What could a new order for 90 cost? What if Ash eventually appears?
 
-Lee needs no deposit. Checking and committing Lee's request takes one worker and one connection for 40 seconds. If it succeeds, replacing the West 2 list takes another 40 seconds **after the commit**. The clerk can exchange the copies immediately. The desk can keep Lee's request pending while it prepares to open.
+```text
+120 promised = 30 complete + 70 uncertain + 20 never sent
+```
 
-Maintenance takes one connection away just before the next wave. **Can you fit Lee in?** Try again with two connections taken away. Write the start times before reading on.
+If Ash runs and the extra 90 run too, the sponsor gets 190 bundles. Keep 70 set aside until the contractor can identify Ash by order, run, quantity and outcome. A repeat completion notice for Pine adds nothing.
 
-With three connections, start two unfinished lists and Lee's decision now. At 08:58 start the last two lists and, if Lee won the room, print the replacement for West 2. All finish at **08:58:40**. Leave Lee until the second wave and a successful decision would push the replacement to 08:59:20.
+- If Ash completed, record it once. You still owe **20**.
+- If the contractor can prove Ash failed and can never run, you owe **90**.
+- If Ash is still uncertain, **20** would fit either outcome. Nobody has permission to send those 20 while the gateway is closed.
 
-With two connections only four jobs fit in the remaining 100 seconds. Finish the four lists. The bookings lead should tell Lee by 08:59 that the request is still pending and arrange a new decision time. To approve sooner, the desk would need another way to keep all lists current. Writing Lee's name on the paper before a successful claim saves time by giving away a room the desk hasn't secured.
+A repaired program could send the 20 before Ash is resolved. It would have to count pending runs against the limit, reserve the 20 and record a new ID in one indivisible change. Otherwise two operators could each spend the same 20. Any later calculation must include that new run too.
 
-## 08:58:40 · Hand the desk to the next shift
+## 05:57:20 · One more correction
 
-Take the ending where maintenance left two connections. The search still shows no result. Finish your handover before looking at ours. What did you learn since 08:52? Which promises still need someone to act?
+Take the branch with four workers and four connections. Twenty files have finished, including the corrected river edition. The withdrawn photo is gone. The editor now wants a late sports score in that edition. It's fine to omit the score, but once approved it must appear in the published file.
 
-> Open from the corrected lists at 09:00. The bookings lead will tell Lee by 08:59 that the request is pending and arrange another decision time. The desk lead will call Jo by 09:00 to confirm the cancellation and the 30 returned. The payments lead will check the 70 with the provider, keep the unsent 20 on the work list and report again at 09:15. Refunds stay paused. The duty engineer will test the repair with the settled 30, the outstanding 70 and an old queued job before enabling dispatch.
+Approving the score takes one worker and one connection for 40 seconds. Rebuilding the river file takes another 40 seconds and must start **after** approval. The editor can replace the old file instantly. The four unfinished editions still need their own builds. No further changes will be allowed.
 
-## What would change your mind?
+Maintenance takes one connection offline just before the next builds start. **Would you accept the score?** Write down what starts now and at 05:58. Try again if maintenance takes two connections.
 
-Suppose a compatible intermediate release can read the remaining balance, refuses to spend money already reserved by an unresolved attempt, recognizes repeat deliveries and preserves both records through unrelated edits. Run those checks against the actual fallback. Show that a delayed old worker can no longer commit or initiate a fresh payment and that the repaired path can handle the queue alongside desk traffic. Returning to that release can now cost less downtime than waiting for a forward fix.
+| Available connections | Start at 05:57:20 | Start at 05:58 | Ready at 05:58:40 |
+|---|---|---|---|
+| Three | Approve score and build two editions | Rebuild river and build the last two | All 24 with the score |
+| Two | Build two editions | Build the last two | All 24 without the score |
 
-Compare this handover with your first one. A different order of reopening can work. It must still account for each promise, the resource needed to keep it and the person left waiting when evidence runs out.
+Only two full rounds fit in the remaining 100 seconds. With three connections, approving in the second round would push the replacement to 05:59:20. With two connections the four unfinished files use every place. Keep the approved edition intact and put the score in a later update. The newsroom's freedom to decline the change is what makes that choice possible.
 
-**Trace the reasoning.** The [fallback checks](../../research/knowledge/return.md), [uncertain payment histories](../../research/knowledge/commitment.md#after-the-reply-disappears) and [resource schedules](../../research/knowledge/capacity.md#the-cost-of-lending-an-idle-place) support separate parts of this exercise. They supply no measured recovery time for this fictional venue.
+## 05:58:40 · Hand over the shift
 
-[Back to the journey](README.md) · [Month · day 20](month.md#week-4--operate-the-service-people-already-depend-on)
+Take the two-connection ending. Ash is still missing from search. Before reading on, give the editor a publication decision and the incoming team a handover. Who owns each outstanding job? Which evidence would let them change course?
+
+> Publish all 24 verified files at six. The river edition excludes the withdrawn photo. The sports editor will add the score to the next update. Keep outgoing print jobs paused. The print operator will ask the contractor for the final disposition of Ash and update the sponsor by 06:15. Pine accounts for 30, Ash could add 70 and we still owe at least 20.
+>
+> The duty engineer will test the replacement program against this order. Try two simultaneous requests for the remaining 20, a repeated completion, a late answer for Ash and an old job waking up. Check that the program preserves the run records through unrelated edits. Before opening the gateway, verify that only the corrected program can send and that draining the queue leaves capacity for publication.
+
+What if an intermediate release already understands split orders and passes those checks? Restoring that version could get the presses moving sooner than waiting for a patch. The test that matters is what it does with today's unfinished order.
+
+---
+
+*Further reading.* The [rollback comparison](../../research/knowledge/return.md), [uncertain external operations](../../research/knowledge/commitment.md#after-the-reply-disappears) and [resource schedules](../../research/knowledge/capacity.md#the-cost-of-lending-an-idle-place) support separate parts of the reasoning. The print contract and build times are assumptions for this exercise.
+
+[Full sequence](README.md) · [Short route](month.md#week-4--operating-and-recovering-a-service)
