@@ -66,7 +66,7 @@ Each prompt is a brief for an author or an LLM. A reviewed implementation lives 
 2. [Retries and idempotency](distributed/retries-and-idempotency/lesson.mdx) · Is this a second donation or another attempt to send the first?
 3. [Webhook acknowledgments](distributed/webhook-acknowledgments/lesson.mdx) · When can you tell the sender you’ll build the code they pushed?
 4. [Broker delivery and consumer offsets](distributed/broker-delivery/lesson.mdx) · How do you restart a report without counting lunch twice?
-5. [Replication and read consistency](distributed/replication-and-read-consistency/lesson.mdx) · Can you show visitors a copy while the editor sees the latest change?
+5. [Replication and read consistency](distributed/replication-and-read-consistency/lesson.mdx) · Can an editor see their own save while visitors still see an older profile?
 6. [Consensus and leader election](distributed/consensus-and-leader-election/lesson.mdx) · Will a confirmed concert keep its slot if another server takes over?
 7. [Fencing stale writers](distributed/fencing-stale-writers/lesson.mdx) · How do you stop an old message from changing the train platform back?
 8. [Cross-shard transactions](distributed/cross-shard-transactions/lesson.mdx) · How do you book both a studio and an actor, or neither?

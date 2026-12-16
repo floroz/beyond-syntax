@@ -1,85 +1,92 @@
 # Consensus and leader election
 
-A community radio station has promised the Sunday ten o'clock hour to a live concert. The producer has already told the band. Five minutes later the station's scheduling site shows the hour as free.
+A producer at a community radio station wants to promise a band the Sunday slot from 10:00 to 11:00. You’re writing the scheduling service. When can it say *Confirmed* and still keep that promise if the server that answered goes offline?
 
-There are three servers behind the site. A confirmed the concert and can still talk to the producer, but it has lost contact with B and C. Now C wants to take over. The gap at ten comes from C's own copy. It hasn't checked the hour with anyone else.
+The station has three servers, A, B and C. **Leader election** picks one to put booking requests in order. **Consensus** lets the servers agree on an order that future leaders must preserve. The distinction matters if the next leader’s calendar still shows Sunday morning as free.
 
-## Put yourself in B's chair
+## What makes a booking binding?
 
-It takes two votes to lead the station's three servers. C has voted for itself. It sends you the number of the election round it's running in and a description of the last booking request it has on disk.
+Suppose the station uses **Raft**, a protocol for reaching consensus. Each server keeps a numbered list of requests called a **log**. An election round is a **term**. Each entry carries the term in which the leader wrote it. Here the same three servers always vote. They can crash or lose messages, but they follow the protocol and keep their log, term and vote through restarts.
 
-| What you can see at B | Election round | Last request on disk | Written in round |
-|---|---:|---|---:|
-| B's own records | 7 | 41 · concert | 7 |
-| C's request for a vote | 8 | 40 | 6 |
+A leads in term 7. All three calendars agree through entry 40. The hour is free.
 
-Both lists have the same request 40, written in round 6. Both schedules include the same decisions through 40. B hasn't heard whether the concert is settled. Its calendar still shows the hour as free.
+1. A saves the concert request as entry 41 in term 7. B saves a copy and replies to A. C misses the request.
+2. A now knows a **majority**, two of the three servers, has stored an entry from its own term. A can **commit** through 41. Every future leader must keep those entries in that order.
+3. A **applies** entry 41 by running the scheduling rule. No show overlaps the requested hour, so A books the band, records *Confirmed* against the request ID and sends that answer to the producer.
 
-Move to any higher election round you hear about. You have one vote per round. Refuse a candidate whose list trails yours. Compare the rounds in which the last requests on disk were written. If those match, compare the entry numbers. A candidate level with you can have your vote.
+B never gets A’s message saying 41 is committed. B has the request on disk, yet its calendar still shows the hour as free. A calendar reflects only the entries that server has applied.
 
-**Which round are you in now? Can you give C the deciding vote?** Underline the two numbers that settle the vote. Try covering up the concert because you haven't heard back from A. Would the same check still protect the band?
+## How a vote protects the concert
 
-<Exercise id="election-vote" title="Predict how server B will vote" />
+Now A loses contact with B and C. A can still hear from producers. It writes a gardening show from 11:00 to noon at entry 42, also in term 7. The time fits, but A can’t get the second copy. I’d leave that request pending.
 
-B moves to round **8** and refuses the vote. C's last entry comes from round **6**, behind B's **7**. Cover up the concert and both lists end at 40 in round 6. C could win with no record of the booking.
+C stops hearing from A, starts an election in term 8 and votes for itself. C needs B’s vote to win. Here’s the last entry each server has saved.
 
-The station uses **Raft**. An election round is a **term**. Each server keeps a numbered list called a **log**. Read `41/7` as entry 41, written by the leader of term 7. Now look at all three disks.
+| Server | Last entry | Term that wrote it |
+|---|---|---|
+| A, isolated | 42 · gardening | 7 |
+| B | 41 · concert | 7 |
+| C | 40 | 6 |
 
-| Server | Last entries on disk |
-|---|---|
-| A, leader in term 7 | `40/6` · `41/7` concert · `42/7` gardening |
-| B | `40/6` · `41/7` concert |
-| C | `40/6` |
+B moves to term 8 on hearing about the election. Each server may vote for just one candidate per term. Before giving away its vote, B checks whether the candidate’s log is at least as up to date as its own. It compares the terms of their **last entries**, using the entry numbers only to break a tie. Here the candidate is C and the voter is B.
 
-A knew the concert was on A and B. That settled its place in the log. Once an entry is **committed**, no future leader may remove it. B missed the commit notice. Its vote protected a binding promise even with that message missing.
+```ts
+type Last = {
+  term: number
+  index: number
+}
 
-Agreement on a common sequence is **consensus**. One server, the leader, proposes the order. The three servers can crash and messages can go missing, but they follow the rules and keep their logs and election records through a restart.
+function upToDate(
+  c: Last, b: Last
+) {
+  if (c.term !== b.term) {
+    return c.term > b.term
+  }
 
-Each server **applies** the committed requests in order to build its schedule. A show gets the airtime only if no part of it overlaps another show. The station saves the answer against the request ID before replying.
+  return c.index >= b.index
+}
 
-All three servers had applied the same decisions through 40. A went on to apply 41, found the hour free and told the producer yes.
+upToDate(
+  { term: 6, index: 40 },
+  { term: 7, index: 41 }
+)
+```
 
-After losing contact, A added a request for gardening from 11 to noon. The concert ends at 11 sharp. The hour fits, but A has only one copy. Here a leader needs two copies of a **current-term** entry to advance commitment by counting copies. That settles all the entries before it too.
+The result is `false`. C is running in term 8, but its last entry comes from term 6. B refuses. If B compared only entries it knew were committed, both logs would appear to end at 40. C could win and offer the band’s hour to somebody else.
 
-## Can B put the concert back on screen?
+The pair that saved the concert was A and B. The only pair that can elect a leader now is B and C. **B belongs to both pairs.** Its vote protects the booking even though B never heard the outcome.
 
-B starts term 9 and votes for itself. C can vote for B. Now B leads, with the concert on disk and no word from A about whether it was ever confirmed. B adds `42/9`, a **no-op** that changes nothing on the schedule. To append an entry, the receiver must have the matching entry immediately before it.
+## How the new leader catches up
 
-**Try sending only 42 to C. Where must B resume copying?** Draw separate marks for what each server stores, knows is committed and has applied. Move each mark only when you can name the message or local action that allows it.
+B starts term 9 and votes for itself. C advances to term 9 and votes for B because B has the newer log. B wins. It has a request for the concert on disk and still needs to learn how much of its log it can safely apply.
 
-<Exercise id="schedule-replication" title="Rebuild the Sunday schedule message by message" />
+B adds entry 42 in term 9, a **no-op**. It changes nothing on the calendar. Its job is to establish a committed entry from B’s own term.
 
-C rejects 42 because it lacks `41/7`. Back up to the last match at `40/6`. Send the concert and the no-op together. Until C's acknowledgment comes back, B still knows of only one copy of its new entry.
+- B sends 42 to C. C checks for the preceding entry, 41 from term 7, and rejects the append because it’s missing.
+- B backs up to the last match, entry 40 from term 6. C can now store the concert followed by the no-op and acknowledge both.
+- B receives the acknowledgment. Two servers have stored 42 from term 9. B commits through 42, applies the concert and tells C how far to commit. C applies the concert too.
 
-The no-op earns its keep here. B can now count two copies of an entry from **its own term** and commit through 42. B applies the concert, tells C how far it committed and C applies it too. Both calendars show the concert.
+Why add an entry when B could just count copies of 41? We know A committed 41. B lacks that evidence. In other elections an older, uncommitted entry can reach a majority under a later leader and still be replaced by a rival with a newer last entry. Raft lets B count copies of a **current-term** entry to settle everything through it. A new booking request could do that job too.
 
-Try a phone-in from 10:30 to 11:30. B and C commit the request at `43/9`. **What should the producer hear?**
+Now a producer asks for a phone-in from 10:30 to 11:30. B and C store the request as entry 43 in term 9. **Can the request commit even though the programme won’t fit?**
 
-Running the request records a refusal. Half an hour belongs to the band. The two servers agreed to consider the request in slot 43. The scheduling rule decides whether it fits.
+Yes. Applying the committed request gives *Refused*. Each server runs the same check in the same order and finds the first half hour belongs to the band. If the reply goes missing, retrying with the same request ID and details returns the saved answer.
 
-When A reconnects it learns about term 9 and steps down. It keeps the concert, replaces its uncommitted gardening entry with `42/9` and accepts `43/9`. Imagine if A had said yes to gardening on the strength of its own copy. The station would now have a promise missing from every schedule.
+When A reconnects it learns of term 9 and steps down. It keeps the concert, replaces its conflicting entry 42 with B’s no-op and accepts 43. The gardening request disappears. A confirmation based on A’s lone copy would have left the station owing airtime it had forgotten.
 
-A producer who never heard back can look up the original request ID and resubmit it through B if the show is still wanted. An earlier success whose reply went missing should return the saved answer.
+## What the station pays for agreement
 
-## Optional · Cut the link one message earlier
+Suppose C goes offline just after voting for B, while A is still isolated. B won the election, yet it can’t commit the no-op or confirm a new show. Even a fresh answer to “Is eleven still free?” needs more evidence. In Raft’s read procedure the leader first commits an entry in its term, checks with a majority that it still leads for this read and waits until its calendar reflects the required entries.
 
-Let C vote for B, then disappear before storing anything new. Can B commit entry 42? Can it answer “Is eleven still free right now?”
+I’d pay the wait for another server on each booking to keep a confirmed slot through a takeover. Progress requires a majority able to communicate long enough to elect a leader and copy entries. During a longer outage the station can still take tentative requests if producers understand they may be refused.
 
-B won, but it can't get the second copy. With no communicating pair, everyone waits. Progress needs a pair that stays connected long enough to elect and copy entries. For a fresh read, Raft's procedure first establishes a committed entry in the leader's term, checks with a majority that it still leads for this read and waits until it has applied the required decisions.
-
-Any two voters here include someone from the pair that stored the concert. B's log check makes that overlap useful. There's a subtle limit across several elections. [Raft's five-server example](../../../../research/extensions/distributed.md#a-booking-in-the-replicated-log) shows how a later leader could count three copies of an older, uncommitted entry and still lose it to a rival with a newer last entry. That's why B uses an entry from its own term to establish how far the log is settled.
-
-## What do the voters actually store?
-
-Imagine the three servers only keep a directory saying which scheduling database is in charge. They could agree unanimously to use C's database and have no record of the concert between them.
-
-Before reopening, stop old writers and recover the binding schedule. If a separate shared database already preserves and enforces every decision through a handover, electing a scheduler can be enough. Putting every programme through the replicated log costs a wait for another machine on each write. It buys protection for the decisions carried in that log.
+When reviewing a takeover, ask **what exactly do the voters store?** If they agree only on which server owns the calendar, they could elect C without any record of the concert. A shared database that already preserves the bookings, enforces the scheduling rule and excludes former writers could let the station use elections just to assign work. Otherwise, recover the binding schedule and stop old writers before selling airtime again.
 
 <Editorial>
 
 ---
 
-*Sources.* The radio station is fictional. The [worked Raft election](../../../../research/extensions/distributed.md#consensus-and-elections) is a constructed sequence with three fixed voters. [GitHub's 2018 incident](../../../../research/investigations/recovery.md#what-could-the-responder-defend-at-github) involved a controller election and unreplicated database writes. It gives no evidence that Raft lost a committed entry.
+*Sources.* The radio station is fictional. The [worked Raft election](../../../../research/extensions/distributed.md#consensus-and-elections) is a constructed sequence with three fixed voters. The [older-entry counterexample](../../../../research/extensions/distributed.md#a-booking-in-the-replicated-log) uses five voters. [GitHub's 2018 incident](../../../../research/investigations/recovery.md#what-could-the-responder-defend-at-github) involved a controller election and unreplicated database writes. It gives no evidence that Raft lost a committed entry.
 
 [Distributed Systems](../README.md) · [Full sequence · Fencing stale writers →](../fencing-stale-writers/lesson.mdx)
 

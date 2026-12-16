@@ -1,20 +1,31 @@
-You press “Book” for a train ticket. The page spins, then asks you to try again. Would you press the button a second time if the first booking might already have gone through?
+You’re building a train ticket app. A passenger taps **Book** for the 09:10 to York. Five seconds later your app is still waiting for the railway. Should the screen offer to book again?
 
-In a **distributed system**, several computers cooperate by exchanging messages. Each knows what happened on its own side. A gap between what one machine did and what another can prove is enough to make an ordinary “Try again” button risky.
+In a **distributed system**, programs on different machines work together by exchanging messages. One can finish its part while another is still waiting to find out what happened. That gap matters whenever your next move could leave somebody with two tickets.
 
-## Two ways to get the same error
+## A booking you can look up
 
-The booking request could have disappeared on the way to the railway. Or the railway could have reserved your seat and sent a confirmation that never reached you. Waiting longer won’t recover a lost message. Starting a fresh booking might leave you paying twice for the same trip.
+Suppose your app saves a fresh reference, `T7`, before sending the passenger’s request. The railway records that reference with the booking. It can tell you which seat it assigned.
+
+```ts
+const seat =
+  await findSeat("T7")
+```
+
+The app waits for the railway to answer. In this example the call returns `"12A"`. The railway booked the seat, but the original confirmation got lost on its way back. You can show the passenger seat 12A and leave the booking alone.
+
+Now try the same lookup on a slower network. It returns `null`, meaning the railway had no seat recorded for T7 when it looked.
 
 <details>
-<summary>Would a booking number help?</summary>
+<summary>Could the passenger still end up with a ticket?</summary>
 
-If the railway sends the number only in the missing reply, you don’t have it. If your app chose a reference before sending the request and the railway records it with the booking, you can ask about that same attempt. An empty answer still leaves room for a request that’s on its way.
+Yes. The lookup could have overtaken the booking request. The railway can answer the lookup, then receive the request and book 12A.
 
 </details>
 
-You’ll learn to decide when to try again, what evidence lets a sender forget a message and how machines can agree on which decisions to keep after one fails.
+I’d show **Checking your booking** and keep T7. A new booking could still buy a second ticket. If the railway guarantees that every copy of the same request under T7 can produce at most one booking, the app can safely send that request again while the guarantee holds and the passenger still wants the ticket. A reference that only helps you look things up gives you less protection.
 
 ## Where to start
 
-All you need is the idea of one program sending a request and another replying. Start with a card payment at a market. The till has given up waiting. Which outcomes are still possible for the buyer? That’s the practical question behind **partial failure and timeouts**.
+Start with **partial failure and timeouts** to decide what a cashier can tell a customer when a card payment goes quiet. Or jump straight to the problem you’re working on. When can a worker forget a message? Which copy of a profile can show a saved edit? Who can still change a departures board after a new computer takes over?
+
+For each case, pick the promise you’d make to the person on the other side of the screen. Then point to the machine that has enough evidence to keep it.

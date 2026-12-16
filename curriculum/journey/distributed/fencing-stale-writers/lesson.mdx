@@ -1,50 +1,71 @@
 # Fencing stale writers
 
-The 17:26 to Bath has moved to platform 4. A message telling passengers to go to platform 2 is still making its way to the departures board.
+The 17:26 to Bath has moved to platform 4. A message telling passengers to go to platform 2 is still on its way to the departures board. The computer that sent it was in charge when it sent the message. Another computer has since taken over.
 
-Your station has just switched control of the board from one computer to another. The old computer sent the message while it was in charge. The new one knows about platform 4. If the board flashes up *Platform 2* for thirty seconds, people will start walking.
+**Fencing** means making the destination reject changes from a writer that has lost authority. You’re deciding when the station can announce a handover. From that moment on, no message from the old computer may change what passengers see. Even thirty seconds on the wrong stairs matters.
 
-The board starts with no platform showing for Bath. The station wants a simple rule. **Once the handover is complete, the old computer must never be able to put a new message on the board.**
+## The same final display can hide two different journeys
 
-## What should the board remember?
+Suppose an election service gives each winner a signed, numbered grant for this board. Only a winner gets a valid grant. The numbers always increase, even across restarts. The old computer won grant 16. Round 17 had no winner. The new computer wins grant 18.
 
-Each time a computer wins control, it gets a signed grant with a higher number. The old computer has grant 16. Round 17 had no winner. The new computer has grant 18. Only a winner gets a valid grant.
+Bath starts blank. The most recent update to the board came from grant 15. For a first design, let the station announce the handover when 18 wins. The board accepts any valid grant at least as high as the highest it has seen on an update. It saves the new maximum and changes the display in one durable operation.
 
-The board remembers the highest grant it has seen on a message. The last update came from grant 15. The proposal is to accept any valid grant at least that high and save the new maximum along with the change to the board. The board does both in one operation that survives a restart.
+Both messages arrive after the announcement. The old one arrives first.
 
-Declare the handover complete as soon as the new computer wins. Each computer sends just one update for Bath. At the end of two trial runs you find identical records on both boards.
+1. Grant 16 beats 15. The board shows *Platform 2*. A passenger heads for the stairs.
+2. Grant 18 beats 16. The board now shows *Platform 4*.
 
-> 17:26 Bath · Platform 4 · Highest grant seen 18
+Reverse the deliveries. Grant 18 beats 15 and the board shows *Platform 4* straight away. Grant 16 then loses to 18. The first passenger heads for the right train.
 
-**Can you tell the station manager that nobody was sent to platform 2 after handover?** Write down what the first passenger sees after each delivery. Start with Bath blank and a maximum of 15. Deliver 16 before 18 on one board, then reverse the order on the other.
+Both runs end with platform 4 and a highest grant of 18. Checking the final display would miss the first passenger’s detour. **Until 18 reaches the board, the board has no evidence that 16 has lost control.** Even perfect duplicate detection would let the old message through. This is its first delivery.
 
-<Exercise id="platform-updates" title="Replay the platform updates in both orders" />
+## Make the board part of the handover
 
-Send 16 first and it beats 15. The first passenger heads for platform 2. Grant 18 then beats 16 and sends the next passenger to 4. In the reverse order, 18 beats 15 and the later 16 loses to 18. Both passengers see 4.
+I’d give the board a separate record of who’s entitled to write. Call it the **installed grant**. Before this handover it’s 16, even though the last message the board displayed came from 15. A trusted installer can advance the grant. An ordinary update can only use the grant already installed.
 
-A test that checks only the end misses the people on the stairs. Until the board hears about 18, a message carrying 16 looks exactly as it would if the old computer were still in charge. A perfect record of previously seen message IDs wouldn't help. This is the first time that message has arrived.
+Imagine the board displays the state of one database row directly. For this example the row named `'main'` has a field for the Bath train. The board checks each sender’s signed grant and uses the verified number in the query. The delayed message from grant 16 runs this statement.
 
-## When can the station announce the handover?
+```sql
+UPDATE boards
+SET bath_platform = 2
+WHERE id = 'main'
+  AND installed_grant = 16
+RETURNING bath_platform;
+```
 
-Give the board two records. The last update it displayed came from 15. The computer entitled to change the board has grant 16, installed when it took over. This time an update takes effect only if its grant **equals** the installed grant. A trusted installation can advance that number. The board saves installations and display changes durably, one at a time.
+If the station has announced the election but the board still has 16 installed, the statement returns one row containing `2`. The passenger sees platform 2. The equality check worked exactly as written. The announcement came too early.
 
-**Place the announcement before or after verified installation of 18.** Deliver the delayed 16 update immediately after your announcement. What does the board compare? Now disconnect the board from the installer just as the new computer wins. What can the station promise?
+Now have the installer run this first, after verifying the new winner.
 
-<Exercise id="board-handover" title="Choose when to announce the handover" />
+```sql
+UPDATE boards
+SET installed_grant = 18
+WHERE id = 'main'
+  AND installed_grant < 18
+RETURNING installed_grant;
+```
 
-Announce at election and the old update can arrive while **16 equals 16**. Platform 2 appears after the announcement. I'd install 18 **at the board** and verify it before announcing completion. Now 16 fails against 18. Bath stays blank until 18 posts platform 4. Excluding a former writer this way is called **fencing**.
+The statement returns `18`. Wait for the database to confirm that the change committed before announcing the handover. Now the delayed update from 16 changes no rows and returns none. Bath stays blank until the new computer uses grant 18 to post platform 4.
 
-The price shows up during disconnection. The handover stays open. Grant 16 can still act until installation, and installing 18 won't clear a platform that already appeared. The successor needs to check what passengers can see. If the station requires exclusion from the instant of election, the election and display changes must share an enforceable order, or the station must disable the old grant in advance.
+Why use the same row? The board orders installations and updates one at a time, keeping each check together with its change. A message from 16 can take effect before installation or fail after it. There’s no gap in which it can pass the check, pause for the handover and then change the display.
 
-**What if a separate screen buffers commands?** A check at the sending computer leaves time for control to change before the board lights up. Even a check at the board leaves the same gap if a screen can play an old command later. Enforce the rule where the message actually becomes visible.
+## What if the installer can’t reach the board?
 
-## Optional · Three ways to break the fix
+The station has a winner but the handover stays open. Grant 16 can still act. If platform 2 appeared before installation, advancing the grant leaves it on screen. Have the successor check and correct the display before telling passengers it’s up to date.
 
-- **Tighten the original test to “strictly greater.”** A 16 arriving first still beats 15. Now let the new computer post two valid changes under 18. The second loses to its own first update.
-- **Deliver an old installation of 16 after 18.** A blind overwrite would give the old computer its power back. Install only trusted advances, make a repeat of the same installation harmless and keep the installed grant through restarts. If the old computer wins again, issue a fresh number.
-- **Deliver two updates from the current computer in reverse order.** Both carry 18. Give updates within that grant their own order, and use request IDs to recognize repeats.
+If the installation reply gets lost, a repeat won’t lower the grant or change 18 again. Verify what’s installed before proceeding. A higher number means another winner has taken over. The board must keep the installed grant through restarts, and a returning computer needs a fresh grant.
 
-Would you require a handover at every screen for a display of yesterday's passenger count? If an older count is acceptable until the latest one arrives, remembering the highest display revision seen can be enough. Include the order of changes within a grant. That cheaper rule lets a new count replace an old one without letting the old one come back.
+Waiting for the board costs time. If the station requires exclusion from the instant of election, put the election and display changes in one enforceable order or disable the old grant at the board before electing a successor. An independent election can’t withdraw a command already in flight.
+
+## Where does the change actually happen?
+
+Suppose a separate screen queues commands from the database. It might still play a platform 2 command after the database has installed 18. The screen must enforce the handover too, or the station needs proof that old commands can no longer play. Trace every path to the point where a passenger can see the change.
+
+A grant identifies a writer’s turn in charge. Two changes from the same winner both carry 18. If those can arrive out of order, give them sequence numbers within the grant and reject older changes. Use request IDs to recognize repeats. Requiring a strictly higher grant for every message would discard the winner’s second legitimate update.
+
+For a display of yesterday’s passenger count, the station might tolerate an older figure until a newer one arrives. I’d skip the installation wait there and remember the highest revision displayed, comparing the grant first and then the update number within it.
+
+To test which promise a system keeps, **pause the new writer immediately after the announced handover and deliver an old message by itself**. What can somebody see before the new writer sends anything?
 
 <Editorial>
 

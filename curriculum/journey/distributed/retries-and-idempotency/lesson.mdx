@@ -1,60 +1,79 @@
 # Retries and idempotency
 
-A donor gives £12 to the winter shelter and £12 to the food pantry. One charity runs both appeals. The same card pays into the same account. The charity divides the money between appeals in its own records, so the two requests look identical to the card processor.
+A donor gives £12 to the winter shelter and £12 to the food pantry. Your charity’s payment worker crashes while waiting for the shelter receipt. After it restarts, how can it retry the shelter payment and still collect a separate £12 for the pantry?
 
-Your payment worker restarts. It was waiting for an answer about the shelter when it went down two minutes ago. It hadn't sent the pantry payment yet. Both gifts are still wanted.
+You need the card processor to recognize which requests belong to the same gift. **Idempotency** means repeating an operation has the same intended effect as doing it once. Here the effect we care about is charging the card. Three requests should be able to collect two gifts.
 
-In this fictional integration the processor lets you attach a label to a payment. For 24 hours after it first receives the label in that account, it treats identical requests with that label as one operation. It returns the saved answer, reports a conflict if it's still busy or rejects an attempt to change the details. It can forget the label after that. For this first decision, assume all the requests arrive within minutes if they arrive at all.
+## Give each gift its own identity
 
-## Two gifts, three attempts
+Both appeals use the same charity account. The charity records the allocation locally. All the processor would ordinarily see is the same card and amount twice.
 
-**Give each outgoing request a label. Which ones should match?** Plan the labels before the first send. Write down the shelter original, the shelter retry after the restart and the pantry request. Once a request leaves, its label is fixed.
+Suppose this processor accepts an **idempotency key**, a label for one payment. For 24 hours from the first arrival of a key in this account, it will start that payment at most once. Repeat the same request and it returns the saved answer, or reports that the first attempt is still running. Change the payment details under that key and it rejects the change.
 
-Predict the statement twice. In one history the original succeeded and its reply disappeared. In the other the original never arrived. Let the remaining requests finish in order. Assume every new payment succeeds. Can you match each appeal to its own charge in both histories?
+Here’s the shelter request. The card reference stands in for the donor’s saved card. The amount is in pence.
 
-<Exercise id="gift-keys" title="Assign payment keys to two gifts" />
+```ts
+const shelter = {
+  key: "shelter-83",
+  card: "card-7",
+  pence: 1200
+}
 
-Give each send a fresh label and the statement reads £36 if the first request succeeded, £24 if it vanished. Use the donor's ID everywhere and both statements read £12. The worker has two answers, but the pantry and the shelter are claiming the same money.
+const receipt =
+  await charge(shelter)
+```
 
-Try `A`, `B`, `A`. Both statements show £24. If the original succeeded, the shelter caused both charges. The pantry gets a copy of the first shelter receipt.
+The charity saves those inputs before the first send. Suppose the processor charges £12 and sends back `{ chargeId: "C1" }`. The worker crashes before saving the reply.
 
-I'd use `shelter-83`, `shelter-83`, `pantry-29`. Both statements now read £24. In one history the shelter retry retrieves a receipt. In the other it creates the charge. Each gift has its own **idempotency key**, a name the processor recognizes across attempts to carry out that one operation.
+Two minutes later the new worker loads the saved request and runs the same call. This time `receipt` is `{ chargeId: "C1" }`. The card still has one £12 charge. The worker then sends the pantry request with its own key, `"pantry-29"`, and gets `{ chargeId: "C2" }`. The donor pays £24.
 
-## What must survive the restart?
+What if the first shelter request never arrived? The retry is the first time the processor sees `"shelter-83"`. It **creates** the shelter charge. Both histories now have one payment per gift.
 
-Save the key with the gift before any worker can send it. Include the account, amount, currency, exact request details or secure references to them, earliest possible send time and permission to collect. Give the donor a way back to that gift before they press *Donate*. Otherwise a browser that missed the confirmation can start an entirely new gift, complete with a legitimate new key.
+## A correct total can hide a missing gift
 
-If every copy will arrive well inside the protected period, retry the shelter payment with its saved key and details. If the original vanished, the retry can start the payment. A completed one returns its answer. An in-progress conflict means wait. The pantry can proceed independently.
+Try changing only the keys. A, B and C stand for different keys. Assume all three requests arrive in order within minutes, every new payment succeeds and the first reply goes missing.
 
-What if the saved answer is a server error? Our processor can keep returning that error even if money moved. Replaying a saved error ten times gives you one observation.
+| Shelter first send | Shelter retry | Pantry | Total |
+|---|---|---|---:|
+| A | B | C | £36 |
+| A | A | A | £12 |
+| A | B | A | £24 |
+| A | A | B | £24 |
 
-Spend the next call looking up the payment itself. Suppose both gifts have now been sent, and the processor's statement shows one £12 charge. Which gift did it pay for? Look for the label in the processor's payment records and check the account, currency and amount too. Keep the case open if you can't tell.
+In the third row the shelter worker starts two payments. The pantry gets a copy of the first shelter receipt. Even counting two charges worth £24 misses the mistake. Match each gift to its own charge and check for extra charges in the processor’s records too.
 
-## The donor withdraws the shelter gift
+That identity has to survive a lost browser response as well. Give the donor a way back to the same gift before they press *Donate*. Otherwise a second click can create a new gift with a perfectly valid new key.
 
-Rewind to the restart. Suppose the first shelter request vanished and the donor withdrew the gift before the worker came back. A fresh request would go through.
+## A retry can collect money for the first time
 
-**Run the retry with the saved key. How many shelter charges does the donor get, and how many do they want?** Which decision should the worker make on the same record as the withdrawal?
+Return to the crash. The shelter request vanished on the way out. This time the donor withdraws that gift before the worker restarts. What happens if the worker faithfully resends the saved request?
 
-<Exercise id="gift-withdrawal" title="Handle a withdrawal during a restart" />
+The processor collects £12 for the shelter. The donor now wants to give it £0. **A retry can be safe from duplicates and still be the wrong operation.**
 
-An unchecked retry creates one shelter charge. The donor wants zero. The processor has never seen this key before. Use a status check while you investigate a possible earlier charge, and follow the charity's agreement with the donor about returning any money collected.
+I’d block new shelter attempts and use a read-only status check to investigate any earlier payment. The pantry gift can proceed. If the shelter payment went through, follow the charity’s agreement with the donor about returning it.
 
-A worker can read “still wanted,” pause, then send after the donor withdraws. Put the decision to allow each dispatch and the decision to withdraw in transactions that take turns on the same gift record. If withdrawal wins, block new attempts, including automatic retries. If dispatch wins, treat it as possibly on its way even after a crash. To promise that no later debit can occur, you'd also need the processor to stop every outstanding attempt.
+A worker could read “still wanted,” pause, then send after the withdrawal. Make the decision to authorize each send and the decision to withdraw take turns in transactions on the same gift record. If withdrawal wins, block the send, including automatic retries. If authorization wins, treat that attempt as potentially on its way even after a crash. A promise that no later debit can occur also requires the processor to stop every outstanding attempt.
 
-## Optional · How much room is there to retry?
+## When another call won’t help
 
-The processor can handle 100 calls a second. New gifts use 80. Thirty gifts need another attempt right now. All calls cost the same. How many retries can run this second if five status checks also need to go out?
+Suppose both gifts are still wanted. An in-progress reply is a reason to wait. A saved server error is different. In this example the processor can keep replaying that error even if money moved. Ten copies of the error give you one observation.
 
-There are **20** spare calls across all workers. The checks leave **15** for retries. Spread the rest over later seconds or they'll compete with first attempts. A delay has a cost of its own.
+Spend the next call looking up the payment itself. A single £12 charge could belong to either appeal. Here the processor records the key with each charge. Match it to the gift, then check the account, amount and currency. If the match is uncertain, leave the case open with someone on the payments team. A fresh key risks another charge.
 
-At hour 23 after the earliest possible send, a job can wait two hours in the queue. It might reach the processor at hour 25, after the key has gone. I'd stop automatic sends and give the charity's payments team the open case to match against processor records.
+## Every copy has to arrive in time
 
-An early retry can arrive *first*. Send the original at hour 0 and hold it in transit. The retry reaches the processor at hour 1 and starts the clock. **Mark the end of guaranteed protection. How many charges are possible if the original arrives at hour 24, 25 or 26?** Compare a processor that forgets the key the moment it can with one that keeps it throughout.
+Keep the account, exact payment details or secure references, permission to collect and earliest possible send time with each gift. The processor can forget a key after 24 hours. The charity can keep its own copy forever and still lose protection.
 
-<Exercise id="key-expiry" title="Deliver a payment as its key expires" />
+Suppose the original leaves at hour 0 and gets delayed. The retry arrives **first**, at hour 1, and collects £12. The processor’s 24 hours of protection run until hour 25. How late can the original arrive?
 
-At hour 24 both histories give one charge. In this example protection ends exactly at hour 25. From that instant, including hour 26, a retained label still ties both requests to one shelter charge. A forgotten label allows a second charge. To guarantee a single charge you need a bound on the arrival of every copy, including automatic retries, with room for clock error and time in transit. Keeping the key forever at the charity can't extend the processor's memory.
+- At hour 24 the processor still recognizes the key. The donor pays £12.
+- At hour 25 or 26 the processor may still have the key. If it has dropped the key, the original can start another charge and bring the total to £24.
+
+Budget from the earliest possible send. Allow for queue delays, automatic retries, clock error and time in transit. At hour 23 a job that might wait two hours in a queue is already too risky. I’d stop automatic sends and have the payments team check the records. Without a bound on every copy’s arrival, a local timer alone can’t guarantee a single charge.
+
+Even timely retries compete with new gifts. Suppose the processor allows 100 calls per second across all workers. New gifts use 80 and status checks use five. Only 15 of 30 waiting retries fit this second. Spread the rest out and check permission and time again before sending.
+
+Before you retry a write, ask **“Can this create a second effect?”** Then ask **“Do we still want it to create the first?”**
 
 <Editorial>
 

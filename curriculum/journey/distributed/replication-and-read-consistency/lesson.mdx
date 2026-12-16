@@ -1,92 +1,80 @@
 # Replication and read consistency
 
-Your directory of illustrators gets thousands of profile views for every edit. At peak times, illustrators wait to save their work while the database serves all those visitors. You give visitors a second copy of the directory to read from. The original still takes every edit and sends the changes across.
+Your directory of illustrators serves thousands of profile views for every edit. To leave more room for saves, you send visitors to a second database. Should you send the illustrator there too, straight after they save?
 
-You try the new setup on your own profile. You change “Based in Leeds” to “Based in York.” The page says *Saved*. You refresh.
+Try it on your profile. Change your city from Leeds to York. The site says *Saved*. You refresh and see **Leeds**. Your edit is already on disk on both machines.
 
-“Based in Leeds.”
+**Replication** keeps copies of the data on different machines. **Read consistency** describes which changes a read must reflect. You can give visitors a slightly older profile and still promise the illustrator that every refresh after a successful save includes their edit. That promise is called **read-your-writes**. A later correction to “Near York” counts too.
 
-## Where did the edit go?
+## A change can be safe on disk and invisible to a query
 
-The original database shows York. Your refresh went to the copy called East. East has two jobs. It saves the numbered instructions it receives to disk. Then it works through them in order, updating the profiles people can read.
+The **primary** database takes all edits. It sends a numbered list of changes, the **log**, to a **replica** called East. In our directory, the site says *Saved* once the primary has committed the edit and East has stored the log entry on disk. East can recover that entry after a restart. With **asynchronous replication**, the primary could confirm a save before East even received it.
 
-When the site says *Saved*, East has your edit on disk. Here's where it is in the list.
+East still has to work through the log in order and apply each change to the profiles it serves. That’s **replay**. The delay before a change becomes visible on the replica is one form of **replication lag**.
 
-- Through 818, East has updated the profiles. Yours says Leeds.
-- 819 changes someone else's profile.
-- 820 changes your city to York.
+When *Saved* appears, East has applied everything through position 818. Your profile, number 27, says Leeds at revision 7. Entry 819 changes somebody else’s profile. Entry 820 changes yours to York at revision 8. The log counts changes across the directory. The revision counts edits to your profile alone.
 
-Each refresh reads the profile as it stood when the query began. **Start a refresh, let East apply both waiting changes, then deliver the answer.** Write down the city on East and the city on your screen. Now move just the start of the query to after East applies 820. What changes?
+Here’s the query your refresh sends to East. For now, the app displays the row it gets back.
 
-<Exercise id="profile-refresh" title="Predict which city the refresh will show" />
+```sql
+SELECT city, revision
+FROM profiles
+WHERE id = 27
+```
 
-Both times East ends up showing York. The first refresh still returns **Leeds at 818**. The view it keeps for the life of the query is its **snapshot**. Start the query after 820 and the snapshot shows **York**.
+This query takes a **snapshot**, a view of committed data fixed when the query starts. Start it while East is at 818. Let East apply 819 and 820 while the query runs. The query still returns **Leeds, 7**, so the page shows Leeds even though a new query on East would now see York.
 
-The original database is the **primary**. East is a **replica**. The primary sends East a numbered list of changes called a **log**. Working through those changes in order is called **replay**. The delay between a change on the primary and its appearance on the copy is one form of **replication lag**.
+**Move only the start of the query.** What will the page show just after East applies 819? What if you wait one more entry?
 
-What did waiting for the disk receipt buy? East already has the instruction if it needs to restart. It still has work to do before that instruction affects a query. With **asynchronous replication**, the primary can acknowledge the save without waiting even for the receipt.
+At 819 you still get Leeds. Start after 820 and you get **York, 8**. The disk held the same instructions in all three cases. Only the last snapshot included your edit.
 
-**Move the *Saved* notice to the moment East confirms it has applied 820.** Can a refresh begun on East after that notice still return Leeds? What if East stops applying changes but keeps saving them to disk?
+## Which reads deserve a wait?
 
-The next fresh query there can see the edit. But now every save waits for replay on East, even if the illustrator never refreshes. A stalled replay can leave the illustrator waiting with the edit safely on both disks.
+For a handful of editors, I’d bypass stored answers and start a fresh query on the primary after each save. Visitors can keep using East. That puts a few reads back on the machine we wanted to protect, but editors don’t have to wait for East to replay their edits.
 
-## Who needs to wait?
+Sending the editor back to East after a second is tempting. If replay takes three seconds, a refresh after two seconds can still show Leeds. Instead, carry the save’s log position, **820**, with the editor’s reads. Use East once it has applied at least that much of the same log, then take a fresh snapshot there.
 
-Ordinary visitors can live with a slightly older bio. As the editor, you want to see at least the change you just saved. If a coauthor has since corrected “York” to “Near York,” seeing that replacement is fine too. This promise is called **read-your-writes**.
+Suppose two editor requests arrive together. One has **60 milliseconds** to finish and the other has **25**. Each needs its own 10 ms query. East will apply 820 in 35 ms and has room for both. The primary can start either query immediately. Ignore routing time. How many reads can you keep off the primary?
 
-**Would you make every illustrator wait longer to save, or change where the site sends the next refresh?**
+The longer request can wait for East and finish in **35 + 10 = 45 ms**. The shorter one can wait only **25 − 10 = 15 ms** before it must start. Send that one to the primary. An immediate query on East would be fast enough and still return Leeds.
 
-If edits are rare and the primary has room, I'd send the editor's refresh straight to the primary for a fresh read and let the replica handle visitors. Only the person who just saved needs special treatment. A visitor can still see “Leeds” for a little while.
+Now suppose the primary is full. A second replica, West, has applied 819. Is that close enough? We need evidence that West can apply 820 **and start the query** within 15 ms. A start at 15 finishes exactly on time. At 16 the reply arrives a millisecond late. If no copy qualifies in time, tell the editor the updated profile is temporarily unavailable.
 
-Suppose the site sends editors back to the replica after one second. On a busy day the replica takes three seconds to apply your edit. Refresh after two seconds and you're back in Leeds. A timer only works if you can put a reliable upper bound on the delay.
+If most reads need this guarantee, you could wait for East to **apply** each edit before showing *Saved*. Then a fresh query there can see it right away. Every save now depends on East’s replay, even when nobody refreshes. If replay stops, saves can hang. And West still needs its own check.
 
-## How can the copy prove it's ready?
+## What actually reached the screen?
 
-Let the edit carry a minimum position into the next read. A copy qualifies as soon as it has applied everything through **820** on the same history. Check that *before* taking the snapshot.
+Suppose East is caught up and the page still says Leeds. A cache can reuse an old answer without running the query. Or a slow reply from before the save can arrive after a newer one. Routing the next query correctly solves neither problem.
 
-How would a refresh from your phone know about an edit you made on your laptop? Here the service saves 820 as the minimum for your account before showing *Saved*. A separate store keeps the highest such number and always returns the latest minimum to every device. That extra lookup is part of the cost.
+Here’s a final check for profile 27 in one open tab, assuming all replies follow one history. When the save succeeds, the app remembers the highest revision it has saved for that profile. It checks every reply, including cached ones, before changing the screen.
 
-## Which reads can you move?
+```ts
+let saved = 8
 
-You've added a second replica. Here are the readings 20 ms after the save. All three databases follow the same log. Entry 819 leaves the city unchanged. All deadlines run from **now**. Each query starts with a fresh snapshot, skips any previously saved answers and takes 10 ms. Assume you already know the minimum and ignore routing time.
+function showCity(
+  city: string,
+  revision?: number
+) {
+  if (revision == null) return
+  if (revision < saved) return
+  render(city)
+}
 
-| Database | Saved to disk through | Applied through | Capacity and replay |
-|---|---:|---:|---|
-| Primary | 820 | 820 | 12 extra queries can start together now, then no more this second |
-| East | 820 | 818 | Applies 820 in 35 ms, plenty of room |
-| West | 819 | 819 | Room for these three queries now, next update unknown |
+showCity("Leeds", 7)
+showCity("York", 8)
+```
 
-Two requests for the editor's profile arrive together. Both need at least 820. One has 60 ms to finish and the other has 25 ms. A directory report can use data up to a minute old, and a separate measurement puts East's view half a second behind.
+The question mark makes the revision optional. The first check rejects missing revisions. The Leeds reply fails the second check and leaves the screen alone. The York reply calls `render` with `"York"`. On save, replace the old city with the saved value or a waiting message. If a reply is too old or lacks a revision, seek a verified answer within the remaining time. An ignored reply alone won’t clear old text.
 
-**Route all three requests while leaving as many primary starts free as possible.** For each one, pick a database and decide whether to start now or wait for replay. Write down the snapshot position and finish time you can promise. What evidence would you need to move the shorter request to West?
+A second device needs the same evidence if the promise follows the account. The service could store each editor’s highest saved revision per profile before confirming the save and look it up on every device. That lookup must itself see the latest saved minimum. For one tab, keeping the minimum locally is cheaper.
 
-<Exercise id="read-routing" title="Route three reads before their deadlines" />
+## When a higher number misleads
 
-I'd send the report to East immediately. It finishes in 10 ms. The half-second age measurement puts the snapshot inside the minute the report allows. West could serve it now too, since its snapshot includes everything East has applied. Two log positions alone could span a fraction of a second or an entire afternoon.
+After a failure, West takes over with the log only through 819. It records two unrelated edits at 820 and 821. West’s position is now higher than the one you saved. Your city is still Leeds. Verify that a new primary preserves the history containing your edit before trusting its numbers. A profile revision reused for a different edit has the same problem.
 
-Start either editor query on East immediately and it too finishes in 10 ms, with Leeds. The 60 ms request can wait for East instead. Its snapshot includes 820 and it finishes in **35 + 10 = 45 ms**.
+Even on one history, read-your-writes has limits. Suppose a colleague withdraws an assistant’s access after the assistant’s last save. A copy containing that save can still grant access. A permission check that must reflect every completed withdrawal needs a stronger guarantee.
 
-The shorter request has only **25 − 10 = 15 ms** to wait. I'd spend one primary start now and finish in 10 ms, leaving **eleven starts** for other requests arriving at this instant. West is closer in the log. To rely on it we'd need to know it could apply through 820 and start the query within those 15 ms.
-
-## Optional · What if 20 short requests arrive together?
-
-Start again with all 12 extra reads available on the primary. Each of the 20 requests has the same minimum of 820 and needs its own query. How many answers can you promise in 25 ms?
-
-Only **12**. Give West up to 15 ms to catch up for the other eight. If it can't start those reads by then, report that the updated profile is temporarily unavailable. Showing “Leeds” would break the promise.
-
-Now suppose West can apply through 820 and start eight queries together by 15 ms. All 20 fit. Move those eight starts to 16 ms and they finish at 26 ms. If most reads need this guarantee and the primary routinely runs out of room, consider making saves wait for replay on selected replicas. You'd still have to route refreshes to those copies or check the others.
-
-## Optional · Where the position check falls short
-
-**This time you only have a screenshot of “Leeds.”** A minute later, every copy shows “York.” Can you blame a replica? Even the primary could have used a transaction with a snapshot from before the save. Or a slow request could have fetched “Leeds” before the edit, then put it back into a cache of saved answers after the old entry was cleared. Record the returned version, cache path, answering database and replay position when the snapshot was taken. Bypass cached answers whose freshness you can't establish.
-
-**West takes over as primary.** Draw a fork after 819. Keep the York edit at 820 on the original line. Put two unrelated changes on West's line at 820 and 821. Would you serve the editor from West now?
-
-<Exercise id="primary-change" title="Trace the saved profile across a primary change" />
-
-West passes the numeric test while the city is still Leeds. Verify that West's history includes your save before comparing positions.
-
-**An illustrator withdraws an assistant's access at 821.** The assistant's last save was 820. A copy at 820 still grants access. A new permission check begun after the withdrawal must include the illustrator's decision too. If access must still hold when a private file is released, the service must also prevent a withdrawal from slipping between the check and the release.
+When investigating a stale page, trace one refresh all the way through. Which save did it owe the editor? Which database supplied the snapshot, how far had it replayed then, and did a cache answer instead? Compare the revision returned with the one the app actually displayed. Seeing York on both machines a minute later can’t tell you which step went wrong.
 
 <Editorial>
 

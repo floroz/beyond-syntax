@@ -1,42 +1,65 @@
 # Partial failure and timeouts
 
-“Shall I tap again?”
+“Shall I tap again?” A buyer has tapped her card for the last lemon cake at a Saturday market. After two seconds your till offers *Try again*. That button starts a separate €18 payment. If the first one goes through as well, the buyer pays €36.
 
-You're trying out the till you built for a Saturday market. There's one lemon cake left. The seller has boxed it up, the buyer has tapped her card for €18 and the till has spent two seconds waiting for the payment company. Now it offers a big green button marked *Try again*.
+A **timeout** tells you when the till stopped waiting. The payment company can still be working on the charge. That’s **partial failure** in a distributed system. The till, the connection and the payment service can each fail while the others keep working.
 
-It's 11:45. The seller checks the payment company's list of completed charges. It's empty. For this sale, give the list every advantage. It includes every charge completed by the instant she looks.
+## One tap, two clocks
 
-The button starts a **separate** €18 payment. You could replace it with *Check this attempt*, which only looks up the original. Assume a second payment would succeed.
+Suppose the till saves sale 27 and gives the payment attempt a reference, 91. At 11:44:58 it sends the company a request for 1,800 cents. In this example the till’s payment software lets us set a local time limit in milliseconds.
 
-**Pick a button for the seller. What total can she promise the buyer?** Draw two timelines and mark the empty check on each. In one history the request never arrived. In the other it arrived and the company is still working on it. Carry your decision past the check in both histories.
+```ts
+const result = await collect({
+  attempt: 91,
+  euroCents: 1800,
+  waitMs: 2000
+})
+```
 
-<Exercise id="silent-payment" title="Decide what to do after a payment timeout" />
+At 11:45:00, `result` is `"timed out"`. The timer sends no cancellation. At that same instant the seller checks the company’s list of completed charges. It’s empty.
 
-## Two seconds according to whom?
+Give the list every advantage. It shows every charge completed by the instant of the check. Here’s one way the buyer can still end up paying twice.
 
-If the request never arrived, a second tap brings the total to €18. If the company was still working, it can finish the first payment just after the check. The second tap now brings the total to €36. The empty list was accurate both times.
+- At 11:44:59 the company receives attempt 91 and starts processing it.
+- At 11:45:00 the seller sees the empty list and asks for a second tap.
+- At 11:45:01 the company completes attempt 91. The second payment goes through a moment later.
 
-Checking alone leaves the buyer with either €0 or €18 once the company finishes. I'd offer that check with the sale reference. It can find an existing payment. It can't collect money for a request that never reached the company.
+The list was exactly right. **A check tells you what has finished so far.** It can’t stop an unfinished request from succeeding a second later.
 
-The two-second **timeout** ends the till's wait. It sends no instruction to stop the charge. The till, the payment service and the connection between them can fail independently. That's **partial failure**. Even a successful charge can lose its reply on the way back.
+## Which button belongs on the till?
 
-Could a lost reply explain a charge completed *before* our check? The seller would have seen a row. Give the list a delay of its own and even that history fits an empty screen.
+Change one thing. Let attempt 91 disappear on the way to the company. The seller sees the same timeout and the same empty list. What would the buyer pay now?
 
-## Someone else wants the cake
+Assume a new payment always succeeds. *Check this attempt* only looks up reference 91. These are the totals once all the requests have finished.
 
-The stall hands over paid orders only. It promises to follow up on every sale it starts and to return the money if the buyer withdraws before collection or the stall can't supply the cake. The buyer can come back in fifteen minutes. Holding the last box might cost a sale to the next person in line. I'd take that risk here.
+| What happened to 91 | Check this attempt | Try again |
+|---|---:|---:|
+| Never arrived | €0 | €18 |
+| Finished after the check | €18 | €36 |
 
-> I'll keep this for you until noon. Your payment is still in doubt. Please keep this slip and hold off on tapping again. I'll have an update for you at noon.
+I’d offer *Check this attempt*. That protects the buyer from a second charge. It also leaves the stall with an unpaid order if the first request vanished.
 
-**At noon there's still no answer. Sell the cake to the next buyer. Which parts of the first sale can you close?** Write the handover note for the next shift, then take a call at 12:01 confirming the original charge.
+A third possibility is that the company completed the charge **before** the timeout and only the reply went missing. Our perfectly current list would have shown €18, so the empty check rules that out. If the list itself can fall behind, all three histories fit the same screen.
 
-<Exercise id="late-charge" title="Follow a late charge after the cake sells" />
+## The cake and the payment have different deadlines
 
-The stock hold can end at noon. I'd leave a note like “Sale 27, €18, attempt 91 still unresolved. Jo to call the buyer at 12:15.” At 12:01 the stall owes the first buyer €18. Keep the refund open until she gets her money or agrees to another remedy. Waiting fifteen minutes did nothing to cancel the request.
+The stall hands over paid orders only. It promises a refund if the buyer withdraws before collection or the stall can’t supply the cake. The buyer can come back in fifteen minutes. I’d risk losing a sale to the next person in line and give her a slip for sale 27.
 
-Save the reference, amount, permission to charge and request ID before sending anything. Keep unresolved sales through a restart and match them against the company's records. If payment arrives while the buyer still wants the cake, check and assign the last box in one operation so two sellers can't both promise it.
+> I’ll hold the cake until noon. We’re still checking your payment. Please keep this slip and hold off on tapping again. I’ll have an update for you at noon.
 
-What would put *Try again* back on the screen? Suppose at 11:45 the company identifies the only attempt and guarantees it has finally declined and can never complete. With the box still free and the buyer still willing, I'd offer another tap. The company has ruled out the late charge that the timer left possible.
+Suppose the charge takes much longer this time. At noon there’s still no answer. The seller releases the hold and sells the cake to somebody else. What should the next shift see?
+
+> Sale 27. Cake sold to another buyer. Attempt 91 for €18 unresolved. Jo to check with the payment company and call the buyer at 12:15.
+
+At 12:01 the company confirms that attempt 91 succeeded. The stall now owes the first buyer €18. Record the refund against that charge and keep following up until the buyer gets her money. Ending a stock hold can’t cancel a payment.
+
+## What would make another tap safe?
+
+Save the sale, amount, permission to charge and attempt reference **before sending**. Keep unresolved sales through a restart so someone can match each one to the company’s records. If two sellers can promise the last box, check the hold and assign the box to a paid order in one operation so only one seller can claim it.
+
+Now suppose the company identifies attempt 91 at 11:45 and confirms a final decline. It guarantees this attempt can never complete. With no other attempts outstanding, the cake still available and the buyer still willing, I’d put *Try again* back on the screen.
+
+When you review a retry button, trace each earlier request. **What evidence rules out both a charge that already happened and one that could still happen?**
 
 <Editorial>
 
