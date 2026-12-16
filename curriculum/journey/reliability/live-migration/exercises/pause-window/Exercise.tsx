@@ -43,10 +43,11 @@ export default function Exercise() {
     <div className="rel-lab">
       <Dial
         label="Pause edits at"
-        value={seconds / 5}
-        max={12}
-        format={(n) => clock(n * 5)}
-        onChange={(n) => setSeconds(n * 5)}
+        value={seconds}
+        max={60}
+        step={5}
+        format={clock}
+        onChange={setSeconds}
       />
       <div className="exercise-controls">
         <button onClick={() => setSeconds(10)}>Find the last pause that fits</button>

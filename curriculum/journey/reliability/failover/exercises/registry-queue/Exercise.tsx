@@ -24,7 +24,10 @@ export default function Exercise() {
   const south = run(35, retriesFirst)[minute - 1]!
   return (
     <>
-      <p>Try each primary alone with 55 retries and 24 arrivals a minute.</p>
+      <p>
+        Compare two plans with 55 retries and 24 arrivals a minute. In each, one spare leads and
+        waits for the other to save each change.
+      </p>
       <div className="exercise-controls" role="group" aria-label="Queue order">
         <button aria-pressed={!retriesFirst} onClick={() => setRetriesFirst(false)}>
           New first
@@ -41,7 +44,6 @@ export default function Exercise() {
           max="5"
           value={minute}
           onChange={(e) => setMinute(e.target.valueAsNumber)}
-          aria-label="Minute"
         />
       </label>
       <div className="reg-queues">

@@ -48,7 +48,7 @@ export default function Exercise() {
           Wrong language
         </button>
         <button aria-pressed={allFail} onClick={() => setAllFail(true)}>
-          All new signups fail
+          New sender always fails
         </button>
       </div>
       <Dial

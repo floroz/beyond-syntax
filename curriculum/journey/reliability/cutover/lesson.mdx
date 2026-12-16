@@ -21,11 +21,13 @@ Allow the full 20 seconds for a decision even if you abandon the move now. Both 
 
 Start now and a pass gets customers spending again at **07:52:50**. That’s 45 seconds for the test and 15 to open. You’d have 70 seconds to spare.
 
-**Would you start the test with that margin?** Follow the same clock through a failure. The test ends at 07:52:35. You decide to return by 07:52:55. Another 70 seconds puts breakfast at **07:54:05**.
+**Would you start the test with that margin?** Compare a pass, a failure in the last second and abandoning the move before testing. In each case the cup marks when the customer can buy breakfast.
 
 <Exercise id="breakfast-deadline" title="Move the start and compare three reopening times" />
 
-I’d abandon this attempt now. Spending works again at 07:53:20, at the cost of scheduling another move. For the next attempt, count back from the promise. Reserve 90 seconds to decide and return, so testing must finish by 07:52:30. A 45-second test must **start by 07:51:45**. If you rehearse the same checks in 35 seconds, starting at 07:51:50 leaves five seconds even on failure. I’d proceed only if that covers the remaining uncertainty.
+Start the 45-second test at 07:51:50 and a failure comes at 07:52:35. You decide to return by 07:52:55. Another 70 seconds puts breakfast at **07:54:05**. I’d abandon that attempt before testing. Spending works again at 07:53:20, at the cost of scheduling another move.
+
+For the next attempt, count back from the promise. Reserve 90 seconds to decide and return, so testing must finish by 07:52:30. A 45-second test must **start by 07:51:45**. If you rehearse the same checks in 35 seconds, starting at 07:51:50 leaves five seconds even on failure. I’d proceed only if that covers the remaining uncertainty.
 
 ## Find the writers that routing misses
 
@@ -44,7 +46,7 @@ In this example the first call returns `false` if the database refuses the write
 
 Block only the old database write. The customer gets a voucher **and** still has 500 points to spend on breakfast. Block only the voucher and the old database shows zero while the new one shows 500. Returning to the old side would cost the customer their points.
 
-I’d stop both actions before relying on either opening time. During rehearsal, leave a transaction open on the old connection and try to finish it after the switch. Any change it makes must be included in the final copy. Once you’ve fixed that final point, the old database must refuse the commit. Check scheduled jobs and permissions against actual connections and completed writes. A daytime sample of till traffic could miss this job every time.
+I’d stop both actions before relying on either opening time. A **transaction** groups changes so they take effect together when the database accepts the commit. During rehearsal, leave a transaction open on the old connection and try to commit it after the switch. Every accepted change must be in the final copy. Once you’ve fixed that final point, the old database must refuse the commit. Check scheduled jobs and permissions against actual connections and completed writes. A daytime sample of till traffic could miss this job every time.
 
 ## A delayed request can reach the right database twice
 
@@ -52,7 +54,7 @@ The job could reconnect to the new database and write zero there. I’d revoke t
 
 Suppose the customer has already bought breakfast. Checking for 500 available points stops V8. Now suppose V8 already succeeded and the customer has since earned another 500. **What stops the same conversion from spending those new points?**
 
-Give each conversion a unique ID and enforce that uniqueness in the database. In one transaction, lock account 17, check for a previous V8, then check and deduct the points and record the voucher instruction. A repeat finds the saved result and stops. A separate sender can deliver the instruction using V8 if the issuer guarantees one voucher per ID. Investigate any earlier send that might already have reached the issuer.
+Give each conversion a unique ID and enforce that uniqueness in the database. In one transaction, lock account 17 so anyone else trying to take that lock must wait. Check for a previous V8, then check and deduct the points and record the voucher instruction. A repeat finds the saved result and stops. A separate sender can deliver the instruction using V8 if the issuer guarantees one voucher per ID. Investigate any earlier send that might already have reached the issuer.
 
 Now race a fresh conversion against breakfast with 500 points available. Both must take the same account lock before checking the balance and hold it through commit. If breakfast wins, the conversion finds zero. If the conversion wins, the till finds zero. Without that coordination, two transactions could each see 500 and approve both benefits.
 

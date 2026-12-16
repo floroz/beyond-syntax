@@ -22,7 +22,6 @@ export default function Exercise() {
           min="0"
           max="10"
           value={delay}
-          aria-label="Wait for help"
           aria-valuetext={
             delay
               ? `${delay} ${delay === 1 ? 'minute' : 'minutes'}, starting at ${clock(delay)}`
@@ -30,13 +29,13 @@ export default function Exercise() {
           }
           onChange={(e) => setDelay(e.target.valueAsNumber)}
         />
-        <span>
+        <span aria-hidden="true">
           <span>08:50</span>
           <span>09:00</span>
         </span>
       </label>
       <div className="boarding-strip">
-        <strong>Older corrections by 09:00</strong>
+        <strong>{Math.min(urgent, byNine)} of 40 urgent corrections in by 09:00</strong>
         <div className="boarding-minutes">
           {Array.from({ length: 10 }, (_, i) => {
             const done = 3 * i + 2 * Math.max(0, i - delay)
@@ -71,7 +70,8 @@ export default function Exercise() {
           </span>
         </div>
         <div>
-          One column per minute from 08:50, with the running total above. Dashed seats need help.
+          One column per minute from 08:50. The totals count all older corrections finished so far.
+          Dashed seats need help.
         </div>
       </div>
       <div className="exercise-result" role="status" aria-atomic="true">

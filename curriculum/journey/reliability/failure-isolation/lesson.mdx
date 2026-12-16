@@ -47,7 +47,7 @@ For an admitted purchase, `await` keeps the permit until the payment call finish
 
 <Exercise id="permit-placement" title="Who holds a worker when permits run out?" />
 
-The provider still sees only two calls. But P3 and P4 now hold workers while they wait. Both lists miss the deadline again. An immediate refusal inside a worker would release it promptly. The danger is holding a scarce resource while waiting for another.
+With two permits and the wait inside the worker, the provider still sees only two calls. P3 and P4 hold the other workers while they wait. Both lists miss the deadline again. An immediate refusal inside a worker would release it promptly. The danger is holding a scarce resource while waiting for another.
 
 ## Use the breaker to avoid a second wave
 

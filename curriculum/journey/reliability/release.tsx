@@ -16,12 +16,14 @@ export function Dial({
   label,
   value,
   max,
+  step = 1,
   format,
   onChange,
 }: {
   label: string
   value: number
   max: number
+  step?: number
   format: (value: number) => string
   onChange: (value: number) => void
 }) {
@@ -34,8 +36,8 @@ export function Dial({
         type="range"
         min={0}
         max={max}
+        step={step}
         value={value}
-        aria-label={label}
         aria-valuetext={format(value)}
         onChange={(event) => onChange(event.target.valueAsNumber)}
       />

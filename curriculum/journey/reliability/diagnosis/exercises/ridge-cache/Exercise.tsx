@@ -3,7 +3,7 @@ import { FileText, Footprints, Trash2 } from 'lucide-react'
 import '../../../response.css'
 import './ridge.css'
 
-const times = ['Before P3 writes', 'After P3 writes', 'After the hiker reads']
+const times = ['Before P3 writes', 'Between write and read', 'After the hiker reads']
 const events = {
   remove: { label: 'Remove below 67', Icon: Trash2 },
   write: { label: 'P3 writes 66', Icon: FileText },

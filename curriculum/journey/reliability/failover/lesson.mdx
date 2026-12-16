@@ -41,7 +41,7 @@ Suppose an administrator could still reach the original database over an existin
 
 I’d pause registrations, transfers and publication. Have the storage team block the old writer from committing changes, including work already in progress. Preserve its history and compare it with both copies. Find the last committed change and verify the replacement has applied the whole history through that point. An unreachable machine can’t give you that evidence on its own.
 
-In this drill the team proves the history ends at 805. Both spares catch up. Once you put one spare in charge, you can let Fern publish if every route checks that ownership and a transfer can’t slip between the check and the publication. Here the registry locks the name, checks the owner and records the publication in one transaction. Transfers take the same lock. Assume team membership is already verified.
+In this drill the team proves the history ends at 805. Both spares catch up. Once you put one spare in charge, you can let Fern publish if every route checks that ownership and a transfer can’t slip between the check and the publication. Here the registry locks the name, checks the owner and records the publication in one transaction. A transfer needs the same lock, so it must wait until the publication is saved or cancelled. Assume team membership is already verified.
 
 ## Can the replacement keep up?
 

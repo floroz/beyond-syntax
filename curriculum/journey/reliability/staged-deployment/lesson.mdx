@@ -41,7 +41,7 @@ Now start with one signup in ten and expand to everyone at the start of minute 3
 
 <Exercise id="warning-minute" title="Move the expansion and count affected signups" />
 
-The old sender handles the Welsh signup in minute 1. The first warning comes at the end of minute 4. The reader in minute 5 gets the wrong message too. The new sender reached fewer people early on, yet **two** readers got the wrong language. Expanding at minute 6 would catch the defect in minute 8 and affect one reader. These counts depend on the arrival order.
+For the language fault with expansion at minute 3, the old sender handles the Welsh signup in minute 1. The first warning comes at the end of minute 4. The reader in minute 5 gets the wrong message too. The new sender reached fewer people early on, yet **two** readers got the wrong language. Expanding at minute 6 would catch the defect in minute 8 and affect one reader. These counts depend on the arrival order.
 
 Change the defect so every new signup fails immediately on the new version. Now the first person in minute 0 can warn you. The canary stays small through minute 1, so two people encounter the failure. Switching everyone at once would affect twenty. That’s a strong reason to keep the first stage small even after the language tests pass.
 

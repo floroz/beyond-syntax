@@ -44,7 +44,7 @@
 .rel-dial input {
   display: block;
   width: 100%;
-  margin: 0;
+  margin: 8px 0;
   height: 40px;
   cursor: pointer;
 }

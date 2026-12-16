@@ -67,19 +67,19 @@ export default function Exercise() {
           </button>
         ))}
       </div>
-      <Dial label="Decide at" value={start} max={45} format={clock} onChange={setStart} />
+      <Dial label="Test or abandon at" value={start} max={45} format={clock} onChange={setStart} />
       <div className="breakfast-clock">
         <div className="breakfast-key">
           <span className="breakfast-check">Test</span>
-          <span className="breakfast-decision">Decision</span>
+          <span className="breakfast-decision">Decide to return</span>
           <span className="breakfast-open">Open</span>
         </div>
         <div className="breakfast-axis">
           07:51:30 <strong>07:54 due</strong>
         </div>
-        <Track name="Pass" start={start} check={check} returning={false} />
-        <Track name="Fail" start={start} check={check} returning />
-        <Track name="Abandon" start={start} check={0} returning />
+        <Track name="Pass · new" start={start} check={check} returning={false} />
+        <Track name="Fail · old" start={start} check={check} returning />
+        <Track name="Abandon · old" start={start} check={0} returning />
       </div>
       <div className="exercise-result" role="status" aria-atomic="true">
         <strong>Start by {clock(60 - check)} to cover a failure.</strong>{' '}
