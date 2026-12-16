@@ -3,6 +3,7 @@
 Interactive essays for practicing engineers. Learners make a decision, see what changes and explain the trade-off.
 
 - For product work, start with [the PRD](docs/prd.md) and [product map](docs/product-map.md). Keep MVP work within disciplines 01 and 05.
+- Prioritize lesson quality and navigation. Follow the [MVP architecture](docs/adr/0001-mvp-stack-hosting-and-analytics.md) for hosting, analytics and progress. Accounts and cross-device sync are deferred.
 - For new research, start with the [charter](research/README.md). Give independent researchers only their self-contained brief in a fresh context. Keep [curriculum](curriculum/README.md) separate until the designated comparisons.
 - Preserve lesson IDs, separate evidence from editorial judgments and flag unverified claims. Keep presentation decisions out of research drafts.
 
