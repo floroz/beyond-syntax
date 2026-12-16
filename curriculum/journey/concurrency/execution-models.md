@@ -21,7 +21,7 @@ One library waits inside the download call until the font arrives. The other giv
 <details>
 <summary>Interactive experience · Fit a progress report into the download</summary>
 
-Put the sender's clock above a single thread. At zero show the new history entry and let the reader choose a download call. At 12 ms offer the report strip. Let the reader place the strip or type a value in *Start at (ms)* and inspect who owns the turn there. If the strip can't run, leave the attempted start in place and mark the first legal one. Advance to see when the report finishes against the sender's fixed tick.
+Put the sender's clock above a single thread. At zero show the new history entry and let the reader choose a download call. At 12 ms offer the report strip. Let the reader place the strip or type a whole number from 0 to 120 in *Start at (ms)*. If it's too early, mark the first legal start and run the report then. A later choice leaves the thread idle once it's free. The sender's tick stays at 120 ms even if the report is still running.
 
 Run this invented schedule locally in the browser. Label the thread by who has the turn, including time spent waiting inside a call. Replay from zero with the other library and keep the two finish marks for comparison.
 
@@ -29,7 +29,7 @@ Run this invented schedule locally in the browser. Label the thread by who has t
 
 The first call **blocks** the thread. Even if the CPU sits idle, the loop can't give the report a turn until 120 ms. The earliest finish is **160 ms**.
 
-I'd use the second library. The build **suspends**, leaving the loop free to run the report from 12 to **52 ms**. Both jobs are in progress during those 40 ms. That's **concurrency**, and one thread is enough for it here.
+I'd use the second library. The build **suspends**, leaving the loop free to run the report from 12 to **52 ms**. Both jobs are in progress during those 40 ms. That's **concurrency**, and one thread is enough for it here. Wait until 80 ms to start and the report finishes exactly at 120 ms, too late for this deadline.
 
 ## Where did build 37 go?
 

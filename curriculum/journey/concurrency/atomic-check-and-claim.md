@@ -47,7 +47,7 @@ Either video connection may win for now. The photo must be able to proceed durin
 
 Restore the three requests and empty rulers. Let the reader move validation before the check, or stretch a single lock from the initial check through the decision. For the lock, choose the whole server, a file or a file and starting byte. Display the key beside its holder. Park a blocked request on the line it still needs to run and let the next arrival take a turn.
 
-Release the original's validation and follow the pending requests to their replies. Keep the order of validation starts beside the grants. Move the second range along the ruler or choose *Start at 500* or *Start at 1000*. Keep its length fixed. Each change replays the same local arrivals from scratch. Show which requests are waiting when the photo arrives and what each still needs.
+Only the original validation pauses. Resume it and follow each request to its reply. At each lock release, give the next turn to the earliest waiter for that lock. Keep the order of validation starts beside the grants. Move the second range along the ruler or choose *Start at 500* or *Start at 1000*. Keep its length fixed at 1,000 bytes within a 2,000-byte video. Each change replays the same local arrivals from scratch. Show which requests are waiting when the photo arrives and what each still needs.
 
 </details>
 

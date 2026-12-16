@@ -23,7 +23,9 @@ Draw six cells for one stereo **frame**, an instant of sound. Positions 0–2 ar
 
 Pause the clock at 50 ms with a piano read pointing into a numbered rental. Place the display, cancellation request and return controls beside it. Keep the driver's pending operation and the pool's record of who holds the array on separate lines.
 
-Step to 51, 54 and 55 ms. Assign the drums the first available rental and label each cell with the instrument that last wrote it. Let the mixer read through the drums' rental number. Show the driver's final outcome beside any cancellation request. On replay, let the reader save the piano bytes after completion, choose when to return each rental and check for outstanding or duplicate returns.
+Step to 51, 54 and 55 ms. Assign the drums the first available array and label each cell with the instrument that last wrote it. Show the driver's final outcome beside any cancellation request. Let the mixer read the drums' array at 55 ms.
+
+On replay, give each loan its own ticket, even when the pool lends out the same array twice. Let the reader copy the piano bytes after completion and return each loan. Flag reads or writes after return, including the driver's late write. A second return of the same ticket leaves the current loan alone. Show any tickets still open at the end.
 
 Run a fixed fictional history in the browser. The clock moves by events, with no audio driver, live timer or sound required.
 
@@ -51,7 +53,7 @@ The first read returns `ABC` after the display timer fires. You can keep the thr
 <details>
 <summary>Interactive experience · Rebuild the left and right channels</summary>
 
-Put the twelve source letters above a six-cell array numbered from zero. Keep the original frame boundaries visible. Step the stream cursor past the late bytes and let the reader keep or discard them. For each following read, choose a destination position and maximum count within the array. Each delivery stops at that count, leaving any excess for the next read. Show which cells were filled, skipped or overwritten. Send a frame to the mixer and connect each half back to its source letters.
+Put the twelve source letters above a six-cell array numbered from zero. Keep the original frame boundaries visible. Step the stream cursor past the late bytes and let the reader keep or discard them. For each following read, choose a destination position and a positive maximum count that fits. Each delivery stops at that count, leaving any excess for the next read. Show which cells were filled, skipped or overwritten. On handoff, trace the six cells back to their sources, flag gaps and clear the cells for the next frame.
 
 Reset to the four-byte start and test the next request against both complete frames. In a separate failure case, hide how far the driver advanced. Leave a visible gap at the last known position. The local model uses scripted short reads and never supplies an invented count after that failure.
 

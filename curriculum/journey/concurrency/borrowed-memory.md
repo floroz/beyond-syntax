@@ -47,7 +47,7 @@ Intake has to keep running through a jam. You can copy each code into four priva
 <details>
 <summary>Interactive experience · Move the copy along the conveyor</summary>
 
-Start each trial with the same two unscanned labels. Place a copy step at entry or exit, or connect the scanner directly to the sorter. When a copy fires, draw four new cells, fill them from the current source and redirect that instruction's arrow. In direct routing, hold the scanner on the first box until the belt moves.
+Start each trial with the same two unscanned labels. Place a copy step at entry or exit, or connect the scanner directly to the sorter. When a copy fires, draw four new cells, fill them from the current source and redirect that instruction's arrow. In direct routing, scan 381 during the jam and wait until it has been routed before scanning 382.
 
 Compare the completed routes, labels read during the jam and bytes copied for each choice. Count only the four-letter payload. Replay the invented sequence locally with a fresh queue and scratch space.
 

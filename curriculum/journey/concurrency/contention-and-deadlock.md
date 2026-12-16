@@ -46,7 +46,7 @@ You can cancel West while it's waiting, before either kiosk has touched a balanc
 
 Start at the two-arrow cycle, with customer names attached to 14 and 27. Let the reader cancel West, step through cleanup and follow the surviving transfer to its receipt. Leave West's original instruction visible with its expected owners.
 
-Before the retry, let the reader reassign 27 to a different customer. Under both locks, compare the instruction with the current cards. Preview whose balance would fall if the kiosk trusted the number alone. Let the reader accept or reject the retry. This is a local hypothetical extension of the pre-debit cancellation run.
+Before the retry, let the reader reassign 27 to a different customer, keeping its eleven credits. Under both locks, compare the instruction with the current cards. Accepting the retry moves one credit from 27 to 14. Rejecting it leaves both balances alone. Show each customer's balance before and after the decision. This is a local hypothetical extension of the pre-debit cancellation run.
 
 </details>
 
