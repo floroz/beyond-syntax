@@ -24,9 +24,9 @@ The second judgment distinguishes a **retained** reviewed conclusion from a **de
 
 | Decision | Before | Now | Where the result stops |
 |---|---|---|---|
-| Event loop, threads or processes | Gap | **Open.** What can overlap and which state is visible? | Run the same blocking, suspended and computing handlers across execution models. |
-| Local atomicity | Partial | **Open.** Which pause lets two promises escape? | Count successful claims and progress for unrelated work. |
-| Contention and deadlock | Partial | **Open.** Who holds the resource that would allow progress? | Identify a cycle and repeat under a shared order. |
+| Event loop, threads or processes | Gap | **Demonstrated.** [A suspended read let a second request finish while a blocking read held the loop](concurrency.md#execution-models). Separate processes held distinct room state. | Trace one runtime's actual storage and scheduling. A second thread need not provide parallel CPU execution. |
+| Local atomicity | Partial | **Demonstrated.** [One stored claimant hid two successful replies](concurrency.md#temporary-holds). A final uninterrupted decision or a shared lock prevented the extra promise. | All contenders must use the same owner or lock. A global lock also delayed unrelated work. |
+| Contention and deadlock | Partial | **Demonstrated.** [A two-owner cycle needed intervention. A common order allowed both transfers to complete](concurrency.md#transfer-waits). | Ordering the named locks cannot rule out other dependencies, starvation or slow owners. |
 | Borrowing and retention | Supported | **Retained.** [A view can keep a backing array reachable](../investigations/lifetime.md#correct-values-can-retain-too-much). | Savings depend on which other references remain. |
 | Timeout and cleanup | Supported | **Retained.** [Reuse requires the last writer to release access](../review/interfaces.md#lifetime). Stream progress needs separate accounting. | Actual teardown and cancellation times remain unmeasured. |
 
