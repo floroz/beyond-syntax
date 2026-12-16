@@ -29,7 +29,7 @@ For diagnosis, record the lock each blocked transfer is requesting and who holds
 
 ## Break the cycle without charging the wrong customer
 
-Here I’d cancel West. We know neither transfer has changed a balance. West’s cleanup withdraws its request for 14 and releases 27. East takes 27 and finishes, leaving **nine credits on 14 and eleven on 27**. West’s customer still has an unfinished transfer.
+This service can interrupt a pending lock request and run the transfer’s cleanup. Since neither transfer has changed a balance, we can cancel either one. Suppose we cancel West. Its cleanup withdraws its request for 14 and releases 27. East takes 27 and finishes, leaving **nine credits on 14 and eleven on 27**. West’s customer still has an unfinished transfer.
 
 Suppose the arcade reassigns card 27 to a new customer before the retry, leaving the credits on the card. Replaying West’s instruction would put both balances back at ten. The new customer would have paid for the old customer’s transfer.
 

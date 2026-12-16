@@ -26,7 +26,7 @@ Asking this driver to cancel sends a request. The read can still succeed before 
 
 **Keep the timing and change just the return at 50 ms.** If the piano reader holds on to its rental, what reaches the mixer? Would requesting cancellation at 50 ms make the early return safe?
 
-With the first rental still in use, the pool supplies a separate array for the drums. At 54 ms the piano reader copies its three valid bytes into storage it owns. It can now return the piano rental. At 55 ms the mixer copies a complete drum frame. The drums can return their rental then. Even if you ask for cancellation at 50 ms, the write at 54 ms is still possible. An early return is still unsafe.
+With the first rental still in use, the pool supplies a separate array for the drums. At 54 ms the piano reader copies its three valid bytes into its own six-byte frame array. It can now return the piano rental. At 55 ms the mixer copies a complete drum frame. The drums can return their rental then. Even if you ask for cancellation at 50 ms, the write at 54 ms is still possible. An early return is still unsafe.
 
 I’d update the display at 50 ms and let the piano read continue. If the musician presses *Stop*, I’d request cancellation. Either way, give one reader responsibility for the microphone and the rental from the start. It observes the final outcome even if the screen closes, reports failures and returns the rental **exactly once**, after the driver and the last consumer have finished with it.
 
@@ -43,7 +43,7 @@ Take the piano alone. Label the first two frames so we can follow each byte.
 
 The late read delivered `ABC`. Throw those bytes away and the next six are `DEF | GHI`. That looks like a full frame. It combines the right channel of the first frame with the left channel of the second.
 
-Instead, keep `ABC` and record that three positions are full before starting another read. Number the positions 0 through 5. Ask for up to three bytes starting at position 3. If only `D` arrives, save the new count of four and ask for two bytes at position 4. If only `E` arrives next, request **one byte at position 5**. Once `F` arrives, hand the mixer its own copy of `ABC | DEF`. The next frame starts at `G`.
+Keep `ABC` in positions 0 through 2 of the reader’s private frame array. Save the count of three before starting another read. The rental has gone back to the pool. Ask the driver to write up to three more bytes directly into positions 3 through 5 of the private array. If only `D` arrives, save the new count of four and ask for two bytes at position 4. If only `E` arrives next, request **one byte at position 5**. Once `F` arrives, hand the mixer its own copy of `ABC | DEF`. The next frame starts at `G`.
 
 Let each reader finish one read and save its progress before starting the next. If the stream ends with a partial frame, report a truncated recording. If a failure or cancellation leaves the number of consumed bytes unknown, stop and flag the gap. This format gives you no way to find the next frame boundary from the bytes alone.
 
@@ -57,7 +57,7 @@ A pool of 160 such arrays takes **10 MiB**. That’s enough if only 160 readers 
 
 I’d pool the larger arrays if measurements showed that most sat unused and the service could defer new reads when the pool was full. Save any partial frame and its count separately before returning a rental. Count a stalled read against the limit until cleanup finishes, even after its caller leaves.
 
-If the screen can wait for cleanup, the code that starts the read can wait for its outcome and release the buffer itself. That simplifies ownership, but a stalled read could delay the message well past 50 ms.
+If we drop the 50 ms display deadline, the code that starts the read can wait for its outcome and release the buffer itself. That simplifies ownership, but a stalled read could delay the message well past 50 ms.
 
 On your next timeout review, draw the timeline through the **last possible use** of the resource. Which event proves that use is over? If the caller leaves earlier, name the code that will observe the result, preserve any progress and release the resource.
 

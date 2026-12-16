@@ -6,7 +6,7 @@ The scanner gives you **borrowed memory**. It promises to keep the letters intac
 
 ## Two instructions can point to the same four bytes
 
-Every scan writes into the same four bytes, one per letter. A **view** tells your code where those bytes are and how many to read. Saving the view leaves the letters in the scanner.
+This scanner keeps one four-byte array for the whole shift. Every scan writes into the same four bytes, one per letter. A **view** tells your code where those bytes are and how many to read. Here even an old view can read the current contents of the array. Other scanners may reject an old view outright.
 
 Imagine the belt stops just before these two parcels arrive.
 

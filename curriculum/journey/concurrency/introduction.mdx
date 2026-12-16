@@ -4,7 +4,7 @@ The app gives one piece of code at a time control of the screen. The first tap s
 
 ## What can change while you wait?
 
-Let the download run in the background. The app can now handle the next tap straight away. Both tasks are in progress. That’s **concurrency**, and we can get it here even if only one task runs app code at a time.
+Have the tap handler start a background download and return immediately. The screen is free to handle the next tap. Both tasks are in progress. That’s **concurrency**, and we can get it here even if only one task runs app code at a time.
 
 Suppose the second photo is already on the phone. The app shows it immediately. A second later the first download finishes and its handler puts the first photo back on screen. We fixed the freeze and introduced a new bug.
 

@@ -20,9 +20,9 @@ Starting at 80 ms puts the finish exactly at 120 ms. That misses our strict dead
 
 ## A fast answer needs the right history
 
-Suppose the only library that supports our font server blocks. We can hand work to a second thread or a second **process**, a separate running instance of the program. Both are ready in advance. Threads in our server can read the same in-memory build history. The second process starts with its own empty history and gets no updates.
+Suppose the only library that supports our font server blocks. We can put the report on a second thread or in a second **process**, a separate running instance of the program. In each trial a worker is already running. A separate dispatcher receives the browser request and sends it straight to the worker. If we relied on the blocked loop to dispatch the request, even an idle worker would have to wait.
 
-What happens if we send the **report** to each worker while the first thread waits for the download?
+The builder and the second thread share a history. A lock lets one thread at a time use that history. The builder records build 37 and releases the lock before the report thread takes it. The second process starts with its own empty history and gets no updates. What will each worker tell the browser?
 
 A second thread can read *Build 37 started*. A second process can return *No builds yet* just as quickly. The browser cares about the build on the original server.
 
@@ -30,7 +30,7 @@ I’d move just the **blocking download** to a worker thread. The build submits 
 
 ## Computation needs time on a CPU
 
-Now the font is already here and the build spends 120 ms compressing it. An uninterrupted calculation on the loop keeps the report waiting for all 120 ms. Declaring the function asynchronous won’t create a pause in the middle of the calculation.
+Now the font is already here and the build spends 120 ms compressing it. An uninterrupted calculation on the loop makes the report wait from 12 to 120 ms. Declaring the function asynchronous won’t create a pause in the middle of the calculation.
 
 In a small experiment with the CPython 3.9.6 interpreter, two Python calculations stood in for compression and report preparation. They needed at least 120 ms and 40 ms of CPU time respectively. The first job set a marker in memory, like our build number. A controller sent the report job about 12 ms in. These are the times it received the report’s messages, including delivery delays, rounded to whole milliseconds.
 
