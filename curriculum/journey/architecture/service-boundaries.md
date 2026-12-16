@@ -6,11 +6,11 @@ A designer adds a new logo to an invoice template. The first time the invoicing 
 
 How much of that change would it take to keep the bookkeeper working?
 
-## Pull the plug on the renderer
+## Try to save invoice 72
 
 Saving an invoice puts the invoice and a request for its PDF in the same database. The request stays there until the PDF is ready. The bookkeeper can keep working while the PDF is still due. There's one copy of the app taking saves and no standby.
 
-The bug kills the entire **process**, the running instance of the program that loads the logo. The machine and database stay up. The team can start the very same build twice, once to handle invoices and once to render PDFs. It can also change the rules about what gets released together.
+The bug kills the entire **process**, the running instance of the program that loads the logo. The machine and database stay up. The team could start the same build twice, once for invoices and once for PDFs. It could also change the rules about what gets released together.
 
 | Plan | Running processes | Release policy |
 |---|---|---|
@@ -20,35 +20,57 @@ The bug kills the entire **process**, the running instance of the program that l
 
 Invoice 71 is saved and waiting for its PDF. Rendering it kills the process. Before anyone restarts it, the bookkeeper tries to save invoice 72, which uses a plain template.
 
-**Pick the smallest change that lets 72 through. Which PDF requests should you find after restart in each plan?**
+**Pick the smallest change that lets 72 through.** Cross out the process that loads the logo. Follow the bookkeeper's click through what's left. Which requests will be waiting when the renderer comes back?
 
-With A, there's nobody left to save 72. Only 71 is waiting. With B and C, the invoicing process can still save 72. Both PDFs are waiting.
+<details>
+<summary>Interactive experience · Crash the renderer and try the next save</summary>
 
-The longer list is good news for the bookkeeper. It means a second invoice made it through. I'd start with B for this crash. Someone has to supervise and restart the second process and limit how much memory it can use. I'd also set aside the troublesome job after repeated failures so it can't keep crashing every replacement before 72 gets a turn.
+Choose A, B or C to draw the invoice and PDF roles above one store. Enclose each process with a solid line and label which roles must ship together. Start with 71 pending. Load the logo, remove the entire failed process and try saving 72. At restart pause before any PDF finishes. Leave the save result beside the pending invoice numbers.
 
-## Try a different failure
+Reset with 71 alone. This time keep both roles alive and have a separate connection take an exclusive database lock. Try fetching 71 and saving 72 with no time to wait. Trace each attempt to the point where it stops. Release the lock to inspect the store.
 
-Run the test again without the crash. Give another database connection an exclusive lock that blocks both reading the PDF requests and writing invoices. Neither operation is allowed to wait.
+Run the two failures separately in the browser. Use the fictional invoice records and process rules above. The underlying local experiments used a mail worker.
 
-Now the renderer can't fetch 71 and the bookkeeper can't save 72 in **any** plan. If the real incident began when PDF workers took all the database connections, I'd limit their share and test invoice saves under load. A separate release still needs a connection. Losing the whole machine could take both processes down too.
+</details>
 
-## A release freeze
+In A you crossed out the only process that can save an invoice. Only 71 is waiting. In B and C the invoicing process can still save 72. Both PDFs are waiting.
 
-Imagine a template bug stops every PDF and the fix is ready. It can read all existing jobs. Invoicing releases are frozen for another 24 hours, with no exceptions. Customers need their PDFs today. **Which plan lets you ship the fix in time?**
+The **longer queue** is good news for the bookkeeper. It means a second invoice made it through. I'd start with B for this crash. Someone has to supervise and restart the second process and limit its memory use. I'd set aside the troublesome job after repeated failures so it can't keep crashing every replacement before 72 gets a turn.
 
-Under B the repair has to wait. Under C you can replace the renderer while the original invoicing program keeps running. This is the benefit of **independent deployment**. Even a team that produces a single build can get it if the two roles may run different versions.
+Now try the incident without the crash. Another connection holds an exclusive lock that blocks both reading the PDF requests and writing invoices. Neither operation can wait. Trace both paths again. Every plan ends at the locked database. The renderer can't fetch 71 and the bookkeeper can't save 72.
 
-Suppose ten invoices arrive each hour. After the fix the renderer can finish 30 PDFs an hour. **How long after the freeze ends will it take to clear the extra work caused by waiting?**
+If the incident began when PDF workers took all the database connections, I'd limit their share and test invoice saves under load. A separate release still needs a connection. Losing the whole machine could take both processes down too.
 
-The wait adds 24 × 10 = **240 PDFs**. New invoices still use ten of the 30 slots each hour. The remaining 20 clear those extra 240 in **12 hours**, ignoring replacement time. A renderer that can finish only ten an hour never catches up.
+## A repair is ready. Can it ship today?
+
+Start fresh with two running processes and an empty queue. A template bug stops every PDF. The fix can read all existing jobs, but invoicing releases are frozen for another **24 hours** with no exceptions. Customers need their PDFs today.
+
+Ten invoices arrive each hour. After the fix the renderer can finish 30 PDFs an hour. Ignore replacement time.
+
+**Choose B or C and try to deploy the repair.** How many extra jobs will be waiting when the freeze ends? How many of the next hour's 30 slots can you spend on that backlog?
+
+<details>
+<summary>Interactive experience · Spend the first hour after the freeze</summary>
+
+Hold the two process outlines fixed and switch only the release policy. Try replacing the renderer at hour zero. Mark which versions can run under the freeze, then advance the clock one hour at a time or jump to hour 24. Plot pending PDFs as the difference between arrivals and completed jobs.
+
+In the first hour after the freeze, ask the reader to mark how many of 30 slots the incoming invoices need. Fill one slot per arrival and put the rest to work on the backlog. Repeat by the hour. Let the reader cut capacity to ten and watch the next hour's queue. Compare with permission for an emergency joint release at hour zero.
+
+Use invented whole-hour rates and an empty starting queue for each browser replay. Show unused capacity only in the hour it was available.
+
+</details>
+
+Under B the repair has to wait. Under C you can replace the renderer while the original invoicing program keeps running. That's **independent deployment**. Even a team that produces a single build can get it if the two roles may run different versions.
+
+Under C the repaired renderer can keep up from the first hour. Under B the wait adds 24 × 10 = **240 PDFs**. New invoices still use ten of the 30 slots each hour. The remaining 20 clear those extra 240 in **12 hours**. A renderer that can finish only ten an hour never catches up.
 
 That delay could justify independent deployment for even one urgent fix a year. If an emergency exception lets you make the repair today, the case gets weaker. Look at actual blocked fixes and deadlines before taking on the work of tracking live versions and testing which ones can safely run together.
 
 ## Optional · Can you undo just half a release?
 
-An invoice used to have a single logo. Now a customer needs two. The app will replace the stored `logo` field with a list called `logos`. The renderer reads the stored instructions when it starts each job.
+An invoice used to have a single logo. Now a customer needs two. The app replaces the stored `logo` field with a list called `logos`. The renderer reads the stored instructions when it starts each job.
 
-The team rolls back the invoicing app after an update goes wrong. Three jobs are still waiting. **Which jobs can the original renderer finish? Which can a renderer that expects only lists finish?**
+An update goes wrong and the team rolls back the invoicing app. Three jobs are still waiting.
 
 | Invoice | App that saved it | Fields the renderer finds |
 |---|---|---|
@@ -56,7 +78,16 @@ The team rolls back the invoicing app after an update goes wrong. Three jobs are
 | 84 | Updated | `logos` |
 | 85 | Original, after rollback | `logo` |
 
-Rolling back the renderer too leaves 84 unreadable. A reader that understands only lists strands 83 and 85.
+**Pick a renderer to run after the rollback.** Cross off the jobs the original reader can handle. Start again with one that expects only lists. What must a safe rollback version understand?
+
+<details>
+<summary>Interactive experience · Read the jobs a rollback left behind</summary>
+
+Place the three saved instructions beside the renderer. Show one logo name for 83 and 85 and two names in the list for 84. Switch between the original reader, a list-only reader and one that accepts either form. Step through the jobs and underline the field each reader looks for. Leave unreadable jobs in place with the missing field named. Rewind to the same three local records whenever the reader changes.
+
+</details>
+
+Rolling back the renderer too leaves 84 unreadable. A reader that understands only lists strands 83 and 85. Rolling back the writer didn't rewrite a single waiting job.
 
 First release a renderer that accepts both forms. Check that every running renderer has it before letting the app write lists. Keep support for single logos as long as old jobs can run again or a supported rollback can create more. As soon as a list is stored, the original renderer becomes an unsafe rollback target.
 

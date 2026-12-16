@@ -1,52 +1,66 @@
 # API contracts
 
-You tap *Cancel renewal* on the last day of a free trial. A green tick appears. Can you close the app knowing you won't pay for July?
+It's 11:59 on the last day of a free trial. You tap *Cancel renewal*. A green tick appears beside a reference number. There's enough money in your account for one July subscription. Can you spend it on a different one now?
 
-Here's what happened behind the button in this fictional subscription app.
+## Write the message beside the tick
 
-| Time | Event |
-|---|---|
-| 11:58 | You open the account page. It says the July renewal is still scheduled. |
-| 11:59 | Support software saves your request and returns a reference. The app shows the tick. |
-| 12:00 | The billing program checks its own records. If renewal is still on, it commits the July charge. |
-| 12:02 | A support agent opens the request. This is the first time anyone tells billing to turn renewal off. |
+At 11:58 the account page showed *July renewal scheduled*. At 11:59 the app asked support to open a case. Support saved it, returned the reference and promised to follow up.
 
-The charge becomes final as soon as billing records it. Support can turn off later renewals. A refund requires a separate decision.
+Billing keeps its own schedule. At noon it checks that schedule and records any charge still due. Once recorded, the charge is final. A support agent will first contact billing at 12:02.
 
-**What will you find on your July statement? What could the app truthfully have printed beside the tick at 11:59?**
+**Choose what to print at 11:59.** Would you say *July renewal cancelled* or *Request received. We'll confirm what happened to July*? Write down the entry you expect on the July statement. Would you make the other purchase?
 
-## Two kinds of success
+<details>
+<summary>Interactive experience · Print a promise beside the tick</summary>
 
-July appears on the statement. The account page showed the schedule as it stood at 11:58. By noon, the only thing that had changed was the contents of the support queue.
+Open the account history at 11:59 with the July schedule and the support reference on separate lines. Pin the reader's wording beside the reference. Advance to noon and follow billing's read of the schedule onto the statement. At 12:02 let the agent open the case. Keep the chosen sentence in view against the statement.
 
-“We've received your request. We'll let you know whether we stopped the July charge” would be accurate if support commits to following up. “Your July renewal is cancelled” gives you a reason to stop worrying about the charge. The app has no grounds for saying that yet.
+Select the reference to trace back to the record that produced it. Let the reader change just the wording and replay the same minute. Use a fixed fictional history in the browser, with a reset to 11:58.
 
-An **API contract** tells a program what it can count on when it calls an operation and gets a particular result. The app called an operation that opens a support case. Even a perfectly reliable implementation of that operation leaves the app one fact short.
+</details>
 
-## Give the button a stronger answer
+July is on the statement. The support reference proves there's a case for an agent to open. At noon billing still saw the instruction to charge you.
 
-Suppose customers need to decide on the spot whether they can afford a different subscription. The team proposes asking billing directly to *stop the next renewal*. **If the request reaches billing at 12:02, which month will it stop?**
+The receipt is honest. It also leaves you unable to spend the money safely. That's a reason to change the operation behind the button.
 
-By then the next unpaid renewal could already be August. I'd give both the app and support a way to ask billing to stop a **specific renewal** so the answer still tells the customer what happened to July.
+An **API contract** tells a caller what it can count on when an operation returns a particular result. Here the app is the caller. Even if support opens a case every single time, the app still needs an answer from whoever controls the charge.
 
-For this account, billing finishes one decision before starting another. It saves the outcome under a reference the caller picks before sending the request. Both the renewal program and the cancellation operation respect the same record.
+## Which renewal did you mean?
 
-- If cancellation goes first, billing marks July cancelled before replying. At noon the renewal program skips July.
-- If renewal goes first, billing returns *July already charged*. The app can offer to stop the August renewal and explain how to request a refund.
+The team gives the app and support a direct line to billing. You can ask it to stop *the next unpaid renewal* or name a month. Assume July and August are scheduled and that each request affects just one month.
 
-If both arrive at noon, whichever one billing processes first wins. A timestamp on the button tap doesn't decide it under this policy. If the business promises to honor every tap received before noon, billing must also account for timely requests still waiting to be processed.
+Billing processes one decision at a time for this account. Both the renewal program and the cancellation operation use the same record. Billing saves the result under a reference the caller chooses before sending. The caller can look it up later.
 
-What should the app say if billing stops answering? A cancellation could have succeeded just before the connection broke. Look up the reference. An empty result can mean billing is still working. Show *Checking July renewal* and arrange follow-up if the outcome stays unclear.
+**Send each kind of request at 12:02, starting fresh each time. Which one answers the question you had at 11:59?** Then put the July cancellation and the July charge together at noon. Try each order. Cross out the reply and decide what the app can print before and after a lookup.
 
-That uncertainty is the cost of depending on billing for an immediate answer. For a plan where changes take effect after a monthly review and customers can wait, I'd keep the support queue. It can still take requests during a billing outage. Someone has to finish each case and tell the customer the result.
+<details>
+<summary>Interactive experience · Put two decisions on the noon clock</summary>
 
-## Did the faster app help?
+Give July and August their own rows on a billing calendar. At 12:02 switch the request between *next unpaid* and *July*. Trace the selected month through billing to the result on the phone. Leave the other month's status visible.
 
-The team sets a target of **99 decisions within one second for every 100 requests**. The timer stops when the app displays *July cancelled* or *July already charged*. In one batch all 100 support references come back in 80 milliseconds. Only 98 customers get a definite answer in the first second.
+Reset to just before noon. Queue the two July operations and let the reader choose which one billing processes first. Step through each write and the resulting statement. With *Lose reply* selected, cover the phone's result with *Checking July renewal*. Allow a lookup before billing saves the decision and another afterward. Each reads only the entry under the caller's reference. Keep billing's history visible alongside the phone.
 
-Would you mark the release a success? Try a second batch where all 100 decisions arrive on time, but two people who were told *July cancelled* get charged for July.
+Run this fictional ordering policy locally. A replay restores the original schedule and clears both the reference history and the phone.
 
-The first batch misses the target by one decision. The second meets it and breaks the contract twice. The team can budget for a slow answer. A cancellation that billing later ignores is wrong every time it happens.
+</details>
+
+At 12:02 the next unpaid renewal is **August**. You could get a genuine cancellation confirmation and still pay for July. Asking about July by name gets you *July already charged* and leaves August alone. You can decide separately whether to stop August or request a refund for July.
+
+At noon the first decision matters. If billing records the cancellation first, the renewal program sees it and skips July. If the renewal program records the debit first, the cancellation returns *July already charged*. This policy gives priority to processing order. A business that promises to honor every tap received before noon must also account for timely requests still waiting to run.
+
+Losing the reply changes what the app knows. Billing may already have cancelled July. An early lookup can come back empty while the request is still in progress. Keep *Checking July renewal* on screen until a result arrives and arrange follow-up if it stays unclear.
+
+I'd ask billing directly about a specific month when someone needs to spend the money now. That puts billing outages in the customer's way. For changes decided at a monthly review, I'd keep the support queue. It can take requests while billing is down, provided someone finishes each case and tells the customer.
+
+## Audit two batches
+
+The team wants **99 decisions within one second for every 100 requests**. Stop the clock when the app displays *July cancelled* or *July already charged*.
+
+In one batch all 100 support references arrive in 80 milliseconds. Only 98 customers see a decision in the first second. In another, all 100 see a decision on time, but two customers told *July cancelled* get charged for July.
+
+**Which batch misses the timing target? Which one breaks the promise beside the tick?**
+
+The first misses by one decision. The second meets the timing target and breaks the contract twice. The team can budget for a slow answer. A cancellation that billing later ignores is wrong every time it happens.
 
 ---
 

@@ -1,56 +1,71 @@
 # Asynchronous handoffs
 
-You've just uploaded your last tax document to your accountant's portal. The file appears in the list. The spinner on *Save* keeps turning.
+Your accountant can already open the tax document you just uploaded. On your screen, the spinner on *Save* keeps turning. The portal is waiting for an email company to accept a receipt for the upload.
 
-Your accountant can already open the file. The web request is waiting for an email company to accept a short receipt confirming the upload.
+How soon could the portal let you close the tab?
 
-Could the portal let you close the tab sooner?
+## Stop at the word *Saved*
 
-## What would survive a restart?
+The portal wants to show *Saved* within **50 milliseconds** of receiving the whole file. Once it does, your file must survive a restart. The portal also owes you a receipt. It must keep trying until the email provider accepts the message or a member of staff takes over the unresolved case.
 
-The portal wants to show *Saved* within 50 milliseconds of receiving the whole file. Once it does, the file must survive a restart. The portal also owes you a receipt. It must keep trying until the email provider accepts the message or a member of staff takes over the unresolved case.
+Imagine two places to leave the instruction to send. You can put it on a list in the program's memory or save a pending email record in the same transaction as the file. A transaction makes the two writes permanent together or discards both. The portal only sends mail for pending instructions.
 
-Imagine saving the file, replying to the browser and then adding the email to a list in memory. Stop the program just after it replies. On restart the accountant still has your file. Who knows to send your receipt?
+**Choose what must be in place before you reply.** Stop the program the instant the browser shows *Saved*, before any mail goes out. On restart, point to the record that tells the portal what to do next.
 
-I'd save the file and a pending email record together in **one transaction**. That means both survive a restart or neither does. The record contains the recipient, the exact message and a unique mail identifier. A separate upload reference lets the browser check on the file if the connection breaks.
+<details>
+<summary>Interactive experience · Restart while the receipt is still due</summary>
 
-Now there are two reasonable places to put the wait.
+Put the upload beside an email instruction containing the recipient, message and mail ID. Choose where to keep the instruction. Step through saving the file and replying. On *Restart*, clear the program's memory and leave the store intact. Let the reader inspect what a search for pending instructions returns.
 
-- A **synchronous** handler saves both records, calls the provider, records acceptance and then replies to the browser.
-- With an **asynchronous handoff**, the handler replies once both records are safe. A worker picks up the pending record and does the rest. It can run in the same program.
+Rewind to just before the transaction commits and stop there instead. Show the surviving records and the browser's last message together. This local browser model starts each run empty and assumes the store survives the program's exit.
 
-Either way, on restart the program looks for unfinished records. Only one sender works on each record at a time.
+</details>
 
-## Stop the program mid-send
+Cross out everything in memory. With only a file on disk the accountant can keep working, but the portal has no instruction to find. Waiting until after the reply to add the instruction leaves another gap where a crash can lose it.
 
-Two files arrive 200 ms apart. Saving each file and its email record takes 10 ms. The provider takes another 100 ms. The worker starts immediately. Ignore the time it takes to mark a record complete and reply, but keep those steps in order.
+I'd commit the file and the pending email together. A stop before that commit leaves neither record and no success reply. After it, the portal can recover the recipient, the exact message and a unique mail identifier. A separate upload reference lets the browser check on the file if the connection breaks.
 
-| Time | What happens in both designs |
-|---:|---|
-| 0 ms | The payslip arrives. |
-| 10 ms | The portal saves the payslip and starts sending its receipt. |
-| 110 ms | The provider accepts the receipt. The portal records acceptance. |
-| 200 ms | A donation statement arrives. |
-| 210 ms | The portal saves the statement and starts sending its receipt. |
-| 310 ms | The provider accepts the second receipt. The program stops before recording that fact. |
+## Put the wait on a timeline
 
-**Which design would you choose for the 50 ms target?** For each design, mark when the browser sees *Saved* and count the pending records the portal will find on restart.
+Now choose when to reply.
 
-The synchronous handler replied once, at 110 ms. The second connection broke before the reply. The worker design got both replies out, at 10 ms and 210 ms, **10 ms after each arrival**. Both files are safe in either design. Each send still takes 100 ms.
+- A **synchronous** handler commits both records, calls the provider, records acceptance and then replies.
+- With an **asynchronous handoff**, the handler replies on commit. A worker picks up the pending record and does the rest. The worker can run inside the same program.
 
-Both versions find **one pending receipt**. The provider has already accepted two. The portal only has proof of one.
+In both designs only one sender works on each record at a time. Both search for unfinished records on restart.
 
-Now stop the program just before it sends the second receipt. On restart the portal sees exactly the same pending record. This time the provider has accepted only one message. Skipping the pending record loses a receipt in one history. Sending it again risks a duplicate in the other.
+A payslip arrives at 0 ms and a donation statement at 200 ms. Each commit takes 10 ms. Sending starts immediately and the provider takes 100 ms to accept. Ignore the duration of local completion writes and browser replies, but keep them in order.
 
-## When is another attempt safe?
+**Pick a reply point for the 50 ms target.** Draw a line at 310 ms, just after the second acceptance and before the portal records it. Stop the whole program there. Which replies reached the browser? How many receipts will the portal find pending? Then move the stop to just before the second send. Would you make the same recovery decision?
 
-Suppose the provider remembers completed requests for 24 hours. An identical request with the same mail identifier gets the original acceptance back. The program restarts at 500 ms and repeats the outstanding request. At 600 ms the portal can mark it complete in either history. There have been two distinct acceptances.
+<details>
+<summary>Interactive experience · Stop between acceptance and proof</summary>
 
-After the 24 hours, that protection may be gone. If a duplicate matters, stop automatic retries and have someone check the provider's records. Even a confirmed acceptance only means the provider has taken responsibility for the message. It might still bounce.
+Lay out browser, portal and provider tracks on one clock. Choose the reply point and step through both uploads. Mark each browser deadline relative to arrival. Show events at the same millisecond in order. Freeze after the second provider acceptance and before the local write. Compare reply times with the other design from a clean start.
+
+Replay with the stop just before the second send. At restart put the two local stores side by side, hiding the provider tracks. Choose one recovery action for both histories, either skipping the pending mail or repeating it at 500 ms. Reveal the provider tracks and step to 600 ms. Compare distinct acceptances with the portal's proof for each file.
+
+Use a local event sequence with the times above. For recovery, the fictional provider returns its prior acceptance for the same mail ID and identical body within 24 hours. The browser sends no real mail. Reset clears both histories.
+
+</details>
+
+The direct handler replies to the first upload at **110 ms**. The second connection breaks before its reply. The worker design gets replies out at **10 and 210 ms**, ten milliseconds after each arrival. Both files are safe either way. Each send still takes 100 ms.
+
+Now count the pending rows. The first receipt came off the list at 110 ms. The second went on at 210 ms. At 310 ms the provider has accepted both, but the portal has proof of only one. Either design recovers **one pending receipt**.
+
+## Would you send it again?
+
+Move the stop back to just before the second send. The portal still has the same pending row. This time the provider has accepted only the first receipt. If you skip the row, the second receipt never goes out in this history. If you send again, the first history could produce a duplicate.
+
+Suppose the provider remembers completed requests for 24 hours. An identical request with the same mail ID gets the original acceptance back. **Repeat the pending request at 500 ms. What will each side know at 600 ms?**
+
+In the earlier stop, the repeat gives the provider its first chance to accept the second receipt. In the later stop, it returns the acceptance the portal missed. Either way the portal can clear the row at 600 ms. The provider has **two distinct acceptances** across the two files.
+
+After 24 hours that protection may be gone. If a duplicate matters, stop automatic retries and have someone check the provider's records. Even a confirmed acceptance only means the provider has taken responsibility for the message. It might still bounce.
 
 ## Would you keep the worker?
 
-I'd use it for the 50 ms target. It saves 100 ms on the first reply. It does nothing to speed up the provider. Give the worker a 400 ms delay before it picks up the payslip receipt and the browser still sees *Saved* at 10 ms. Acceptance moves to **510 ms**. Watch how long the oldest receipt has been waiting and who will handle stuck ones.
+I'd use it for the 50 ms target. It saves 100 ms on the first reply. Give it a 400 ms delay before it picks up the payslip receipt and the browser still sees *Saved* at 10 ms. Acceptance moves to **510 ms**. Watch how long the oldest receipt has been waiting and decide who handles stuck ones.
 
 Suppose every successful reply now has to include the provider's message ID. The browser has to wait for acceptance even if a worker does the sending. I'd try the direct call again for simplicity. With these timings either design needs a longer deadline. If the call times out, show the file as saved and the receipt as unconfirmed.
 
