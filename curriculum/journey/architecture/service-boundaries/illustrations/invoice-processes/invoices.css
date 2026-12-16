@@ -1,0 +1,120 @@
+.inv-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: center;
+  gap: 16px;
+  padding: 18px 12px;
+  text-align: center;
+}
+.inv-pair > div {
+  width: min(100%, 300px);
+}
+.inv-pair strong {
+  font-size: 16px;
+}
+.inv-pair svg {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  stroke: #272953;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 1.7;
+  fill: #272953;
+}
+.inv-pair text {
+  font-size: 15px;
+  font-weight: 640;
+  text-anchor: middle;
+  stroke: none;
+}
+.inv-gone {
+  opacity: 0.1;
+  animation: inv-exit 400ms ease-out;
+}
+.inv-cross {
+  animation: inv-stop 340ms ease-out;
+}
+.inv-load {
+  transform: translate(208px, 42px) scale(1.7);
+  animation: inv-read 1.3s ease-in-out;
+}
+.inv-post,
+.inv-refused {
+  opacity: 0;
+  animation: inv-save 1.3s ease-in-out;
+}
+.inv-refused {
+  animation-name: inv-fail;
+}
+.inv-arrived {
+  animation: inv-write 250ms ease-out 1.1s backwards;
+}
+@keyframes inv-read {
+  from {
+    transform: translate(121px, 182px);
+  }
+  35% {
+    transform: translate(208px, 157px);
+  }
+}
+@keyframes inv-exit {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes inv-stop {
+  from {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+@keyframes inv-save {
+  0% {
+    transform: translate(5px, 42px);
+    opacity: 0;
+  }
+  30%,
+  50% {
+    transform: translate(72px, 42px);
+    opacity: 1;
+  }
+  90% {
+    transform: translate(72px, 212px);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(72px, 212px);
+    opacity: 0;
+  }
+}
+@keyframes inv-fail {
+  0% {
+    transform: translate(5px, 42px);
+    opacity: 0;
+  }
+  30%,
+  60% {
+    transform: translate(35px, 42px);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(5px, 42px);
+    opacity: 0;
+  }
+}
+@keyframes inv-write {
+  from {
+    opacity: 0;
+  }
+}
+@container (max-width: 534px) {
+  .inv-pair {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 12px 6px;
+  }
+  .inv-pair > div {
+    max-width: 263px;
+  }
+}

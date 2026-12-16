@@ -18,6 +18,8 @@ That list gives us a practical way to split the work. Start the same program twi
 
 Consider two consecutive invoices. The first is safely in the database, and its logo kills the renderer. Before anyone can restart it, the bookkeeper tries to save the second invoice.
 
+<Illustration id="invoice-processes" />
+
 - **One process.** The crash removed the only web server. The second save fails. One PDF is waiting.
 - **Two processes.** The web server is still running. It saves the second invoice and its PDF request. Two PDFs are waiting.
 
@@ -42,6 +44,10 @@ Keep the two processes. Start a fresh comparison. A template bug now stops all P
 If every release must replace both processes, the repair has to wait. If the renderer can ship alone, you can install the fix immediately. Even a team that produces a single build can do this if it allows the two processes to run different versions.
 
 How much does that day of waiting cost? Suppose ten invoices arrive each hour and the repaired renderer can finish 30 PDFs an hour. Ignore the time it takes to install the fix.
+
+Try releasing just the renderer. Then turn its capacity down to ten PDFs an hour and compare the two queues again.
+
+<Exercise id="pdf-backlog" title="Track the PDF queue through a web release freeze" />
 
 The immediate repair keeps up from the first hour. Waiting a day leaves **240 PDFs** on the list. Once the repair ships, ten of the 30 slots each hour go to new invoices. That leaves 20 for the backlog. Clearing 240 at 20 per hour takes another **12 hours**. The list finally empties 36 hours after the fix was ready. An individual customer’s wait depends on where their job sits in the queue.
 
