@@ -14,7 +14,7 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "allowImportingTsExtensions": true,
-    "types": ["node", "vite/client"]
+    "types": ["node", "vite/client", "mdx"]
   },
-  "include": ["src", "tests", "*.config.ts"]
+  "include": ["src", "tests", "curriculum/journey/**/*.tsx", "*.config.ts"]
 }
