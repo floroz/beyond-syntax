@@ -1,0 +1,51 @@
+# The second time you see the problem
+
+An engineer reviewing a JSON helper on Monday and a refund migration on Friday can make the same useful move. **Find two cases the proposed change makes look identical. Would the next person or program have to act differently?** A helper that returns `null` on failure hides valid JSON `null`. An old program that sees only “paid” can offer a second refund of money already returned.
+
+I’d build the month around five questions like this one. Each has a familiar subject name for finding it at work. Each returns in a different subject where the engineer must supply a missing condition, challenge a previous answer or give it up.
+
+## The map
+
+Read **across** to follow an idea through four weeks. For a first month, follow two rows, one visit to each per week. Try **Data modeling and algorithms** alongside **Testing and measurement**. The first asks which distinctions the program needs to keep. The second asks how we could tell if it lost one. The other rows are alternative routes. A reader with a particular decision can start in any cell.
+
+| Area and recurring question | Week 1 · One caller | Week 2 · Order matters | Week 3 · Someone else holds part of the answer | Week 4 · A decision outlives the change |
+|---|---|---|---|---|
+| **Data modeling and algorithms** · Which differences matter? | [JSON parsing](../../research/investigations/dependencies.md) · Can a missing result also be a valid answer? | [Graph search](../../research/knowledge/discarding.md) · Two paths reach the same revision. Can we skip the second visit if it leaves more hops to spend? | [Privacy](../../research/knowledge/access.md) · Can a repairer choose the part from a description? What else would a photo reveal? | [Schema changes](../../research/knowledge/return.md) · Can the old release safely refund an order after a partial refund? |
+| **Interaction and permissions** · Whose choice takes effect? | [Form controls](../../research/knowledge/commitment.md) · How do we check that a dictated country is the one submitted? | [Booking conflicts](../../research/knowledge/authority.md) · Can two organizers both confirm different rooms when only one staff member is free? | [Delegated access](../../research/investigations/delegation.md) · Which requests may a helper make, and how will the helper learn the outcome? | [Revocation](../../research/knowledge/authority.md) · Can the former helper still fetch an older document? Who takes over pending requests? |
+| **APIs and resource lifetime** · What remains the caller’s responsibility? | [Error handling](../../research/knowledge/lifetime.md) · Should a shared client classify a failure, retry the operation or do both? | [Async cancellation](../../research/investigations/lifetime.md) · A caller leaves. Can another caller reuse its buffer and resume the stream? | [Payment retries](../../research/knowledge/commitment.md) · A reply disappears and the buyer withdraws. Who checks for a late charge? | [Recovery](../../research/knowledge/return.md) · Can we rebuild a subscriber from current values if it was owed every change? |
+| **Performance and scale** · Where did the work go? | [Sorting](../../research/knowledge/discarding.md) · Should an importer keep rows ordered if the only reader comes at export? | [Queues](../../research/knowledge/capacity.md) · Will starting a report in a free slot make a later interactive request miss its deadline? | [Database sharding](../../research/knowledge/sharding.md) · Can splitting by tenant relieve the busiest writer? | [Retained memory](../../research/knowledge/lifetime.md) · Why can keeping a handful of small labels hold hundreds of megabytes after the import ends? |
+| **Testing and measurement** · What could escape observation? | [Test assertions](../../research/knowledge/evidence.md) · Would this passing check reject a missing last row and an extra one? | [Debugging stale reads](../../research/knowledge/freshness.md) · Did a late cache fill undo an invalidation, or did the query already have an old view? | [Load testing](../../research/investigations/measurement.md) · Does waiting for each reply quietly remove work from the test? | [Product experiments](../../research/investigations/commitment.md) · Did fewer buyers make mistakes, or did undo get harder to use? |
+
+## Why make four passes?
+
+In the first week the engineer can usually inspect both cases directly. In the second, **order** can change the result. Draw the shortest sequence that breaks the proposed fix. In the third, part of the decision belongs to another party. Say what that party can establish and what it costs to find out. In the fourth, a tidy final state can conceal a broken promise. Decide what can still be recovered and who can authorize any loss.
+
+The most useful return visits should surprise the learner.
+
+- **From a parser to a graph to a photograph.** A parser must preserve a distinction for its caller. In a graph search limited to three hops, a revision first reached in three hops can count once in the answer and deserve a second visit. Reaching it in two hops leaves one more edge to explore. The learner now has to name *which operation* needs the distinction. For a repair, that reasoning can favor withholding detail. A reliable local assessment of whether a crack crosses the hinge mount might suffice. A tight crop showing only the crack might fail. The question becomes which *recipient* needs to know.
+- **From a booking to a withdrawn permission.** Keeping two bookings out of one room leaves a shared staff limit unprotected. Find everything the confirmation depends on. Now apply that habit to an older document. A permission check current enough for the document’s last edit may predate a helper’s removal. The engineer must add *whose later action* a fresh request must respect. No ordering rule determines who should provide help tomorrow.
+- **From a test to an experiment.** Give a comparator a known wrong answer and check that it fails. Try that move on a fall in undo rates and it runs out of power. Even perfect counting fits both fewer mistakes and harder reversals. Hold recovery fixed when comparing purchase actions, follow debits through settlement, then test recovery separately with comparable mistakes. The learner has moved from checking a verdict to designing a comparison.
+
+## Two ways in from work
+
+### “Should we shard our database?”
+
+Start in **Performance and scale**. Sharding gives different writers ownership of different rows. A replica holds another copy. A team trying to move a slow report can often investigate that read separately. A team whose edits exhaust one writer needs to know whether the edits divide.
+
+Try the [three-tenant example](../../research/knowledge/sharding.md). Each customer needs 60 units of work in the same interval. Two writers can each carry 100. Total demand fits, and each individual tenant fits. Yet if tenants must stay whole, two must share a writer. That writer needs 120. **The arrangement matters even when the totals look fine.**
+
+Try the same reasoning on the booking calendar. Three one-hour meetings fit two rooms over two hours, unless all three require the same hour. Meetings might move in time. A live write with a deadline may have no such freedom. Could individual documents move independently, or do they all update one balance? If reads dominate, follow [which copy can answer](../../research/knowledge/freshness.md). If writes divide, check the actual assignment, a failed move and the *next* split. Isolation can justify a split even with capacity to spare. The [placement investigation](../../research/investigations/placement.md) supplies no universal trigger for moving.
+
+### “Should I put this error handler in our shared client?”
+
+Start in **APIs and resource lifetime**. A [reported SDK failure](../../research/investigations/dependencies.md) hid an HTTP 429 behind a JSON parsing error. Consider two callers using the same client. One fetches a preview. The other submits a purchase. Both need the status even if the body is unreadable. Only the purchase caller knows whether this attempt still has the buyer’s authorization.
+
+Share the classification where the decoder is chosen. Keep the retry decision with each caller while their obligations differ. To judge the refactor, change the decoder and observe which handler runs first. Then change only the preview’s retry policy. If the purchase starts repeating too, the shared code took on a decision that belonged elsewhere. The two callers are an illustration. The [reviewed package tests](../../research/review/README.md) establish specific compatibility failures, with no evidence of an actual repeated purchase.
+
+## What this choice costs
+
+**Some subjects lose a home of their own.** Concurrency runs through bookings, cancellation and reads. That makes the consequences easy to find and the theory harder to study in sequence. I’d keep the concrete terms *transactions*, *snapshots*, *cancellation* and *cache invalidation* discoverable together under concurrency. The month leaves out a systematic treatment of scheduling, memory models and distributed agreement.
+
+**I’d give everyday software design more room.** The next candidate is deciding when to extract duplicated validation from two forms that evolve under different rules. It tests whether the decoder argument survives when no third-party dependency is involved. The current [scope assessment](../../research/knowledge/scope.md) leaves general rules about splitting code unresolved. I’d replace the shared client example with the two forms if that brings the same trade-off closer to everyday work.
+
+**A successful analogy has a limit.** A counterexample can defeat a universal claim about a search. It cannot tell us how often someone abandons a form, whether a service is accessible or who may accept another person’s loss. The [critical review](../../research/review/README.md) tests the engineering cases. It does not establish that readers transfer these ideas or that a month is enough. The proposal earns its shape if, given an unfamiliar decision without a question attached, a reader can pick a useful comparison and explain one change that would reverse their answer.
