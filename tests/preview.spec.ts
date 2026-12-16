@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { existsSync, globSync, readFileSync } from 'node:fs'
+import { globSync, readFileSync } from 'node:fs'
 
 const pilot = '/preview/performance/tail-latency-and-throughput'
 
@@ -96,15 +96,8 @@ test('the preview index links every essay and the closing incident to the matchi
     for (const [, id, title] of slots) {
       const exercise = body.locator('#exercise-' + id)
       await expect(exercise).toHaveAccessibleName(title!)
-      if (
-        path.startsWith('/preview/performance/') ||
-        existsSync(folder + '/exercises/' + id + '/Exercise.tsx')
-      ) {
-        await expect(exercise.getByRole('button').first(), path + '#' + id).toBeVisible()
-      } else {
-        await expect(exercise).toContainText('isn’t available yet')
-        await expect(exercise.getByRole('button')).toHaveCount(0)
-      }
+      const control = exercise.locator(':is(button, input, select):enabled:visible').first()
+      await expect(control, path + '#' + id).toBeVisible()
     }
     const illustrations = Array.from(source.matchAll(/<Illustration id="([^"]+)"/g))
     await expect(body.locator('.journey-illustration')).toHaveCount(illustrations.length)

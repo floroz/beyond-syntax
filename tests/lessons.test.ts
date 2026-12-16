@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { globSync, readFileSync } from 'node:fs'
+import { existsSync, globSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { createElement } from 'react'
@@ -99,6 +99,15 @@ test('Vite renders each manuscript with its own outline and matches every embed 
     ...archived,
   ]) {
     const path = join(journey, slug, version === 'original' ? 'original.mdx' : 'lesson.mdx')
+    if (version !== 'original') {
+      assert.equal(version, 'revised', path)
+      assert.ok(illustrations.length, `Missing illustration in ${path}`)
+      assert.ok(exercises.length, `Missing exercise in ${path}`)
+      for (const { id } of exercises) {
+        const implementation = join(journey, slug, 'exercises', id, 'Exercise.tsx')
+        assert.ok(existsSync(implementation), `Missing ${implementation}`)
+      }
+    }
     const source = readFileSync(path, 'utf8')
     const renderedExercises: typeof exercises = []
     const renderedIllustrations: string[] = []
