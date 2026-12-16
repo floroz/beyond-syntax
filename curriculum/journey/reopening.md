@@ -118,7 +118,7 @@ Ash is still missing from search. Nobody has checked the six stuck workers again
 
 Build a draft from the chosen edition list, score status, last worker check and print log. Let the reader withhold individual files and inspect why a file cannot publish. Attach an owner, next update and release condition to outstanding work. Leave unchecked facts marked with the time of the last observation.
 
-Read the draft from the incoming desk. Advance a copy of the clock with no new evidence. Show which files the desk would publish at six, who is due to call next and any held edition or outstanding job with nobody assigned. Let the reader amend the draft and replay the handover.
+Read the draft from the incoming desk. Advance a copy of the clock with no new evidence. Show which files the desk would publish at six, who is due to call next and any held edition or outstanding job with nobody assigned. If a build is still waiting, let it pass verification after the cutoff. Keep it off the six o'clock list and ask who will arrange its next slot. Let the reader amend the draft and replay the handover.
 
 Put the worked handover beside the reader's draft on request. Mark where the two schedules differ. Keep the reader's instructions intact, including any decision to defer a verified edition.
 
@@ -131,6 +131,10 @@ Put the worked handover beside the reader's draft on request. Mark where the two
 > Keep outgoing print jobs paused. The print operator will ask the contractor whether Ash ran or could still run, then update the sponsor by 06:15 even if the answer is still missing. Pine accounts for 30, Ash could add 70 and we still owe at least 20.
 >
 > At 06:00 the duty engineer will confirm publication, check how many of the six workers are still stuck and report available capacity to the print operator by 06:15. Keep the queue paused if it could delay the next digital update. Test the replacement program against this order before authorizing a send.
+
+**What if you accepted the score with only two connections?** If you built Harbour and Market alongside the score work, replace the first paragraph with this one.
+
+> Publish 22 editions at six, including River with the new score. Hold Hill and Park. The night editor will start both builds at 05:58:40 and report back at 06:00. They can finish at 05:59:20, too late for the cutoff. Check both files against the approved revisions and agree a new publication time with the desk before releasing them.
 
 ### A release that understands split orders
 
