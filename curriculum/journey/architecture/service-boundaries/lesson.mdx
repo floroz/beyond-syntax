@@ -25,7 +25,7 @@ The longer list is good news here. It means the bookkeeper got another invoice t
 
 There’s work to do even with that small change. A supervisor program has to restart the renderer. If the renderer always takes the oldest job, the same logo could kill every replacement.
 
-A dead renderer can’t record its own failure. I’d have it increment an attempt count in the database and commit the change **before** it loads the logo. Once the supervisor has confirmed that the old process has exited, its replacement can try the unfinished job again. After three interrupted attempts, have the replacement flag the job for investigation and move on to the next invoice. The flag keeps the first PDF visible as work the team still owes.
+A dead renderer can’t record its own failure. I’d have it increment an attempt count in the database and commit the change **before** it loads the logo. Once the supervisor has confirmed that the old process has exited, its replacement can try the unfinished job again. After three interrupted attempts, have the replacement flag the job for investigation and move on to the next invoice. The flag tells the team which PDF still needs attention. Three unrelated restarts could also interrupt a perfectly good job.
 
 ## A shared database can still stop both jobs
 

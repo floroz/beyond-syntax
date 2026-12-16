@@ -24,7 +24,7 @@ There’s a tempting smaller change. Share the number 15 and let each caller do 
 
 Keep the saved hour at 14:00–15:00. This time the supervisor uploads a stretch from 13:16 to 13:46. The importer treats the saved hour as busy until 15:15 and finds no overlap. But the earlier stretch ends at 13:46. The operator needs until **14:01** to rest and is back on the phone at 14:00. Extending the saved finish can’t catch that missing minute. End the earlier stretch at 13:45 and the break is exactly long enough.
 
-The shared check can handle both orders with one rule. **Take the end of whichever stretch starts first and add 15 minutes. The other stretch must start at or after that time.** Keep the actual times intact. Saving 15:15 as the finish would invent a quarter hour of work.
+The shared check can handle both orders with one rule. **Take the end of whichever stretch starts first and add 15 minutes. The other stretch must start at or after that time.** Check the proposed stretch against every recorded stretch for that operator. An earlier, longer stretch might overlap the proposal even when the most recent one has ended. Keep the actual times intact. Saving 15:15 as the finish would invent a quarter hour of work.
 
 I’d test both entry paths with the same examples. Start each test with just the saved hour. Try breaks of 14 and 15 minutes on either side of it, then a stretch starting at 15:00 and one starting at 14:45. An overlap-only check misses three warnings here. It passes both 14-minute breaks and the stretch with no break at all. Even with a shared check, both callers have to pass the right times and act on the result.
 

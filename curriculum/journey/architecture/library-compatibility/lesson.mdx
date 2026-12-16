@@ -49,7 +49,7 @@ The tests used Python’s standard decoder and, separately, an alternative calle
 
 Why does the middle row agree? With no encoding set and more than three bytes to read, the newer release could guess the encoding. For the four bytes in `oops`, that path let the decoder’s own error escape unchanged. The three bytes in `bad` took the path that added the Requests category.
 
-Even a test of the actual handler order could miss the change if it left the encoding unset. I’d keep a copy of the input that matters in production, including the settings that decide how the library reads it.
+Even a test of the actual handler order could miss the change if it left the encoding unset. I’d reproduce the failure with a synthetic reply that preserves the relevant bytes and encoding, leaving real gift card codes out of the test.
 
 ## A retry needs a guarantee
 
@@ -61,11 +61,13 @@ From checkout’s point of view, losing the reply after a sale can look exactly 
 
 Before sending anything, have checkout save a unique reference against the order. Reopening the same unresolved order after a restart or another click must recover that reference. First, imagine the supplier simply records it. It can help someone find the sale later, but two requests with the same reference still buy two cards.
 
-Without a supplier guarantee, I’d hold either failure for review. Save the reference, any status that arrived and whether the body was readable. Use the reference to trace the purchase with the supplier. That costs staff time and leaves the customer waiting, but it avoids another sale while the first is unresolved.
+If the supplier only records the reference, I’d hold either failure for review. Save the reference, any status that arrived and whether the body was readable. Use the reference to trace the purchase with the supplier. That costs staff time and leaves the customer waiting, but it avoids another sale while the first is unresolved.
 
-Now suppose the supplier guarantees that repeating a reference returns the original card. This makes the purchase *idempotent* for that reference. Repeating it has the same effect on the bill as doing it once.
+Now suppose the supplier guarantees one card per reference, even if requests overlap. A repeat returns the original card once it’s ready. This makes the purchase *idempotent* for that reference. Repeating it has the same effect on the bill as doing it once.
 
-I’d retry once using the **same reference**. If the first request never arrived, the supplier issues the card now. If the first sale went through, the supplier sends the original code again. A new reference would describe a new purchase.
+I’d retry once using the **same reference** while that guarantee holds. If the supplier forgets old references or can issue two cards while the first request is in flight, check those limits before retrying. When in doubt, keep the order open for review.
+
+With the guarantee in place, if the first request never arrived, the supplier issues the card now. If the first sale went through, the supplier sends the original code again. A new reference would describe a new purchase.
 
 Lose the reply after a sale, restart checkout and reopen the same order. The test should now expect **two requests, one card issued and the original code at checkout**. A limit of one request would rule out the recovery we want.
 

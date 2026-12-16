@@ -15,7 +15,7 @@ Imagine saving the file, putting “send receipt” on a list in the program’s
 I’d keep the list in the same database as the documents. When an upload finishes, write two records in **one transaction**.
 
 - Save the document under its upload reference.
-- Save a pending email with the recipient, the exact message and a unique mail ID. Leave a space for the time of the first attempt.
+- Save a pending email with the recipient, the exact message, a unique mail ID and the time it entered the queue. Leave a separate field for the time of the first attempt.
 
 The database makes both records permanent together when it **commits** the transaction. If the program stops before the commit, neither record survives and the portal hasn’t said *Saved*. After the commit, the portal can find the email again even if it stops before the first send. This use of a table for outgoing work is called a **transactional outbox**.
 
@@ -38,7 +38,7 @@ If the worker picks up the email immediately, when does the handoff save time?
 
 The early reply saves the user **100 ms**. The email provider takes responsibility at exactly the same time in both cases. If the worker waits another 400 ms before picking up the job, the browser still gets *Saved* at 10 ms. Acceptance moves to **510 ms**.
 
-I’d choose the handoff for this target. I’d also monitor the age of the oldest pending receipt. Every upload can meet the target while a stopped worker quietly falls further behind.
+I’d choose the handoff for this target. I’d also monitor the age of the oldest pending receipt, measured from when it entered the queue. Every upload can meet the target while a stopped worker quietly falls further behind.
 
 ## An unanswered send
 
@@ -58,7 +58,7 @@ Suppose the provider remembers each acceptance for 24 hours. Send the same mail 
 
 There’s a catch. Imagine the original request is delayed on its way to the provider. A retry gets there first and succeeds. If the original arrives 25 hours later, the provider has forgotten the ID and could accept a second copy. A timeout in the portal can’t recall a request already in transit.
 
-For this example, give our fictional provider one extra feature. It checks an expiry time before accepting **any** request, including the original. Assume the clocks agree. Set one expiry 24 hours after the saved first attempt, put it on every copy and have the provider reject anything at or past that deadline. If one copy succeeds, the provider will still remember that acceptance when any other eligible copy arrives.
+For this example, give our fictional provider one extra feature. It checks the expiry at the moment it would accept **any** request, including the original. Assume the clocks agree. Set one expiry 24 hours after the saved first attempt, put it on every copy and have the provider reject anything at or past that deadline. If one copy succeeds, the provider will still remember that acceptance when any other eligible copy arrives.
 
 I’d send untouched rows normally. For a repeat, reuse the original ID, message and expiry. Never extend the deadline. If it has passed, or the real provider offers no way to rule out a late copy and duplicates matter, have someone check the case before sending again.
 

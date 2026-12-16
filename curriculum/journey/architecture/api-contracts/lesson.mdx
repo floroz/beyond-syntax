@@ -37,7 +37,7 @@ Billing handles one change at a time for this subscription. If a cancellation an
 
 <Exercise id="cancellation-designs" title="Compare the reply with the July statement" />
 
-In this example, the direct request sent at 11:59 arrives quickly enough for billing to record the cancellation before noon. The customer can safely spend the money elsewhere. At 12:02 the same call gives a definite answer, but the money has already gone.
+In this example, the direct request sent at 11:59 arrives quickly enough for billing to record the cancellation before noon. The app can confirm that July’s renewal won’t be charged. At 12:02 the same call gives a definite answer, but the money has already gone.
 
 ## A timeout leaves the outcome open
 
@@ -47,7 +47,7 @@ Keep *Checking July renewal* on screen. When the connection recovers, the app lo
 
 What if the connection returns before noon and July is still scheduled? A lookup alone won’t stop the charge. I’d make billing accept the same cancellation again. If July is already cancelled it returns *July cancelled* again, with no further effect. With that guarantee the app can retry promptly using the saved ID, even if the first request is still on its way. If the answer is still missing, hand the unresolved request to support for follow-up.
 
-I’d use the direct call when a customer needs to know whether they can spend the money now. The cost is that a billing outage can leave them waiting. For changes reviewed at the end of the month, I’d take requests through support. Customers can get a reference while billing is unreachable, and the team takes on the work of resolving every case.
+I’d use the direct call when a customer needs a decision about July’s payment now. The cost is that a billing outage can leave them waiting. For changes reviewed at the end of the month, I’d take requests through support. Customers can get a reference while billing is unreachable, and the team takes on the work of resolving every case.
 
 ## Review the next line of code
 
