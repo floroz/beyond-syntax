@@ -78,7 +78,8 @@ export function EssayOutline<Id extends string>({
               )
       const current = section?.topic ?? chapters[0]!
       if (current === last) return
-      if (last || location.hash) record({ anchor: current.id })
+      // Scrolling above the first heading to leave via the header should keep the saved place.
+      if (section && (last || location.hash)) record({ anchor: current.id })
       setActive(current)
       last = current
     }

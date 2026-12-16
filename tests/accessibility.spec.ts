@@ -34,6 +34,9 @@ test('accessibility of the entry points, essays, dialogs and credits', async ({ 
     ),
     '/recap/01',
     '/recap/05',
+    '/preview',
+    '/preview/performance/tail-latency-and-throughput',
+    '/preview/performance/capacity-planning',
   ]) {
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

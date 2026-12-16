@@ -4,6 +4,22 @@
 
 This slice includes two lessons each from 01 and 05. The scenarios, timestamps and workloads are fictional. The recaps identify the sources behind the concepts. The full first release still needs the remaining lessons and review with practicing engineers.
 
+## Review Performance and Scalability
+
+Open the [discipline preview on the learning map](http://127.0.0.1:5173/map#performance). Start with [Tail latency and throughput](http://127.0.0.1:5173/preview/performance/tail-latency-and-throughput) or choose any of the six lessons. The [preview index](http://127.0.0.1:5173/preview) also includes the other manuscripts and [closing incident](http://127.0.0.1:5173/preview/reopening).
+
+Use the outline to jump between sections. On a phone, open it from the current heading. Follow the links at the end of each essay to move through the discipline. Returning to the map offers to resume the last unfinished preview. Reaching the end and seeing the outcome of every exercise count once, in either order. An exercise that is still in development has a title and an availability notice. You can continue reading its worked answer, but the placeholder cannot award progress.
+
+Previews share the profile prompt and storage of the original prototype. Each discipline tracks preview progress separately from the four published examples. Clearing site data removes both.
+
+### Authoring a preview
+
+The [journey index](curriculum/journey/README.md) supplies the order. The folder below `curriculum/journey/` supplies the URL after `/preview/`. Keep its slug stable. Edit the essay in `lesson.mdx`. Its first heading supplies the title. Second- and third-level headings supply the numbered outline. Tables, inline calculations and fenced code render in the essay. Local components can be imported directly for custom layouts. The compiler strips `<Editorial>` content from the reader.
+
+Place `<Exercise id="example" title="What should change?" />` where readers should act. Keep the brief at `exercises/example/prompt.md` and the implementation beside it as `Exercise.tsx`. Default-export a React component that accepts `{ onOutcome: () => void }`. Call it after the reader sees a consequence. The host supplies the figure, title, spacing and navigation target. Use `.exercise-stage` for a diagram, `.exercise-controls` for grouped controls, `.button.small` for the main action and `.exercise-result` for the consequence. Use native buttons with `aria-pressed` for toggles. Keep lesson-specific styles scoped. Verify controls with a keyboard and provide a reduced-motion path to the same outcome.
+
+Vite discovers implementations automatically. The application never invokes a generator or imports a brief. Put pure model checks in a colocated `*.test.ts` file. Run `npm run check` and both browser suites below.
+
 ## Review the homepage
 
 The [homepage](http://127.0.0.1:5173/) introduces the purpose of the lessons. [What you’ll learn](http://127.0.0.1:5173/#curriculum) shows a question from each available discipline and the estimated time for its lessons. Open a row to see its lesson table or expand the list of five disciplines in development.
@@ -14,7 +30,7 @@ Continue into the lesson to see your original read. Changing the delay in the co
 
 ## Review the new 05.08 essay
 
-1. Open [Replication lag](http://127.0.0.1:5173/lesson/05.08) directly. The full lesson is scrollable. Only 05.08 uses this format. Its old guided links open the corresponding section of the essay.
+1. Open [Replication lag](http://127.0.0.1:5173/lesson/05.08) directly. The full lesson is scrollable. The MDX previews share its outline and reading controls. Its old guided links open the corresponding section of the essay.
 2. Follow the write from commit to receipt to replay. Which version can the replica serve between the last two events?
 3. At **Reading after a write**, read from the replica and then the primary. A previous run from the home page can carry into this example. The two reads start from the same save.
 4. Under **Session guarantees**, choose **Wait for v42**. Try **Sleep 100 ms** at 80 ms of lag, then try it again at 360 ms. Compare with waiting for v42 at the longer lag. Choose **Compare runs → Step through** to inspect what the client knows at 112 ms.

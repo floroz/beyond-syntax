@@ -6,6 +6,8 @@ import { changeProfile, useProfile } from './profile'
 import { anchors, isId, updateEntry, type Entry } from './model'
 import { homeTitle, lessons, sections } from './catalog'
 import { LearningMap, Recap } from './Pages'
+import { PreviewIndex, previewRoute } from './journey/Preview'
+import { JourneyReader } from './journey/JourneyReader'
 import { Reader } from './Reader'
 import { Modal } from './Modal'
 import '@fontsource/ibm-plex-mono/latin-500.css'
@@ -16,6 +18,7 @@ import './home.css'
 import './recap.css'
 import './guide.css'
 import './replication-essay.css'
+import './journey/reader.css'
 
 function updateLocation() {
   window.dispatchEvent(new Event('route'))
@@ -121,13 +124,15 @@ function App() {
   const url = useLocation()
   const path = url.pathname.replace(/\/+$/, '') || '/'
   const [, page, slug = ''] = path.split('/')
+  const preview = previewRoute(path)
+  const previewTitle = preview?.lesson.title
   const lesson = path === '/lesson/' + slug && isId(slug) ? slug : null
   const recap = path === '/recap/' + slug && (slug === '01' || slug === '05') ? slug : null
   const guidedStep =
     lesson && lesson !== '05.08' && url.searchParams.get('view') === 'guided'
       ? (anchors.find((key) => key === url.hash.slice(1)) ?? 'situation')
       : undefined
-  const first = Boolean(lesson && profile.name === undefined)
+  const first = Boolean((lesson || preview) && profile.name === undefined)
   const home = path === '/' || (import.meta.env.DEV && path === '/prototype')
   const record = useCallback(
     (patch: Entry) => {
@@ -140,15 +145,19 @@ function App() {
       record(guidedStep ? { guided: true, anchor: guidedStep } : { guided: false })
   }, [lesson, first, record, guidedStep])
   useLayoutEffect(() => {
-    const title = lesson
-      ? lessons[lesson].title
-      : recap
-        ? sections[recap].title
-        : page === 'map'
-          ? 'Learning map'
-          : home
-            ? homeTitle.join(' ')
-            : 'Page missing'
+    const title = previewTitle
+      ? previewTitle
+      : path === '/preview'
+        ? 'Lesson previews'
+        : lesson
+          ? lessons[lesson].title
+          : recap
+            ? sections[recap].title
+            : page === 'map'
+              ? 'Learning map'
+              : home
+                ? homeTitle.join(' ')
+                : 'Page missing'
     document.title = title + ' · Beyond Syntax'
     // Preserve bookmarks to the earlier, paginated version of this essay.
     if (lesson === '05.08' && url.searchParams.has('view')) {
@@ -164,7 +173,7 @@ function App() {
       if (guidedStep) window.scrollTo(0, 0)
       else scrollToFragment()
     }
-  }, [url, first, lesson, recap, page, home, guidedStep])
+  }, [url, first, lesson, recap, page, home, guidedStep, previewTitle, path])
   function save(name: string) {
     setEditing(false)
     changeProfile((old) => ({ ...old, name }))
@@ -208,6 +217,15 @@ function App() {
           />
         ) : path === '/map' ? (
           <LearningMap profile={profile} edit={() => setEditing(true)} />
+        ) : path === '/preview' ? (
+          <PreviewIndex profile={profile} />
+        ) : preview ? (
+          <JourneyReader
+            key={preview.lesson.slug}
+            {...preview}
+            enabled={!first}
+            entry={profile.preview?.[preview.lesson.slug]}
+          />
         ) : lesson ? (
           <Reader
             key={lesson}

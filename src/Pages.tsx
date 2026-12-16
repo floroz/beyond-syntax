@@ -23,6 +23,7 @@ import {
   type Section,
 } from './model'
 import { sections, lessons, planned, disciplineMinutes, lessonNumber, lessonTitle } from './catalog'
+import { Pilot } from './journey/Preview'
 import { Illustration } from './Illustrations'
 import { essays } from './lessons/essays'
 
@@ -151,6 +152,7 @@ export function LearningMap({ profile, edit }: { profile: Profile; edit: () => v
           {profile.name ? 'Edit name' : 'Add name'}
         </button>
       </div>
+      <Pilot profile={profile} />
       <Discipline section="01" profile={profile} />
       <Discipline section="05" profile={profile} />
       <div className="map-extra">

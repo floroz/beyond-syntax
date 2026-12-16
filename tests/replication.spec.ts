@@ -124,6 +124,8 @@ test('collapsing the desktop outline gives space to the article and keeps the cu
   const column = page.locator('.essay-column')
   const heading = page.locator('#pause')
   await nav.getByRole('link', { name: '3.2 Testing a fixed pause' }).click()
+  // Wait for the SPA to focus the destination before measuring its position.
+  await expect(heading).toBeFocused()
   const top = () => heading.evaluate((el) => el.getBoundingClientRect().top)
   const before = await top()
   const lesson = page.locator('.replication-essay')

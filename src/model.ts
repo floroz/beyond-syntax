@@ -1,3 +1,4 @@
+import { readPreview, type PreviewEntry } from './journey/progress.ts'
 import { topics, type Topic } from './lessons/replicationOutline.ts'
 
 export const ids = ['01.01', '01.03', '05.08', '05.11'] as const
@@ -28,6 +29,7 @@ export interface Entry {
 }
 export type Profile = {
   name?: string
+  preview?: Record<string, PreviewEntry>
   entries: Partial<Record<Id, Entry>>
   visits: Id[]
   sample?: Choice
@@ -109,6 +111,7 @@ export function decode(raw: string | null): Profile {
   } catch {
     return clean
   }
+  if (data?.preview) clean.preview = readPreview(data.preview)
   if (typeof data?.name === 'string') clean.name = data.name.slice(0, 40)
   if (data?.sampleDraft) clean.sampleDraft = readDraft('05.08', data.sampleDraft)
   if (validChoice('05.08', data?.sample)) clean.sample = data.sample
