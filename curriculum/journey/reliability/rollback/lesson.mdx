@@ -1,65 +1,69 @@
 # Rollback
 
-A shopper returns a €30 scarf, then comes back with the €70 coat from the same order. The shop used to accept only whole orders for return. Today's software lets people bring things back one at a time.
+A shopper returns a €30 scarf, then comes back with the €70 coat from the same order. Today’s checkout is the first version that lets shoppers return items separately. It also freezes whenever the payment company is slow.
 
-There's a problem. Whenever the payment company is slow, today's software freezes at the till. Yesterday's version starts in seconds on the current database, opens every order and passes its health check. Putting that version back into service would be a **rollback**.
+You could put yesterday’s software back into service in seconds. That’s a **rollback**. It starts cleanly on today’s database and opens every order. Before you send it to the tills, check what it would pay the shopper holding the coat.
 
-## Try it at a spare till
+## Two orders look identical to yesterday’s code
 
-The old program has two rules. For a request it's seen before, it looks up the receipt and repeats the recorded answer. For a fresh request, it looks only at the original price and a box marked *Fully refunded*. If the box is empty, it offers the whole original price.
+The shop keeps a receipt for each completed refund. The payment company moves the money. In this example it pays a given request ID at most once, but it has no limit on the combined value of different requests.
 
-You copy two orders into a test till. Both customers are entitled to return everything. There are no other payments in progress.
+Yesterday’s checkout handles a repeat request by looking up its receipt and returning the saved answer. For a fresh request, it uses this rule. Amounts here are whole euros.
 
-| Order | Original price | Fully refunded | Payment company's records |
-|---|---:|---|---|
-| Boots | €100 | No | Nothing returned |
-| Scarf and coat | €100 | No | €30 paid back for the scarf under request S8 |
+```ts
+function offerRefund(
+  total: number,
+  fullyRefunded: boolean
+) {
+  return fullyRefunded ? 0 : total
+}
 
-The old till will create a fresh request for each return. Assume the payment company prevents duplicates of the same request and puts no cap on the sum of separate requests.
+const offer = offerRefund(
+  100, false
+)
+```
 
-**What will the till offer each shopper? Would you put it back, restore yesterday's database too, or hold refunds while you fix the freeze?**
+The rule offers zero for an order already refunded in full and the original price otherwise. For an untouched €100 pair of boots the call returns €100. That’s exactly right for a shopper returning the boots.
 
-<Exercise id="refund-rollback" title="Test a refund on yesterday’s till" />
+Now look at the scarf and coat. The shop has a receipt for the €30 scarf refund under request S8. The payment company confirms it paid. No other payment is in progress. The original total is still €100 and the order is still marked `false` for fully refunded.
 
-The till offers €100 twice. On the second order the shopper could receive **€30 + €100 = €130**. The payment company has never seen this new request. Its protection for S8 won't help.
+**What would the old checkout offer for the coat under a fresh request?**
 
-Yesterday's database might erase the shop's only copy of the scarf receipt. The shopper keeps the €30. Even a perfect copy of today's database leaves the old till reading just those same two fields.
+It gets the very same inputs and offers €100. If accepted, that brings the shopper’s total to **€30 + €100 = €130**. Protection against a repeat of S8 doesn’t help. The coat is a different request.
 
-I'd pause new refunds, stop any background workers that could still send them and keep recording results from the payment company. Independent sales can continue. Put someone in charge of the waiting returns and tell shoppers when they'll hear back.
+A payment company that caps refunds at the original charge could refuse the €100. The shopper would still be waiting for €70. Either way, copying every receipt perfectly leaves yesterday’s rule unable to choose the right amount. Restoring yesterday’s database could erase S8 from the shop’s records while the shopper keeps the €30.
 
-## There's another version in the archive
+I’d pause new refunds, including background jobs that can send money. Keep recording replies, let independent sales continue and give waiting shoppers a time for an update.
 
-Last week the team installed a version that understood partial refunds before anyone could request one. It might let you reopen sooner. Start each trial from the scarf receipt alone.
+## Test the version you’d actually restore
 
-**Which trials should send money?** Cover the right column and write down the calls you'd allow the till or a background worker to make. For a repeat request, include the answer the shopper should see.
+Suppose you also kept a build that supports partial refunds, tested before launch with the feature switched off at the tills. Could it reopen returns while you fix the freeze?
 
-Here's the contract I'd test. Run the actual archived program against a substitute payment service that records every call.
+Run that build against a copy of today’s data and a substitute payment service that records every call. Start each trial with just the scarf refunded. Check what happens on the next operation.
 
 | Try this | What you need to see |
 |---|---|
-| Return the coat under a new identifier | Send €70 once. After confirmation the order shows €100 refunded. |
-| Request €100 under a new identifier | Refuse it. Only €70 remains. |
-| Repeat S8 with identical details | Return the original result without sending money again. |
-| Edit the billing address, then reload | Keep S8 and its amount. Still refuse a fresh €100. |
-| Wake a delayed job asking for the full order price | Check the balance again. No older worker can skip the check. |
+| Return the coat under a fresh ID | Send €70 once. After confirmation show €100 refunded in all. |
+| Ask for €100 under a fresh ID | Refuse it. Only €70 remains. |
+| Repeat S8 with identical details | Return the original €30 receipt without sending money again. |
+| Edit the billing address and reload | Preserve S8 and its amount. Still refuse a fresh €100. |
+| Wake a delayed job asking to refund the full price | Recheck the amount and refuse the €100. |
 
-Also try the slow replies that froze the tills under the load you expect. If this version can handle every state the shop has created, keep it available for future releases. Verify those decisions on every till before turning on a feature that creates new kinds of records.
+A build can pass all five trials and still pay too much. Each trial starts with a settled payment. The freeze happens while the till is waiting for an answer.
 
-## The missing €70 reply
+## A missing reply ties up the remaining €70
 
-The archived till passes every trial above. Now the shop has already sent a €70 coat refund under C9. The connection closed before the answer arrived. The shopper asks again at another till.
+The shop sent the coat refund under request C9 and lost the connection. The shopper asks another till to try again. A program that subtracts only confirmed payments sees €100 − €30 = €70 available.
 
-**Would you allow a fresh request?** Write down what the shopper receives if C9 succeeds and if it fails. What can you safely send before you find out?
+**How much can you safely send under a new ID while C9 is unresolved?** If C9 fails permanently, a new €70 payment brings the customer to €100. If C9 succeeds too, the total reaches **€170**.
 
-<Exercise id="pending-refund" title="Account for a refund with no reply" />
+Reserve the €70 for C9 before sending it. That leaves **zero available for a fresh request**, even though the shopper may still be owed €70. Show the refund as pending. Check C9 with the payment company. On confirmation, turn the reservation into a completed refund. Release it only on a definite failure that rules out a later payment.
 
-With C9 outstanding, a program that subtracts only completed refunds sees **€100 − €30 = €70** free. It could pass every trial in the table. If it sends another €70 and C9 also succeeds, the shopper receives €170. If C9 fails, that same fresh payment brings the total to €100.
+Try two tills at once, starting again with just the scarf refunded. If both check before either reserves, each sees €70. Make the check and reservation one indivisible database operation for that order. The first till reserves €70, the second sees zero. Every worker that sends money must honor that decision.
 
-Reserve the entire €70 until you know what happened to C9. That leaves zero safe to send under a fresh request. The customer may still be owed the whole €70.
+I’d use the earlier build if it handles those pending and concurrent cases, preserves the receipts and keeps serving under the slow replies that froze today’s tills. Otherwise I’d keep refunds paused and fix the current version.
 
-## Optional · Two tills at once
-
-Start again with just the scarf refunded. Two tills each check the balance before either records a new €70 refund. Both see €70. If both send, the total reaches **€170**. Check the balance and reserve the amount in one indivisible step before sending. The second till then sees zero available.
+For the next release, deploy support for reading and updating partial refunds everywhere first. Test that version as your fallback before enabling the first partial return. **Which record, queued job or unanswered payment could make your previous release unsafe to run tomorrow?**
 
 <Editorial>
 

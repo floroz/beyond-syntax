@@ -1,58 +1,63 @@
 # Staged deployment
 
-You sign up for library alerts in Welsh. The welcome message should tell you, in Welsh, which branch you've chosen. The team has just changed how the service selects a translation.
+Your library has changed how it chooses a welcome message for people who sign up for alerts. English is the default. Choose Welsh and you should get a Welsh message naming your branch. You’re deciding whether to let the new sender handle every signup.
 
-For the first three minutes, one signup in ten goes through the new version. This small initial release is called a **canary**. Three people have tried it. All three got the right message.
+In a **staged deployment** you release a change to a small group first, watch what happens and decide whether to expand. That first group is often called a **canary**. It can warn you in time to protect other readers if someone in the group uses the changed behavior and you see the result soon enough.
 
-**Would you expand now? Pick one thing to check in those three deliveries first. What would you need to see before trusting the new sender with a Welsh signup?**
+## Which messages tested the change?
 
-<Exercise id="signup-sample" title="Check which languages the rollout has tested" />
+In this trial ten people sign up each minute. The first goes to the new sender, the other nine to the old one. After three minutes you check the messages that arrived.
 
-On the signup sheet, the three new deliveries all went to English readers. The sole Welsh reader got a correct letter from the **old** sender. The team has evidence that the default works. It still needs to see the new code select a translation.
+| Language requested | Old sender | New sender |
+|---|---:|---:|
+| English | 26 correct | 3 correct |
+| Welsh | 1 correct | 0 sent |
 
-I'd send a Welsh test to an isolated inbox before expanding. Here that letter comes back in English. Check the actual language and branch, the saved preferences and what happens if the send runs twice. A successful signup alone wouldn't have caught the error.
+All 30 messages are right. The only reader who asked for Welsh got a message from the old sender. You’ve seen the new sender use the default three times. **You’ve seen it choose Welsh zero times.**
 
-## Count the wrong messages
+Would another three minutes at the same percentage settle it? That depends on who signs up first each minute. I’d send a test through the new version now. Here the test helper signs up a private inbox and waits for the delivered message.
 
-Rewind to before anyone ran a test. Ten different people sign up each minute, numbered 1 to 10 in arrival order. Minutes run from 0 through 9. The canary always takes person 1. Only person 10 in minutes 1, 4, 5 and 8 chooses Welsh. Everyone else chooses English.
+```ts
+const message = await testSignup({
+  language: "cy",
+  branch: "Canton"
+})
+```
 
-The new sender uses English for everyone. The old one works. A wrong delivery triggers an alert at the end of its minute. The team freezes expansion immediately, then needs one more full minute to stop new signups reaching that version.
+The code `"cy"` means Welsh. We get “Welcome to Canton” in English. The branch is right and the signup succeeded. Checking the selection rule reveals the fault. The new sender uses English for everyone. I’d stop the release, fix the selection and test both languages through delivery before trying again.
 
-**Predict how many wrong letters go out if everyone switches at minute 0, 3 or 6. Which people, if any, would the canary protect if every new delivery failed immediately?**
+## A smaller rollout can miss the first warning
 
-<Exercise id="rollout-stop" title="Count affected signups before the rollout stops" />
+Replay the same faulty release without the private test. Number the minutes from 0. Only the tenth person in minutes 1, 4, 5 and 8 asks for Welsh. Everyone else asks for English. For this comparison, messages arrive immediately and a checker reports any wrong language at the end of that minute.
 
-On paper, mark the first Welsh position reached by the new version and include the whole next row before you stop counting.
+When the alarm arrives, the team freezes expansion. It takes one more full minute to get everyone back on the old version.
 
-| Everyone switches at | First wrong message | Last minute on the faulty version | People affected |
-|---|---|---|---:|
-| Minute 0 | Minute 1 | 2 | 1 |
-| Minute 3 | Minute 4 | 5 | 2 |
-| Minute 6 | Minute 8 | 9 | 1 |
+Switch everyone at minute 0 and the first wrong message goes out in minute 1. Everyone in minute 2 still uses the new sender. All ten want English. By minute 3 the old version is back. **One reader got the wrong message.**
 
-Expanding at minute 3 protects the first Welsh speaker. It also delays discovery until two Welsh signups arrive a minute apart. The second slips through while the team is stopping the release.
+Now start with one signup in ten and expand to everyone at the start of minute 3. **Which Welsh readers get the wrong message before the team can stop it?**
 
-Holding the canary at position 1 never exposes a Welsh speaker on this schedule. Waiting longer gives us more examples of the default. In live traffic I'd limit how many translated messages the new version can send and verify some before expanding.
+The old sender handles the Welsh signup in minute 1. The first warning comes at the end of minute 4. The reader in minute 5 gets the wrong message too. The new sender reached fewer people early on, yet **two** readers got the wrong language. Expanding at minute 6 would catch the defect in minute 8 and affect one reader. These counts depend on the arrival order.
 
-Change just the defect so every new-version signup fails immediately. A direct switch affects 20 people in minutes 0 and 1. The canary affects **two**. Even its first signup can now warn you in time.
+Change the defect so every new signup fails immediately on the new version. Now the first person in minute 0 can warn you. The canary stays small through minute 1, so two people encounter the failure. Switching everyone at once would affect twenty. That’s a strong reason to keep the first stage small even after the language tests pass.
 
-## Signup succeeds. The message comes later.
+## Wait for the work you started
 
-In a separate trial, the new version schedules one message per signup. Every scheduled message fails four minutes later. Halting signups leaves those jobs in the queue. The alarm still arrives at the end of the minute in which a failure happens.
+Suppose instead the signup service puts a job in a queue. A worker sends the message four minutes later. In this trial every job from the new version fails when the worker runs it. Stopping new signups on that version leaves its queued jobs intact.
 
-**Suppose you expand at minute 3. When will signups stop reaching the new version? At that instant, how many of its messages will have failed and how many will still be waiting?** Try holding at one signup per minute until you've seen the first delivery result. Which part of the count changes?
+The first job from minute 0 fails in minute 4. The alarm comes at the end of minute 4, so new work stops at the start of minute 6. Compare two plans at that instant.
 
-<Exercise id="queued-letters" title="Decide what to do with waiting letters" />
+| Plan | Jobs created | Failed | Still waiting |
+|---|---:|---:|---:|
+| Expand at minute 3 | 33 | 2 | 31 |
+| Stay at one per minute | 6 | 2 | 4 |
 
-The first failure comes at the end of minute 4. Intake stops at the start of minute 6. By then you've scheduled one message in each of the first three minutes and ten in each of the next three, **33 in all**. Only the two from minutes 0 and 1 have run. If you can isolate the remaining **31** immediately, you can still repair them. Keep their identifiers and check which sends already left the system before trying again.
+Expanding creates three jobs in the first three minutes and thirty in the next three. Only the jobs from minutes 0 and 1 have run. If you can isolate the 31 waiting jobs immediately, you can repair them before they fail. Keep their IDs and check what already went out before resending. The two failed deliveries still need attention too.
 
-Holding the small release through the first result and the halt queues **six**. You still see two failures by the time you stop. This time only **four** messages need rescuing. A direct switch would have queued **60**. All of them eventually fail unless someone intervenes.
+I’d wait for actual deliveries before expanding. Waiting has a cost. If this release fixes a problem for everyone, a three-minute canary makes 27 people wait for the fix. For an urgent repair I’d run the slower cases in advance and shorten the live stage once I could see the affected readers getting the right messages.
 
-## Optional · What does waiting cost?
+One more reason to rehearse the queue is that both versions run together. Suppose the new signup code writes `"cy"` into jobs and an old worker understands only `"Welsh"`. Each release could work alone and fail during the rollout. I’d first teach every worker to read both forms, including workers that might restart to process old jobs. Then I’d change what new signups write.
 
-A good fix reaches 27 fewer people during a three-minute stage. Before spending that time, decide what you'll count. How many people selected a translation, reached the new code, ran the changed step and actually received the right alert? Compare with the old version over the same period. Watch total delivery time too. A database shared by both versions can slow them down together.
-
-Suppose the new version writes a language code the old sender can't read. Running them together creates the failure. A simultaneous switch can avoid it only if no old sender or delayed work needs the old format. Teaching every sender to read both formats first lets you test on a small group again.
+Before your next rollout, name **who needs to encounter the change, when you can observe their result and what will still run after you stop**.
 
 <Editorial>
 
