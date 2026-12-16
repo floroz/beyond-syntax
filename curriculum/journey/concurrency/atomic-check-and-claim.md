@@ -40,7 +40,9 @@ Every list access already happened one at a time. The trouble is how long the or
 
 Either video connection may win for now. The photo must be able to proceed during the wait. You can move the overlap check or keep a lock across several lines. A request waiting for a lock gives the thread back so other work can continue.
 
-**Mark the last place you'd check the list before adding a claim.** Replay the arrivals. Then promise first choice to the connection that starts validation first for a file. Would you protect the same lines? Move the second video request to 1000–1999 and count who waits and who gets permission.
+**Mark the last place you'd check the list before adding a claim.** Replay the arrivals. Only the original validation pauses. Which replies can you send before it resumes?
+
+Now promise first choice to the connection that starts validation first for a file. Choose a lock for the whole server, for each file or for each pair of file and starting byte. Keep it from the check through the decision. **Which choice lets the original win while the photo goes through during the wait?** Try moving the second video request to 1000–1999. Who still has to wait?
 
 <details>
 <summary>Interactive experience · Move the check or stretch the lock</summary>

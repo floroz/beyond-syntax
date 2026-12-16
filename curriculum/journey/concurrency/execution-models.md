@@ -16,7 +16,7 @@ Draw a line from 0 to 160 milliseconds. Mark three events on it.
 
 One library waits inside the download call until the font arrives. The other gives the turn back immediately and arranges for the loop to resume the build when the font arrives. Assume switching jobs takes no time and the build has no work left after the download.
 
-**Fit a 40 ms strip on the line for each library.** Where's the earliest you can put its left edge? Which library would you ship?
+**Fit a 40 ms strip on the line for each library.** Where's the earliest you can put its left edge? Which library would you ship? Try starting the report at 80 ms. Does it still make the deadline?
 
 <details>
 <summary>Interactive experience · Fit a progress report into the download</summary>
@@ -64,18 +64,18 @@ Here are **recorded observations** from a CPython 3.9.6 experiment. A socket rea
 | Two threads | Calculation | 25 ms | 107 ms | Yes |
 | Two processes | Calculation | 13 ms | 54 ms | No |
 
-**Circle the calculation runs that finished before 120 ms. Underline the ones that saw the marker. Which would you choose on this evidence?**
+**Which calculation run saw the marker and finished the report before 120 ms?** Now the browser needs that answer before 80 ms. Can you point to a run that did it? Sketch where you'd put the history, the report and the compression for your next test.
 
 <details>
 <summary>Interactive experience · Audit the fastest reply</summary>
 
-Plot the table's reported starts and finishes as individual points on a shared clock. Leave the space between them blank. Isolate the calculation rows and let the reader apply the deadline and marker requirements independently. Attach each lookup result to its start point. Keep excluded rows legible so the reader can see why a candidate dropped out.
+Plot the table's reported starts and finishes as individual points on a shared clock. Leave the space between them blank. Isolate the calculation rows and let the reader move the deadline from 120 to 80 ms and toggle the marker requirement independently. Attach each lookup result to its start point. Keep excluded rows legible even when no run qualifies.
 
 Use the recorded numbers locally. Switching back to the read rows changes the work being compared. No browser timing or simulated CPU activity enters this plot.
 
 </details>
 
-Only the two-thread run met both requirements. It finished at **107 ms**. The loop saw the marker too late. The separate process finished in just 54 ms with the wrong history.
+Only the two-thread run met both requirements at 120 ms. It finished at **107 ms**. At 80 ms we're out of candidates. The separate process finished in just 54 ms with the wrong history.
 
 For heavy compression and a spare core, I'd test a split the table doesn't cover. Keep the report and history in the server. Send just the build number, font bytes and options to a worker process for compression. Check that the build is still current when the result comes back. For small fonts, scheduling and copying could cost more than compression. Measure the actual library too. Some native compressors can run on separate threads at the same time even in this Python version.
 

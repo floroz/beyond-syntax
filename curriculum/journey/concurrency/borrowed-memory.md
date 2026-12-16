@@ -42,22 +42,24 @@ The scanner lends you the code until the next scan. That's the lifetime of the *
 
 Intake has to keep running through a jam. You can copy each code into four private bytes when the instruction enters the queue or when it leaves. You can also insist on finishing each route before scanning again.
 
-**Choose where to spend the four bytes, if at all.** Stop the belt, scan as many boxes as your rule allows and restart it. For each copy, write down the letters available at the instant you make it. Check both destinations and how many labels the scanner read during the jam.
+**Choose where to spend the four bytes, if at all.** Stop the belt, scan as many boxes as your rule allows and restart it. For each copy, write down the letters available at the instant you make it.
+
+The current test counts two boxes leaving the sorter and checks that 382 went to OSLO. Which of the three designs could pass? What would you check to catch both a wrong turn and a stalled scanner?
 
 <details>
 <summary>Interactive experience · Move the copy along the conveyor</summary>
 
 Start each trial with the same two unscanned labels. Place a copy step at entry or exit, or connect the scanner directly to the sorter. When a copy fires, draw four new cells, fill them from the current source and redirect that instruction's arrow. In direct routing, scan 381 during the jam and wait until it has been routed before scanning 382.
 
-Compare the completed routes, labels read during the jam and bytes copied for each choice. Count only the four-letter payload. Replay the invented sequence locally with a fresh queue and scratch space.
+Show the current test result for each choice. Let the reader add checks for 381's destination and the number of labels read before restart. Apply the checks to all three runs side by side, with the routes and bytes copied still visible. Count only the four-letter payload. Replay the invented sequence locally with a fresh queue and scratch space.
 
 </details>
 
-Copying on the way out gives you two independent copies of **OSLO**. The last chance to save LIMA passed when the scanner started writing the next code.
+All three pass the current test. Check that **381 goes to LIMA** and that **both labels were read before restart**. Copying on the way out fails the first check. It gives you two independent copies of **OSLO**. The last chance to save LIMA passed when the scanner started writing the next code.
 
-I'd copy on the way in, before asking for another scan. Now the queue can drain hours later and still give **381 → LIMA** and **382 → OSLO**. It costs four bytes per queued code plus overhead and a little work on every scan. A test that counts two instructions or checks only the last parcel would pass with the bug intact.
+I'd copy on the way in, before asking for another scan. Now the queue can drain hours later and still give **381 → LIMA** and **382 → OSLO**. It costs four bytes per queued code plus overhead and a little work on every scan.
 
-If a jam can stop intake, finish routing before accepting the next scan and use the borrowed code directly. Check that the routing call really finishes the job. A call that just puts the view on another queue moves the bug.
+Direct routing gets both destinations right, but 382 waits for the belt to restart. If a jam can stop intake, I'd save the copy and use the borrowed code directly. Check that the routing call really finishes the job. A call that just puts the view on another queue moves the bug.
 
 A counter that only tracks how many boxes are bound for Lima can compare the code during the scan, increment a number and forget the letters immediately.
 

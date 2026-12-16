@@ -39,18 +39,20 @@ Each release now depends on the other release. That's a **deadlock**. Another mi
 
 ## Get the customers moving
 
-You can cancel West while it's waiting, before either kiosk has touched a balance. Its cleanup releases any locks it holds. **Work out what each customer has after East finishes.** Would you retry West automatically if card 27 had just been reassigned to a new customer?
+Start at the two-arrow cycle. Cancel West before either kiosk has touched a balance. Its cleanup releases any locks it holds. **Which lock can East take now?** Finish East and write down both balances.
+
+Now reassign card 27 to a new customer, leaving the credits on it. Replay West's original instruction on paper. Would the final balances tell you whether the right customer paid? What would you verify before approving a retry?
 
 <details>
 <summary>Interactive experience · Cancel one transfer and examine the retry</summary>
 
 Start at the two-arrow cycle, with customer names attached to 14 and 27. Let the reader cancel West, step through cleanup and follow the surviving transfer to its receipt. Leave West's original instruction visible with its expected owners.
 
-Before the retry, let the reader reassign 27 to a different customer, keeping its eleven credits. Under both locks, compare the instruction with the current cards. Accepting the retry moves one credit from 27 to 14. Rejecting it leaves both balances alone. Show each customer's balance before and after the decision. This is a local hypothetical extension of the pre-debit cancellation run.
+Before the retry, let the reader reassign 27 to a different customer, keeping its eleven credits. Under both locks, compare the instruction with the current cards. Accepting the retry moves one credit from 27 to 14. Rejecting it leaves both balances alone. Compare receipts with and without reassignment, naming the customer who paid in each run. This is a local hypothetical extension of the pre-debit cancellation run.
 
 </details>
 
-East finishes with **nine on 14 and eleven on 27**. West still owes its customer a transfer. Trusting the card numbers alone could take a credit from the new owner.
+West releases 27. East takes it and finishes with **nine on 14 and eleven on 27**. Retrying West brings both cards back to ten, exactly as if both transfers had gone through on the first try. This time the new owner of 27 paid for someone else's transfer.
 
 Before retrying, hold both locks and check that the source still belongs to the expected account, has a credit to spend and can send it to the intended destination. Reject the retry if the card changed hands. Cancellation after a debit would also require finishing the matching credit or restoring the balances before releasing either lock.
 

@@ -6,7 +6,7 @@ The recorder rents an array from a pool. A developer suggests giving it back whe
 
 ## Stop at 50 ms
 
-The microphone driver writes straight into the rented array. It may deliver fewer bytes than requested. The pool can lend a returned array out immediately. Asking the driver to cancel a read sends a request. The driver reports the outcome separately.
+The microphone driver writes straight into the rented array. It may deliver fewer bytes than requested. The pool can lend a returned array out immediately. Asking the driver to cancel a read sends a request. The driver reports the outcome separately. That's when it promises it's done with the array.
 
 Draw six cells for one stereo **frame**, an instant of sound. Positions 0–2 are the left channel and 3–5 are the right. At 0 ms the app starts a piano read into those cells. At 50 ms the timer fires. There's still no result from the driver.
 
@@ -14,9 +14,9 @@ Draw six cells for one stereo **frame**, an instant of sound. Positions 0–2 ar
 
 - At 51 ms a drum microphone rents an array and fills all six cells. It gets the piano array if available, otherwise a fresh one.
 - At 54 ms the piano read succeeds. It writes three bytes at the start of its original array and reports completion.
-- At 55 ms the mixer takes the six bytes from the drums' rental.
+- At 55 ms the mixer copies the six bytes from the drums' rental.
 
-**Which instrument supplied each channel at the mixer?** Change one decision at 50 ms and trace both writes again.
+**Which instrument supplied each channel at the mixer?** Change just the return decision at 50 ms and trace both writes again. In the run with two arrays, mark when you can copy the piano bytes and safely return each rental.
 
 <details>
 <summary>Interactive experience · Hand out the next six audio cells</summary>
@@ -33,9 +33,9 @@ Run a fixed fictional history in the browser. The clock moves by events, with no
 
 If you returned the piano array at 50 ms, the drums filled it at 51. The piano replaced the first three bytes at 54. The mixer gets **piano on the left and drums on the right**. The two writes happened three milliseconds apart.
 
-Keep the rental and the drums get their own six cells. Showing a message changes neither write. Asking for cancellation still permits the late success we just traced.
+Keep the rental and the drums get their own six cells. Copy the three piano bytes after the driver reports success at 54 ms, then return that rental. Return the drums' rental once the mixer has taken its copy at 55 ms. Showing a message changes neither write. Asking for cancellation still permits the late success we just traced.
 
-In this example the driver promises to stop using the array only when it reports its final outcome, whether success, failure or completed cancellation. Keep the rental until then and through any remaining use of its contents. Return it **exactly once**. For this recording I'd update the display at 50 ms and leave the piano read running.
+Keep the rental until the driver reports its final outcome, whether success, failure or completed cancellation, and through any remaining use of its contents. Return it **exactly once**. For this recording I'd update the display at 50 ms and leave the piano read running.
 
 ## Give the piano its own array
 
@@ -72,6 +72,10 @@ If the stream ends partway through a frame, report a truncated recording. If a f
 For a handful of busy microphones, I'd give each one a reader with a private array. Only that reader starts reads on its microphone, one at a time. Start it before the app begins its 50 ms wait. It can finish assembling a frame even while the display says *Waiting for audio*.
 
 Imagine hosting 10,000 mostly idle audio streams. A six-byte array per stream costs 60,000 bytes before overhead. If the reader batches many frames in a 64 KiB buffer, keeping one per stream costs **625 MiB** (10,000 × 64 KiB ÷ 1,024 KiB per MiB).
+
+**Would a pool of 160 such buffers be enough?** At 50 ms, 160 streams each have one read in progress. In one run the other 9,840 have no read in progress. In another, each has a read waiting for its first byte. Count the rentals you can safely give back when the timers fire.
+
+In the first run, one buffer per active read fits in **10 MiB**. In the second, you'd need all 625 MiB to start every read. The timers free **zero** rentals. Silence tells you very little about demand for the pool.
 
 If few streams are reading at once and measurements show those idle buffers matter, rent a buffer only when a read is needed. Save any unfinished frame separately before returning the rental.
 
