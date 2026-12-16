@@ -1,0 +1,137 @@
+.tl-live .tl-scene {
+  display: grid;
+  padding: 14px 18px;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.tl-machine + .tl-machine,
+.tl-personal {
+  border-top: 1px solid #d5d7e4;
+  padding-top: 9px;
+}
+.tl-machine > svg {
+  display: block;
+  width: 100%;
+  max-height: 158px;
+  margin: 3px auto 0;
+  overflow: visible;
+  font:
+    650 13px DM,
+    sans-serif;
+  text-anchor: middle;
+}
+.tl-personal .tl-label strong,
+.tl-machine .tl-label strong {
+  font-size: 14px;
+}
+.tl-ribbon {
+  height: 8px;
+  margin: 30px 0 7px;
+  background: #e2e4f2;
+  position: relative;
+  display: flex;
+}
+.tl-ribbon i:first-child {
+  background: #898ce9;
+}
+.tl-ribbon i:nth-child(2) {
+  background: var(--teal);
+}
+.tl-ribbon > b {
+  position: absolute;
+  color: var(--rust);
+  left: 50%;
+  bottom: 0;
+  font-size: 12px;
+  border-left: 2px dashed;
+  height: 30px;
+}
+.tl-ribbon > b svg {
+  margin-left: -4px;
+  fill: currentColor;
+}
+.tl-ribbon > span {
+  position: absolute;
+  bottom: 6px;
+  transform: translateX(-50%);
+}
+.tl-time,
+.tl-time button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 13px;
+}
+.tl-time {
+  gap: 10px;
+  min-height: 38px;
+  margin-bottom: 5px;
+}
+.tl-time span {
+  font: 500 13px var(--mono);
+  flex-shrink: 0;
+}
+.tl-time button {
+  min-height: 38px;
+}
+.tl-time button svg {
+  width: 15px;
+}
+.tl-time input {
+  min-width: 20px;
+  flex: 1;
+  cursor: pointer;
+}
+.tl-live .tl-transport .exercise-controls {
+  gap: 6px;
+}
+.tl-live .tl-transport .exercise-controls button[aria-label] {
+  padding: 5px;
+  min-width: 36px;
+}
+.tl-transport select {
+  width: min(174px, 60%);
+}
+@container (max-width: 470px) {
+  .tl-live .tl-scene {
+    padding: 10px;
+  }
+  .tl-live .tl-transport .button {
+    flex: 1;
+  }
+  .tl-live .tl-transport button:last-child {
+    order: 1;
+  }
+  .tl-live .tl-transport :is(select, button[aria-label]) {
+    order: 2;
+  }
+  .tl-live .tl-transport .tl-inspect {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 66px;
+  }
+  .tl-live .tl-inspect .button {
+    grid-column: span 2;
+  }
+  .tl-live .tl-inspect select {
+    width: 100%;
+    min-width: 0;
+  }
+}
+@container (max-width: 330px) {
+  .tl-time span {
+    font-size: 11px;
+  }
+  .tl-live .tl-time button {
+    font-size: 12px;
+  }
+  .tl-machine .tl-label span {
+    font-size: 12px;
+  }
+  .tl-live .tl-transport button.button {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+}
