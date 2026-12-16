@@ -6,7 +6,7 @@ Your upload server lets several connections write to the same file at once, prov
 
 ## Two connections get a turn
 
-In this invented server one thread handles all requests. While one request waits for the account service to check its upload token, the thread can work on another. The server keeps a list of claims in memory. It starts empty. No claim expires or gets released during the test.
+One thread handles every request to this server. While one request waits for the account service to check its upload token, the thread can work on another. The server keeps a list of claims in memory. It starts empty. No claim expires or gets released during the test.
 
 Here's the code under review.
 

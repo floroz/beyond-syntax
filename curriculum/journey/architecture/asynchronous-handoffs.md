@@ -2,7 +2,7 @@
 
 You've just uploaded your last tax document to your accountant's portal. The file appears in the list. The spinner on *Save* keeps turning.
 
-In this invented portal the upload is complete. The web request is waiting for an email company to accept a short receipt confirming the upload. The accountant can already open the file.
+Your accountant can already open the file. The web request is waiting for an email company to accept a short receipt confirming the upload.
 
 Could the portal let you close the tab sooner?
 
@@ -56,6 +56,6 @@ Suppose every successful reply now has to include the provider's message ID. The
 
 ---
 
-*Sources.* The files and [worked timings](../../../research/extensions/architecture.md#direct-or-deferred-mail) are illustrative. In [20 local restart trials](../../../research/extensions/architecture.md#restart-check) with a simulated provider, only deferred callers got the second reply before exit. The simulation remembered identifiers indefinitely. [Resend documents a 24-hour window](../../../research/extensions/architecture.md#reading-notes). [CSNET's mail investigation](../../../research/investigations/uncertain.md#who-may-discard-the-last-copy) describes real duplicates when acceptance was uncertain.
+*Sources.* The portal is fictional. Its [worked timings](../../../research/extensions/architecture.md#direct-or-deferred-mail) are illustrative. In [20 local restart trials](../../../research/extensions/architecture.md#restart-check) with a simulated provider, only deferred callers got the second reply before exit. The simulation remembered identifiers indefinitely. [Resend documents a 24-hour window](../../../research/extensions/architecture.md#reading-notes). [CSNET's mail investigation](../../../research/investigations/uncertain.md#who-may-discard-the-last-copy) describes real duplicates when acceptance was uncertain.
 
 [Software Architecture and Design](README.md) · [Full sequence · Process and service boundaries →](service-boundaries.md)

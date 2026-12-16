@@ -6,7 +6,7 @@ You find the two addresses one step earlier, in the planner itself. They’re wa
 
 ## Two places for six jobs
 
-Rewind this invented example to the start of the map update. The address service can work on two jobs at once. It starts a job immediately or refuses it without doing any work. Once started, a job runs to completion. The planner holds anything still waiting and chooses which jobs to send first.
+Go back to the start of the map update. The address service can work on two jobs at once. It starts a job immediately or refuses it without doing any work. Once started, a job runs to completion. The planner holds anything still waiting and chooses which jobs to send first.
 
 | Work reaching the planner | Arrives | Time per job | Results needed by |
 |---|---:|---:|---:|
@@ -64,6 +64,6 @@ Before promising that earlier map update, I’d look for a way to shrink the bat
 
 ---
 
-*Sources.* The [producer simulation](../../../research/extensions/performance.md#admission-and-backpressure) supplies the schedules adapted here, including the delayed signal. The [AWS and Google accounts](../../../research/extensions/performance.md#reading-notes) describe queue measurements and retries in other settings. They give no estimate of the cost of refusing these calls.
+*Sources.* The [producer simulation](../../../research/extensions/performance.md#admission-and-backpressure) supplies the schedules adapted for the fictional route planner, including the delayed signal. The [AWS and Google accounts](../../../research/extensions/performance.md#reading-notes) describe queue measurements and retries in other settings. They give no estimate of the cost of refusing these calls.
 
 [Performance and Scalability](README.md) · [Full sequence · Vertical and horizontal scaling →](vertical-and-horizontal-scaling.md)

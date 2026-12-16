@@ -4,7 +4,7 @@ A record label adds songwriting credits to its catalog. The first release you ch
 
 You play it. Six minutes.
 
-In this fictional catalog, the label keeps three lists. One names every release, including ones still in preparation. Another lists tracks, each with a unique ID. The third gives each songwriter one credit per track they helped write. Here's what you find when you read the lists side by side.
+The label keeps three lists. One names every release, including ones still in preparation. Another lists tracks, each with a unique ID. The third gives each songwriter one credit per track they helped write. Here's what you find when you read the lists side by side.
 
 | Release | Track ID | Title | Seconds | Published? | Songwriters credited |
 |---|---|---|---:|---|---|

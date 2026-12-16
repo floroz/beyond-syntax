@@ -6,7 +6,7 @@ There’s a button to try again. Before you press it, where’s the first query?
 
 ## What a chart needs
 
-In this invented dashboard, a refresh puts three jobs on a list at the same instant. Temperature comes first, then humidity, then light. The server saves each finished chart under its job ID. The greenhouse controller needs all three by second 5 even if you close the page. Only the temperature panel gives up at second 1. Its job keeps running.
+Refreshing the dashboard puts three jobs on a list at the same instant. Temperature comes first, then humidity, then light. The server saves each finished chart under its job ID. The greenhouse controller needs all three by second 5 even if you close the page. Only the temperature panel gives up at second 1. Its job keeps running.
 
 Two **workers** take jobs from the list. Each worker handles one chart until it’s saved. Together they form a **worker pool**. Most of the time the worker is waiting for the database to read the sensor history.
 
@@ -61,6 +61,6 @@ At thirty deliveries per second, half a second each, you’d need fifteen sender
 
 ---
 
-*Sources.* [Slack’s 2021 outage](../../../research/investigations/capacity.md#a-decision-with-incomplete-information) involved threads waiting for network replies while CPU use fell. The greenhouse is a separate worked example using [time held per resource](../../../research/investigations/capacity.md#find-what-the-next-admission-spends) and [checked pool and webhook calculations](../../../research/extensions/review/performance.md#independent-checks-and-resulting-edits).
+*Sources.* [Slack’s 2021 outage](../../../research/investigations/capacity.md#a-decision-with-incomplete-information) involved threads waiting for network replies while CPU use fell. The greenhouse is a fictional example using [time held per resource](../../../research/investigations/capacity.md#find-what-the-next-admission-spends) and [checked pool and webhook calculations](../../../research/extensions/review/performance.md#independent-checks-and-resulting-edits).
 
 [Performance and Scalability](README.md) · [Full sequence · Backpressure and admission →](backpressure-and-admission.md) · [Route map](../month.md#week-3--measuring-waits-and-reasoning-across-machines) · [Short route · Partial failure and timeouts →](../distributed/partial-failure-and-timeouts.md)

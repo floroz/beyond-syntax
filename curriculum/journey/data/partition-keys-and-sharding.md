@@ -2,7 +2,7 @@
 
 A warehouse has one blue tent left. A camping shop sells it online just as a hiking shop sells it over the phone. The shops use the same warehouse software. Which database gets to say who bought the tent?
 
-You're planning for a summer sale in this fictional business. Today one database handles every order. It can check the stock, deduct a unit and record the sale together, making a second buyer wait for the outcome. At peak times orders are starting to miss their deadlines. The team wants to give each shop its own database before the rush.
+You're planning for a summer sale. Today one database handles every order. It can check the stock, deduct a unit and record the sale together, making a second buyer wait for the outcome. At peak times orders are starting to miss their deadlines. The team wants to give each shop its own database before the rush.
 
 ## Follow the last tent
 

@@ -8,7 +8,7 @@ By the time a colleague looks, the price is £60 everywhere. You want to catch t
 
 ## Start with the price that came back
 
-This shop is fictional. It numbers every change to a product in order. The £80 price was revision 41. Your edit became revision 42. Anyone opening the page from your saved edit should see at least 42. A later correction is fine.
+The shop numbers changes to each product in order. The £80 price was revision 41. Your edit became revision 42. Anyone opening the page from your saved edit should see at least 42. A later correction is fine.
 
 The shop keeps frequently requested prices in a **cache**, a place to reuse answers without looking them up again. On a miss, the service fetches the price from a database, then saves the reply in the cache. After a price change it sends a message to clear the old entry. That's **invalidation**.
 

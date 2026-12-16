@@ -2,7 +2,7 @@
 
 The parcel sorter works perfectly when you feed it one box at a time. Then someone stops the conveyor to clear a jam. The scanner keeps reading labels, and when the belt starts up again, a parcel slides down the wrong chute.
 
-Here are two scans from an invented test. Pause the belt until both are through.
+Replay two scans with the belt stopped.
 
 | Parcel number | Depot code on the box |
 |---:|---|

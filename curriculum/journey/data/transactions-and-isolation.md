@@ -4,7 +4,7 @@ Two teams test their phones on different workbenches. To measure battery life, e
 
 You're about to run a second copy of the lab scheduler so a slow batch of tests won't keep everyone else waiting. Both copies will use the same database.
 
-In this invented lab, a green light means the test has a bench **and** the meter for the entire run. A submitted test can wait in a queue without tying up either. Will the two copies agree on who gets the cable?
+In this lab, a green light means the test has a bench **and** the meter for the entire run. A submitted test can wait in a queue without tying up either. Will the two copies agree on who gets the cable?
 
 ## Run the two checks yourself
 

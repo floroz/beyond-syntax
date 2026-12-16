@@ -6,7 +6,7 @@ Do you give the kiosks another minute?
 
 ## Recreate the freeze
 
-In this fictional arcade, each card starts with ten credits. The program keeps a **lock** for each card. Only the transfer holding that lock can change the balance. A transfer takes both cards' locks, subtracts a credit from the source, adds it to the destination and releases both locks. While waiting it keeps any lock it already has. There's no automatic timeout.
+Put ten credits on each card. The program keeps a **lock** for each card. Only the transfer holding that lock can change the balance. A transfer takes both cards' locks, subtracts a credit from the source, adds it to the destination and releases both locks. While waiting it keeps any lock it already has. There's no automatic timeout.
 
 Run two tests. Pause the first transfer at the indicated line and let the other run as far as it can.
 

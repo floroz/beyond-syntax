@@ -6,7 +6,7 @@ The recorder rents an array from a pool to hold the incoming sound. A developer 
 
 ## Try it with two microphones
 
-In this invented example, a read puts bytes directly into the rented array. It may deliver fewer bytes than requested. Once the pool gets an array back it can lend it out immediately.
+The microphone driver writes straight into the rented array. It may deliver fewer bytes than requested. Once the pool gets an array back it can lend it out immediately.
 
 | Time | What happens |
 |---|---|

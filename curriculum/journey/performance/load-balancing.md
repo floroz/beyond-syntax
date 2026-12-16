@@ -8,7 +8,7 @@ Would you skip its turn?
 
 ## Take the fourth click
 
-In this invented gallery, A starts the contact sheet at second 0. A new preview request arrives every second from 1 through 12. Call each preview by the second it arrived. A preview should appear within four seconds of its click. The contact sheet is due at second 20.
+Start the clock when A begins the contact sheet. A new preview request arrives every second from 1 through 12. Call each preview by the second it arrived. A preview should appear within four seconds of its click. The contact sheet is due at second 20.
 
 A machine works on one image at a time, in order. B takes a second per preview and would take four seconds for a contact sheet. A is running at a third of its usual speed. It takes three seconds per preview and twelve for the sheet.
 
@@ -63,6 +63,6 @@ One last experiment before rolling it out. Keep one-second saves and a slow A, b
 
 ---
 
-*Sources.* The [routing simulation](../../../research/extensions/performance.md#load-balancing) and its [independent replay](../../../research/extensions/review/performance.md#independent-checks-and-resulting-edits) supply the gallery’s timing model. [Babbel and Rippling](../../../research/extensions/performance.md#reading-notes) describe production routing changes. Neither measured these two deadlines, and the tie rule belongs to the simulation.
+*Sources.* The [routing simulation](../../../research/extensions/performance.md#load-balancing) and its [independent replay](../../../research/extensions/review/performance.md#independent-checks-and-resulting-edits) supply the fictional gallery’s timing model. [Babbel and Rippling](../../../research/extensions/performance.md#reading-notes) describe production routing changes. Neither measured these two deadlines, and the tie rule belongs to the simulation.
 
 [Performance and Scalability](README.md) · [Full sequence · Capacity planning →](capacity-planning.md)

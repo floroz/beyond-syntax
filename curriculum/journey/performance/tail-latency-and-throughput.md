@@ -8,7 +8,7 @@ There’s a curious gap in the test log. The first request went out at 0 ms. The
 
 ## What happened during those 85 milliseconds?
 
-In this invented tournament, the final standings are fixed. The broadcast team needs a graphic showing the top ten within a second. At least 99% of players should get their correct rank within 50 ms of asking.
+By the time the results go live, the standings are final. The broadcast team needs a graphic showing the top ten within a second. At least 99% of players should get their correct rank within 50 ms of asking.
 
 Each version answers one player at a time, in order. The old version takes 4 ms per player and builds the graphic on a separate machine in 80 ms. The new one takes just 2 ms per player, but spends the first 80 ms building the graphic on the same machine. Nobody gets a rank until it’s done. Ignore other costs.
 
@@ -67,6 +67,6 @@ A real site might have both kinds of traffic. Let new visitors arrive on their o
 
 ---
 
-*Sources.* The [arrival experiment](../../../research/investigations/measurement.md#transfer-test--a-generator-that-waits-for-replies) uses a different schedule. The [one-second replay and split pause](../../../research/extensions/review/performance.md#independent-checks-and-resulting-edits) supply the calculations adapted here. These are simulated timings.
+*Sources.* The [arrival experiment](../../../research/investigations/measurement.md#transfer-test--a-generator-that-waits-for-replies) uses a different schedule. The [one-second replay and split pause](../../../research/extensions/review/performance.md#independent-checks-and-resulting-edits) supply the calculations adapted here. The tournament is fictional and the timings are simulated.
 
 [Performance and Scalability](README.md) · [Route map](../month.md#week-3--measuring-waits-and-reasoning-across-machines) · [Full sequence and short route · Worker and connection pools →](worker-and-connection-pools.md)

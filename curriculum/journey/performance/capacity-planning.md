@@ -6,7 +6,7 @@ In your last rehearsal, you had to start the database move over. If that happens
 
 ## Put the work on a calendar
 
-For this invented forum, the four months already include one failed attempt.
+The four months already include time for one failed attempt.
 
 | Work that has to happen in order | Time |
 |---|---:|

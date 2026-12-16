@@ -8,7 +8,7 @@ How much of that change would it take to keep the bookkeeper working?
 
 ## Pull the plug on the renderer
 
-In this fictional app, saving an invoice puts the invoice and a request for its PDF in the same database. The bookkeeper can keep working while the PDF is still due. There's one copy of the app taking saves and no standby.
+Saving an invoice puts the invoice and a request for its PDF in the same database. The bookkeeper can keep working while the PDF is still due. There's one copy of the app taking saves and no standby.
 
 The bug kills the entire **process**, the running instance of the program that loads the logo. The machine and database stay up. The team can start the very same build twice, once to handle invoices and once to render PDFs. It can also change the rules about what gets released together.
 

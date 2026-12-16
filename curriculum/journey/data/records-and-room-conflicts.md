@@ -2,7 +2,7 @@
 
 The screen above the bread counter says *Two loaves for £3*. The baker wants to move that offer to the window screen. You've got a small admin tool, a database and a question. Which thing should the *Move* button change?
 
-Here's the whole list of approved promotions for Monday in this invented shop. The database keeps it in a **table** called `promotion`. Each horizontal **row** describes one showing of an offer. Each **column** records the same kind of fact for every showing.
+Here's the full list of promotions approved for Monday. The database keeps it in a **table** called `promotion`. Each horizontal **row** describes one showing of an offer. Each **column** records the same kind of fact for every showing.
 
 | id | offer | screen | starts | ends |
 |---|---|---|---|---|

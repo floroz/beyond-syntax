@@ -6,7 +6,7 @@ You look at the code. Both routes call the same function.
 
 ## What did they share?
 
-In this invented call centre, a timecard lists the stretches an operator spent taking calls. The old check flagged overlapping stretches. This morning a new rule came in. Operators need at least **15 minutes off the phones** between stretches. Every minute worked must still appear on the timecard, including any time that triggers a warning.
+The call center's timecards list the stretches an operator spent taking calls. The old check flagged overlapping stretches. This morning a new rule came in. Operators need at least **15 minutes off the phones** between stretches. Every minute worked must still appear on the timecard, including any time that triggers a warning.
 
 The operator took calls from 14:00 to 15:00. The supervisor is adding 15:10 to 15:40. Both routes read the same saved timecard. No one else is editing it.
 

@@ -18,7 +18,7 @@ Send the request and decode the reply.
 
 In the old version, only the JSON decoding handler matches the error from `oops`. In the new one, the same error also belongs to the general Requests family. The shop sets the text encoding to UTF-8 in both versions.
 
-In this invented shop, the supplier issues a fresh card for every purchase request it receives, even an exact repeat. It issues the first card and returns a success status with the unreadable body. If a second request comes through, it issues a second card and returns a readable code.
+The shop's supplier issues a fresh card for every purchase request it receives, even an exact repeat. It issues the first card and returns a success status with the unreadable body. If a second request comes through, it issues a second card and returns a readable code.
 
 **How many cards has the shop bought in each version? How many codes can it show the customer?**
 
