@@ -42,7 +42,7 @@ Include the actual application in those six minutes. Open the attachment as the 
 
 ## When the whole copy will do
 
-A separate display in the studio lobby shows yesterday's approved design. Its local database contains only that publication. Every copy is damaged and nothing has changed since publication. A verified full replacement may get the display working faster. If the display also collected visitor comments today, preserve those before using that shortcut.
+A separate display in the studio lobby shows yesterday's approved design. Its local database contains only that publication. The database is damaged, but the studio has the original publication and nothing has changed since. A verified full replacement may get the display working faster. If the display also collected visitor comments today, preserve those before using that shortcut.
 
 ---
 

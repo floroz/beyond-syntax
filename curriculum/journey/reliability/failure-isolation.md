@@ -23,7 +23,7 @@ The second rule leaves two workers for the lists. Both finish. Two buyers get a 
 
 An open breaker refuses new payments. In this example it waits two more minutes after a timeout, then tries one real purchase. It refuses the rest until that purchase succeeds or times out. A timeout restarts the wait. Success restores ordinary admission the next minute.
 
-The payment company recovers enough to handle two simultaneous purchases per minute. Assume that sending a larger batch makes **every** call in the batch hang. One trial succeeds. **Four buyers arrive together the next minute. How many get their upgrade if you rely on the breaker alone?**
+The payment company recovers enough to handle two purchases at once. Within that limit, each finishes in a minute. Sending a larger batch makes **every** call in the batch hang. One trial succeeds. **Four buyers arrive together the next minute. How many get a confirmed upgrade that minute if you rely on the breaker alone?**
 
 None can get a verified upgrade that minute. All four calls hang again. Keep the two-call limit in place and two succeed. If the company recovers enough for only one purchase, even the combined rules overload it. Increase traffic in small steps and watch for new timeouts. Count trial calls from all your servers together.
 
@@ -39,7 +39,9 @@ Here are the results of a simulation adapted to cloud storage. Each row handles 
 
 To reproduce it, number the minutes 0 through 11. Two lists and four distinct purchases arrive each minute, except minutes 2 through 4, with just two purchases each. Purchases go first. Nothing queues or retries. The provider can take zero starts in minutes 0–3, two in 4–7 and four thereafter. Successful calls take one minute. Oversized batches hold workers for two.
 
-With both rules, the breaker prevents a second stalled batch in minute 2. Compared with the limit alone, you have two fewer uncertain purchases to investigate, three more refusals and one fewer confirmed payment. I'd use both if uncertainty is costly. If buyers seldom come back after a refusal and the provider can resolve missing replies quickly, I'd lean toward the limit alone.
+With both rules, the first two payments occupy workers in minutes 0 and 1. The breaker refuses payments in minutes 2 and 3, then lets one buyer through in minute 4. That avoids the second stalled batch the limit alone would admit in minute 2.
+
+Compared with the limit alone, you have two fewer uncertain purchases to investigate, three more refusals and one fewer confirmed payment. I'd use both if uncertainty is costly. If buyers seldom come back after a refusal and the provider can resolve missing replies quickly, I'd lean toward the limit alone.
 
 ## What the buyer sees
 

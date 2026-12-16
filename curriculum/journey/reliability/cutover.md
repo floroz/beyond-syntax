@@ -12,14 +12,14 @@ For this rehearsal, assume every program that can spend or award points has stop
 |---|---:|
 | Test a redemption privately | 45 seconds |
 | Open the new database after a pass | 15 seconds |
-| Recognize a failure and decide to return | 20 seconds |
+| Decide to return, including time to spot any test failure | 20 seconds |
 | Restore usable service on the old database after that decision | 70 seconds |
 
 The opening times include serving the waiting customers. You must make it possible to spend points by 07:54 even if the test fails.
 
 **Start the test now or return to the old database? Write down the latest time a customer could spend points again under each choice.**
 
-Go back now and even allowing 20 seconds to decide, you're ready at 07:53:20. Start the test and a pass gets you there at 07:52:50. A failure at 07:52:35 leaves you deciding until 07:52:55. Then you need 70 seconds. The till works again at **07:54:05**.
+Go back now and you're ready at 07:53:20 after 20 seconds to decide and 70 to reopen. Start the test and a pass gets you there at 07:52:50. A failure at 07:52:35 leaves you deciding until 07:52:55. Then you need 70 seconds. The till works again at **07:54:05**.
 
 I'd give up this morning's move. Working backward from 07:54, reserve 90 seconds to recognize trouble and get back. The test has to finish by 07:52:30, so it has to **start by 07:51:45**. If a rehearsal shows you can run the same checks safely in 35 seconds, starting at 07:51:50 leaves five seconds to spare.
 

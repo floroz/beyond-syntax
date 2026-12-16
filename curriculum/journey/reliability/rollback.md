@@ -31,6 +31,7 @@ Last week the team installed a version that understood partial refunds before an
 
 | Try this | What you need to see |
 |---|---|
+| Return the coat under a new identifier | Send €70 once. After confirmation the order shows €100 refunded. |
 | Request €100 under a new identifier | Refuse it. Only €70 remains. |
 | Repeat S8 with identical details | Return the original result without sending money again. |
 | Edit the billing address, then reload | Keep S8 and its amount. Still refuse a fresh €100. |
@@ -42,7 +43,7 @@ Also try the slow replies that froze the tills under the load you expect. If thi
 
 **A missing reply.** The shop already sent the €70 for the coat under request C9. The connection closed before the answer arrived. How much could you safely send under a new request?
 
-Zero. Reserve the entire €70 until you know what happened to C9. The customer may still be owed all of it. A program that subtracts only completed refunds could pass the first four trials and fail here.
+Zero. Reserve the entire €70 until you know what happened to C9. The customer may still be owed all of it. A program that subtracts only completed refunds could pass every trial above and fail here.
 
 **Two cashiers.** Start again with just the scarf refunded. Two tills each check the balance before either records a new €70 refund. Both see €70. If both send, the total reaches **€170**. Check the balance and reserve the amount in one indivisible step before sending. The second till then sees zero available.
 

@@ -39,12 +39,16 @@ What if the phones go silent? Check whether any offers went out and whether the 
 
 ## Optional · A slower response
 
-In a separate replay of six incidents and healthy periods, a switch takes **two full minutes** after a page. The first expiry saves 20 deadlines. Two expiries in five minutes save 19 and spare one fruitless page. Now the trade is one interruption for one deadline.
+In a separate simulation of six ten-minute periods, a switch takes **two full minutes** after a page. Paging on the first expiry saves 20 offers. Two expiries in five minutes save 19 and spare one fruitless page. Now the trade is one interruption for one offer.
 
-At four minutes to switch, the busy signal wins there, 12 saves to seven for the first expiry. It can warn while offers are still arriving on time. Measure how long it takes to reach someone, diagnose the fault and finish the switch. For a daily burst that ends before help can arrive, assign work during the day to handle tomorrow's burst.
+Here the busy signal trips when at least 90% of sending computers are busy. With two minutes to switch it also saves 20 offers. Look at one of the six periods. The busy signal trips in minute 1. Four offers expire each minute from 3 through 8. **If the switch takes four minutes, how many offers does each signal save in that period?**
+
+The early warning saves minutes 6 through 8, or **12 offers**. Paging on the first expiry saves only minute 8, or **four**. Across all six periods the busy signal saves 12 to seven for the first expiry. All its benefit came from that one early warning.
+
+Measure how long it takes to reach someone, diagnose the fault and finish the switch. For a daily burst that ends before help can arrive, assign work during the day to handle tomorrow's burst.
 
 ---
 
-*Sources.* The [four-night exercise](../../../research/extensions/review/reliability.md#independent-checks-and-editorial-decisions) and [six-episode replay](../../../research/extensions/reliability.md#paging-policy) adapt different invented workloads. The latter uses a 90% busy threshold. During [Slack's 2021 outage](../../../research/investigations/capacity.md#a-decision-with-incomplete-information), usual alerts and dashboards were unavailable. Test that the page itself can get through.
+*Sources.* The [four-night exercise](../../../research/extensions/review/reliability.md#independent-checks-and-editorial-decisions) and [six-episode replay](../../../research/extensions/reliability.md#paging-policy) adapt different invented workloads. During [Slack's 2021 outage](../../../research/investigations/capacity.md#a-decision-with-incomplete-information), usual alerts and dashboards were unavailable. Test that the page itself can get through.
 
 [Reliability and Production Engineering](README.md) · [Full sequence · Observability and diagnosis →](diagnosis.md)

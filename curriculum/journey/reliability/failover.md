@@ -2,7 +2,7 @@
 
 A developer has just registered `acorn` as her team's name on a package registry. The confirmation is in her inbox. A colleague tries to publish `acorn/parser` and gets a suggestion to register `acorn`. The registry thinks the name is free.
 
-A network link just failed. The site can't reach the main database that assigns names to teams. Two of the three computers that choose a replacement agree the job should move to a different building. The ownership records travel there separately.
+A network link just failed. The site can't reach the main database that assigns names to teams. Two of the three computers that choose a replacement agree the job should move to a different building. The ownership records travel separately to two spare databases there.
 
 Keeping extra copies gives you **redundancy**. Putting one of those copies in charge when the original fails is **failover**. Only the team that owns a name may publish packages under it. Would you let either copy make that decision yet?
 
@@ -27,11 +27,11 @@ I'd confirm that the team got the name at 805. Hold registrations, transfers and
 
 The storage team proves the original database can no longer accept changes, even over existing connections. Its complete history ends at 805. Both spares have now applied every change through 805 and their ownership records match that history.
 
-Either spare can take sole control and wait for its partner to save each new change to disk before confirming. The rates above include that wait. **Which would you put in charge? If 55 repeat requests are waiting, when will the line clear?** Assume each repeat costs as much as a new change.
+Either spare can take sole control and wait for its partner to save each new change to disk before confirming. The rates above are what each can handle **when in charge**, including that wait. **Which would you put in charge? If 55 repeat requests are waiting, when will the line clear?** Assume each repeat costs as much as a new change.
 
 Choose South. At steady rates, serving new requests first leaves **35 − 24 = 11** places a minute for repeats. The last of the 55 finishes in five minutes. Serve repeats first and they finish within two minutes while newcomers wait. The whole line still takes five minutes to clear.
 
-Measure actual waits. Register a test name and check who can publish under it through every route developers use. If the second machine fails, keep verified lookups going while withholding new confirmations that require two durable copies.
+Use South for ownership checks while North is still applying new changes. Register a test name, transfer it and try publishing as both teams through every route developers use. Only the new owner should succeed after the transfer. Measure actual waits. If the second machine fails, keep verified lookups going while withholding new confirmations that require two durable copies.
 
 ## Optional · Two owners turn up
 

@@ -6,13 +6,13 @@ The database saved the closure before the hiker opened the page. Nobody reopened
 
 ## One minute until the records expire
 
-The ordinary log says the hiker's request succeeded in 22 ms. A detailed record of the work behind it will expire in a minute. You have time to save that record or run a fresh test against every server.
+The ordinary log says the hiker's request succeeded in 22 ms. A support code in the screenshot lets you retrieve a detailed record of the work behind that request. It expires in a minute. You have time to save that record or run a fresh test against every server.
 
 The app can reuse an earlier answer from a **cache**, read from a database copy still catching up, or ask the database that recorded the closure. Even that last database can give an ongoing operation the same view it saw earlier.
 
 **Which evidence would you keep? Give two explanations for the screenshot that a successful refresh couldn't distinguish.**
 
-I'd save the original record. Both an old cache entry and a delayed copy could have caught up before you refreshed. A **trace** connects the work different parts of a service did for one request. The hiker's screenshot includes a support code that lets you retrieve the trace.
+I'd save the original record. Both an old cache entry and a delayed copy could have caught up before you refreshed. A **trace** connects the work different parts of a service did for one request.
 
 ## Two reads, one reply
 
@@ -45,7 +45,7 @@ Imagine sending it at 12:01:00, the moment the ranger saved the closure. Request
 
 I'd record the order in which the cache itself processes removals and stores replies. Include the trail, revision, request ID and which copy of the cache took the action. That lets you connect the hiker's read to P3 and the ranger's edit without relying on clocks on different machines to agree.
 
-In the first case, investigate delivery of the instruction. In the second, reproduce the order by pausing P3, processing the removal and then releasing P3. Check that the cache remembers to refuse anything older than 67 even when the entry itself is gone. That repair alone leaves the first case open.
+In the first case, investigate delivery of the instruction. In the second, reproduce the order by pausing P3, processing the removal and then releasing P3. The cache needs to remember the minimum revision, 67, even when the entry is gone. Have it check that minimum and store the page in one step. Otherwise a removal can slip between the check and the write. That repair alone leaves the first case open.
 
 This is the practical test of **observability** here. Can you tell which of two different repairs to try from the records the system leaves behind?
 

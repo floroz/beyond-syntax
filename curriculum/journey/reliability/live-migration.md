@@ -44,7 +44,7 @@ With only this evidence, I'd take a fresh snapshot and pair it with an unbroken 
 
 Find a point where the base copy is complete and **every change through that point** is safely recorded on the new side. Save that progress alongside the changes. If you can safely repeat everything after it, resume there. Keep each complete edit together with its result so a repeated request to add a song doesn't add it twice.
 
-Compare playlist identities in both directions again, then track order, deletions and replies to repeated edits. Try creating a playlist privately too. Copying all the identifiers can still leave the number generator ready to reuse one.
+Compare playlist identities in both directions again. Does *Long Run* start with the song the listener moved? Check deletions and replies to repeated edits too. Try creating a playlist privately. Copying all the identifiers can still leave the number generator ready to reuse one.
 
 ## Optional · Buy twenty seconds
 

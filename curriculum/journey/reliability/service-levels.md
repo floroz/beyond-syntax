@@ -2,7 +2,7 @@
 
 You type SAVE10 at checkout and tap *Apply*. The button changes to *Checking…* straight away. Three seconds later, the total drops by ten euros.
 
-The checkout team sees a response time of 80 milliseconds. You spent three seconds wondering whether to tap again. Both clocks work. Which one would you put on the team's dashboard?
+The checkout team sees a response time of 80 milliseconds. Its clock starts when the server receives your request and stops when it sends back “Got it.” You spent three seconds wondering whether to tap again. Both clocks work. Which one would you put on the team's dashboard?
 
 ## Settle the price
 
@@ -34,7 +34,7 @@ Tomorrow, 198 shoppers get correct answers on time. Two others use the same sing
 
 ## Optional · Move the boundary
 
-Take 100 submissions a day. Seven fail late on Sunday and seven early on Monday. Everything else works for two weeks. **What will two Monday-to-Sunday reports show?**
+Take two weeks starting on a Monday, with 100 submissions a day. Seven fail late on the first Sunday and seven early the next morning. Everything else works. **What will two Monday-to-Sunday reports show?**
 
 Each week scores **693/700 = 99%**. A rolling seven days containing both bursts scores **686/700 = 98%**. Look at each affected day and you'll see 93%. Keep the agreed weekly report and a shorter view for people working through a sale.
 

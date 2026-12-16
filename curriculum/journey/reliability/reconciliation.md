@@ -10,7 +10,7 @@ The terminal checks its records and confirms **90 old changes** are still missin
 
 Six new changes arrive at the start of every minute, each due by the end of that minute. The terminal can accept nine distinct changes a minute, including the time spent on retries. All take equal work, none depend on another and none are halfway done.
 
-**Can you meet every deadline by changing the order?** Decide how many names will still be wrong at 09:00 if you keep up with new arrivals. Would you call the terminal for help now?
+**Can you meet every deadline by changing the order?** If you keep up with new arrivals, how many of the 40 urgent corrections will still be missing at 09:00 even with the best schedule? Would you call the terminal for help now?
 
 Ten minutes give you 90 completions. New arrivals need 60 of them. Even if every remaining place goes to the first sailing, **ten of its 40 changes will be missing**. Do all 40 first and at least ten new changes miss their deadlines instead.
 
@@ -18,7 +18,7 @@ I'd call now. At three old changes a minute the entire backlog could disappear i
 
 ## The terminal offers two more places a minute
 
-At eleven a minute, reserve six for new arrivals and use five for the old changes in departure order. The first 40 finish at **08:58**. All 90 finish at **09:08**. Confirm that each change appears on the terminal's list. A local queue can shrink just as fast by discarding expired requests.
+If the extra places are available at 08:50, reserve six of the eleven for new arrivals and use five for the old changes in departure order. The first 40 finish at **08:58**. All 90 finish at **09:08**. Confirm that each change appears on the terminal's list. A local queue can shrink just as fast by discarding expired requests.
 
 The supervisor needs six minutes to bring the extra capacity online. **How many passengers need another way to get their records corrected?**
 
