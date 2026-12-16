@@ -37,7 +37,7 @@ Billing handles one change at a time for this subscription. If a cancellation an
 
 <Exercise id="cancellation-designs" title="Compare the reply with the July statement" />
 
-With a working connection at 11:59, billing records the cancellation before the noon job runs. The customer can safely spend the money elsewhere. At 12:02 the same call gives a definite answer, but the money has already gone.
+In this example, the direct request sent at 11:59 arrives quickly enough for billing to record the cancellation before noon. The customer can safely spend the money elsewhere. At 12:02 the same call gives a definite answer, but the money has already gone.
 
 ## A timeout leaves the outcome open
 
@@ -51,7 +51,7 @@ I’d use the direct call when a customer needs to know whether they can spend t
 
 ## Review the next line of code
 
-Suppose the app promises a decision within a second for 99 out of 100 requests. A hundred fast support references tell you nothing about that target. Count how many customers actually saw *July cancelled* or *July already charged* in time.
+Suppose the app promises a decision within one second for 99 out of 100 cancellation attempts. Start the clock at each tap. Count a success only if the app shows *July cancelled* or *July already charged* within that second. If all the customer has after one second is a support reference or a spinner, count a miss. Internal retries don’t restart the clock or add attempts.
 
 A slow decision can miss the target and still be correct. Even one *July cancelled* followed by a July renewal charge breaks the contract.
 

@@ -11,7 +11,7 @@ Our current provider takes a copy of the message before replying. The screen can
 <details>
 <summary>How could we keep the screen working as it does today?</summary>
 
-Have `sendInvitation` save its own copy and give the provider the ID of that copy. Once the provider accepts the ID, the screen can safely delete its original. Our app now has to keep the copy available until the provider confirms it has fetched the message, then clean it up.
+Have `sendInvitation` save its own copy and give the provider the ID of that copy. Once the provider accepts the ID, the screen can safely delete its original. Our app has to keep its copy until the provider confirms it has saved the message and won’t fetch it again. Without that guarantee, we’d need to agree on a retention policy with the provider before deleting anything.
 
 </details>
 

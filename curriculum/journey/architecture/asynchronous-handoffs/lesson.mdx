@@ -42,7 +42,9 @@ I’d choose the handoff for this target. I’d also monitor the age of the olde
 
 ## An unanswered send
 
-In either design, just before sending for the first time, record the attempt time in the database and wait for that write to commit. A restart can then distinguish untouched rows from emails the portal may have sent.
+Both designs need a recovery routine. On restart it looks for pending emails, including any left by a synchronous request that never finished.
+
+Give one sender at a time responsibility for each row. Before the first send, record the attempt time in the database and wait for that write to commit. The recovery routine can then distinguish untouched rows from emails the portal may have sent.
 
 Suppose the portal finds a pending email with an attempt time. Is it safe to send it again?
 
@@ -50,13 +52,17 @@ Consider two points where the program could have stopped. Just after recording t
 
 Leaving it alone loses the receipt in the first case. Sending it again can produce two receipts in the second. Even waiting for the provider during the original web request leaves this gap.
 
-This is why I saved a mail ID alongside the message. Suppose the provider remembers completed sends for 24 hours. Within that window, sending the same ID and identical message again returns the original acceptance if one exists. Otherwise the provider accepts the message for the first time.
+## A safe limit on retries
 
-Suppose also that the provider rejects a repeat while the first send is still in progress. That matters even with only one local worker per row. The provider may still be working on a request when the portal restarts.
+Suppose the provider remembers each acceptance for 24 hours. Send the same mail ID and identical message again during that time and it returns the first acceptance. If it’s still processing the first send, it tells the portal to wait. If it has never seen the ID, it accepts the message.
 
-I’d send untouched rows normally. For a repeat, measure from the saved first attempt, which is earlier than any acceptance. Reuse the same ID and message only if the request can reach the provider safely inside those 24 hours. If the provider says the first send is still in progress, wait before trying again. Never reset the clock on a retry.
+There’s a catch. Imagine the original request is delayed on its way to the provider. A retry gets there first and succeeds. If the original arrives 25 hours later, the provider has forgotten the ID and could accept a second copy. A timeout in the portal can’t recall a request already in transit.
 
-If the attempt history is unreliable or the window may have closed, I’d leave the case open for someone to check with the provider. That may mean investigating a receipt that was never sent. It also avoids risking a second copy. Once the portal has proof of acceptance, it can mark the row complete. The message might still bounce.
+For this example, give our fictional provider one extra feature. It checks an expiry time before accepting **any** request, including the original. Assume the clocks agree. Set one expiry 24 hours after the saved first attempt, put it on every copy and have the provider reject anything at or past that deadline. If one copy succeeds, the provider will still remember that acceptance when any other eligible copy arrives.
+
+I’d send untouched rows normally. For a repeat, reuse the original ID, message and expiry. Never extend the deadline. If it has passed, or the real provider offers no way to rule out a late copy and duplicates matter, have someone check the case before sending again.
+
+Once the portal has proof of acceptance it can mark the row complete. The message might still bounce.
 
 ## Choosing the reply point
 
@@ -70,7 +76,7 @@ When you move work off a request, ask **When can the user leave?** Then imagine 
 
 ---
 
-*Sources.* The portal is fictional. Its [worked timings](../../../../research/extensions/architecture.md#direct-or-deferred-mail) are illustrative. In [20 local restart trials](../../../../research/extensions/architecture.md#restart-check) with a simulated provider, only deferred callers got the second reply before exit. The simulation remembered identifiers indefinitely. [Resend documents a 24-hour window](../../../../research/extensions/architecture.md#reading-notes). [CSNET's mail investigation](../../../../research/investigations/uncertain.md#who-may-discard-the-last-copy) describes real duplicates when acceptance was uncertain.
+*Sources.* The portal and provider-enforced request expiry are fictional. The expiry is an extra assumption for the late-arrival example. The [worked timings](../../../../research/extensions/architecture.md#direct-or-deferred-mail) are illustrative. In [20 local restart trials](../../../../research/extensions/architecture.md#restart-check) with a simulated provider, only deferred callers got the second reply before exit. The simulation remembered identifiers indefinitely. [Resend documents a 24-hour window](../../../../research/extensions/architecture.md#reading-notes). [CSNET's mail investigation](../../../../research/investigations/uncertain.md#who-may-discard-the-last-copy) describes real duplicates when acceptance was uncertain.
 
 [Software Architecture and Design](../README.md) · [Full sequence · Process and service boundaries →](../service-boundaries/lesson.mdx)
 

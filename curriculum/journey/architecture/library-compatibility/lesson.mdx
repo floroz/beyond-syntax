@@ -29,7 +29,7 @@ One exception can belong to both categories. That’s what changed between two r
 
 Follow one click in each version. Suppose the supplier sends a readable code on any second attempt.
 
-In the older version the exception doesn’t match the Requests handler. The JSON handler stops the purchase, leaving the shop with **one £25 card and no readable code**. Someone has to recover it.
+In the older version the exception doesn’t match the Requests handler. The JSON handler saves the reply for investigation and stops checkout from retrying. The shop has **one £25 card and no readable code**. Someone has to recover it.
 
 After the upgrade the first handler sends another purchase. Checkout shows the code from the second card. **The shop owes £50.** Requests classified the error. The shop’s own recovery code spent the extra £25.
 
