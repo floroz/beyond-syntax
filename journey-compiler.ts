@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { createProcessor } from '@mdx-js/mdx'
@@ -9,7 +10,7 @@ import type { Plugin } from 'vite'
 import type { LessonOutline } from './src/journey/catalog'
 
 function prepareLesson(tree: Root, slug: string): LessonOutline {
-  const lesson: LessonOutline = { slug, title: '', chapters: [], exercises: [] }
+  const lesson: LessonOutline = { slug, title: '', chapters: [], exercises: [], illustrations: [] }
   const ids = new Set<string>()
 
   visit(tree, (node, index, parent) => {
@@ -18,7 +19,7 @@ function prepareLesson(tree: Root, slug: string): LessonOutline {
         parent.children.splice(index, 1)
         return [SKIP, index]
       }
-      if (node.name === 'Exercise') {
+      if (node.name === 'Exercise' || node.name === 'Illustration') {
         const attribute = (name: string) => {
           const attr = node.attributes.find((a) => a.type === 'mdxJsxAttribute' && a.name === name)
           if (
@@ -26,11 +27,17 @@ function prepareLesson(tree: Root, slug: string): LessonOutline {
             typeof attr.value !== 'string' ||
             !attr.value.trim()
           ) {
-            throw new Error(`${slug} needs a literal Exercise ${name}`)
+            throw new Error(`${slug} needs a literal ${node.name} ${name}`)
           }
           return attr.value
         }
-        lesson.exercises.push({ id: attribute('id'), title: attribute('title') })
+        const id = attribute('id')
+        const anchor = node.name.toLowerCase() + '-' + id
+        if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id) || ids.has(anchor))
+          throw new Error(`${slug} has an invalid or duplicate ${node.name} id: ${id}`)
+        ids.add(anchor)
+        if (node.name === 'Exercise') lesson.exercises.push({ id, title: attribute('title') })
+        else lesson.illustrations.push(id)
       }
     }
 
@@ -132,17 +139,22 @@ export function journeyIndex(): Plugin {
       const groups = readingOrder(source)
       const sequence = await Promise.all(
         groups.map(async ({ slug, title, summary, entries }) => {
-          const lessons = await Promise.all(
-            entries.map(async ({ slug: lessonSlug, question }) => {
-              const path = join(dirname(id), lessonSlug, 'lesson.mdx')
-              this.addWatchFile(path)
-              const tree = parser.parse({ path, value: await readFile(path, 'utf8') })
-              const lesson = prepareLesson(tree, lessonSlug)
-              if (!lesson.title) throw new Error(`Missing lesson title in ${lessonSlug}`)
-              return { ...lesson, question }
-            }),
-          )
-          return { slug, title, summary, lessons }
+          const outlines = (filename: string) =>
+            Promise.all(
+              entries.map(async ({ slug: lessonSlug, question }) => {
+                const path = join(dirname(id), lessonSlug, filename)
+                this.addWatchFile(path)
+                const tree = parser.parse({ path, value: await readFile(path, 'utf8') })
+                const lesson = prepareLesson(tree, lessonSlug)
+                if (!lesson.title) throw new Error(`Missing lesson title in ${path}`)
+                return { ...lesson, question }
+              }),
+            )
+          // An archived introduction opts the entire discipline into comparison.
+          const archived = join(dirname(id), slug, 'original.mdx')
+          const lessons = await outlines('lesson.mdx')
+          const original = existsSync(archived) ? await outlines('original.mdx') : undefined
+          return { slug, title, summary, lessons, original }
         }),
       )
       return `export default ${JSON.stringify(sequence)}`

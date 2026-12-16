@@ -4,8 +4,8 @@ import { IntroductionLink } from '../IntroductionLink'
 import { EssayOutline } from '../EssayOutline'
 import { EssayUtilities } from '../EssayUtilities'
 import type { JourneyLesson } from './catalog'
-import { ExerciseHost } from './Exercise'
-import { previewLink, previewParent, type Discipline } from './Preview'
+import { ExerciseHost, IllustrationHost } from './Exercise'
+import { previewLink, previewParent, VersionSwitch, type Discipline } from './Preview'
 
 type Props = {
   lesson: JourneyLesson
@@ -28,6 +28,9 @@ function readerComponents(lesson: JourneyLesson) {
   function Exercise({ id, title }: { id: string; title: string }) {
     return <ExerciseHost slug={lesson.slug} id={id} title={title} />
   }
+  function Illustration({ id }: { id: string }) {
+    return <IllustrationHost slug={lesson.slug} id={id} />
+  }
   function Table(props: ComponentProps<'table'>) {
     return (
       <div className="mdx-table" role="region" aria-label="Scrollable table" tabIndex={0}>
@@ -35,11 +38,11 @@ function readerComponents(lesson: JourneyLesson) {
       </div>
     )
   }
-  return { Exercise, h2: heading('h2'), h3: heading('h3'), table: Table }
+  return { Exercise, Illustration, h2: heading('h2'), h3: heading('h3'), table: Table }
 }
 
 function LoadedEssay({ lesson, group }: Props) {
-  const { Essay, chapters, slug } = lesson
+  const { Essay, chapters } = lesson
   const index = group.lessons.indexOf(lesson)
   const before = group.lessons[index - 1],
     after = group.lessons[index + 1]
@@ -50,9 +53,9 @@ function LoadedEssay({ lesson, group }: Props) {
     const target = document.getElementById(location.hash.slice(1))
     target?.focus({ preventScroll: true })
     target?.scrollIntoView()
-  }, [slug])
+  }, [lesson])
   return (
-    <article className="replication-essay journey-reader">
+    <article className="replication-essay journey-reader" data-version={lesson.version}>
       <EssayUtilities
         path={previewLink(lesson)}
         label={group.title + ' · ' + lesson.title}
@@ -73,9 +76,8 @@ function LoadedEssay({ lesson, group }: Props) {
       <div className="essay-layout">
         <EssayOutline chapters={chapters} />
         <div className="essay-column">
-          {group.Introduction && (
-            <IntroductionLink title={group.title} href={'/preview/' + group.slug} />
-          )}
+          <VersionSwitch slug={lesson.slug} version={lesson.version} />
+          {group.Introduction && <IntroductionLink title={group.title} href={previewLink(group)} />}
           <div className="mdx-body">
             <Essay components={components} />
           </div>

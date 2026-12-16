@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, globSync, readFileSync } from 'node:fs'
 
 const pilot = '/preview/performance/tail-latency-and-throughput'
 
@@ -76,7 +76,11 @@ test('the preview index links every essay and the closing incident to the matchi
   const routes = await page
     .locator('.preview-row')
     .evaluateAll((rows) => rows.map((row) => row.getAttribute('href')!))
-  expect(routes).toHaveLength(42)
+  expect([...routes].sort()).toEqual(
+    globSync('**/lesson.mdx', { cwd: 'curriculum/journey' })
+      .map((path) => '/preview/' + path.replace('/lesson.mdx', ''))
+      .sort(),
+  )
   for (const path of routes) {
     const folder = path.replace('/preview/', 'curriculum/journey/')
     const source = readFileSync(folder + '/lesson.mdx', 'utf8')
@@ -90,12 +94,22 @@ test('the preview index links every essay and the closing incident to the matchi
     for (const [, id, title] of slots) {
       const exercise = body.locator('#exercise-' + id)
       await expect(exercise).toHaveAccessibleName(title!)
-      if (path.startsWith('/preview/performance/')) {
+      if (
+        path.startsWith('/preview/performance/') ||
+        existsSync(folder + '/exercises/' + id + '/Exercise.tsx')
+      ) {
         await expect(exercise.getByRole('button').first(), path + '#' + id).toBeVisible()
-      } else if (!existsSync(folder + '/exercises/' + id + '/Exercise.tsx')) {
+      } else {
         await expect(exercise).toContainText('isn’t available yet')
         await expect(exercise.getByRole('button')).toHaveCount(0)
       }
+    }
+    const illustrations = Array.from(source.matchAll(/<Illustration id="([^"]+)"/g))
+    await expect(body.locator('.journey-illustration')).toHaveCount(illustrations.length)
+    for (const [, id] of illustrations) {
+      const illustration = body.locator('#illustration-' + id)
+      await expect(illustration.getByRole('figure')).toBeVisible()
+      await expect(illustration.locator('.journey-exercise')).toHaveCount(0)
     }
     await page.evaluate(() => document.fonts.ready)
     expect
@@ -112,4 +126,101 @@ test('the preview index links every essay and the closing incident to the matchi
     }
   }
   expect(errors).toEqual([])
+})
+
+const architecture = '/preview/architecture'
+const api = architecture + '/api-contracts'
+const original = '?version=original'
+
+test('the original introduction and lesson links stay in the same edition', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.goto(architecture)
+  const versions = page.getByRole('navigation', { name: 'Reading version' })
+  await expect(versions.getByRole('link', { name: 'Revised' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  const entries = page.locator('.intro-lessons a')
+  const paths = await entries.evaluateAll((links) =>
+    links.map((link) => link.getAttribute('href')!),
+  )
+  await versions.getByRole('link', { name: 'Original' }).click()
+  await expect(page).toHaveURL(architecture + original)
+  await expect(page.getByRole('heading', { name: 'What did the mail service keep?' })).toBeVisible()
+  expect(
+    await entries.evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
+  ).toEqual(paths.map((path) => path + original))
+  for (const [i, path] of paths.entries()) {
+    await page.locator('a[rel=next]').click()
+    await expect(page).toHaveURL(path + original)
+    await expect(page.locator('.intro-link')).toHaveAttribute('href', architecture + original)
+    await expect(versions.getByRole('link', { name: 'Revised' })).toHaveAttribute('href', path)
+    if (i > 0)
+      await expect(page.locator('a[rel=prev]')).toHaveAttribute('href', paths[i - 1] + original)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  }
+  await page.locator('a[rel=prev]').click()
+  await expect(page).toHaveURL(paths.at(-2) + original)
+  await page.locator('.intro-link').click()
+  await expect(page).toHaveURL(architecture + original)
+  await versions.getByRole('link', { name: 'Revised' }).click()
+  await expect(page.locator('a[rel=next]')).toHaveAttribute('href', api)
+  await page.goto(pilot + original)
+  await expect(page.locator('h1')).toHaveText('Tail latency and throughput')
+  await expect(versions).toHaveCount(0)
+  await expect(page.locator('.intro-link')).toHaveAttribute('href', '/preview/performance')
+})
+
+test('switching editions replaces the outline and embeds while preserving reader preferences', async ({
+  page,
+}) => {
+  const versions = page.getByRole('navigation', { name: 'Reading version' })
+  const outline = page.getByRole('navigation', { name: 'In this lesson' })
+  await page.goto(api + original + '#which-renewal-did-you-mean')
+  await expect(page.locator('#which-renewal-did-you-mean')).toBeFocused()
+  await expect(outline.getByRole('link', { name: /Which renewal/ })).toHaveAttribute(
+    'aria-current',
+    'location',
+  )
+  for (const id of ['support-promise', 'renewal-order']) {
+    await expect(page.locator('#exercise-' + id)).toContainText('isn’t available yet')
+  }
+  await expect(page.locator('.journey-illustration')).toHaveCount(0)
+  await page.getByText('Report a bug').click()
+  const draft = new URL((await page.getByRole('dialog').getByRole('link').getAttribute('href'))!)
+  expect(draft.searchParams.get('body')).toContain(api + original + '\n')
+  await page.keyboard.press('Escape')
+
+  await outline.getByRole('button', { name: 'Hide lesson navigation' }).click()
+  await versions.getByRole('link', { name: 'Revised' }).click()
+  await expect(page).toHaveURL(api)
+  await expect(versions.getByRole('link', { name: 'Revised' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  await outline.getByRole('button', { name: 'Show lesson navigation' }).click()
+  const source = readFileSync('curriculum/journey/architecture/api-contracts/lesson.mdx', 'utf8')
+  const ids = Array.from(
+    source.matchAll(/<(Illustration|Exercise) id="([^"]+)"/g),
+    ([, kind, id]) => kind!.toLowerCase() + '-' + id,
+  )
+  expect(
+    await page
+      .locator('.journey-exercise, .journey-illustration')
+      .evaluateAll((nodes) => nodes.map((node) => node.id)),
+  ).toEqual(ids)
+  const headings = await page
+    .locator('.mdx-body > :is(h2,h3)')
+    .evaluateAll((nodes) => nodes.map((node) => '#' + node.id))
+  expect(
+    await outline
+      .getByRole('link')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
+  ).toEqual(headings)
+  await page.goBack()
+  await expect(page.locator('#which-renewal-did-you-mean')).toBeFocused()
+  await expect(page.locator('.journey-illustration')).toHaveCount(0)
+  expect(await page.evaluate(() => ({ ...localStorage }))).toEqual({
+    'beyond-syntax.lastLesson': api,
+  })
 })

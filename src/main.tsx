@@ -67,8 +67,9 @@ function App() {
   const url = useLocation()
   const path = url.pathname.replace(/\/+$/, '') || '/'
   const [, page, slug = ''] = path.split('/')
-  const preview = previewRoute(path)
-  const introduction = introductionRoute(path)
+  const version = url.searchParams.get('version')
+  const preview = previewRoute(path, version)
+  const introduction = introductionRoute(path, version)
   const readerTitle = introduction ? 'Introduction to ' + introduction.title : preview?.lesson.title
   const lesson = path === '/lesson/' + slug && isId(slug) ? slug : null
   const recap = path === '/recap/' + slug && (slug === '01' || slug === '05') ? slug : null

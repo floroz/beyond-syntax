@@ -1,12 +1,12 @@
 import { Component, lazy, Suspense, useId, type ComponentType, type ReactNode } from 'react'
 import './exercise.css'
 
-const modules = import.meta.glob<{ default: ComponentType }>(
+// Keep component identity stable across renders. Only mounted components load their code.
+const modules = import.meta.glob<{ default: ComponentType }>([
   '/curriculum/journey/**/exercises/*/Exercise.tsx',
-)
-
-// Keep component identity stable across renders. Only mounted exercises load their code.
-const exercises = Object.fromEntries(
+  '/curriculum/journey/**/illustrations/*/Illustration.tsx',
+])
+const implementations = Object.fromEntries(
   Object.entries(modules).map(([path, load]) => [path, lazy(load)]),
 )
 
@@ -15,11 +15,11 @@ function exercisePath(slug: string, id: string) {
 }
 
 export function hasExercise(slug: string, id: string) {
-  return exercises[exercisePath(slug, id)] !== undefined
+  return implementations[exercisePath(slug, id)] !== undefined
 }
 
-// A failed exercise should leave the essay and its other decisions usable.
-class ExerciseBoundary extends Component<{ children: ReactNode }> {
+// A failed component should leave the rest of the essay usable.
+class EmbedBoundary extends Component<{ kind: string; children: ReactNode }> {
   state = { failed: false }
 
   static getDerivedStateFromError() {
@@ -28,7 +28,9 @@ class ExerciseBoundary extends Component<{ children: ReactNode }> {
 
   render() {
     return this.state.failed ? (
-      <p role="alert">This exercise couldn’t run. You can keep reading or reload to try again.</p>
+      <p role="alert">
+        This {this.props.kind} couldn’t run. You can keep reading or reload to try again.
+      </p>
     ) : (
       this.props.children
     )
@@ -38,7 +40,7 @@ class ExerciseBoundary extends Component<{ children: ReactNode }> {
 type HostProps = { slug: string; id: string; title: string }
 
 export function ExerciseHost({ slug, id, title }: HostProps) {
-  const Exercise = exercises[exercisePath(slug, id)]
+  const Exercise = implementations[exercisePath(slug, id)]
   const titleId = useId()
   return (
     <figure
@@ -52,14 +54,32 @@ export function ExerciseHost({ slug, id, title }: HostProps) {
         <strong id={titleId}>{title}</strong>
       </figcaption>
       {Exercise ? (
-        <ExerciseBoundary key={`${slug}/${id}`}>
+        <EmbedBoundary kind="exercise" key={`${slug}/${id}`}>
           <Suspense fallback={<p role="status">Loading exercise…</p>}>
             <Exercise />
           </Suspense>
-        </ExerciseBoundary>
+        </EmbedBoundary>
       ) : (
         <p className="exercise-missing">This exercise isn’t available yet. You can keep reading.</p>
       )}
     </figure>
+  )
+}
+
+export function IllustrationHost({ slug, id }: { slug: string; id: string }) {
+  const Illustration =
+    implementations[`/curriculum/journey/${slug}/illustrations/${id}/Illustration.tsx`]
+  return (
+    <div className="journey-illustration" id={`illustration-${id}`} tabIndex={-1}>
+      {Illustration ? (
+        <EmbedBoundary kind="illustration" key={`${slug}/${id}`}>
+          <Suspense fallback={<p role="status">Loading illustration…</p>}>
+            <Illustration />
+          </Suspense>
+        </EmbedBoundary>
+      ) : (
+        <p>This illustration isn’t available yet. You can keep reading.</p>
+      )}
+    </div>
   )
 }

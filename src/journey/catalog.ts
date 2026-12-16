@@ -9,24 +9,44 @@ export type LessonOutline = {
   question?: string
   chapters: (Section & { children: Section[] })[]
   exercises: { id: string; title: string }[]
+  illustrations: string[]
 }
 
-export type JourneyLesson = LessonOutline & { Essay: ComponentType<MDXProps> }
+export type Version = 'original' | 'revised'
+export type JourneyLesson = LessonOutline & { Essay: ComponentType<MDXProps>; version?: Version }
 
-const essays = import.meta.glob<MDXModule>('/curriculum/journey/**/lesson.mdx')
+const manuscripts = import.meta.glob<MDXModule>([
+  '/curriculum/journey/**/lesson.mdx',
+  '/curriculum/journey/*/introduction.mdx',
+  '/curriculum/journey/**/original.mdx',
+])
 
-const introductions = import.meta.glob<MDXModule>('/curriculum/journey/*/introduction.mdx')
-
-export const journeys = sequence.map((group) => {
-  const load = introductions[`/curriculum/journey/${group.slug}/introduction.mdx`]
-  if (group.summary && !load) throw new Error(`Missing introduction for ${group.slug}`)
+function discipline(
+  { slug, title, summary, lessons }: (typeof sequence)[number],
+  version?: Version,
+) {
+  const archived = version === 'original'
+  const introduction = archived ? 'original.mdx' : 'introduction.mdx'
+  const load = manuscripts[`/curriculum/journey/${slug}/${introduction}`]
+  if (summary && !load) throw new Error(`Missing introduction for ${slug}`)
+  const filename = archived ? 'original.mdx' : 'lesson.mdx'
   return {
-    ...group,
+    slug,
+    title,
+    summary,
+    version,
     Introduction: load ? lazy(load) : undefined,
-    lessons: group.lessons.map((lesson): JourneyLesson => {
-      const load = essays[`/curriculum/journey/${lesson.slug}/lesson.mdx`]
-      if (!load) throw new Error(`Missing journey lesson ${lesson.slug}`)
-      return { ...lesson, Essay: lazy(load) }
+    lessons: lessons.map((lesson): JourneyLesson => {
+      const load = manuscripts[`/curriculum/journey/${lesson.slug}/${filename}`]
+      if (!load) throw new Error(`Missing journey lesson ${lesson.slug}/${filename}`)
+      return { ...lesson, version, Essay: lazy(load) }
     }),
   }
-})
+}
+
+export const journeys = sequence.map((group) =>
+  discipline(group, group.original ? 'revised' : undefined),
+)
+export const originals = sequence.flatMap((group) =>
+  group.original ? [discipline({ ...group, lessons: group.original }, 'original')] : [],
+)
