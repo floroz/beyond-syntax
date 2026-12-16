@@ -14,6 +14,8 @@ The product service keeps a **cache**, a place to reuse prices between requests.
 
 Suppose the admin tool waits for the cache to confirm the removal before showing *Saved*. Here’s how you can still see £80. The cache starts empty.
 
+<Illustration id="raincoat-reply" />
+
 | Time | What happens |
 |---|---|
 | 09:01:58 | A shopper opens the page. The database reads £80 at revision 41. The reply stalls on the way back. |
@@ -78,6 +80,8 @@ The first call raises the minimum to 42. The second returns early, leaving the c
 A reply with revision 42 and £60 would pass. Keeping the highest accepted revision also stops a reply for 42 from replacing a price at 43.
 
 A shared cache needs to enforce these operations where it stores the data. Two separate network calls to check and then write would reopen the gap. If older replies can arrive indefinitely, the cache may have to retain the minimum indefinitely too.
+
+<Exercise id="editor-link" title="Which price gets through the editor’s link?" />
 
 ## A database read has a version too
 

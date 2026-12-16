@@ -1,0 +1,5 @@
+# Follow the old price into an empty cache
+
+Build a no-props `Illustration.tsx` here. The reader has met the yellow raincoat and knows that the service saves a database reply on a miss. Let them watch the £80 tag leave the main database and get stuck in transit. At 09:02:00 visibly replace only the database price with £60 and mark the cache cleared. Hold the original tag in place across that change. Land the late reply at 09:02:01 and then copy it to a shop window beside the coat at 09:02:02. Show both revision and price wherever a value exists.
+
+Assume an empty cache, a confirmed clear and no revision checks. Do not invent a cached price to remove, or let the editor see anything before opening the link. At the end, revision 42 stays on the main database and revision 41 supplies the editor’s page. Give the invented times in live captions with shared Sequence controls. Keep the path stable on a 320 px screen. Pause must freeze the tag. Manual and reduced-motion steps must reveal complete, settled frames.

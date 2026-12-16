@@ -1,0 +1,109 @@
+#exercise-competing-inserts {
+  container-type: inline-size;
+}
+.journey-exercise :is(.lab-decision, .lab-protection) {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.journey-exercise :is(.lab-decision, .lab-protection) button:not(.button) {
+  padding: 8px 4px;
+}
+.lab-docket {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px;
+  border-radius: 9px;
+  background: #e9ebfc;
+  color: #242650;
+}
+.lab-ticket {
+  display: grid;
+  text-align: center;
+  font-size: 14px;
+  padding-block: 10px;
+  border-radius: 5px;
+  background: var(--white);
+  border: 1px solid #8385ae;
+  box-shadow: 0 3px #cdd1ee;
+}
+.lab-ticket strong {
+  font-size: 16px;
+}
+.lab-ticket b {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  align-items: center;
+  margin-block: 8px;
+  padding: 8px 0;
+  background: #e6e8fe;
+  border-block: 1px dashed #8385ae;
+  animation: lab-stamp 320ms ease-out;
+}
+.lab-ticket[data-state='Committed'] b {
+  color: #154e39;
+  background: #cff0df;
+}
+.lab-ticket[data-state='Waiting'] b {
+  color: #6a3506;
+  background: #ffebc5;
+}
+.lab-ticket:is([data-state='Failed'], [data-state='Removed']) b {
+  color: #7d3325;
+  background: #ffdfd3;
+}
+.lab-lights {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  align-items: center;
+  margin-top: 4px;
+  font-size: 14px;
+}
+.lab-lights b {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.lab-lights b::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: #fffcf4;
+  border: 2px solid #545570;
+  border-radius: 50%;
+}
+.lab-lights [data-lit='true']::before {
+  background: #37c391;
+  border-color: #12503e;
+}
+@keyframes lab-stamp {
+  from {
+    transform: translateY(-10px) rotate(-5deg);
+    opacity: 0;
+  }
+}
+@container (max-width: 390px) {
+  .lab-docket {
+    padding: 10px 6px;
+    gap: 8px;
+  }
+  .lab-ticket,
+  .lab-lights {
+    font-size: 13px;
+  }
+  .lab-lights {
+    gap: 8px;
+  }
+  .lab-ticket .lucide {
+    width: 15px;
+  }
+}
+@container (min-width: 480px) {
+  .journey-exercise .lab-decision {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

@@ -55,6 +55,8 @@ At Repeatable Read the first query here establishes a **snapshot**, a view of wh
 
 **Reset Friday and let both checks finish before either scheduler writes.** Which IDs does each check return? If both schedulers continue, what would stop the second commit?
 
+<Illustration id="friday-ledger" />
+
 | Step | Copy handling 81 | Copy handling 92 |
 |---|---|---|
 | Check | No runs | No runs |
@@ -80,6 +82,8 @@ EXCLUDE USING gist (
 PostgreSQL now rejects any pair of overlapping runs, even if an import adds them. It maintains an extra index to find conflicts. If the lab starts scheduling tests that need no meter, restrict the rule to runs that use it.
 
 Suppose 81 has inserted its run and hasn’t committed yet. The insert for 92 can wait. **What changes if 81 rolls back?**
+
+<Exercise id="competing-inserts" title="What can the waiting scheduler commit?" />
 
 - If 81 commits, the insert for 92 fails. Roll back 92’s transaction and look for another time.
 - If 81 rolls back, the slot opens. With no other changes, 92 can finish and get a green light.

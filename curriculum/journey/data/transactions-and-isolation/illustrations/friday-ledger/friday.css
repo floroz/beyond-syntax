@@ -1,0 +1,135 @@
+.friday-ledger {
+  max-width: 500px;
+  margin: auto;
+  padding: 18px 12px 10px;
+  text-align: center;
+  font-size: 14px;
+  color: #242650;
+}
+.friday-slips {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.friday-slips > div {
+  display: grid;
+  background: var(--white);
+  border: 1px solid #8385ae;
+  border-top: 4px solid #4147b6;
+  border-radius: 4px;
+  box-shadow: 0 3px #d4d7ec;
+  padding-top: 6px;
+}
+.friday-slips > div + div {
+  border-top-color: #b05c22;
+}
+.friday-slips b {
+  font: 500 14px/1.6 var(--mono);
+  color: #41467e;
+  margin-bottom: 6px;
+}
+.friday-slips > div > div {
+  display: grid;
+  padding: 6px 0;
+  border-top: 1px dashed #8385ae;
+  background: #e6e8fe;
+  font-weight: 650;
+}
+.friday-slips div div span {
+  font-weight: 450;
+}
+.friday-slips [data-saved='true'] {
+  background: #cff0df;
+  color: #12503e;
+}
+.friday-book {
+  background: var(--white);
+  border: 1px solid #767998;
+  border-radius: 7px;
+  box-shadow: 0 4px #c5c7e4;
+  margin-block: 18px 10px;
+  padding: 7px 24px 12px;
+}
+.friday-grid {
+  position: relative;
+  margin-top: 28px;
+  background: linear-gradient(90deg, #adafc6 1px, transparent 1px) left/33.333333% 100%;
+  border-right: 1px solid #adafc6;
+}
+.friday-hours {
+  position: absolute;
+  bottom: 100%;
+  display: flex;
+  justify-content: space-between;
+  inset-inline: -2.5ch;
+  font: 500 13px/1.8 var(--mono);
+}
+.friday-lane {
+  height: 36px;
+  padding-block: 2px;
+  border-top: 1px dashed #d3d4df;
+}
+.friday-lane b {
+  display: flex;
+  align-items: center;
+  width: calc(200% / 3);
+  height: 100%;
+  padding: 0 4%;
+  border-radius: 4px;
+  background: #c8cbff;
+  border: 1px solid #424593;
+  animation: friday-file 550ms ease-out;
+}
+.friday-lane + .friday-lane b {
+  margin-left: auto;
+  background: #ffe0aa;
+  border-color: #884715;
+  justify-content: end;
+}
+.friday-grid i {
+  position: absolute;
+  inset: -2px calc(100% / 3);
+  border: 2px solid #932e1f;
+  background: repeating-linear-gradient(130deg, #aa402544 0 3px, transparent 3px 8px);
+  animation: friday-show 550ms step-end;
+}
+.friday-demand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: left;
+}
+.friday-demand svg {
+  width: 84px;
+}
+.friday-demand span {
+  display: block;
+  width: 142px;
+  font-size: 17px;
+  font-weight: 600;
+  animation: friday-show 550ms step-end;
+}
+@keyframes friday-file {
+  from {
+    transform: translateY(-82px);
+    opacity: 0;
+  }
+}
+@keyframes friday-show {
+  from {
+    opacity: 0;
+  }
+}
+@container (max-width: 350px) {
+  .friday-lane b {
+    padding: 0 2%;
+    font-size: 13px;
+  }
+  .friday-ledger {
+    padding-inline: 8px;
+  }
+  .friday-slips {
+    gap: 7px;
+  }
+}
