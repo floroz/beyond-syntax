@@ -20,7 +20,7 @@ function Envelope({ confirmation }: { confirmation: string }) {
   )
 }
 
-export default function Exercise() {
+function Arrival() {
   const [hour, setHour] = useState(31)
   const [expiry, setExpiry] = useState(false)
   const result = receiveOriginal(hour, expiry)
@@ -86,6 +86,43 @@ export default function Exercise() {
           <strong>{result.copies === 2 ? '2 copies accepted' : '1 copy accepted'}</strong>
         </div>
         <div className="lo-why">{result.reason}</div>
+      </div>
+    </div>
+  )
+}
+
+export default function Exercise() {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="lo-detail">
+      <button
+        className="button small"
+        aria-expanded={open}
+        aria-controls="lo-example"
+        onClick={() => setOpen(!open)}
+      >
+        {open ? 'Hide retry example' : 'Explore a 24-hour retry window'}
+      </button>
+      <div id="lo-example" hidden={!open}>
+        <p>
+          Suppose the provider accepts a retry of mail M7 at hour 6, while the original is still on
+          its way. It remembers that acceptance for 24 hours, until hour 30. During that time an
+          identical request gets the same confirmation, #81. Overlapping requests have to wait for
+          the first answer.
+        </p>
+        <p>
+          The provider could accept the original again at hour 30. Give our fictional provider an
+          extra rule. Every copy carries the same expiry, 24 hours after the saved first attempt at
+          hour 0. The provider checks it at acceptance and rejects any copy at or past hour 24.
+          Assume the clocks agree.
+        </p>
+        <p>Move the original’s arrival across hours 24 and 30, then switch on the expiry check.</p>
+        <Arrival />
+        <p>
+          The shared deadline keeps every eligible copy inside the provider’s memory window once it
+          accepts one. Never extend the deadline on a retry. If it passes without a confirmed
+          answer, hand the case to someone who can check.
+        </p>
       </div>
     </div>
   )

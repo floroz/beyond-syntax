@@ -31,44 +31,29 @@ Suppose the portal has a target of **50 milliseconds** from receiving the comple
 
 <Illustration id="outbox-route" />
 
-If the worker picks up the email immediately, when does the handoff save time?
+With immediate pickup, both designs get the provider’s acceptance at **110 ms**. Waiting for that answer keeps the user in the tab for all 110 ms. Replying at commit lets them leave after **10 ms**.
 
-| Time after upload | Browser waits for email | Browser gets an early reply |
-|---|---|---|
-| 10 ms | File saved, send begins | File saved, browser gets *Saved*, worker begins sending |
-| 110 ms | Provider accepts, browser gets *Saved* | Provider accepts |
+**Delay pickup by 400 ms, then stop the worker before it starts.** Which clock would tell you something was wrong?
 
-The early reply saves the user **100 ms**. The email provider takes responsibility at exactly the same time in both cases. If the worker waits another 400 ms before picking up the job, the browser still gets *Saved* at 10 ms. Acceptance moves to **510 ms**.
+<Exercise id="reply-clocks" title="When does the worker pick up the receipt?" />
 
-I’d choose the handoff for this target. I’d also monitor the age of the oldest pending receipt, measured from when it entered the queue. Every upload can meet the target while a stopped worker quietly falls further behind.
+The delayed worker starts at 410 ms and gets the provider’s acceptance at **510 ms**. Even with the worker stopped, the user sees *Saved* at 10 ms. The database still holds the file and the job.
 
-## An unanswered send
+I’d choose the handoff for the 50 ms target. I’d also monitor the age of the oldest pending receipt, measured from when it entered the queue. Every upload can meet the target while a stopped worker quietly falls further behind.
+
+## What survives a restart?
 
 Both designs need a recovery routine. On restart it looks for pending emails, including any left by a synchronous request that never finished.
 
-Give one sender at a time responsibility for each row. Before the first send, record the attempt time in the database and wait for that write to commit. The recovery routine can then distinguish untouched rows from emails the portal may have sent.
+Give one sender at a time responsibility for each row. Before the first send, record the attempt time in the database and wait for that write to commit. Now stop the program at three different points.
 
-Suppose the portal finds a pending email with an attempt time. Is it safe to send it again?
+- **Before pickup.** The row has no attempt time. A replacement worker can send the receipt for the first time.
+- **After recording the attempt.** The worker might have stopped before sending, or the provider might already have accepted the email. Until the worker records the answer, both cases leave the same pending row. Ignoring it could lose the receipt. Sending it again could produce two.
+- **After recording acceptance.** The row is complete. The provider has taken responsibility for the message, though it might still bounce.
 
-Consider two points where the program could have stopped. Just after recording the attempt but before sending, the provider has nothing. Just after the provider accepted the message, the program might have stopped before it could record the answer. The database shows the same pending email in both cases.
+For an uncertain send, I’d reuse the same mail ID and identical message only if the provider can prevent a second acceptance. Check how it handles overlapping requests and how long it remembers the ID. Even a prompt retry could arrive ahead of a delayed original. If duplicates matter and you can’t rule one out, have someone check the case before sending again.
 
-Leaving it alone loses the receipt in the first case. Sending it again can produce two receipts in the second. Even waiting for the provider during the original web request leaves this gap.
-
-## A safe limit on retries
-
-Suppose the provider remembers each acceptance for 24 hours. Send the same mail ID and identical message again during that time and it returns the first acceptance. If it’s still processing the first send, it tells the portal to wait. If it has never seen the ID, it accepts the message.
-
-There’s a catch. Imagine the original request is delayed on its way to the provider. A retry gets there first and succeeds. If the original arrives 25 hours later, the provider has forgotten the ID and could accept a second copy. A timeout in the portal can’t recall a request already in transit.
-
-For this example, give our fictional provider one extra feature. It checks the expiry at the moment it would accept **any** request, including the original. Assume the clocks agree. Set one expiry 24 hours after the saved first attempt, put it on every copy and have the provider reject anything at or past that deadline. If one copy succeeds, the provider will still remember that acceptance when any other eligible copy arrives.
-
-Try a delayed original. Suppose the portal first sends mail ID M7 at hour 0 and the provider accepts a retry at hour 6. It remembers that acceptance until hour 30. Move the original’s arrival across both deadlines, then switch on the expiry check.
-
-<Exercise id="late-original" title="Can the provider accept M7 twice?" />
-
-I’d send untouched rows normally. For a repeat, reuse the original ID, message and expiry. Never extend the deadline. If it has passed, or the real provider offers no way to rule out a late copy and duplicates matter, have someone check the case before sending again.
-
-Once the portal has proof of acceptance it can mark the row complete. The message might still bounce.
+<Exercise id="late-original" title="Can a delayed original produce a second receipt?" />
 
 ## Choosing the reply point
 

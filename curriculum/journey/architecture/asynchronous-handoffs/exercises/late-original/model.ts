@@ -9,7 +9,7 @@ export function receiveOriginal(hour: number, enforceExpiry: boolean) {
     return {
       decision: 'Expired',
       copies: 1,
-      reason: `The provider rejects the original at hour ${hour}. Both requests expired at hour ${expiresAt}, measured from the first attempt.`,
+      reason: `The provider rejects the original at hour ${hour}. The deadline was hour ${expiresAt}. The retry accepted at hour ${retryAt} still counts.`,
     }
   }
   if (hour < forgetAt) {

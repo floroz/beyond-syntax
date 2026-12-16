@@ -91,6 +91,7 @@ test('the mail expiry is measured from the first attempt, even if a retry arrive
 }) => {
   await page.goto('/preview/architecture/asynchronous-handoffs')
   const lab = page.locator('#exercise-late-original')
+  await lab.getByRole('button', { name: /Explore a 24-hour/ }).press('Enter')
   const marker = lab.getByRole('slider')
   const status = lab.getByRole('status')
   const expiry = lab.getByRole('button', { name: /Enforce expiry/ })
@@ -122,4 +123,19 @@ test('separate deployment keeps the PDF queue empty even when the repair only ma
   await expect(lab.getByText('0 PDFs waiting', { exact: true })).toBeVisible()
   await expect(elapsed).toHaveValue('48')
   await expect(capacity).toHaveValue('10')
+})
+
+test('worker delay moves receipt acceptance while Saved stays at commit', async ({ page }) => {
+  await page.goto('/preview/architecture/asynchronous-handoffs')
+  const lab = page.locator('#exercise-reply-clocks')
+  const comparison = lab.getByRole('status')
+  const readings = comparison.locator('.reply-clock strong')
+  await expect(readings).toHaveText(['110 ms', '110 ms', '10 ms', '110 ms'])
+  await lab.getByRole('button', { name: '400 ms later' }).press('Enter')
+  await expect(readings).toHaveText(['110 ms', '110 ms', '10 ms', '510 ms'])
+  await lab.getByRole('button', { name: 'Stopped' }).press('Enter')
+  await expect(readings).toHaveText(['110 ms', '110 ms', '10 ms', 'Pending'])
+  await expect(comparison).toContainText('M7 stays pending in the database')
+  await lab.getByRole('button', { name: 'Immediate' }).press('Enter')
+  await expect(readings).toHaveText(['110 ms', '110 ms', '10 ms', '110 ms'])
 })
