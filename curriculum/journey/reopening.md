@@ -35,7 +35,7 @@ Keep preparing the digital editions. They don't depend on the insert, but the tw
 
 The editor freezes the approved content. All 24 editions need a new build, including the river edition. Each build reads the approved revision, produces a file and verifies that the file matches it. This takes exactly 40 seconds with one worker and one database connection held throughout. The files are due by **05:59** for a scheduled 06:00 publication. No other work enters the system.
 
-Six of ten workers are still waiting for the print contractor. They hold no connections. Four workers remain free. You can borrow more workers immediately.
+Six of ten workers are stuck on the contractor's read-only status checks for other jobs. They hold no database connections. Four workers remain free. You can borrow more workers immediately.
 
 **How many would you borrow?** First assume four free connections. Then try two. If the files won't all be ready, give the editor a number now.
 
@@ -43,9 +43,9 @@ Four workers with four connections can build four editions at a time. Six rounds
 
 With two connections, even ten workers can only run two builds at once. The five minutes available hold seven full rounds of 40 seconds, so **14 editions** can make the cutoff. Finishing all 24 would take eight minutes. Ask the editor which ten can wait, or find more connections without displacing other required work. If the newsroom insists on a single launch, warn them now that it will slip.
 
-## 05:56 · The print search comes back empty
+## 05:56 · The search for Ash comes back empty
 
-The contractor's search lists completed runs only. An instruction that hasn't appeared yet can still run. The operator proposes a new order for 90 bundles.
+The operator looks up Ash on the contractor's own website. The search lists completed runs only. An instruction that hasn't appeared yet can still run. The operator proposes a new order for 90 bundles.
 
 **Divide the 120 into quantities you know are complete, quantities that could still print and quantities nobody has requested.** What could a new order for 90 cost? What if Ash eventually appears?
 
