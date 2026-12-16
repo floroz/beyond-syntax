@@ -57,18 +57,29 @@
   background: #772f07;
   box-shadow: 0 0 0 1px #fff;
 }
+.upload-window label {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.upload-window strong,
 .upload-count {
-  margin-top: 6px;
-  font-weight: 600;
-  text-align: center;
+  text-align: right;
+}
+.upload-count {
+  padding-left: 12px;
+  line-height: 1.2;
+  text-wrap: balance;
 }
 .upload-window input:focus-visible {
   outline-offset: -3px;
   border-radius: 6px;
 }
+/* The second start travels over half of the 2,000-byte scale.
+   Let the native thumb straddle both ends of that interval. */
 .upload-window input {
-  width: 100%;
-  margin: 0;
+  width: calc(100% + 16px);
+  max-width: none;
+  margin: 0 0 0 -8px;
   height: 44px;
   cursor: ew-resize;
 }
@@ -92,7 +103,7 @@
   align-items: center;
 }
 .upload-replies > :nth-child(3n + 2),
-.upload-replies b {
+.upload-replies :is(strong, b) {
   text-align: center;
 }
 .upload-replies span:nth-child(3n + 2) {

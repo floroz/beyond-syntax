@@ -43,13 +43,17 @@ export default function Exercise() {
               aria-valuetext={`Byte ${start}, range ${start}–${start + 999}`}
               onChange={(event) => setStart(event.currentTarget.valueAsNumber)}
             />
+            <span className="upload-count">{count}</span>
           </label>
         </div>
         <div className="exercise-controls upload-presets">
-          <button onClick={() => setStart(500)}>Start at 500</button>
-          <button onClick={() => setStart(1000)}>Start at 1000</button>
+          Start at
+          {[500, 999, 1000].map((offset) => (
+            <button key={offset} aria-label={`Start at ${offset}`} onClick={() => setStart(offset)}>
+              {offset}
+            </button>
+          ))}
         </div>
-        <div className="upload-count">{count}</div>
         <div className="upload-held">
           <LockKeyhole aria-hidden="true" />
           <span>
