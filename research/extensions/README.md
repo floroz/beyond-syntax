@@ -34,10 +34,10 @@ The second judgment distinguishes a **retained** reviewed conclusion from a **de
 
 | Decision | Before | Now | Where the result stops |
 |---|---|---|---|
-| Record ownership and constraints | Partial | **Open.** What is the smallest record callers can safely edit? | Compare the same move, cancellation and lookup in both representations. |
+| Record ownership and constraints | Partial | **Derived.** [A whole-room revision detects disjoint edits too. Keyed claims still need interval enforcement](data.md#schedule-ownership). | The comparison counts logical conflicts. Measure schedule growth, retry rates and cross-room moves. |
 | Transaction isolation | Supported | **Retained.** [A room constraint can coexist with a violated staffing limit](../review/effects.md#conflicting-claims). | Crash survival needs a named failure and durability tests. |
-| Join cardinality | Gap | **Open.** How many bookings and guests were actually counted? | Include empty rooms and bookings with zero and several guests. |
-| Indexes and plans | Gap | **Open.** When does a narrower search justify the index? | Measure the query shape, selectivity and cost of keeping the index current. |
+| Join cardinality | Gap | **Demonstrated.** [A join can both double one booking and drop another, preserving the total](data.md#occupancy-totals). Aggregating registrations first matched the ledger. | The room-minute sum assumes non-overlap. Registration volume differs from unique people. |
+| Indexes and plans | Gap | **Demonstrated.** [The same chosen index helped a ten-row lookup and slowed a 90,000-row report](data.md#query-plans). Changing indexed fields altered more pages. | Warm in-memory SQLite runs isolate plan choices. Physical reads and durable write latency remain open. |
 | Snapshots and cache fills | Supported | **Retained.** [A late fill and an old snapshot can each return the previous revision](../review/placement.md#0508--three-histories-and-a-failed-remedy). | A successful reread cannot identify the original path. |
 | Partition keys | Supported | **Retained.** [A hot key or overloaded combination can rule out a placement](../review/placement.md#independent-recomputation). | Passing one capacity bound cannot prove the next move feasible. |
 
