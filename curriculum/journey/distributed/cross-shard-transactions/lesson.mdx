@@ -43,6 +43,8 @@ With Cedar already booked, Dock gets one row, `Actor 7` from `16:00` to `17:30`.
 
 **Move Dock’s recording to 17:30–17:55.** The actor can walk straight onto the next set in this example. Cedar ends at exactly 17:30, so its end time is no longer greater than Dock’s start. The query with the new times returns no rows. Dock can insert both claims.
 
+<Exercise id="friday-shoot" title="Can Dock book the stage and Actor 7?" />
+
 Every booking path must run the overlap check and any resulting inserts in the **same serializable transaction covering all affected shards**. The database can make a contender wait or abort an attempt to preserve that order. Running the query outside the transaction would leave time for another crew to act on the same empty diary.
 
 Give each request a unique ID before sending it. Record the ID and confirmation in the same transaction as the two claims. If the commit reply goes missing, look up that ID. A match can tell the crew they already have the booking. An empty lookup while the transaction is still in flight can’t prove it failed.
@@ -62,6 +64,8 @@ Suppose Dock has voted yes. Ten minutes pass without another message. Can Dock r
 - Cedar might never have prepared. The coordinator could have recorded an abort. Keeping the stage as a confirmed booking would contradict that decision.
 
 Dock has the same evidence in both cases. It must recover the decision. Until then it may hold locks that delay other crews. Classic two-phase commit puts no upper bound on this wait. It solves the common outcome problem. The database still has to protect the availability checks against concurrent bookings.
+
+<Illustration id="silent-coordinator" />
 
 ## Is splitting by studio worth the cost?
 

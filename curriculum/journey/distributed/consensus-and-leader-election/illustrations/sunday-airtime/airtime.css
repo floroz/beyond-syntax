@@ -1,0 +1,77 @@
+.airtime {
+  display: block;
+  width: min(100%, 438px);
+  margin: 12px auto;
+  stroke: #33365a;
+  stroke-linejoin: round;
+  stroke-width: 1.2;
+}
+.airtime text {
+  font:
+    650 15px DM,
+    sans-serif;
+  text-anchor: middle;
+  fill: #282d61;
+  stroke: none;
+}
+.airtime .air-index {
+  font: 600 18px var(--mono);
+}
+.airtime .air-mono {
+  font: 500 14px var(--mono);
+}
+.air-copy {
+  animation: air-copy 850ms ease-in-out both;
+}
+.air-reply {
+  opacity: 0;
+  animation: air-reply 850ms ease-in-out both;
+}
+.air-decision {
+  animation: air-arrive 200ms 850ms backwards;
+}
+.air-apply {
+  animation: air-apply 650ms ease-out both;
+}
+.air-notice {
+  animation: air-notice 430ms 670ms backwards;
+}
+@keyframes air-copy {
+  from {
+    transform: translateY(-83px);
+  }
+}
+@keyframes air-reply {
+  0% {
+    transform: translateY(58px);
+    opacity: 0;
+  }
+  20%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-35px);
+    opacity: 0;
+  }
+}
+@keyframes air-arrive {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes air-apply {
+  from {
+    opacity: 0;
+    transform: translateX(-144px);
+  }
+  20% {
+    opacity: 1;
+  }
+}
+@keyframes air-notice {
+  from {
+    opacity: 0;
+    transform: translateY(-25px);
+  }
+}

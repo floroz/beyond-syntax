@@ -1,0 +1,87 @@
+.bath-station {
+  display: block;
+  width: min(100%, 430px);
+  margin: 10px auto;
+  stroke: #2e3358;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+}
+.bath-station text {
+  fill: #303366;
+  stroke: none;
+  text-anchor: middle;
+  font:
+    650 15px DM,
+    sans-serif;
+}
+.bath-station .bath-platform {
+  font: 500 27px var(--mono);
+  fill: #ffdf8d;
+}
+.bath-station .bath-service {
+  font: 500 15px var(--mono);
+  fill: #ffdf8d;
+}
+.bath-station .bath-dest,
+.bath-station .bath-stair {
+  font-size: 18px;
+  fill: white;
+}
+.bath-delivery {
+  opacity: 0;
+  animation: bath-send 0.74s ease-in both;
+}
+.bath-accepted {
+  transform-origin: 116px 63px;
+  animation: bath-flip 0.26s 0.7s ease-out backwards;
+}
+.bath-record {
+  animation: bath-show 0.2s 0.75s backwards;
+}
+.bath-left,
+.bath-right {
+  animation: bath-walk 0.96s 1.1s ease-in-out backwards;
+  --bath-origin: 49px;
+}
+.bath-right {
+  --bath-origin: -49px;
+}
+.bath-trail {
+  animation: bath-show 0.9s 1.15s backwards;
+}
+.bath-route {
+  animation: bath-show 0.2s 2s backwards;
+}
+@keyframes bath-show {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bath-walk {
+  from {
+    transform: translate(var(--bath-origin), 39px);
+  }
+  50% {
+    transform: translate(calc(0.25 * var(--bath-origin)), 33px);
+  }
+}
+@keyframes bath-send {
+  from {
+    transform: translateY(25px);
+    opacity: 0;
+  }
+  18%,
+  80% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-42px);
+    opacity: 0;
+  }
+}
+@keyframes bath-flip {
+  from {
+    transform: scaleY(0);
+  }
+}

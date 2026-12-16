@@ -1,0 +1,63 @@
+.silent-shoot {
+  width: min(100%, 440px);
+  display: block;
+  margin: 11px auto;
+  stroke: #31345e;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+}
+.silent-shoot text {
+  font:
+    640 15px DM,
+    sans-serif;
+  fill: #282c52;
+  stroke: none;
+  text-anchor: middle;
+}
+.silent-shoot .shoot-decision {
+  font: 500 16px var(--mono);
+  fill: #ffdd91;
+}
+.shoot-up,
+.shoot-down {
+  opacity: 0;
+  animation: shoot-mail 0.82s ease-in-out both;
+  --shoot-from: 31px;
+  --shoot-to: 85px;
+}
+.shoot-up {
+  --shoot-from: -28px;
+  --shoot-to: -79px;
+}
+.silent-shoot .shoot-votes .shoot-down {
+  --shoot-from: -79px;
+  --shoot-to: -28px;
+}
+.silent-shoot .shoot-votes .shoot-up {
+  --shoot-from: 85px;
+  --shoot-to: 31px;
+}
+.shoot-record,
+.shoot-decision {
+  animation: shoot-reveal 0.18s 0.8s backwards;
+}
+@keyframes shoot-mail {
+  0% {
+    opacity: 0;
+    transform: translateY(var(--shoot-from));
+  }
+  12%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(var(--shoot-to));
+  }
+}
+@keyframes shoot-reveal {
+  from {
+    opacity: 0;
+  }
+}

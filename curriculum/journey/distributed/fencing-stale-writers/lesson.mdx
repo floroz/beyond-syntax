@@ -19,6 +19,8 @@ Reverse the deliveries. Grant 18 beats 15 and the board shows *Platform 4* strai
 
 Both runs end with platform 4 and a highest grant of 18. Checking the final display would miss the first passenger’s detour. **Until 18 reaches the board, the board has no evidence that 16 has lost control.** Even perfect duplicate detection would let the old message through. This is its first delivery.
 
+<Illustration id="bath-departures" />
+
 ## Make the board part of the handover
 
 I’d give the board a separate record of who’s entitled to write. Call it the **installed grant**. Before this handover it’s 16, even though the last message the board displayed came from 15. A trusted installer can advance the grant. An ordinary update can only use the grant already installed.
@@ -48,6 +50,8 @@ RETURNING installed_grant;
 The statement returns `18`. Wait for the database to confirm that the change committed before announcing the handover. Now the delayed update from 16 changes no rows and returns none. Bath stays blank until the new computer uses grant 18 to post platform 4.
 
 Why use the same row? The board orders installations and updates one at a time, keeping each check together with its change. A message from 16 can take effect before installation or fail after it. There’s no gap in which it can pass the check, pause for the handover and then change the display.
+
+<Exercise id="installed-grant" title="When can the station announce the handover?" />
 
 ## What if the installer can’t reach the board?
 

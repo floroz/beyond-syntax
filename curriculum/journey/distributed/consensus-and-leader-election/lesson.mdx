@@ -16,6 +16,8 @@ A leads in term 7. All three calendars agree through entry 40. The hour is free.
 
 B never gets A’s message saying 41 is committed. B has the request on disk, yet its calendar still shows the hour as free. A calendar reflects only the entries that server has applied.
 
+<Illustration id="sunday-airtime" />
+
 ## How a vote protects the concert
 
 Now A loses contact with B and C. A can still hear from producers. It writes a gardening show from 11:00 to noon at entry 42, also in term 7. The time fits, but A can’t get the second copy. I’d leave that request pending.
@@ -55,6 +57,8 @@ upToDate(
 The result is `false`. C is running in term 8, but its last entry comes from term 6. B refuses. If B compared only entries it knew were committed, both logs would appear to end at 40. C could win and offer the band’s hour to somebody else.
 
 Test the comparison on two other logs, separate from the station’s history. Try a candidate with 50 entries whose last term is 6. B still refuses because 6 loses to 7, even though 50 beats 41. Change the candidate’s last term to 7 and its index to 40. The terms now tie, so 40 loses to 41.
+
+<Exercise id="last-log-entry" title="Would B vote for this candidate?" />
 
 The pair that saved the concert was A and B. The only pair that can elect a leader now is B and C. **B belongs to both pairs.** Its vote protects the booking even though B never heard the outcome.
 

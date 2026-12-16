@@ -1,0 +1,77 @@
+.bath-lab,
+.bath-log {
+  display: grid;
+  gap: 12px;
+  container-type: inline-size;
+}
+.bath-lab .bath-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.bath-lab .bath-actions button:not(.button) {
+  padding-inline: 3px;
+}
+.bath-lab .bath-actions button[aria-disabled='true']:not(.button) {
+  color: #626374;
+  background: #f2f2f7;
+  border-color: #d5d6e5;
+  cursor: default;
+}
+.bath-sign,
+.bath-installed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+}
+.bath-sign {
+  color: #ffdc88;
+  background: #2c2f47;
+  border: 3px solid #474b67;
+  border-radius: 6px 6px 0 0;
+  font: 500 clamp(17px, 5cqw, 22px) var(--mono);
+}
+.bath-sign strong {
+  color: #fff;
+  font-weight: 500;
+  display: inline-block;
+}
+.bath-installed {
+  background: #edecf7;
+  color: #373958;
+  border-radius: 0 0 6px 6px;
+  font-size: 14px;
+}
+.bath-history {
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+}
+.bath-history div {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+.bath-history span {
+  color: #3a408e;
+  font: 500 14px var(--mono);
+}
+@container (max-width: 390px) {
+  .bath-lab .bath-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+  .bath-installed {
+    padding-inline: 8px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bath-sign strong {
+    animation: bath-update 0.24s ease-out;
+  }
+}
+@keyframes bath-update {
+  from {
+    transform: scaleY(0.25);
+  }
+}
