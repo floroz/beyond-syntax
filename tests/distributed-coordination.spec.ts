@@ -81,7 +81,12 @@ test('touching shoots fit, stale checks can double book, and the stage needs a d
   page,
 }) => {
   await page.goto(root + shards)
+  const split = page.locator('#illustration-split-booking')
+  await expect(split.getByRole('img')).toHaveAccessibleName(
+    /Cedar’s shard is booked.*Dock’s shard is still free/,
+  )
   const lab = page.locator('#exercise-friday-shoot')
+  await expect(lab).toContainText('Actor 7’s diary · Cedar shard')
   const result = lab.getByRole('status')
   const start = lab.getByRole('slider')
   await expect(lab).toContainText('17:20–17:30 · 10 min overlap')

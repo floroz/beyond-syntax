@@ -15,15 +15,19 @@ export default function Exercise() {
         ))}
       </div>
       <div className="query-history" aria-hidden="true">
-        <span>Leeds · 7</span>
-        <span>Leeds · 7</span>
-        <span>York · 8</span>
-        <i style={{ left: ((start - 818 + 0.5) / 3) * 100 + '%' }} />
+        <div className="query-progress" style={{ width: ((start - 818) / 2) * 100 + '%' }} />
+        {[819, 820].map((entry) => (
+          <div className="query-change" key={entry} data-applied={entry <= start}>
+            <strong>{entry}</strong>
+            <span>{entry === 819 ? 'Other profile' : 'Your edit'}</span>
+            <b>{entry <= start ? 'In snapshot' : 'On disk only'}</b>
+          </div>
+        ))}
       </div>
-      <div role="status">
+      <div role="status" aria-atomic="true">
         <strong>Refresh shows {fresh ? 'York, 8' : 'Leeds, 7'}.</strong>{' '}
         {fresh
-          ? 'The snapshot includes the edit at 820.'
+          ? 'Both edits are in the snapshot. Entry 820 changed your city.'
           : start === 819
             ? '819 changed another profile. The query keeps Leeds even if East applies 820 before it finishes.'
             : 'Both edits are on disk. Neither is in this snapshot yet.'}

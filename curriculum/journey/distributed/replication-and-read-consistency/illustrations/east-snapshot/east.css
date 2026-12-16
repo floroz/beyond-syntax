@@ -47,13 +47,19 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12%;
-  padding: 35px 2% 0;
+  padding: 14px 2% 0;
   text-align: center;
 }
 .east-pair > div {
   display: grid;
   grid-template-rows: auto 1fr auto;
   gap: 6px;
+}
+.east-through {
+  margin: 34px auto 0;
+  text-align: center;
+  font: 500 14px/1.5 var(--mono);
+  color: #33386c;
 }
 .east-layer {
   display: grid;
@@ -101,7 +107,7 @@
 .east-entry {
   visibility: hidden;
   position: absolute;
-  left: 23%;
+  left: 50%;
   top: 113px;
   transform: translate(-50%, -50%);
   animation: east-replay 1.08s ease-in-out;
@@ -137,7 +143,7 @@
   80%,
   97% {
     visibility: visible;
-    left: 23%;
+    left: 50%;
     top: 105px;
   }
   to {

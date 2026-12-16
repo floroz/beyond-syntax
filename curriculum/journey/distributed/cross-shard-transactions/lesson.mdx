@@ -2,11 +2,13 @@
 
 A film crew at Dock needs a stage and an actor on Friday from 17:20 to 17:45. Once your booking service says yes, the crew will hire a sound engineer. How do you reserve both the stage and the actor, or neither, when their calendars live on different servers?
 
-A **shard** holds part of a database. Suppose each studio keeps its stage bookings on its own shard. The actor works for two studios, Cedar and Dock, and has one diary on Cedar’s shard. A **cross-shard transaction** lets Dock make a single booking that changes both shards.
+A **shard** holds part of a database. Suppose each studio keeps its stage bookings on its own shard. Actor 7 works for both Cedar and Dock. The actor has one diary, on Cedar’s shard. A **cross-shard transaction** lets Dock make a single booking that changes both shards.
 
 ## Why the order of the writes won’t save the shoot
 
 Both calendars are free. Dock reserves the actor on Cedar’s server. The link fails before Dock can save the stage booking. The actor’s diary blocks out 25 minutes and Dock’s stage is still available to another crew.
+
+<Illustration id="split-booking" />
 
 Save the stage first and the same failure leaves Dock with a stage and nobody to record. A later cleanup could free it, but another crew may already have been turned away.
 
@@ -14,7 +16,7 @@ I’d require **atomic commitment** across the two shards. Each booking has one 
 
 ## How two complete bookings can still clash
 
-Now Cedar wants the same actor for a scene from 16:00 to 17:30. Cedar has its own stage. Both stages are free and the actor’s diary starts empty.
+Start again with both stages free and the diary empty. This time Cedar also has a crew that wants Actor 7. Cedar wants 16:00–17:30 on its own stage. Dock still wants 17:20–17:45. Both crews check the same diary on Cedar’s shard.
 
 1. Cedar checks its stage and the actor. Both are free.
 2. Dock checks its stage and the actor before Cedar writes anything. Both are free.

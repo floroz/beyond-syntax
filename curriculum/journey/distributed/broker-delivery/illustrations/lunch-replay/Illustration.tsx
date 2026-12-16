@@ -24,7 +24,7 @@ const frames = [
   },
   {
     label: 'Add $20 again',
-    text: 'The report accepts another addition for entry 41. One lunch now costs $40.',
+    text: 'The report accepts another addition for entry 41. The report now shows $40 for one $20 lunch.',
   },
   {
     label: 'Save 42',

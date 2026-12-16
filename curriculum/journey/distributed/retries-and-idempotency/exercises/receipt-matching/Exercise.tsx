@@ -64,7 +64,6 @@ export default function Exercise() {
                 stroke={colors[keys.indexOf(key)]}
                 strokeWidth="2.5"
                 vectorEffect="non-scaling-stroke"
-                pathLength="1"
               />
             )
           })}

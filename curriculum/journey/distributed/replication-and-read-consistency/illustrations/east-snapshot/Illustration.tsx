@@ -124,9 +124,17 @@ export default function Illustration() {
                 <b>820</b> 27 → York
               </div>
             </div>
+            <div className="east-layer east-through" key={applied}>
+              {replaying && (
+                <span className="east-before" aria-hidden="true">
+                  East · Applied {applied - 1}
+                </span>
+              )}
+              <span>East · Applied {applied}</span>
+            </div>
             <div className="east-pair">
               <div>
-                <strong>Profile 27</strong>
+                <strong>Profile 27 now</strong>
                 <div className="east-layer">
                   {step === 3 && (
                     <div className="east-before" aria-hidden="true">
@@ -135,17 +143,10 @@ export default function Illustration() {
                   )}
                   <Profile york={applied === 820} />
                 </div>
-                <div className="east-layer" key={applied}>
-                  {replaying && (
-                    <span className="east-before" aria-hidden="true">
-                      Applied {applied - 1}
-                    </span>
-                  )}
-                  <span>Applied {applied}</span>
-                </div>
+                <span>Live on East</span>
               </div>
               <div>
-                <strong>{step === 4 ? 'Query result' : 'Snapshot'}</strong>
+                <strong>{step === 4 ? 'Page shows' : 'Snapshot'}</strong>
                 <div className="east-view" data-taking={step === 1}>
                   {step > 0 ? <Profile york={false} /> : 'No query yet'}
                 </div>

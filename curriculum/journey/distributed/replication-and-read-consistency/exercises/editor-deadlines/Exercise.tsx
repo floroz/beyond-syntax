@@ -3,7 +3,7 @@ import './routes.css'
 
 type Route = 'primary' | 'now' | 'wait'
 const choices = ['primary', 'now', 'wait'] as const
-const deadlines = [60, 25] as const
+const deadlines = [25, 60] as const
 
 function read(route: Route, budget: number, west: number | null) {
   const wait = route === 'primary' ? (west ?? 0) : route === 'wait' ? 35 : 0
@@ -12,7 +12,7 @@ function read(route: Route, budget: number, west: number | null) {
   const fresh = route !== 'now'
   const outcome = !fresh ? 'Leeds · 7' : late > 0 ? 'Unavailable' : 'York · 8'
   const reason = !fresh
-    ? 'East starts before 820. The reply is too old to show.'
+    ? 'East returns Leeds before replaying 820. Keep it off the screen.'
     : late > 0
       ? `York would arrive ${late} ms late. Report unavailable at ${budget} ms.`
       : late === 0
@@ -35,7 +35,7 @@ export default function Exercise() {
   const count = full ? 0 : routes.filter((route) => route === 'primary').length
   return (
     <div className="editor-lab">
-      <div>Both requests arrive at 0 ms. Wait for 820 or start now. East applies 820 at 35 ms.</div>
+      <div>Both reads arrive at 0 ms. East applies 820 at 35 ms.</div>
       <label className="editor-swap">
         <input type="checkbox" checked={full} onChange={(e) => setFull(e.target.checked)} />
         Primary full · use West instead
@@ -109,7 +109,7 @@ export default function Exercise() {
         <div>
           {valid < 2
             ? full && west > 15
-              ? 'Neither replica can start a fresh read by 15 ms. Move West’s replay to 15 ms.'
+              ? 'Neither replica can start a fresh read by 15 ms. Try waiting for West with replay at 15 ms.'
               : 'The 25 ms request needs 820 by 15 ms. The 60 ms request can wait until 50 ms.'
             : count === 2
               ? 'Both can start immediately. Which one could wait 35 ms for East?'

@@ -82,9 +82,19 @@ test('receipts follow the first use of each key, even when both charges belong t
     )
   }
   await expect(result).toContainText('no separate charge')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
   // An SVG's intrinsic aspect ratio must not pull the connections away from the receipts.
   for (const width of [320, 1280]) {
     await page.setViewportSize({ width, height: 800 })
+    await button('Pantry', 'A').press('Enter')
+    await lab.locator('svg').evaluate(async (svg) => {
+      await Promise.all(svg.getAnimations({ subtree: true }).map((animation) => animation.finished))
+    })
+    for (const path of await lab.locator('svg path').all()) {
+      // Non-scaling strokes can leave a gap if the settled line still has a dash pattern.
+      await expect(path).toHaveCSS('stroke-dasharray', 'none')
+      await expect(path).toHaveCSS('clip-path', 'none')
+    }
     const wire = await lab.locator('svg').boundingBox()
     const first = await lab.locator('.gift-request').first().boundingBox()
     expect(Math.abs(wire!.y + wire!.height / 6 - first!.y - first!.height / 2)).toBeLessThan(1)

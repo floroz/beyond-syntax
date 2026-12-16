@@ -96,8 +96,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .gift-wiring path {
-    stroke-dasharray: 1;
-    animation: gift-wire 0.38s ease both;
+    animation: gift-wire 0.38s ease;
   }
   .gift-bill > div {
     animation: gift-issue 0.22s 0.25s ease both;
@@ -105,7 +104,10 @@
 }
 @keyframes gift-wire {
   from {
-    stroke-dashoffset: 1;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
   }
 }
 @keyframes gift-issue {

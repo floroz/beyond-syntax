@@ -30,7 +30,8 @@ export default function Exercise() {
         </button>
       </div>
       <div className="friday-calendar">
-        <strong>Dock · {range}</strong>
+        <strong>Actor 7’s diary · Cedar shard</strong>
+        <div>Dock requests {range}</div>
         <div
           role="img"
           aria-label={`Actor 7. Cedar from 16:00 to 17:30. Dock requests ${range}. ${overlap ? `${overlap} minutes overlap.` : 'No overlap.'}`}
