@@ -15,13 +15,9 @@ test('the map reopens the last preview without recording headings or exercises',
   if (process.env.CAPTURE) {
     await page.evaluate(() => document.fonts.ready)
     await page.screenshot({ path: info.outputPath('wide.png') })
-    const figure = page.locator('.journey-exercise').first()
-    if (await figure.locator('.exercise-missing').count()) {
-      await figure.evaluate((el) => el.scrollIntoView({ block: 'center' }))
-      await expect(page.locator('.mdx-body > h2').nth(1)).toBeInViewport()
-      await expect(page.locator('.mdx-body > h2 + p').nth(1)).toBeInViewport()
-      await page.screenshot({ path: info.outputPath('placeholder.png') })
-    }
+    const figure = page.locator('#exercise-tournament-latency')
+    await expect(figure.getByRole('button').first()).toBeVisible()
+    await figure.screenshot({ path: info.outputPath('tournament-latency.png') })
   }
   const nav = page.getByRole('navigation', { name: 'In this lesson' })
   const chapter = nav.getByRole('link').nth(1)
@@ -83,7 +79,9 @@ test('the preview index links every essay and the closing incident to the matchi
     for (const [, id, title] of slots) {
       const exercise = body.locator('#exercise-' + id)
       await expect(exercise).toHaveAccessibleName(title!)
-      if (!existsSync(folder + '/exercises/' + id + '/Exercise.tsx')) {
+      if (path.startsWith('/preview/performance/')) {
+        await expect(exercise.getByRole('button').first(), path + '#' + id).toBeVisible()
+      } else if (!existsSync(folder + '/exercises/' + id + '/Exercise.tsx')) {
         await expect(exercise).toContainText('isn’t available yet')
         await expect(exercise.getByRole('button')).toHaveCount(0)
       }
