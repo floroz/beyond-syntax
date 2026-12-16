@@ -1,18 +1,18 @@
 # Cross-shard transactions
 
-Two film crews need the same actor on Friday. Cedar wants a scene from 14:00 to 15:00. Dock wants a voice recording from 14:30 to 15:30. Both stages are free. The actor can do either job, and the crews would like an answer before they hire the extras.
+Two film crews need the same actor on Friday. Cedar wants a scene from 16:00 to 17:30. Dock wants a voice recording from 17:20 to 17:45. Both stages are free. The actor can do either job, and the crews need an answer before they book their sound engineers.
 
-A single scheduling database can make the crews take turns. Check the stage and the actor's diary together, then put the shoot on both calendars or neither. Once a crew gets a yes, both are theirs for the hour.
+A single scheduling database can make the crews take turns. Check the stage and the actor's diary together, then put the shoot on both calendars or neither. Once a crew gets a yes, both are theirs for the booked time.
 
 Your team wants to give each studio its own piece of the database. Cedar and Dock could then write at the same time. **Give both studios a perfectly current copy of the actor's empty diary. Can they still promise the actor to both crews?**
 
-Let both read before either writes. Each finds a free stage and a free actor. Each can now add a different shoot to its own records. Discovering the clash at lunch leaves you with two sets of extras.
+Let both read before either writes. Each finds a free stage and a free actor. Each can now add a different shoot to its own records. For ten minutes the actor owes both crews a performance.
 
 ## Can we keep those two studios together?
 
 The company has tuned its queries, moved unrelated tables and sent suitable reports to read-only copies. That still leaves 148 units of storage work in the busiest minute. A database server accepting writes can safely handle 100 with recovery protection in place.
 
-A **shard** holds part of the data and accepts writes for that part. You have two writers for the shards. Each studio has to stay whole. A company report costs an extra 12 units on **each** writer during the peak. Treat the work as additive for now.
+A **shard** holds part of the data. You have two servers, each responsible for writes to one shard. Each studio has to stay whole. A company report costs an extra 12 units on **each** writer during the peak. Treat the work as additive for now.
 
 | Studio | Cedar | Dock | Hill | Mill |
 |---|---:|---:|---:|---:|
@@ -33,7 +33,9 @@ I'd test the second split first. It leaves 12 units free on the busier writer. W
 
 ## One diary, two writes
 
-Keep the actor's diary on Cedar's writer. Dock claims the actor there, then claims its stage locally. Drop the connection after the first claim. The actor can lose an hour of work while the stage remains free. Reverse the writes and the crew can get a stage with nobody to record.
+Keep the actor's diary on Cedar's writer. Dock needs to claim the actor there and its stage locally. **Which claim would you save first if the connection could drop between writes?**
+
+Save the actor first and a broken connection can tie up 25 minutes in the diary while the stage remains free. Reverse the writes and the crew can get a stage with nobody to record.
 
 Temporary holds that expire might suit a company willing to leave a shoot provisional. These crews need one binding answer. I'd test a database that can run a transaction across both shards, with two guarantees.
 
@@ -41,9 +43,11 @@ Temporary holds that expire might suit a company willing to leave a shoot provis
 
 **Serializable execution** makes the result fit some one-at-a-time order. Every crew has to check all overlapping active claims on both the actor and the stage inside the transaction that adds the shoot. Otherwise even two perfectly atomic transactions could both read “free” and add separate rows.
 
-Run Cedar first. Dock finds the actor busy at 14:30. Run Dock first and Cedar loses instead. Move Dock's start to 15:00 and both can succeed. If the database definitely aborts an attempt because of a retryable conflict, repeat the checks as well as the writes. If the answer went missing, recover the original decision by request ID before trying again.
+Run Cedar first. Dock finds the actor busy at 17:20. Run Dock first and Cedar loses instead, even though the actor is free at Cedar's start time. Move the recording to 17:30–17:55 and both can succeed.
 
-## Optional · Dock has promised to go ahead
+If the database definitely aborts an attempt because of a retryable conflict, repeat the checks as well as the writes. If the answer went missing, look up the decision saved with the original request ID before trying again.
+
+## Optional · Ten minutes of silence
 
 One way to get a common outcome is **two-phase commit**. First a coordinator asks both writers to prepare. Each writer that agrees saves its promise durably and holds the resources it needs. Then the coordinator records one decision and distributes it. Committing requires both promises.
 
@@ -68,6 +72,6 @@ If the studios hire separate casts, the original split can use local transaction
 
 ---
 
-*Sources.* The studios are fictional. The [placement and overlap checks](../../../research/extensions/review/distributed.md#independent-checks) used invented costs and minute intervals, adapted here to film shoots. The [two-phase commit example](../../../research/extensions/distributed.md#when-two-writers-must-agree) explains why agreement and serial execution matter separately. The [placement investigation](../../../research/investigations/placement.md#can-the-proposed-owners-carry-it) covers load and [shared workers](../../../research/investigations/placement.md#isolation-can-justify-a-split-on-an-idle-fleet). The figures give no measured transaction times.
+*Sources.* The studios are fictional. The [placement and overlap checks](../../../research/extensions/review/distributed.md#independent-checks) used invented costs and hour-long classes. The shoots here use different durations. The [two-phase commit example](../../../research/extensions/distributed.md#when-two-writers-must-agree) explains why agreement and serial execution matter separately. The [placement investigation](../../../research/investigations/placement.md#can-the-proposed-owners-carry-it) covers load and [shared workers](../../../research/investigations/placement.md#isolation-can-justify-a-split-on-an-idle-fleet). The figures give no measured transaction times.
 
 [Distributed Systems](README.md) · [Full sequence · Service levels and monitoring →](../reliability/service-levels.md)

@@ -2,7 +2,7 @@
 
 An engineer submits a $20 receipt for lunch with a client. Finance approves the expense. Your monthly expense report needs to add $20 to a total that currently stands at zero.
 
-The expense system puts each approval on an ordered list kept by a **message broker**. Your reporting program reads down the list like a reader with a bookmark. After a restart it opens the list at the bookmark and carries on.
+Finance needs to keep approving expenses even when the reporting program is down. So the expense system puts each approval on an ordered list kept by a **message broker**. Your reporting program, the **consumer**, reads down the list like a reader with a bookmark. After a restart it opens the list at the bookmark and carries on.
 
 The approval sits at position 41. The next entry is at 42. A position on the list is called an **offset**. The saved offset is 41, meaning *read this one next*. Reading moves the program's place in memory. It leaves the saved bookmark alone.
 
@@ -24,9 +24,9 @@ For now each write survives independently. There's one worker, nobody else moves
 
 Moving the bookmark first gives **at most once** processing here. You can miss an entry. Moving it last lets you get **at least once** processing if retries continue and eventually succeed.
 
-## Put the bookmark in the report
+## What should survive a restart?
 
-Store the next offset in the same database as the total. In one transaction check that the offset is still 41, add $20 and advance to 42. If the check fails, discard the whole attempt. Always resume from this database.
+Store the next offset in the same database as the total. Make the two changes stick together or disappear together. In one transaction check that the offset is still 41, add $20 and advance to 42. If the check fails, discard the whole attempt. Always resume from this database.
 
 A crash before the transaction commits leaves $0 and 41. A crash after it commits leaves $20 and 42. If you lose the answer to the commit itself, read the saved offset again. Either way, after recovery the report shows **$20 and 42**. That's an **exactly-once effect** for position 41 even when the program reads it twice.
 
@@ -34,13 +34,15 @@ Recovery now depends on the report database, and each update costs a transaction
 
 **Now finance sends the lunch approval again at position 58.** Both transactions can pass their position checks. How would you count this receipt once and still allow another $20 lunch?
 
-I'd keep one row per approved expense ID and sum those rows. Insert the row before advancing the bookmark. A repeat finds the same row, even if a crash separated the two writes. Investigate different details under the same ID. Keep the row for as long as a repeat can arrive.
+I'd keep one row per approved expense ID and sum those rows. Insert the row before advancing the bookmark. A repeat finds the same row, even if a crash separated the two writes. At 58 the worker can move on without adding another $20. Tomorrow's lunch gets its own ID and adds another $20. Investigate different details under the same ID. Keep the row for as long as a repeat can arrive.
 
 ## Optional · Two ways a bookmark can mislead
 
 **A fast second worker.** Within one ordered list, called a partition, suppose the first task is still on 41 while another finishes 42. Saving 43 would skip the expense after a crash. Advance only past the uninterrupted stretch of completed work. Until 41 finishes, keep 41 as the restart point and make anything already written for 42 safe to repeat.
 
-**A successful send.** Suppose the report worker publishes an instruction for payroll instead. Kafka can commit an output message and the consumer group's next offset in one transaction. With durable records, a stable transactional producer identity across restarts and readers configured for `read_committed`, an aborted instruction stays out of view. After an abort, restore the saved position before continuing. A lost commit reply needs recovery of that transaction's outcome. Even a successful commit gets you only as far as a published instruction. Payroll still has to act.
+**A successful send.** Suppose the worker publishes an instruction for payroll on the same broker instead. Where does its promise end? A broker such as Kafka can save the output message and the workers' shared bookmark in one transaction. Even a successful commit gets you only as far as a published instruction. Payroll still has to act.
+
+In Kafka this assumes durable records, a stable transactional producer identity across restarts and readers configured for `read_committed` so they skip aborted instructions. After an abort, restore the saved position before continuing. A lost commit reply needs recovery of that transaction's outcome.
 
 ## Optional · The refund experiment
 

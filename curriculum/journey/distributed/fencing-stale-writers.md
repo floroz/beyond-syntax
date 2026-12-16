@@ -6,7 +6,7 @@ Your station has just switched control of the board from one computer to another
 
 The board starts with no platform showing for Bath. The station wants a simple rule. **Once the handover is complete, the old computer must never be able to put a new message on the board.**
 
-## Try the smaller fix
+## What should the board remember?
 
 Each time a computer wins control, it gets a signed grant with a higher number. The old computer has grant 16. Round 17 had no winner. The new computer has grant 18. Only a winner gets a valid grant.
 
@@ -25,13 +25,15 @@ Both runs finish with the right platform and the right number on disk. A test th
 
 Until the board hears about 18, a message carrying 16 looks exactly as it would if the old computer were still in charge. Even a perfect record of previously seen message IDs wouldn't help. This is the first time that message has arrived.
 
-## Give the board a say in the handover
+## When can the station announce the handover?
 
 I'd separate two facts on the board. The last message it showed came from 15. The computer entitled to change it has grant 16, installed when that computer took over.
 
-To transfer control, install grant 18 **at the board** before announcing that the handover is complete. Make installation and updates take turns against the same durable record. As each update takes effect, require its grant to equal the installed one. This way of excluding a former writer is called **fencing**.
+To transfer control, install grant 18 **at the board** before announcing that the handover is complete. Make installations and updates take turns against the same durable record. Never let an installation lower the number. As each update takes effect, require its grant to equal the installed one. This way of excluding a former writer is called **fencing**.
 
-Now even if the new computer never sends a platform update, the old message loses to 18. Checking who owns the board on another server and then sending the update would leave time for a handover between the check and the display.
+Play the troublesome order again. The old message arrives first, carrying 16. The board already has 18 installed, so Bath stays blank. When the new message arrives, 18 matches and the first platform anyone sees is 4.
+
+What if the old computer checked with another server just before sending? Control could still change between that check and the moment the board lights up.
 
 The price shows up when the board is unreachable. The handover stays open. Grant 16 can still act until installation, so the successor needs to check what appeared in the meantime. If the station requires exclusion from the instant of election, the election and display changes must share an enforceable order, or the station must disable the old grant in advance.
 

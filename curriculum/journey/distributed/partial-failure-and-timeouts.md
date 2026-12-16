@@ -28,7 +28,7 @@ I'd replace the button with *Check payment* and show the original sale reference
 
 The stall only hands over paid orders. It promises to follow up on every sale it starts and to return the money if the buyer withdraws before collection or the stall can't supply the cake. It's 11:45. The buyer can come back in fifteen minutes.
 
-The seller could keep the box under the counter for her. That buys fifteen minutes to investigate and might cost a sale to the next person in line. I'd take that risk here.
+**Would you keep the box under the counter or sell it to the next buyer?** Holding it buys fifteen minutes to investigate and might cost a sale to the next person in line. I'd take that risk here.
 
 > I'll keep this for you until noon. Your payment is still in doubt. Please keep this slip and hold off on tapping again. I'll have an update for you at noon.
 
@@ -38,7 +38,9 @@ The hold can end. The payment still needs an answer. If the charge arrives at 12
 
 I'd save the sale reference, amount, permission to charge and payment request ID before sending anything. Keep unresolved sales through a restart, with an owner and a time to contact the buyer. Match the company's records against each open sale. Track any refund separately until the buyer gets her money or agrees to another remedy. The noon update can be as simple as arranging the next call.
 
-Now suppose the company identifies the only request the till sent, reports a final decline and guarantees it can never complete. If the cake is still available and the buyer still wants it, I'd offer another tap. That's evidence the timer couldn't give us.
+Go back to 11:45. This time the company identifies the only request the till sent, reports a final decline and guarantees it can never complete. **Would you put the green button back?**
+
+If the cake is still available and the buyer still wants it, I'd offer another tap. That's evidence the timer couldn't give us.
 
 ---
 

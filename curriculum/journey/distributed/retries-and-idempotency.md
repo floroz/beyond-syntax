@@ -4,7 +4,7 @@ A donor gives £12 to the winter shelter and £12 to the food pantry. One charit
 
 Your payment worker restarts. It was waiting for an answer about the shelter when it went down two minutes ago. It hadn't sent the pantry payment yet. Both gifts are still wanted.
 
-In this fictional integration the processor lets you attach a label to a payment. For 24 hours after it first receives the label in that account, it treats identical requests with that label as one operation. It returns the saved answer, reports a conflict if it's still busy or rejects an attempt to change the details. It can forget the label after that.
+In this fictional integration the processor lets you attach a label to a payment. For 24 hours after it first receives the label in that account, it treats identical requests with that label as one operation. It returns the saved answer, reports a conflict if it's still busy or rejects an attempt to change the details. It can forget the label after that. For this first decision, assume all the requests arrive within minutes if they arrive at all.
 
 **Which requests should carry the same label?** Write one beside the original shelter request, one beside a second attempt and one beside the pantry request. Try your scheme twice, first assuming the shelter payment went through and then assuming the request never arrived.
 
@@ -18,7 +18,9 @@ Save the key with the gift before any worker can send it. Include the account, a
 
 If every copy will arrive well inside the protected period, retry the shelter payment with its saved key and details. If the original vanished, the retry can start the payment. A completed one returns its answer. An in-progress conflict means wait. The pantry can proceed independently.
 
-What if the saved answer is a server error? Our processor can keep returning that error even if money moved. Spend the next call looking up the payment itself. Match the gift reference, account, currency and amount. Replaying a saved error ten times gives you one observation.
+What if the saved answer is a server error? Our processor can keep returning that error even if money moved. Replaying a saved error ten times gives you one observation.
+
+Spend the next call looking up the payment itself. Suppose both gifts have now been sent, and the processor's statement shows one £12 charge. Which gift did it pay for? Look for the label in the processor's payment records and check the account, currency and amount too. Keep the case open if you can't tell.
 
 ## The donor withdraws the shelter gift
 

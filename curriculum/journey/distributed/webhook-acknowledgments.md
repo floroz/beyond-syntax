@@ -10,20 +10,20 @@ A build takes six minutes.
 
 You've checked the sender's signature and verified which repository and branch the event belongs to. A restart wipes the server's memory. Committed database records survive. An event ID alone can't retrieve a push. The host keeps the code available by revision for the whole recovery period.
 
-**Choose the earliest point where you'd send success.** If the host hears back in time, assume your server dies on the next line. What will tell a replacement worker which code to build?
+**Which of these designs lets you send success soonest without losing a build?** If the host hears back in time, assume your server dies on the next line. What will tell a replacement worker which code to build?
 
 1. You put the job on a queue in memory.
 2. You save just the event ID in a database table of events you've seen.
 3. You save the event and a pending build in one database transaction.
 4. You finish the build and save its result.
 
-At step 1 both queues can empty at once. The host retires its copy and the restart wipes yours. Step 2 is sneakier. A copy sent again might hit the “already seen” check and get thrown away. Nobody has a job to run.
+In design 1 both queues can empty at once. The host retires its copy and the restart wipes yours. Design 2 is sneakier. Even if the host misses your reply and tries again, the next copy might hit the “already seen” check and get thrown away. Nobody has a job to run.
 
-I'd answer at step 3. Save the repository, branch, push ID, exact revision and build instructions with the pending job. A worker looks for unfinished jobs after every restart. Building the latest tip of the branch could test an entirely different change.
+I'd choose 3. Save the repository, branch, push ID, exact revision and build instructions with the pending job. Either both the event and the job survive the transaction or neither does. A worker looks for unfinished jobs after every restart. Building the latest tip of the branch could test an entirely different change.
 
 If the database goes quiet just as you commit, check whether the transaction went through. Withhold success until you can verify the work is safe. A later delivery that finds the saved job can get a 200 while the build is still running.
 
-At step 4 the result is safe, but the two-second window closed five minutes and 58 seconds ago. The host may already have sent several more copies. Answering earlier costs you a durable queue and someone to notice when its oldest job has been waiting too long.
+In design 4 the result is safe, but the two-second window closed at least five minutes and 58 seconds ago. The host may already have sent several more copies. Answering earlier costs you a durable queue and someone to notice when its oldest job has been waiting too long.
 
 ## The same push arrives three times
 
@@ -37,7 +37,7 @@ Suppose the build finishes before a delayed notification arrives. Look up the jo
 
 ## Turn off every notification for five minutes
 
-At the start of the outage the branch points to revision A. At the end it points to A again.
+At the start of the outage the branch points to revision A. At the end it points to A again. Suppose the host has exhausted its retries. **Can a scan of the current branches tell you how many builds you missed?**
 
 | What happened during the outage | Builds owed | Revision a mirror should show |
 |---|---:|---|
