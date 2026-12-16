@@ -1,62 +1,69 @@
 # Library compatibility
 
-One click at checkout should buy one £25 gift card. You're reviewing an upgrade from Requests 2.26.0 to 2.27.0, two releases of the Python library the shop uses to talk to its supplier.
+A library upgrade can change what your application does even when every call still works. **Behavioral compatibility** means the new version preserves the behavior your code relies on. That includes what happens when a call fails.
 
-Both versions pass the shop's test. Give the library four bytes, `oops`, where it expects a JSON document containing a card code. Check that the program can catch the error as a JSON decoding error.
+Imagine reviewing an upgrade for a shop that sells £25 gift cards. A customer clicks *Buy* once. Checkout shows one working code. Is that enough evidence that the upgrade is safe to ship?
 
-What else would you want to see before shipping?
+The shop buys each card from a supplier. Every purchase request creates a fresh card and adds £25 to the shop’s bill. The supplier then sends back the code. If something goes wrong while reading the reply, the shop has a problem. Sending the request again could buy a second card.
 
-## Look over the supplier's shoulder
+## The first matching handler decides
 
-The shop sets the text encoding to UTF-8. Its JSON handler names the error class of whichever decoder Requests uses. Here's the recovery code in plain English. Python tries the handlers in order and runs the **first** one that matches.
+The shop uses Requests, a Python library, to send the purchase and read the reply. It expects a JSON document containing the code. Suppose the supplier issues the card and sends a success status, but the reply contains just the word `oops`. The library raises an exception, Python’s way of passing a failure back to the caller.
 
-```text
-Send the request and decode the reply.
-    On a general Requests error → send the request once more.
-    On a JSON decoding error    → stop and keep the reply for investigation.
-```
+Checkout has two **handlers**, pieces of code that say what to do when an exception belongs to a particular category. They cover both sending the request and decoding the reply. Python checks them in order and runs the first one that matches.
 
-The supplier issues a fresh card for every purchase request, even an exact repeat. For this test, a fake supplier issues the first card and returns a success status with the unreadable body. If asked again, it issues another card and sends a readable code. The shop allows at most one retry.
+1. **Requests error** — send the purchase once more. The shop added this rule to recover from connection problems.
+2. **JSON error** — stop and save the reply for investigation.
 
-For this UTF-8 reply, give the 2.26.0 error one label, *JSON decoding error*. The 2.27.0 error carries **both** labels, *JSON decoding error* and *general Requests error*.
+One exception can belong to both categories. That’s what changed between two releases of Requests. With the shop’s text encoding set to UTF-8, version 2.26.0 raises a JSON error for `oops`. In 2.27.0 the same failure also counts as a Requests error.
 
-**Choose an observation to add to the test.** Would you count requests sent, cards issued or codes visible at checkout? Trace one click per version down the handlers. Predict all three counts and the bill. Could your chosen count look right while the shop overpays?
+Follow one click in each version. Suppose the supplier sends a readable code on any second attempt.
 
-<Exercise id="checkout-handlers" title="Follow a checkout error to the supplier’s ledger" />
+In the older version the exception passes the first handler. Checkout stops at the second, leaving the shop with **one £25 card and no readable code**. Someone has to recover it.
 
-With 2.26.0, the general handler lets the error pass. The decoding handler stops the purchase after one request. The shop owes **£25 for one card** and has no readable code. Someone needs to recover it.
+After the upgrade the first handler sends another purchase. Checkout shows the code from the second card. **The shop owes £50.** Requests classified the error. The shop’s own recovery code spent the extra £25.
 
-With 2.27.0, the general handler runs first. The second request succeeds. The shop owes **£50 for two cards** and can show one code. Checkout looks perfectly healthy.
+A test that catches the JSON error on its own passes in both versions. It tells you that the handler *can* run. To find out whether it *does* run, exercise the real checkout code against a fake supplier and count the cards it issues.
 
-The original test asked whether the decoding handler *could* catch the error. It still can. It never gets a turn in the upgraded checkout. **Behavioral compatibility** includes what the caller does after an error, even when the call itself looks identical.
+## A small input can take a different path
 
-## The four bytes that mattered
+The shop is fictional. The change in error categories comes from offline tests of the released Python packages. Those tests constructed replies with status 429, meaning *too many requests*. The shop gets a success status. In both cases the code goes straight to decoding the body, without first acting on the status.
 
-The error classifications come from offline tests with constructed responses. Each had status 429, meaning too many requests. The fictional shop gets a success status. Both examples go straight to decoding the body. These are the first handlers observed in the shop's order.
+The tests used the JSON error class of whichever decoder Requests selected. With the general Requests handler first, these were the handlers that ran.
 
-| Body | Text encoding | Requests 2.26.0 | Requests 2.27.0 |
+| Reply body | Text encoding | 2.26.0 | 2.27.0 |
 |---|---|---|---|
-| `oops` | UTF-8 | JSON error | General Requests error |
-| `oops` | Unset | JSON error | JSON error |
-| `bad` | Unset | JSON error | General Requests error |
+| `oops` | UTF-8 | JSON | Requests |
+| `oops` | Unset | JSON | JSON |
+| `bad` | Unset | JSON | Requests |
 
-Imagine the test only used the middle row. Even a check of the first handler would have missed the change. With the encoding unset and more than three bytes, the newer release could guess the encoding and decode `oops` along a path that let the original error escape unchanged. The shorter body went through the code that gave the error its second category.
+Why does the middle row agree? With no encoding set and more than three bytes to read, the newer release could guess the encoding. For the four bytes in `oops`, that path let the decoder’s own error escape unchanged. The three bytes in `bad` took the path that added the Requests category.
 
-## Who should authorize another request?
+Even a test of the actual handler order could miss the change if it left the encoding unset. I’d keep a copy of the input that matters in production, including the settings that decide how the library reads it.
 
-A reviewer proposes moving the decoding handler first. Try the upgraded checkout with that edit. Then let the supplier issue the first card and lose the reply entirely. The shop sees a general Requests error with no body to decode.
+## A retry needs a guarantee
 
-The same client also looks up prices. Lose the first price reply too. A lookup issues no card and the supplier permits one immediate refresh. **Would you let the client retry both operations?** Set a limit for each caller and decide what the fake supplier should count in each case.
+Moving the JSON handler first looks like a small, effective fix. Now it catches the unreadable reply in both versions, so the shop stops after one purchase.
 
-<Exercise id="purchase-retry" title="Decide when to retry a purchase" />
+But suppose the supplier issues the card and the connection drops before any reply reaches checkout. With nothing to decode, checkout sees only a Requests error. The general handler still buys a second card. Rolling back the library would leave that risk in place too.
 
-Putting the decoding handler first stops the extra purchase for `oops`. Lose the reply and the general handler still sends a second request. Staying on the older version leaves that risk too.
+From checkout’s point of view, losing the reply after a sale can look exactly like losing the request before it reaches the supplier. **What would make another attempt safe in both cases?**
 
-I'd have the client keep the reference chosen before sending, the status if one arrived and whether it could read the body. That gives each caller a little more recovery code. For a failed price lookup I'd allow the permitted refresh and expect **two requests**. A rate limit may require waiting. For either purchase failure I'd expect **one request** and use the reference to trace the sale. Keep the case open until someone can account for the card.
+Give each purchase a reference before sending it. First, imagine the supplier simply records the reference. It can help someone find the sale later, but two requests with the same reference still buy two cards.
 
-Now the supplier guarantees that repeating the same reference returns the original card. Try the lost purchase reply again. **Which test count would you keep at one?**
+Without a supplier guarantee, I’d hold either failure for review. Save the reference, any status that arrived and whether the body was readable. Use the reference to trace the purchase with the supplier. That costs staff time and leaves the customer waiting, but it avoids another sale while the first is unresolved.
 
-I'd retry with the same reference to recover the code and check for **two requests and one issuance**. Counting only the requests would miss the very guarantee that made the retry safe.
+Now suppose the supplier guarantees that repeating a reference returns the original card. This makes the purchase *idempotent* for that reference. Repeating it has the same effect on the bill as doing it once.
+
+I’d retry once using the **same reference**. If the first request never arrived, the supplier issues the card now. If the first sale went through, the supplier sends the original code again. A new reference would describe a new purchase.
+
+For the lost reply after a sale, the test should now expect **two requests, one card issued and the original code at checkout**. A limit of one request would rule out the recovery we want.
+
+## Test the caller’s next action
+
+The same shop also uses Requests to look up prices. A lookup creates no card and the supplier allows one immediate refresh after a lost reply. I’d retry that lookup even without a purchase guarantee. The same exception calls for different decisions because the operations have different effects.
+
+On your next upgrade, find a handler that does something expensive. Run the same failure through both versions with the caller’s real settings and handler order. Follow the first match all the way to the record that would reveal a mistake. For this shop, that’s the supplier’s bill.
 
 <Editorial>
 
