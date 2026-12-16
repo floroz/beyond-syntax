@@ -45,16 +45,16 @@ Change the defect so every new signup fails immediately on the new version. Now 
 
 Suppose instead the signup service puts a job in a queue. A worker sends the message four minutes later. In this trial every job from the new version fails when the worker runs it. Stopping new signups on that version leaves its queued jobs intact.
 
-The first job from minute 0 fails in minute 4. The alarm comes at the end of minute 4, so new work stops at the start of minute 6. Compare the jobs created by the new version up to that instant.
+The first job from minute 0 fails in minute 4. The alarm comes at the end of minute 4, so new work stops at the start of minute 6. Take stock at the end of minute 5, before the next worker pickup. Count only jobs from the new version.
 
 | Plan | New version’s jobs | Failed | Still waiting |
 |---|---:|---:|---:|
 | Expand at minute 3 | 33 | 2 | 31 |
 | Stay at one per minute | 6 | 2 | 4 |
 
-Expanding creates three jobs in the first three minutes and thirty in the next three. Only the jobs from minutes 0 and 1 have run. If you can isolate the 31 waiting jobs immediately, you can repair them before they fail. Keep their IDs and check what already went out before resending. The two failed deliveries still need attention too.
+Expanding creates three jobs in the first three minutes and thirty in the next three. Only the jobs from minutes 0 and 1 have run. To protect all 31 waiting jobs, pause workers before they pick up the minute-2 job in minute 6. If it runs first, you have three failed jobs and 30 still waiting. Keep their IDs and check what already went out before resending. Follow up on every failed delivery too.
 
-I’d wait for actual deliveries before expanding. Waiting has a cost. If this release fixes a problem for everyone, a three-minute canary makes 27 people wait for the fix. For an urgent repair I’d run the slower cases in advance and shorten the live stage once I could see the affected readers getting the right messages.
+I’d wait for actual deliveries before expanding. Waiting has a cost. If the release fixes a problem for everyone, 27 people still get the faulty welcome during a three-minute canary. They may need a separate correction. For an urgent repair I’d run the slower cases in advance and shorten the live stage once I could see the affected readers getting the right messages.
 
 One more reason to rehearse the queue is that both versions run together. Suppose the new signup code writes `"cy"` into jobs and an old worker understands only `"Welsh"`. Each release could work alone and fail during the rollout. I’d first teach every worker to read both forms, including workers that might restart to process old jobs. Then I’d change what new signups write.
 

@@ -61,11 +61,11 @@ Suppose the provider has recovered enough to handle either one or two calls at a
 - **Admit two.** Two buyers are refused. The other two get storage if capacity is two. If it’s one, both charges become uncertain.
 - **Remove the limit.** All four payments stall at either capacity. A pair of file requests arriving behind them would be stuck again.
 
-The trial established that one call worked at that moment. I’d reopen with one permit, then increase gradually while watching timeouts across all servers. That costs a possible second sale. If the provider reliably rejects only excess calls before charging, I’d restore both permits sooner. A limit of two still leaves room for files.
+The trial established that one call worked at that moment. I’d resume purchases with one permit, then increase gradually while watching timeouts across all servers. That costs a possible second sale. If the provider reliably rejects only excess calls before charging, I’d restore both permits sooner. A limit of two still leaves room for files.
 
 ## Keep responsibility for pending purchases
 
-Save a purchase reference before sending payment. After a timeout, show *Pending* with a time for the next update. Check that reference with the provider before charging again. A refusal on a retry says nothing about an earlier attempt.
+Save a purchase reference before sending payment. After a timeout, show *Pending* with a time for the next update. Look up that reference with the provider. An empty result can mean a charge is still in flight. Retry the same purchase under the same reference only if the provider guarantees one charge across all attempts, including late arrivals. Otherwise wait for a definitive outcome. A refusal on a retry says nothing about an earlier attempt.
 
 If a late charge arrives, apply the upgrade once or arrange a refund and tell the buyer. Releasing a worker settles none of that work.
 
