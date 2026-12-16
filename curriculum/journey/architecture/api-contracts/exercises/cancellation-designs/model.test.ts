@@ -18,6 +18,7 @@ for (const tap of ['11:59', '12:02'] as const) {
     assert.equal(result.statement, 'Charged at noon')
     assert.equal(result.reachedBillingAt, undefined)
     assert.equal(result.checkAt, tap === '11:59' ? '12:02' : '12:05')
+    assert.equal(result.confirmation, 'July already charged')
   })
 }
 
@@ -35,4 +36,21 @@ test('Direct at 12:02, billing reachable — a final answer can come too late', 
   assert.equal(result.statement, 'Charged at noon')
   assert.equal(result.reachedBillingAt, '12:02')
   assert.equal(result.checkAt, undefined)
+})
+
+test('identical timeouts at 11:59 can hide opposite billing decisions', () => {
+  const missing = investigate('direct', '11:59', 'unavailable')
+  const lost = investigate('direct', '11:59', 'lost-reply')
+  assert.equal(lost.reply, missing.reply)
+  assert.equal(lost.checkAt, missing.checkAt)
+  assert.equal(lost.reachedBillingAt, '11:59')
+  assert.equal(lost.statement, 'No charge')
+  assert.equal(lost.confirmation, 'July cancelled')
+})
+test('a late cancellation with a lost reply still needs a July lookup', () => {
+  const lost = investigate('direct', '12:02', 'lost-reply')
+  assert.equal(lost.reply, 'Checking July renewal')
+  assert.equal(lost.checkAt, '12:05')
+  assert.equal(lost.statement, 'Charged at noon')
+  assert.equal(lost.confirmation, 'July already charged')
 })

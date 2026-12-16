@@ -33,7 +33,7 @@ When the customer selects July, keep the unique ID of that renewal with the requ
 
 Billing handles one change at a time for this subscription. If a cancellation and a charge arrive together at noon, whichever billing records first wins. A promise to honor every tap before noon would require a different design.
 
-**Try asking billing directly at 11:59.** Then move the tap past noon or cut the connection to billing. Which answer can the app give immediately? What ends up on the statement?
+**Try asking billing directly at 11:59.** Then move the tap past noon or cut the connection to billing. Compare an unavailable link with losing just the reply. Which answer can the app give immediately? What ends up on the statement?
 
 <Exercise id="cancellation-designs" title="Compare the reply with the July statement" />
 
@@ -41,9 +41,9 @@ In this example, the direct request sent at 11:59 arrives quickly enough for bil
 
 ## A timeout leaves the outcome open
 
-When the direct call times out in this example, the request never reaches billing. The noon job still runs. From inside the web app, a lost reply after a successful cancellation would look the same. **A timeout alone can’t tell you which happened.**
+With the billing link unavailable at the tap, the request never reaches billing. The noon job still runs. From inside the web app, a lost reply after a successful cancellation would look the same. **A timeout alone can’t tell you which happened.**
 
-Keep *Checking July renewal* on screen. When the connection recovers, the app looks up the same July ID. In this example the connection returns three minutes later and billing can confirm the charge.
+Keep *Checking July renewal* on screen. When the connection recovers, the app looks up the same July ID. The app checks three minutes after the tap. If the 11:59 request never arrived, billing confirms the charge. If only the reply was lost, billing confirms the cancellation.
 
 What if the connection returns before noon and July is still scheduled? A lookup alone won’t stop the charge. I’d make billing accept the same cancellation again. If July is already cancelled it returns *July cancelled* again, with no further effect. With that guarantee the app can retry promptly using the saved ID, even if the first request is still on its way. If the answer is still missing, hand the unresolved request to support for follow-up.
 

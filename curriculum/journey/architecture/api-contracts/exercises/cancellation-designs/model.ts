@@ -1,41 +1,40 @@
 export type Design = 'support' | 'direct'
 export type Tap = '11:59' | '12:02'
-export type Link = 'reachable' | 'unavailable'
+export type Link = 'reachable' | 'unavailable' | 'lost-reply'
 
 export function investigate(design: Design, tap: Tap, link: Link) {
-  const early = tap === '11:59'
-  const outage = link === 'unavailable'
-  const recovery = early ? '12:02' : '12:05'
+  const followUp = tap === '11:59' ? '12:02' : '12:05'
+  const charged = 'Charged at noon'
+  if (design === 'support') {
+    // Support replies from its own records and contacts billing three minutes later.
+    return {
+      reply: 'Request received · S-41',
+      statement: charged,
+      reachedBillingAt: followUp,
+      reason: `${link === 'unavailable' ? 'Support can save the case even while billing is unreachable.' : 'The reference guarantees a saved case.'} Support asks billing at ${followUp}, after the noon charge.`,
+    }
+  }
 
-  // The outage blocks delivery in this particular history. The caller only
-  // observes a timeout and cannot use this fact until it checks July.
-  const timeout = design === 'direct' && outage
-  const cancelled = design === 'direct' && early && !outage
-
-  const reply =
-    design === 'support'
-      ? 'Request received · S-41'
-      : timeout
-        ? 'Checking July renewal'
-        : cancelled
-          ? 'July cancelled'
-          : 'July already charged'
-
-  const followUp = early ? '12:02' : '12:05'
-  const reason =
-    design === 'support'
-      ? `${outage ? 'Support can save the case even while billing is unreachable.' : 'The reference guarantees a saved case.'} Support asks billing at ${followUp}, after the noon charge.`
-      : timeout
-        ? 'In this run the request never reaches billing. Its noon job still runs. The app sees a timeout, which could also mean a lost reply.'
-        : cancelled
-          ? 'Billing removes July from its schedule before noon. The app can promise there will be no July charge because billing confirmed the change.'
-          : 'Billing recorded the charge at noon. Asking about July now gives a final answer and leaves August alone.'
+  const delivered = link !== 'unavailable'
+  const cancelled = delivered && tap === '11:59'
+  const decision = cancelled ? 'July cancelled' : 'July already charged'
+  const timeout = link !== 'reachable'
+  const reason = !delivered
+    ? 'The request never reaches billing. Its noon job still runs. The app sees only a timeout.'
+    : timeout
+      ? cancelled
+        ? 'Billing cancels July before noon. Only the reply is lost. The app sees the same timeout as if its request had never arrived.'
+        : 'Billing has already charged July. The reply never reaches the app, so it still needs to check.'
+      : cancelled
+        ? 'Billing removes July from its schedule before noon. The app can promise there will be no July charge because billing confirmed the change.'
+        : 'Billing recorded the charge at noon. Asking about July now gives a final answer and leaves August alone.'
 
   return {
-    reply,
-    statement: cancelled ? 'No charge' : 'Charged at noon',
+    reply: timeout ? 'Checking July renewal' : decision,
+    statement: cancelled ? 'No charge' : charged,
     reason,
-    checkAt: timeout ? recovery : undefined,
-    reachedBillingAt: design === 'support' ? followUp : timeout ? undefined : tap,
+    checkAt: timeout ? followUp : undefined,
+    confirmation: timeout ? decision : undefined,
+    reachedBillingAt: delivered ? tap : undefined,
   }
 }
