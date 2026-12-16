@@ -19,29 +19,53 @@ The opening times include serving the waiting customers. You must make it possib
 
 **Start the test now or return to the old database? Write down the latest time a customer could spend points again under each choice.**
 
+<details>
+<summary>Interactive experience · Race the 07:54 promise at the till</summary>
+
+Fix the till's 07:54 promise at the right edge of a clock strip. Choose at 07:51:50 whether to return immediately or start the private test. Step through the selected work. For a test, unfold a pass and a failure on the last instruction as separate rows. End each row when a waiting customer can spend points. Show the finishing time and margin on either side of the promise.
+
+Work backward by placing the return steps against 07:54, then fitting the test before them. Read off its latest start. Replay with an equally thorough 35-second test. The browser adds the fixed rehearsal durations, with no live writes during any run.
+
+</details>
+
 Go back now and you're ready at 07:53:20 after 20 seconds to decide and 70 to reopen. Start the test and a pass gets you there at 07:52:50. A failure at 07:52:35 leaves you deciding until 07:52:55. Then you need 70 seconds. The till works again at **07:54:05**.
 
 I'd give up this morning's move. Working backward from 07:54, reserve 90 seconds to recognize trouble and get back. The test has to finish by 07:52:30, so it has to **start by 07:51:45**. If a rehearsal shows you can run the same checks safely in 35 seconds, starting at 07:51:50 leaves five seconds to spare.
 
 ## The job that ran last night
 
-Someone finds a scheduled job that converts unused points into coffee vouchers. It read balances last night and then went to sleep. The job still has a connection to the old database.
+Before anyone acts, someone finds a scheduled job that converts unused points into coffee vouchers. It read a balance of 500 last night, went to sleep and kept a connection to the old database. Suddenly we can't promise either reopening time. The calculation assumed every writer had stopped.
 
-Would switching every till to the new database stop that job from spending the customer's 500 points? Try waking it three different ways in rehearsal.
+**Route all tills to the new database and wake the job. Where would you check for a deduction? Where would you look for a voucher? Decide which actions you need to stop before trusting the copy.**
 
-1. **Leave its connection open.** If the old database still lets the transaction finish, the copy you verified can be missing a deduction.
-2. **Make the old program reconnect.** Now it reaches the new database. Can it overwrite this morning's balance with last night's figure, or issue a voucher directly?
-3. **Give its queued message to the new program.** Does the new program trust yesterday's amount or check today's balance and whether this conversion already ran?
+<details>
+<summary>Interactive experience · Wake the overnight voucher job</summary>
+
+Put two balances of 500 beside an empty voucher register. Keep the till route visible. Choose a wake-up over the surviving connection, a reconnect with last night's input or a queued instruction reaching the new program. Trace the chosen route to its attempted deduction and voucher issue, one step at a time.
+
+In the local rehearsal, choose whether the old database rejects obsolete work at commit and whether the issuer rejects stale instructions. For work reaching the new side, compare trusting the saved amount with rechecking current funds and prior conversion. Try a current balance of zero or an already recorded conversion. Show which record changed, which request was refused and any issuance already sent for which the result is unknown. A new rule cannot settle a send already in flight.
+
+Reset to a clean handoff without the job. Redeem 500 points live on the new side. Try a repeat of that redemption and a fresh purchase at the old till, then compare their answers with the new receipt. Keep the earlier timing estimate withdrawn until the return has been rehearsed with these extra records.
+
+</details>
+
+On paper, make three columns for the old balance, new balance and voucher register. Start each trial with both balances at 500.
+
+1. **Leave the connection open.** If the old database lets the deduction finish, write zero in its column. The new till still offers 500. Check independently whether the voucher was issued.
+2. **Make the old program reconnect.** Now it can reach the new database. See what happens if the customer has already spent the points. Even a rejected deduction leaves a question if the program could send directly to the issuer.
+3. **Give the queued message to the new program.** The code may be current while its input is a day old. Check the balance and whether this conversion already ran before authorizing a voucher.
 
 Require the database to reject obsolete writes when they try to finish. Require the voucher issuer to reject obsolete instructions too. Account for work already sent. Compare schedules and access grants with actual connections and completed changes. A sample of daytime till activity could miss every overnight job.
 
-If one voucher is in doubt, you may be able to hold just that account and give its owner a time for an update. If the job could still change any balance, neither opening time is dependable until you establish where it can act and what it already did.
+If one voucher is in doubt, you may be able to hold just that account and give its owner a time for an update. If the job could still change any balance, establish where it can act and what it already did before opening either side.
 
 ## After the first free breakfast
 
-The new database accepts the 500-point redemption. The old one still shows those points available. Does your 70-second return still work?
+Start again with the job safely stopped and both balances at 500. The new database accepts the customer's live redemption. **What should a repeat of that request return? What should happen if the customer asks for a second breakfast?**
 
-Only if you rehearsed moving that redemption, the result a retry should get and all later changes back under exclusive control within that time. A quick switch of the tills alone could buy a second breakfast with the same points.
+The repeat deserves the first receipt. The second purchase should find zero points. The old till still sees 500 and has no receipt. A quick switch could buy a second breakfast with the same points.
+
+The 70-second return assumed the two sides still agreed. To rely on it now, rehearse moving the redemption, its recorded result and all later changes back under exclusive control within that time.
 
 ---
 

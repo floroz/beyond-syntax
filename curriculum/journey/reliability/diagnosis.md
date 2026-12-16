@@ -10,13 +10,22 @@ The ordinary log says the hiker's request succeeded in 22 ms. A support code in 
 
 The app can reuse an earlier answer from a **cache**, read from a database copy still catching up, or ask the database that recorded the closure. Even that last database can give an ongoing operation the same view it saw earlier.
 
-**Which evidence would you keep? Give two explanations for the screenshot that a successful refresh couldn't distinguish.**
+**Save the original request or test every server? Which question could your choice answer? Give two explanations for the screenshot that a successful refresh could leave open.**
 
-I'd save the original record. Both an old cache entry and a delayed copy could have caught up before you refreshed. A **trace** connects the work different parts of a service did for one request.
+<details>
+<summary>Interactive experience · Spend the last minute of a support code</summary>
+
+Put the screenshot beside the 22 ms log entry. The reader can save the request under the code or refresh the fleet. Advance the clock only on that choice. A refresh returns *Closed · 67* everywhere in this scripted case and the code expires. Offer a clearly labeled replay from before the decision. Keep the ranger check active throughout.
+
+Saving the request opens the example trace below. Place the cache and database reads on the same app-server clock. Step to the reply, pin the read that could have supplied it, then reveal any outstanding work. Compare the selected revision and arrival time with the reply. The browser replays the five records locally, including work that finishes after the server sends the page.
+
+</details>
+
+A refresh tells us what a new visitor might see. Both an old cache entry and a delayed copy could have caught up before we tested. I'd spend the minute saving the **trace**, the record that connects work across the service for one request.
 
 ## Two reads, one reply
 
-Here's what ran under that code. All times are measured at the app server from the start of the request. The page can use a saved answer while a second lookup prepares a fresh one for the next visitor.
+On paper, draw a line at the instant the app finishes sending its answer. The app can reuse a saved page while a second lookup prepares a fresh one for the next visitor. All times below come from the app server.
 
 | Time | Recorded event |
 |---:|---|
@@ -34,18 +43,29 @@ But we still haven't seen the cache ignore anything. Perhaps the instruction had
 
 ## What should you record next time?
 
-You have room for one more kind of record. A teammate suggests logging when the ranger's app **sent** the instruction to clear the entry. Could the same send time fit both explanations?
+The log budget will stretch to recording when the ranger's app **sent** the removal, or the sequence of actions on the cache that answered. Both of the following imagined histories start with P3 reading *Open · 66* just before the ranger saves the closure and sends the removal at 12:01:00. P3 finishes building its page at 12:01:30. The hiker asks at 12:02:00.
 
-Imagine sending it at 12:01:00, the moment the ranger saved the closure. Request P3 read *Open* just before that and finished building its page at 12:01:30. The hiker arrived at 12:02:00.
+**Choose what to record. How would you tell a late removal from an older request putting the page back? Which repair would you try first in each case?**
 
-| When the cache processed the instruction | When it stored P3's page | What the hiker saw |
-|---|---|---|
-| 12:02:10 | 12:01:30 | Open |
-| 12:01:05 | 12:01:30 | Open |
+<details>
+<summary>Interactive experience · Give two identical screenshots different histories</summary>
 
-I'd record the order in which the cache itself processes removals and stores replies. Include the trail, revision, request ID and which copy of the cache took the action. That lets you connect the hiker's read to P3 and the ranger's edit without relying on clocks on different machines to agree.
+Show two copies of the hiker's screenshot. Let the reader uncover only the chosen evidence on each. With send logging, both show 12:01:00. With cache logging, unfold the two local sequences from the table below, one action at a time. Show the entry currently stored beside each action. Connect the read to the store by trail, cache instance, request and revision.
 
-In the first case, investigate delivery of the instruction. In the second, reproduce the order by pausing P3, processing the removal and then releasing P3. The cache needs to remember the minimum revision, 67, even when the entry is gone. Have it check that minimum and store the page in one step. Otherwise a removal can slip between the check and the write. That repair alone leaves the first case open.
+After the comparison, expose both full histories. Try a store that checks a remembered minimum revision atomically. Replay each sequence and pause on P3's attempted store. Show the minimum known **then**, whether the cache accepts the page and what the hiker can read from it. These are two possible local replays. Neither fills gaps in the saved trace.
+
+</details>
+
+Cover either column and see whether the other distinguishes the two cases.
+
+| Removal sent by ranger's app | Actions on the cache that answered, in local order |
+|---|---|
+| 12:01:00 | Store P3's 66, serve 66 to the hiker, process removal for 67 |
+| 12:01:00 | Process removal for 67, store P3's 66, serve 66 to the hiker |
+
+I'd record the order in which the cache processes removals and stores replies. Include the trail, revision, request ID and cache instance. That lets you connect the hiker's read to P3 and the ranger's edit without relying on clocks on different machines to agree.
+
+In the first case, investigate delivery. Even a cache that remembers every removal can't act on one still in transit. In the second, pause P3, process the removal and then release P3. Have the cache remember a minimum revision of 67 after clearing the entry. Checking that minimum and storing the page must happen in one step. Otherwise a removal can slip between the check and the write. With the check in place P3 can't refill the entry, and the next visitor needs a fresh lookup.
 
 This is the practical test of **observability** here. Can you tell which of two different repairs to try from the records the system leaves behind?
 

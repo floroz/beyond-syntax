@@ -8,24 +8,47 @@ Four workers handle both jobs. Each worker does one thing at a time. At the star
 
 ## Who gets a worker?
 
-You can make one change before the requests arrive.
+Write the six arrivals in order. The first four want to buy space. The last two just want their files. Try three ways of handling the same rush.
 
-- Stop sending payments as soon as the first one times out.
-- Allow only two payments at once. Turn away extra purchases immediately, before they take a worker or reach the payment company.
+- Send every payment until the first timeout tells you to stop.
+- Check for a free payment slot **before** assigning a worker. Allow two calls at once and immediately refuse any extra purchases.
+- Do the same two-call check **after** assigning a worker. Keep the worker while its buyer waits for a slot.
 
-**How many people see their files on time under each rule? How many purchases will you need to investigate?**
+**Predict who sees their files at the one-minute deadline. Which buyers need a payment check when the first two minutes are up?** Count only calls already sent at that boundary, before admitting any waiting buyer.
 
-With the first rule, all four payments start. By the time you hear about the first failure, both lists are already late. Any of the four purchases might have gone through. A switch that stops further calls once failures accumulate is a **circuit breaker**. This one opens on the first timeout.
+<details>
+<summary>Interactive experience · Find two places for the file lists</summary>
 
-The second rule leaves two workers for the lists. Both finish. Two buyers get a definite “Purchase didn't start.” The other two need a payment check. That's a **concurrency limit** on payments. Make the third buyer wait for permission while occupying a worker and you've lost part of the protection. Even separate groups of workers can run out of shared database connections.
+Line up four buyer receipts and two file requests beside four empty worker places. Choose where to put the two payment slots or remove the limit. Step through arrivals in order. Move a receipt to the provider's ledger only on dispatch. A worker waiting for a slot still occupies a place.
+
+Stop first at the list deadline, then just after the two-minute timeouts, before any new dispatch. Keep separate labels for refused, waiting, sent without confirmation and list completed or late. Release timed-out workers while leaving the corresponding payment records open. Compare a different admission rule from the same empty start. All six arrivals and the silent provider are simulated in the browser.
+
+</details>
+
+With no limit, all four payments start. By the time the first failure reaches you, both lists are late. Any of the four purchases might have gone through. A switch that stops further calls once failures accumulate is a **circuit breaker**. This one opens on the first timeout.
+
+With the early check, two workers remain free and both lists finish. Two buyers get a definite “Purchase didn't start.” The other two need a payment check. That's a **concurrency limit** on payments.
+
+Move that same check inside the worker and the payment company still sees only two calls. Buyers three and four are waiting, each holding a worker. Both lists miss the deadline again. Look for every resource the jobs share. Even separate groups of workers can run out of shared database connections.
 
 ## Let one buyer through
 
-An open breaker refuses new payments. In this example it waits two more minutes after a timeout, then tries one real purchase. It refuses the rest until that purchase succeeds or times out. A timeout restarts the wait. Success restores ordinary admission the next minute.
+Return to the run with four timeouts. The open breaker refuses new payments for two more minutes, then tries one real purchase. It refuses the rest until that purchase succeeds or times out. A timeout restarts the wait. Success restores ordinary admission the next minute.
 
-The payment company recovers enough to handle two purchases at once. Within that limit, each finishes in a minute. Sending a larger batch makes **every** call in the batch hang. One trial succeeds. **Four buyers arrive together the next minute. How many get a confirmed upgrade that minute if you rely on the breaker alone?**
+The payment company has recovered enough to take two purchases at once. Within that limit, each finishes in a minute. Sending a larger batch makes **every** call in the batch hang. One trial succeeds. Four buyers arrive together the next minute.
 
-None can get a verified upgrade that minute. All four calls hang again. Keep the two-call limit in place and two succeed. If the company recovers enough for only one purchase, even the combined rules overload it. Increase traffic in small steps and watch for new timeouts. Count trial calls from all your servers together.
+**Would you admit one, two or all four buyers? Choose again if the provider can handle only one. What did that successful trial establish?**
+
+<details>
+<summary>Interactive experience · Reopen after one successful purchase</summary>
+
+Begin with the four unanswered calls in a separate ledger. Advance past two minutes of refusals and watch a single trial return a confirmation. Set the admission limit for the next four buyers before revealing their results. Place admitted calls together against the provider's capacity. Label the rest refused before dispatch.
+
+Replay the same batch with capacity reduced from two to one. In this local model an oversized batch stalls as a unit for two minutes. Otherwise every admitted call confirms in one. Compare confirmations, refusals and new unresolved charges alongside the trial receipt.
+
+</details>
+
+The trial proved the provider could handle one call at that moment. Open all four places and nobody gets a verified upgrade that minute. Keep the two-call limit and two succeed while two get turned away. If the provider can handle only one, even the combined rules overload it. Increase traffic in small steps and watch for new timeouts. Count trial calls from all your servers together.
 
 ## Optional · Follow all 42 purchases
 

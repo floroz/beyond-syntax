@@ -19,6 +19,15 @@ The registry expects 24 ownership changes a minute. Every new change must surviv
 
 **Can you let the developer's team publish, offer the name to someone else, or only report what the email proves?** Decide what each spare might get wrong.
 
+<details>
+<summary>Interactive experience · Follow registration 805 from disk to lookup</summary>
+
+Leave the two votes for a building above the records they never inspected. Draw a saved and a queryable history for each spare, aligned by change number. Choose a spare and try a publication or another registration of the name. Show the ownership lookup behind that decision beside the developer's receipt.
+
+Step North through changes 804 and 805 and ask again. Uncover two possible endings on the unreachable original, one stopping at 805 and another with a later transfer. Keep the receipt and both spares identical across these local alternatives. Mark the transfer as a hypothetical event. Let the reader hold the request under its original identifier.
+
+</details>
+
 South can handle the traffic and has no record of the registration. North has the record, yet a lookup can still show the name as free. Even after North applies 805, the original database could have accepted a later transfer. The vote that chose a building never examined a single registration.
 
 I'd confirm that the team got the name at 805. Hold registrations, transfers and publication until you can establish current ownership. Keep repeat requests under their original identifiers and check their recorded outcomes. People will try again while you're investigating.
@@ -29,7 +38,18 @@ The storage team proves the original database can no longer accept changes, even
 
 Either spare can take sole control and wait for its partner to save each new change to disk before confirming. The rates above are what each can handle **when in charge**, including that wait. **Which would you put in charge? If 55 repeat requests are waiting, when will the line clear?** Assume each repeat costs as much as a new change.
 
+<details>
+<summary>Interactive experience · Put one spare in charge of the waiting line</summary>
+
+Start a fresh local rehearsal with matching histories through 805 and the original barred from committing. Choose one primary. Place 55 repeats beside the 24 new arrivals each minute. Serve newcomers first, retaining any unfinished work. Step a minute at a time at the chosen primary's stated rate and show remaining repeats and total waiting separately.
+
+Rewind to compare the other primary under the same load. After a successful confirmation, disconnect its partner. Follow a verified ownership lookup and one new change in parallel. Show the saved copies behind each answer and hold the confirmation if its second save is missing.
+
+</details>
+
 Choose South. At steady rates, serving new requests first leaves **35 − 24 = 11** places a minute for repeats. The last of the 55 finishes in five minutes. Serve repeats first and they finish within two minutes while newcomers wait. The whole line still takes five minutes to clear.
+
+North falls six changes further behind every minute. Even if it never touches the repeats, the whole line grows from 55 to 61 after a minute and 85 after five. Its 18 places go to new arrivals before a single repeat gets a turn.
 
 Use South for ownership checks while North is still applying new changes. Register a test name, transfer it and try publishing as both teams through every route developers use. Only the new owner should succeed after the transfer. Measure actual waits. If the second machine fails, keep verified lookups going while withholding new confirmations that require two durable copies.
 
@@ -39,7 +59,7 @@ Change the history. During the split the original and South each assigned `acorn
 
 **Can anyone publish `acorn/parser`, `acorn/tools` or `acorn-labs/parser`?** Each publisher can prove membership of the team that applied for the name.
 
-Preserve both histories from their last shared change and keep both confirmations visible. A rule allowing one owner per name might discard a team's evidence. A higher number on one history tells you nothing about which claim to honor. Give the registry operator both records and check what each team already published.
+Draw the two claims side by side and underline everything before the first slash in each package. Preserve both histories from their last shared change and keep both confirmations visible. A rule allowing one owner per name might discard a team's evidence. A higher number on one history tells you nothing about which claim to honor. Give the registry operator both records and check what each team already published.
 
 Hold both packages under `acorn` until the dispute is settled. The verified owner of `acorn-labs` can publish independently. Change one rule and try again. If teams can also claim shorter names as aliases, check that `acorn-labs` doesn't publish under `acorn` too.
 

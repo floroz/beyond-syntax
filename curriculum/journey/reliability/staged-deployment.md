@@ -4,17 +4,39 @@ You sign up for library alerts in Welsh. The welcome message should tell you, in
 
 For the first three minutes, one signup in ten goes through the new version. This small initial release is called a **canary**. Three people have tried it. All three got the right message.
 
-Before you send everyone through, you check the language breakdown. All three chose English, the default. The one Welsh signup went through the old version.
+**Would you expand now? Pick one thing to check in those three deliveries first. What would you need to see before trusting the new sender with a Welsh signup?**
 
-**Would you expand now? If you wait, what result are you waiting for?**
+<details>
+<summary>Interactive experience · Open the first three envelopes</summary>
+
+Start with three delivered envelopes. Open each to compare the saved language and library branch with the message and sender version. Expand the view to the first three rows of ten signups. Link each envelope to position 1 in its row. Select the Welsh preference in minute 1 to inspect which sender handled it.
+
+Choose to expand, hold the live sample or send a Welsh signup through the new sender to an isolated inbox. For this invented fault the new sender always uses English and preserves the branch. Show the test letter beside its request, outside the live counts. Rewind locally to inspect another choice with the same arrivals.
+
+</details>
+
+On the signup sheet, the three new deliveries all went to English readers. The sole Welsh reader got a correct letter from the **old** sender. The team has evidence that the default works. It still needs to see the new code select a translation.
+
+I'd send a Welsh test to an isolated inbox before expanding. Here that letter comes back in English. Check the actual language and branch, the saved preferences and what happens if the send runs twice. A successful signup alone wouldn't have caught the error.
 
 ## Count the wrong messages
 
-Try your decision on this invented schedule. Ten different people sign up each minute, numbered 1 to 10 in arrival order. Minutes run from 0 through 9. The small release always takes person 1. Only person 10 in minutes 1, 4, 5 and 8 chooses Welsh. Everyone else chooses English.
+Rewind to before anyone ran a test. Ten different people sign up each minute, numbered 1 to 10 in arrival order. Minutes run from 0 through 9. The canary always takes person 1. Only person 10 in minutes 1, 4, 5 and 8 chooses Welsh. Everyone else chooses English.
 
-The new version sends English to everyone. The old version works. Any failure, including a message in the wrong language, triggers an alert at the end of its minute. The team freezes expansion immediately, then needs one more full minute to stop new signups reaching that version.
+The new sender uses English for everyone. The old one works. A wrong delivery triggers an alert at the end of its minute. The team freezes expansion immediately, then needs one more full minute to stop new signups reaching that version.
 
-**Predict how many people get the wrong message if you switch everyone at minute 0, expand at minute 3 or wait until minute 6.**
+**Predict how many wrong letters go out if everyone switches at minute 0, 3 or 6. Which people, if any, would the canary protect if every new delivery failed immediately?**
+
+<details>
+<summary>Interactive experience · Draw the stopping minute on the signup sheet</summary>
+
+Use the ten-by-ten sheet above. Set a switch minute or hold position 1 alone for the entire run. Reveal each row in turn, marking who used each version and which messages were wrong. Draw the alert at the row's end and outline the next full row as “stopping.” Keep the previous routing during that row and move everyone back to the old sender afterward.
+
+Pin a run and change just the defect to immediate failure for every new-version signup. Compare the affected names and counts on the two local sheets. Selecting a name shows its minute, language, route and outcome.
+
+</details>
+
+On paper, mark the first Welsh position reached by the new version and include the whole next row before you stop counting.
 
 | Everyone switches at | First wrong message | Last minute on the faulty version | People affected |
 |---|---|---|---:|
@@ -24,15 +46,24 @@ The new version sends English to everyone. The old version works. Any failure, i
 
 Expanding at minute 3 protects the first Welsh speaker. It also delays discovery until two Welsh signups arrive a minute apart. The second slips through while the team is stopping the release.
 
-I'd hold expansion and send a Welsh test signup to an isolated inbox. Check the actual language and branch, the saved preferences and what happens if the same send runs twice. In live traffic, limit how many translated messages the new version can send and verify some before expanding. Waiting forever for person 1 to choose Welsh would teach us nothing on this schedule.
+Holding the canary at position 1 never exposes a Welsh speaker on this schedule. Waiting longer gives us more examples of the default. In live traffic I'd limit how many translated messages the new version can send and verify some before expanding.
 
-Change just the defect. Every signup on the new version now fails immediately. A direct switch affects 20 people in minutes 0 and 1. The small release affects **two**. Even the first signup can warn you in time.
+Change just the defect so every new-version signup fails immediately. A direct switch affects 20 people in minutes 0 and 1. The canary affects **two**. Even its first signup can now warn you in time.
 
 ## Signup succeeds. The message comes later.
 
 In a separate trial, the new version schedules one message per signup. Every scheduled message fails four minutes later. Halting signups leaves those jobs in the queue. The alarm still arrives at the end of the minute in which a failure happens.
 
 **Suppose you expand at minute 3. When will signups stop reaching the new version? At that instant, how many of its messages will have failed and how many will still be waiting?**
+
+<details>
+<summary>Interactive experience · Stop the sender with letters still waiting</summary>
+
+Start a fresh local queue. File each minute's new messages under its delivery minute, four rows later. Step until the alarm, then through the full stopping minute. Freeze the picture at the start of minute 6 before any deliveries in that minute. Keep separate counts of scheduled, failed and waiting messages.
+
+Choose whether to isolate waiting jobs immediately or let the queue run. Advance to the last due minute. The intake stays closed either way. Each original message identifier ends up beside its failure or on the list awaiting repair.
+
+</details>
 
 The first failure comes at the end of minute 4. Intake stops at the start of minute 6. By then you've scheduled one message in each of the first three minutes and ten in each of the next three, **33 in all**. Only the two from minutes 0 and 1 have run. If you can isolate the remaining **31** immediately, you can still repair them. Keep their identifiers and check which sends already left the system before trying again.
 

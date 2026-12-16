@@ -1,14 +1,29 @@
 # Service levels and monitoring
 
-You type SAVE10 at checkout and tap *Apply*. The button changes to *Checking…* straight away. Three seconds later, the total drops by ten euros.
+A shopper taps *Apply* on a €50 basket. The code is SAVE10. An engineer looking at the same purchase sees an 80 ms response. The shopper remembers waiting long enough to wonder about tapping again.
 
-The checkout team sees a response time of 80 milliseconds. Its clock starts when the server receives your request and stops when it sends back “Got it.” You spent three seconds wondering whether to tap again. Both clocks work. Which one would you put on the team's dashboard?
+The checkout team promises a correct price or a correct explanation for declining the code **within one second of the first tap**, at least **99%** of the time. A well-formed code that expired yesterday still deserves an answer. “We're too busy” leaves the price unsettled.
 
-## Settle the price
+## Which clock would you publish?
 
-The checkout team agrees to show a correct price or a correct explanation for declining a code **within one second of the first tap**, at least **99%** of the time. This morning's report covers valid submissions from 08:00 to 08:30. A well-formed code that expired yesterday still deserves an answer. “We're too busy” leaves the price unsettled.
+Here's the shopper's receipt from a checkout rehearsal. The server takes 80 ms from receiving the request to replying “Got it.” At that instant the screen still says *€50 · Checking…*. The screen changes to *€40 · Applied* three seconds after the tap.
 
-A separate record on shoppers' devices shows 200 distinct submissions. The last deadline has passed. Every request the application accepted got an immediate acknowledgment.
+**Choose the two events that start and stop your measurement. What could you tell the shopper at the end of the 80 ms interval?**
+
+<details>
+<summary>Interactive experience · Put a stopwatch on the receipt</summary>
+
+Open a single receipt with four selectable events in order. Show the first tap, server receipt, acknowledgment and displayed price. Selecting two events draws a bracket and replays the price visible at each end. Mark the one-second deadline relative to the tap even when the bracket moves.
+
+Use the two durations in the story as the browser's entire timing record. Show “interval unknown” for pairs that would require a network delay we never measured. Keep both chosen event names and the screen text in the readout when stepping back.
+
+</details>
+
+The server can tell the shopper it received the request. The shopper still can't tell whether to pay €50 or €40. For this promise I'd time the first tap through the first definitive answer displayed, then check that answer against the basket and promotion rules in force at the time. Keep the server clock too. It can help locate the wait.
+
+## Who gets into the morning report?
+
+A separate device record captures every first tap from 08:00 to 08:30. All 200 valid submissions have passed their deadlines. The server acknowledged every request it accepted immediately.
 
 | What the shopper saw | Submissions |
 |---|---:|
@@ -18,19 +33,34 @@ A separate record on shoppers' devices shows 200 distinct submissions. The last 
 | *Try again later* because the queue was full | 1 |
 | *Checking…* followed by a gap in our records | 1 |
 
-**Can you call the result now, or does it depend on that last shopper?** Suppose they tapped three more times with the same code and basket. How many chances did the team have to meet its promise to them?
+The last shopper tapped three more times with the same code and basket. The server team offers a report covering accepted requests only.
 
-There are 196 verified successes out of 200, or **98%**. The target allows two misses. We already have three. Even if the missing record turns up and shows a timely answer, 197 out of 200 gives us only 98.5%.
+**Decide what to count. Would you call the morning a miss before finding the last shopper's result? Write down the best and worst scores the missing record permits.**
 
-The shopper who tapped four times gave us one decision to make. Keep one identifier and the original start time through all four attempts. Count the attempts separately when measuring the load on checkout. Changing the basket and asking for a new price starts a fresh clock.
+<details>
+<summary>Interactive experience · Rebuild the morning from 200 baskets</summary>
+
+Group the 200 first taps by the five outcomes above. Switch the source to accepted requests and move excluded records to a visible margin with the reason for exclusion. Assume only the queue refusal was turned away. Distinguish the remaining baskets from a count of individual requests, which the example doesn't supply.
+
+Open the unknown basket. Step through its four taps under one identifier, then choose whether each tap restarts the deadline or keeps the original one. Show which tap anchors the clock without inventing timestamps. Try a changed basket on a separate receipt outside the morning count.
+
+Back at the device report, mark the required count against all 200 submissions. Resolve the missing display as timely or late, then undo the assumption. Recalculate verified, missed and unknown totals from these local example records. Label each imagined result so it can't be mistaken for recovered evidence.
+
+</details>
+
+Add the 177 prompt discounts and 19 prompt explanations. That gives 196 verified successes out of 200, or **98%**. The target allows two misses. We already have three. Even if the missing record turns up and shows a timely answer, 197 out of 200 gives us only 98.5%. Filtering to accepted requests would hide the shopper who got turned away.
+
+The shopper who tapped four times gave us one decision to make. Keep one identifier and the original start time through all four attempts. Restarting the clock would reward the service for making someone ask again. Count attempts separately when measuring load. Changing the basket and asking for a new price starts a fresh clock.
 
 ## What to put on the dashboard
 
-The fraction we measured is a **service level indicator**. The target, including the population and time window, is a **service level objective**. I'd put the fraction beside the counts of late, refused and unknown outcomes. Keep the 80 ms measurement too. A slow acknowledgment would help us narrow down where shoppers are waiting.
+The fraction we measured is a **service level indicator**. The target, including the population and time window, is a **service level objective**. I'd put the fraction beside the counts of late, refused and unknown outcomes.
 
-Match each first tap to the first definitive answer displayed. Check it against the basket and promotion rules in force at the time. A missing display record could mean the shopper closed the page or the reporting code broke. Check what happened to that basket, even on a day when the score passes. If we also lose records of first taps, we need another way to check the count of 200.
+A missing display record could mean the shopper closed the page or the reporting code broke. Investigate that basket even though the verdict is settled. If first taps can disappear too, we need another way to check the count of 200.
 
-Tomorrow, 198 shoppers get correct answers on time. Two others use the same single-use code and both complete their purchases with the discount. Even counting both as failures, we hit 99%. Would you let checkout keep accepting that code? I'd suspend it and investigate both purchases. The team met its timing target and broke its promise to honor each single-use code only once.
+Tomorrow's report shows 198 timely, correct answers out of 200. The other two receipts both say *GIFT42 · redeemed*, with the same single-use code. **What would you suspend?**
+
+I'd suspend that code and investigate both purchases. Even counting both as failures, the team met its 99% target. The two receipts expose a separate promise the shop broke.
 
 ## Optional · Move the boundary
 

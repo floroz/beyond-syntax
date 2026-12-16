@@ -8,7 +8,22 @@ A page at the end of minute 1 gives the engineer all of minute 2 to make the swi
 
 ## Try a rule on four nights
 
-The numbers come from drivers' phones and show how many offers would expire before display **without a switch**. On the quiet night, offers go out only in minutes 1, 3 and 5. Separately, a gauge shows every sending computer busy in minute 1 on nights A and C. It never shows that again.
+The phone shows whether an offer arrived before it expired. A separate gauge shows every sending computer busy in minute 1 on nights A and C, then never again. Dispatch has verified that the spare route works and sees current assignments. You can page at most once per night.
+
+**Set tonight's rule before seeing the rest of the shifts.** Page when every computer is busy, on the first expired offer, or after two consecutive minutes with expiries. What would make an extra interruption worth it?
+
+<details>
+<summary>Interactive experience · Wake the engineer on four different nights</summary>
+
+Start with a driver's phone, the busy gauge and a reminder that switching takes one full minute. Choose a rule, then advance four covered strips together, one minute at a time. Use the fixed histories below in the browser. Label quiet gaps on D “no offer” and other zeroes “on time.”
+
+Mark a ringing phone at the end of the triggering minute and bracket the whole switching minute. Starting in the following minute, place each rescued delivery beside its original expiry. Leave the original counts readable. Selecting a minute explains whether the engineer could have helped yet.
+
+Rewind and run a second rule on the same strips. Pair the results by night, including pages, rescues and interruptions with no rescue. Let the reader point to the particular offers that justified a wake-up.
+
+</details>
+
+To replay on paper, circle the minute that triggers the page, cross out the following minute and total the expiries to its right. These are the offers that would expire **without a switch**. D has no offers at all in minutes 2, 4 and 6. Every other zero means offers arrived on time.
 
 | Night | Minute 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -17,19 +32,13 @@ The numbers come from drivers' phones and show how many offers would expire befo
 | C · Persistent stall | 1 | 1 | 1 | 1 | 1 | 1 |
 | D · Quiet | 1 | 0 | 1 | 0 | 1 | 0 |
 
-**Which rule would you trust tonight?** Page when every computer is busy, on the first expired offer, or after two consecutive minutes with expiries. Read from left to right with at most one page per night. Count the offers saved and the interruptions that save none.
+On C, all three rules eventually wake someone. The busy gauge and the first expiry both trigger in minute 1. They save minutes 3 through 6. Waiting for the second bad minute saves only 4 through 6.
 
-On C, all three rules eventually wake someone. The first two catch minute 1 and save four offers. Waiting for minute 2 pushes the switch back a minute, saving three.
+On D, every offer expires. The gaps keep resetting the consecutive-minute rule. Paging on the first expiry saves minutes 3 and 5. On B, the same rule wakes someone after the entire problem has passed.
 
-D makes the bigger difference. Every offer expires. The gaps between offers keep resetting the consecutive-minute rule. Paging on the first expiry saves the next two.
+Would you trade **two extra wake-ups for three more timely offers**? That's the move from consecutive minutes to first expiry. One interruption on C saves three offers under the stricter rule. Three interruptions on B, C and D save six under the faster rule. The busy gauge wakes someone on A and C for four saves, all on C.
 
-| Trigger | Nights paged | Offers saved | Pages that saved none |
-|---|---|---:|---:|
-| All computers busy | A, C | 4 | 1 |
-| First expiry | B, C, D | 6 | 1 |
-| Consecutive bad minutes | C | 3 | 0 |
-
-I'd take the first expiry if three more timely offers justify two extra interruptions. Could we keep the protection and get more sleep by waiting for two expiries within five minutes? B has two in its first minute. C triggers in minute 2, D in minute 3. That's still **three pages**, now for **four saves**.
+I'd take the first expiry if those station pickups justify the two interruptions. Waiting for two expiries within five minutes sounds like a compromise. Try it on B. Both expiries happen in minute 1, so you still wake someone. C now triggers in minute 2 and D in minute 3. That's still three pages, now for four saves. Before adopting a rule, replay it over enough shifts to include longer stalls and quieter stations.
 
 ## Answer the phone
 
@@ -43,7 +52,7 @@ In a separate simulation of six ten-minute periods, a switch takes **two full mi
 
 Here the busy signal trips when at least 90% of sending computers are busy. With two minutes to switch it also saves 20 offers. Look at one of the six periods. The busy signal trips in minute 1. Four offers expire each minute from 3 through 8. **If the switch takes four minutes, how many offers does each signal save in that period?**
 
-The early warning saves minutes 6 through 8, or **12 offers**. Paging on the first expiry saves only minute 8, or **four**. Across all six periods the busy signal saves 12 to seven for the first expiry. All its benefit came from that one early warning.
+Draw a new strip. After a warning in minute 1 the switch occupies minutes 2 through 5. After an expiry in minute 3 it occupies 4 through 7. The early warning saves minutes 6 through 8, or **12 offers**. Paging on the first expiry saves only minute 8, or **four**. Across all six periods the busy signal saves 12 to seven for the first expiry. All its benefit came from that one early warning.
 
 Measure how long it takes to reach someone, diagnose the fault and finish the switch. For a daily burst that ends before help can arrive, assign work during the day to handle tomorrow's burst.
 

@@ -15,13 +15,26 @@ At 08:00 the picture finishes loading. You have 1,800 changes left to apply and 
 | 08:00 to 08:04 | 24 | 30 |
 | From 08:04 through the morning rush | 36 | 30 |
 
-You can pause at 08:04. Five of your 15 seconds go to stopping writers, verifying the final change and getting people editing again. Assume no changes arrive once the pause begins. All the rates hold steady.
+The earliest you can pause is 08:04. Five of your 15 seconds go to stopping writers, verifying the final change and getting people editing again. Assume no changes arrive once the pause begins. All the rates hold steady.
 
-**Can you finish in the pause? Would another minute of copying with edits open help?**
+**Pick a pause at 08:04 or 08:05. How much work will still be waiting? If neither pause fits, which copy should listeners keep using?**
+
+<details>
+<summary>Interactive experience · Catch the last edit before the morning rush</summary>
+
+Keep the listener's two song orders beside a strip of recorded edits. The move belongs to that stream, with its precise position unknown. Plot changes still waiting as the reader advances from 08:00 to either pause. Each second adds arrivals and subtracts verified copies at the rehearsal rates.
+
+At the chosen pause stop arrivals. Lay the remaining work across a 15-second strip, reserving five seconds for the other steps. Label any overrun or spare time and leave the arithmetic visible. Rewind with the same 1,800 changes at 07:59:40 and quiet rates until 08:04. The browser uses fixed rates and never assigns a completion time to the individual song move.
+
+</details>
 
 Each second before the rush clears six old changes. Four minutes clear 240 × 6 = 1,440. At 08:04, **360 remain**. Ten seconds of copying buys you 300. You need 12 seconds for those 360 changes and five for everything else, **17 seconds** overall.
 
-Once the rush starts, the gap grows by six a second. At 08:05 it reaches 720. I'd keep the old database serving and wait for a quieter period. At the original rates, allow a minute per 360 outstanding changes. Check whether the old database can store the growing record of changes that long. Starting a fresh copy later might be cheaper.
+Once the rush starts, the gap grows by six a second. At 08:05 it reaches 720. Copying those takes 24 seconds, for a 29-second pause. I'd keep the old database serving and wait for a quieter period. At the original rates, allow a minute per 360 outstanding changes. Check whether the old database can store the growing record of changes that long. Starting a fresh copy later might be cheaper.
+
+What would buy enough time? If the picture finished loading **20 seconds earlier** with the same backlog, the extra quiet time would clear 120 changes. At 08:04 the remaining 240 would take eight seconds, leaving two seconds spare. Another 61 changes would break the limit. Rehearse the five seconds of overhead with listeners already waiting to save.
+
+Even a pause that fits leaves a second question. How do you know everything the copier marked complete actually reached the new library?
 
 ## The progress bar says 100%
 
@@ -32,7 +45,16 @@ In an afternoon rehearsal the copier crashes and restarts. It declares victory w
 | *Rain*, deleted at revision 18 | *Rain*, playable at revision 17 |
 | *Long Run*, playable at revision 9 | *Kitchen*, playable at revision 4 |
 
-**Both sides have two rows. If you fix the deletion and skip ahead to the next change, what will this listener see?**
+**Repair the deletion and open the resulting library. What will the listener see? Decide where you could safely restart, given only these two inventories and the progress bar.**
+
+<details>
+<summary>Interactive experience · Open the library behind “100%”</summary>
+
+Start this separate rehearsal with two rows on each side and a shared marker for the history point being compared. Apply just the deletion to the copy and switch between stored rows and playable titles. Select each original to find its match, then reverse direction. Leave unmatched names on the side where they actually exist.
+
+Ask the reader to choose between copying again and resuming from the highest finished change. Illustrate how one worker can finish beyond another worker's gap. Label that history as a possibility. In a separate replay supply a verified complete base, durable progress through every change up to a marked point and safe repetition after it. Let the reader resume there and inspect a deletion, a repeated edit and the song order. The browser uses example records for both runs.
+
+</details>
 
 *Rain* disappears as intended. *Long Run* is still missing and *Kitchen* has appeared from nowhere. Checking every original against the copy would catch the missing playlist. Checking the other direction catches the extra one.
 
@@ -46,9 +68,7 @@ Find a point where the base copy is complete and **every change through that poi
 
 Compare playlist identities in both directions again. Does *Long Run* start with the song the listener moved? Check deletions and replies to repeated edits too. Try creating a playlist privately. Copying all the identifiers can still leave the number generator ready to reuse one.
 
-## Optional · Buy twenty seconds
-
-Suppose tomorrow the snapshot finishes loading 20 seconds earlier with the same 1,800 changes left and the same quiet rates. That clears an extra 120. The remaining 240 take eight seconds, leaving two seconds spare. Another 61 changes would break the limit. Even one edit accepted on the old side after the final check makes the comparison obsolete. Rehearse the five seconds of overhead with listeners already waiting to save.
+Do the final check while the old side is barred from accepting edits. Even one edit accepted there afterward makes the comparison obsolete.
 
 ---
 

@@ -19,6 +19,15 @@ The old till will create a fresh request for each return. Assume the payment com
 
 **What will the till offer each shopper? Would you put it back, restore yesterday's database too, or hold refunds while you fix the freeze?**
 
+<details>
+<summary>Interactive experience · Ring up the coat on yesterday's till</summary>
+
+Show both orders in full beside a payment ledger. Switch to the fields yesterday's version reads for a fresh request. Choose an order and start the return under a new identifier. Step through the till's offer and let the simulated provider apply its duplicate check. Keep the amount under S8 visible beside any new payment.
+
+Restore yesterday's shop records and look for S8 on both sides. Let the reader hold new returns at the counter, stop delayed senders and continue receiving results separately. Wake a delayed full-price request to see which paths remain open. Reset to the two original orders for each comparison. The browser keeps separate shop and provider records under the fictional payment contract above.
+
+</details>
+
 The till offers €100 twice. On the second order the shopper could receive **€30 + €100 = €130**. The payment company has never seen this new request. Its protection for S8 won't help.
 
 Yesterday's database might erase the shop's only copy of the scarf receipt. The shopper keeps the €30. Even a perfect copy of today's database leaves the old till reading just those same two fields.
@@ -27,7 +36,20 @@ I'd pause new refunds, stop any background workers that could still send them an
 
 ## There's another version in the archive
 
-Last week the team installed a version that understood partial refunds before anyone could request one. It might let you reopen sooner. Run the actual program with a substitute payment service that records every call. Start each trial from the scarf receipt alone.
+Last week the team installed a version that understood partial refunds before anyone could request one. It might let you reopen sooner. Start each trial from the scarf receipt alone. Decide what should appear in the payment company's call log after a repeat of S8, an address edit, a delayed full-price job or a return of the coat.
+
+**Would a program that subtracts every confirmed refund be safe to use?** Try it once more with a €70 coat refund already sent under C9. The connection closed before the answer arrived. How much could you send under a fresh request?
+
+<details>
+<summary>Interactive experience · Test the archived till with a missing reply</summary>
+
+Place the shop receipt, expected behavior and simulated provider calls side by side. Pick a trial from the table below. Reload the original S8 state for each trial, then follow the candidate's read, decision and any outgoing call. For the address edit let the reader reload the order and inspect what survived.
+
+Introduce the unanswered C9 separately. Switch the candidate's calculation between subtracting confirmed payments alone and also reserving amounts already sent. Request the coat again and let C9 finish late. Keep each request, amount, available balance and eventual payment total visible. Both candidates are scripted locally. Use the resulting differences to specify tests for the real program.
+
+</details>
+
+Here's the contract I'd test. Run the actual archived program against a substitute payment service that records every call.
 
 | Try this | What you need to see |
 |---|---|
@@ -39,13 +61,15 @@ Last week the team installed a version that understood partial refunds before an
 
 Also try the slow replies that froze the tills under the load you expect. If this version can handle every state the shop has created, keep it available for future releases. Verify those decisions on every till before turning on a feature that creates new kinds of records.
 
-## Optional · Two ways to spend the same €70
+## The missing €70 reply
 
-**A missing reply.** The shop already sent the €70 for the coat under request C9. The connection closed before the answer arrived. How much could you safely send under a new request?
+With C9 outstanding, a program that subtracts only completed refunds sees **€100 − €30 = €70** free. It could pass every trial in the table. If it sends another €70 and C9 also succeeds, the shopper receives €170.
 
-Zero. Reserve the entire €70 until you know what happened to C9. The customer may still be owed all of it. A program that subtracts only completed refunds could pass every trial above and fail here.
+Reserve the entire €70 until you know what happened to C9. That leaves zero safe to send under a fresh request. The customer may still be owed the whole €70.
 
-**Two cashiers.** Start again with just the scarf refunded. Two tills each check the balance before either records a new €70 refund. Both see €70. If both send, the total reaches **€170**. Check the balance and reserve the amount in one indivisible step before sending. The second till then sees zero available.
+## Optional · Two tills at once
+
+Start again with just the scarf refunded. Two tills each check the balance before either records a new €70 refund. Both see €70. If both send, the total reaches **€170**. Check the balance and reserve the amount in one indivisible step before sending. The second till then sees zero available.
 
 ---
 
