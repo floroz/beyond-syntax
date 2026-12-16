@@ -2,7 +2,7 @@
 
 Jo holds confirmation X for Studio 4 from 10:00 until 11:00. A network break cuts server A off from B and C. The clerk can still reach A. The website can reach B and C. C notices trouble first and asks to take over. Its calendar shows Studio 4 as free.
 
-These servers run **Raft**, a protocol for agreeing on a sequence of decisions despite crashes and delayed messages. Here the voters store the booking log itself. The membership stays fixed, durable records survive restarts and every room decision goes through that log. Each server applies committed commands in order, recording each request identifier and its result. The servers can fail or lose contact but follow the protocol.
+These servers run **Raft**, a protocol for agreeing on a sequence of decisions despite crashes and delayed messages. Here the voters store the booking log itself. The membership stays fixed, durable records survive restarts and every room decision goes through that log. Each server applies committed commands in order, recording each request identifier and its result. An approval grants exclusive use for the requested interval. Check every active confirmation for overlap, allowing a new class to start at the previous end. The servers can fail or lose contact but follow the protocol.
 
 ## Cast B's vote
 
@@ -28,11 +28,13 @@ B starts term 9 and votes for itself. C can vote for B. C refuses an append that
 
 When the network heals, A learns the newer term and steps down. The logs differ at position 42. A replaces its uncommitted Y with B's 42/9 and receives 43/9. Y may still be wanted. A caller with no final answer can check its stable request identifier and resubmit through the current leader if appropriate. A lost reply alone would never prove a command was overwritten.
 
+**Let C vote, then cut its link before it stores anything new.** B has won the election, yet cannot commit 42 alone. Even a question like “Is the next hour free right now?” needs care. In Raft’s read procedure B first commits an entry in its term, checks with a majority that it still leads for this read and waits until it has applied the required decisions. A past election win cannot answer for the present.
+
 ## Change who holds the records
 
 Why did two out of three matter? Any pair that could elect a leader includes a member of the pair that stored X. Here B's log check prevents the stale candidate from winning. If all three become isolated, none can commit new bookings. Progress requires enough voters to communicate long enough to elect and replicate.
 
-Now give the three voters only a directory of database addresses. They can unanimously appoint C's database and still have no copy of X among them. Inspect the actual booking histories before enabling confirmations. The price of putting bookings through the replicated log is waiting for other machines on the write path. The directory alone buys no such protection.
+Now give the three voters only a directory of database addresses. They can unanimously appoint C's database and still have no copy of X among them. Stop old writers and reconcile the binding bookings before reopening. If a separate shared store already enforces every booking decision and survives the handoff, the election can simply choose who schedules the work. The price of putting bookings through the replicated log is waiting for other machines on the write path. The directory alone buys no such protection.
 
 *Evidence.* This [Raft trace](../../../research/extensions/distributed.md#consensus-and-elections) is a constructed execution. In [GitHub's 2018 incident](../../../research/investigations/recovery.md#what-could-the-responder-defend-at-github), a controller election and missing database changes were separate facts. The desk's log is a different design.
 

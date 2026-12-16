@@ -2,7 +2,9 @@
 
 A customer asks, “Did you charge me?” The clerk can see a timeout, the bank can see a payment and the room may already belong to someone else. Which answer can you stand behind?
 
-Begin with a desk that can commit a reservation correctly in one database. A receipt promises review. A confirmation gives one customer the room for `[start, end)`, including the start and leaving the end free for the next booking. Keep the busy morning's deadlines and spare capacity in mind as work moves between machines.
+Begin with a desk that can commit a reservation correctly in one database. A receipt means the desk owes a decision. A confirmation grants exclusive use of a room for `[start, end)`. Two active confirmations for that room can meet at an endpoint but must never overlap.
+
+For an incident, start at the symptom below. To follow the full story, track what each handoff leaves behind. Can a replacement worker finish the job? Can the previous worker still change the result?
 
 | When you need to… | Read |
 |---|---|

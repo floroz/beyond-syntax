@@ -1,6 +1,6 @@
 # Partial failure and timeouts · Has the customer paid?
 
-At 08:57 Bea asks for Studio 4 from 10:00 to 11:00. The desk saves her request and gives her a receipt promising review. A confirmation would give her exclusive use of the room until 11:00. The desk requires a €40 deposit before it will confirm.
+At 08:57 Bea asks for Studio 4 from 10:00 to 11:00. The desk saves her request and gives her a receipt promising a decision. A confirmation would give her exclusive use from 10:00 up to 11:00. The desk requires a €40 deposit before it will confirm.
 
 The clerk sends the payment request. After two seconds the terminal stops waiting. A second clerk checks the provider's list of completed payments. Nothing. Assume the list is perfectly current.
 
@@ -22,12 +22,12 @@ I'd tell Bea, “We have your request. The room is still unconfirmed. Please kee
 
 ## Which promise expires at 09:15?
 
-The desk hasn't held the room. Someone else could get it. Keep the unresolved payment linked to Bea's request in durable storage, with the payments team responsible for matching the provider's evidence and a due time for the call. A late success triggers a fresh attempt to claim the room under the usual overlap rule. If the room is gone, the desk owes Bea a refund under this agreement. Track the refund separately until resolved.
+The desk hasn't held the room. Someone else could get it. Keep the unresolved payment linked to Bea's request in durable storage, with the payments team responsible for matching the provider's evidence and a due time for the call. At 09:15 the clerk owes an update even if the payment is unresolved. The receipt still needs a decision. If the deposit arrives while Bea still wants the booking, check and claim the room in one transaction. Refuse if another active confirmation overlaps. If Bea has withdrawn or the desk refuses, a late charge means the desk owes her a refund under this agreement. Track the refund separately until resolved.
 
 Waiting costs Bea certainty and could cost her the room. A temporary hold would buy time at the expense of other customers. Even if that hold expired at 09:15, the provider could still finish at 09:16.
 
 **Check the opposite answer.** Suppose the provider reports a final decline for Bea's exact request and guarantees no outstanding attempt can complete. There was only one dispatch. Now the clerk can report that this deposit failed and offer a new attempt with Bea's agreement. A deadline alone could never supply that evidence.
 
-*Evidence.* This desk is fictional. The [payment histories](../../../research/investigations/uncertain.md#two-histories-and-a-third-possibility) are deductions. A [seller reported a second apparent charge](../../../research/review/effects.md#uncertain-effects), but the account cannot establish which messages or settlements occurred.
+*Evidence.* This desk is fictional. The [payment histories](../../../research/investigations/uncertain.md#two-histories-and-a-third-possibility) are deductions. A [seller reported a second apparent charge](../../../research/investigations/uncertain.md#a-decision-someone-actually-faced), but the account cannot establish which messages or settlements occurred.
 
 [Distributed Systems](README.md) · [Next, can we safely try again? →](retries-and-idempotency.md) · [Month · day 14](../month.md#week-3--work-leaves-the-process)
