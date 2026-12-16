@@ -1,12 +1,12 @@
 # Partition keys and sharding
 
-A warehouse has one blue tent left. A camping shop sells it online just as a hiking shop sells it over the phone. The shops use the same warehouse software. Which database gets to say who bought the tent?
+A warehouse has one blue tent left. A camping shop takes an order online just as a hiking shop takes one over the phone. Today both orders go to the same database. It checks the stock, deducts a unit and records the sale together. The second buyer waits for the outcome.
 
-You're planning for a summer sale. Today one database handles every order. It can check the stock, deduct a unit and record the sale together, making a second buyer wait for the outcome. At peak times orders are starting to miss their deadlines. The team wants to give each shop its own database before the rush.
+At peak times orders are starting to miss their deadlines. The team wants to give each shop its own database before the summer sale. Under that plan, which database gets to say who bought the tent?
 
 ## Follow the last tent
 
-A **shard** holds part of the data and has a writer that can accept changes independently. A **partition key** is the value you use to decide where a record goes. With shop ID as the key, each shop can keep its own orders together.
+Call the database that accepts changes to a set of records its **writer**. Splitting the records into groups with independent writers is **sharding**. The value that decides where a record goes is its **partition key**. With shop ID as the key, each shop can keep its own orders together.
 
 Suppose the shops end up on different writers. Both start with an accurate copy of the stock count. They can accept an order when their own count is positive and send stock updates to each other afterward.
 
@@ -16,17 +16,21 @@ Each writer records one sale and a remaining count of zero. You won't find a neg
 
 You could make both writers ask a common stock service to decide, then arrange for the stock change and the sale to succeed or fail together across the two systems. That adds another place an order can wait or fail.
 
-Here every order ships from one warehouse. Warehouses have separate stock and never borrow from each other. I'd try **warehouse ID** as the key. An order and all the stock it needs now reach the same writer. Finding all orders for one shop may take calls to several writers.
+Here every order ships from one warehouse. Warehouses have separate stock and never borrow from each other. **Which key would send both tent buyers to the same writer while letting other sales proceed elsewhere?**
+
+I'd try **warehouse ID**. An order and all the stock it needs now reach the same writer. Finding all orders for one shop may take calls to several writers.
 
 ## Before moving the orders
 
 A slow order tells you little about which work to move. Imagine three different findings from the busiest minute.
 
-**The stock report uses most of the storage reads.** First try cutting redundant work in the report. If the report can trail the live count a little, try a read replica, a copy that follows the writer. Check its actual delay and repeat the peak with reports falling back to the writer when the copy is too far behind. Measure the combined change. You could easily count the same saved work twice.
+**The stock report uses most of the storage reads.** Suppose the report fetches every stock record just to list the tents at Coast warehouse. Ask the database for those rows alone. If it still reads every record to find them, try an index, an ordered lookup by warehouse and product type. Replay the busy minute. Do you get the same list with fewer reads? Do orders meet their deadlines once you include the cost of maintaining the index?
+
+If the report can trail the live count a little, try a read replica, a copy that follows the writer. Check its actual delay and repeat the peak with reports falling back to the writer when the copy is too far behind. Measure the combined change. A read you eliminated can't also count as a read you moved.
 
 **Deleting old records disrupts orders.** A database can keep one table in several local parts, or **partitions**. If the retention policy allows it, you can retire a whole part of finished history at once. There's still one writer.
 
-Be careful with the split date. Suppose an unpaid cart holds the last tent from 23:30 until 00:30. A sale at 00:15 that checks only records created today misses 15 minutes of the hold. Dropping yesterday's records at midnight makes the same mistake. I'd keep live holds together and split only history that's safe to retire.
+Be careful with the split date. Suppose an unpaid cart holds the last tent from 23:30 until 00:30. A sale at 00:15 that checks only records created today misses a hold with 15 minutes left to run. Dropping yesterday's records at midnight makes the same mistake. I'd keep live holds together and split only history that's safe to retire.
 
 **The sales themselves exceed one writer's capacity.** Check the largest suitable machine with backups and recovery protection in place. If it still falls short, take the warehouse key out for a trial.
 

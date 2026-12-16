@@ -6,11 +6,13 @@ Now imagine doing that for *salt*. Almost every recipe uses it. You could save y
 
 One small change might win you back to the index. What if it listed the cooking time beside every page number? And what would the editor have to remember whenever a recipe changed?
 
-A database **index** works much like the list at the back. It stores values in a useful order along with a way to find the original rows. The database chooses how to get your answer. Its set of instructions is the **query plan**. Here's a lab where you can compare that choice with the alternative.
+An ordered database **index** works much like the list at the back. It stores values in a useful order along with a way to find the original rows. The database chooses how to get your answer. Its set of instructions is the **query plan**.
 
 ## The lab · Two questions about the same table
 
-This is a measured SQLite experiment on a synthetic schedule. The table, called `booking`, contains 100,000 rows. Each row has a room number, a start and end in minutes, and a fee. There are 100 rooms. Every room has 1,000 half-hour bookings, one starting each hour from minute zero. The rows went in one hour at a time, in room order. Fees cycle from 100 through 106 in that order.
+The front desk wants to check a single room's fees. Finance wants a report for most of the building. Would you use the same plan for both?
+
+This is a measured SQLite experiment on a synthetic schedule. The table, called `booking`, contains 100,000 rows. Each row has a room number, a start and end in minutes, and a fee. There are 100 rooms. Every room has 1,000 half-hour bookings, one starting each hour from minute zero. The rows went in one hour at a time, in room order from 1 to 100. Fees cycle from 100 through 106 in that order.
 
 Both queries count bookings and add up fees. Include a row only if it **starts** in the window. An earlier start stays out even if some of the booking falls inside.
 
@@ -40,7 +42,7 @@ The experiment also tried a deliberately awkward version of each query. It added
 
 Without the index both forms scanned the table. With the index installed, SQLite still scanned for the additions. For the plain columns it chose the index for **both queries**. To see how well it chose, the experiment also forced a scan of the plain columns with `NOT INDEXED`.
 
-Read the visits column first. It counts entries examined, including any later discarded. The estimate predicts how many rows that part of the plan will produce before the final count and sum.
+Compare the two **plain** rows for each query to see what the index bought you. The visits column counts table rows or index entries examined, including any later discarded. The estimate predicts how many rows that part of the plan will produce before the final count and sum.
 
 | Query | Plan | Estimated rows | Entries visited | Page cache hits | Median ms |
 |---|---|---:|---:|---:|---:|
@@ -53,7 +55,7 @@ Read the visits column first. It counts entries examined, including any later di
 
 All six timings came from the same indexed, in-memory database. Each median covers 12 runs after warming up. The work counters came from separate runs. Each scan's counters matched its counterpart before the index was installed.
 
-Removing the arithmetic helped even when SQLite still read the entire table. For the narrow search, SQLite could jump straight to room 7 at minute 30,000 and stop before 30,600. Ten visits, ten fees.
+Removing the arithmetic helped even when SQLite still read the entire table. For the narrow search, SQLite could jump straight to room 7 at minute 30,000 and stop before 30,600. Ten index visits, ten fees fetched from the table.
 
 Look at the broad search. SQLite expected 1,408 rows and got 90,000. It went through the index in room order, fetching fees from a table arranged by hour. A **page** is a block of database contents. Each time SQLite finds a requested page already in its cache, that's a hit. Returning to the same page a hundred times can add a hundred hits. Those repeated lookups help explain why a scan could win. The counters can't tell us which part took the most time or how often a physical disk was read.
 
@@ -78,9 +80,11 @@ A separate warm trial compared each index with a scan of its own database. Both 
 
 Reading fees directly from the index reversed the result. The wider index occupied 49 extra pages. In another trial, using files and timing through commit, the median fee batch took 1.83 ms with the wider index versus 0.68 ms with the narrower one. Adding those write times to the in-memory read times would mix experiments. Try the real combination of reports and edits, including concurrent work, before promising a deadline.
 
-## Optional · Same ten bookings, a hundred times the visits
+## Optional · Does the spelling of the query matter?
 
-Replace `room = 7` with `room BETWEEN 7 AND 7`. The latter includes both endpoints. In this run the search used only the room bounds and visited all 1,000 entries for room 7 to find the same ten starts. The original narrow and broad queries differ in both the shape of the condition and the fraction of the table selected. You can't infer a universal percentage at which to switch to a scan.
+Replace `room = 7` with `room BETWEEN 7 AND 7`. Both select only room 7. Would you expect the same ten index visits?
+
+In this run SQLite used the index to find the room, then checked the time on all 1,000 entries for that room. Same ten bookings, a hundred times the visits. The original narrow and broad queries differ in both the shape of the condition and the fraction of the table selected. You can't infer a universal percentage at which to switch to a scan.
 
 ---
 

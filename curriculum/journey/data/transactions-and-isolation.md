@@ -10,7 +10,7 @@ In this lab, a green light means the test has a bench **and** the meter for the 
 
 The database already prevents overlapping runs on the same bench. To approve a test, the scheduler also looks up every run that needs the meter during the proposed time. If the meter is free, the scheduler adds the run and marks the submission approved.
 
-Those last two changes belong together. A **transaction** groups the work so a commit makes both changes final and a rollback undoes both. A green light goes out only after commit.
+The run and the approval belong together. Each scheduler puts the availability check and both changes in one **transaction**. A commit makes both changes final and a rollback undoes both. A green light goes out only after commit.
 
 Here's what the scheduler does when two copies run at once. Each reads a fixed view of the database from its first check. If both try to change the same existing row, one has to give way. There is no separate database rule for the meter yet.
 
@@ -25,7 +25,7 @@ Here's what the scheduler does when two copies run at once. Each reads a fixed v
 
 The two copies wrote different runs and different approvals. Under the rules above, both can commit. For half an hour someone will be standing at a bench holding a loose cable.
 
-Run them one at a time, in either order, and the second check sees a busy meter. The fixed views gave each copy a sound reason to approve its own test. Together the approvals break the rule. This is **write skew** under **snapshot isolation**.
+Run them one at a time, in either order, and the second check sees a busy meter. The fixed views gave each copy a sound reason to approve its own test. Together the approvals break the rule. This pattern is called **write skew**. The rule that gave each transaction a fixed view and prevented competing changes to the same row is called **snapshot isolation**.
 
 ## A repair you can test
 
@@ -37,7 +37,7 @@ Try both endings. If run 81 is still undecided, 92 may wait. Commit 81 and 92 ne
 
 Suppose you can't add the overlap rule for the meter. Keep the bench rule and try the same two endings with each of these alternatives.
 
-**Make the schedulers take turns.** Keep a permanent database row for the meter. Before checking availability, each scheduler takes an exclusive lock on that row. Everyone else who needs the lock waits until the holder commits or rolls back. Imports and changes to capacity must follow the same rule. Locking only the runs you found would lock nothing on an empty Friday.
+**Make the schedulers take turns.** What could both copies lock on an empty Friday? A search for competing runs would find nothing. Keep a permanent database row for the meter. Before checking availability, each scheduler takes an exclusive lock on that row. Everyone else who needs the lock waits until the holder commits or rolls back. Imports and changes to capacity must follow the same rule.
 
 In PostgreSQL at the Read Committed isolation level, issue a **new query after acquiring the lock** to check the runs. If 81 committed, 92 sees it and must find another time. If 81 rolled back, 92 sees a free meter. A fixed view of the data, or snapshot, taken before the wait can still hide a committed run after the lock is yours. The queue is simple, though a long Friday import can delay a check for next Tuesday.
 
@@ -47,9 +47,9 @@ In PostgreSQL at the Read Committed isolation level, issue a **new query after a
 
 The meters are interchangeable. Technicians now want to pick one up when a run starts, leaving the choice open until then. Three benches share the pair.
 
-One meter is in use from 09:00 to 09:30 and one from 09:30 to 10:00. A run releases its meter the instant it ends. **Can another test run from 09:00 to 10:00? What if the first test ends at 09:31?**
+The first bench needs a meter from 09:00 to 09:30 and the second from 09:30 to 10:00. A run releases its meter the instant it ends. **Can the third bench run a test from 09:00 to 10:00? What if the first test ends at 09:31?**
 
-Originally, yes. One existing test runs at any instant, leaving a meter free for the full hour. After the edit, all three would need power measurements during one minute.
+Originally, yes. Give one meter to the third bench for the hour. The first bench can hand the other meter to the second at 09:30. After the edit, all three would need power measurements from 09:30 to 09:31.
 
 Count the tests already running at 09:00, including ones that start then. From there, process changes strictly after 09:00 and before 10:00. At a tie, process endings first. Counting the 09:00 start twice would turn away a test that fits.
 

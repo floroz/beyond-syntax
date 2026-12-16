@@ -6,14 +6,14 @@ You play it. Six minutes.
 
 The label keeps three lists. One names every release, including ones still in preparation. Another lists tracks, each with a unique ID. The third gives each songwriter one credit per track they helped write. Here's what you find when you read the lists side by side.
 
-| Release | Track ID | Title | Seconds | Published? | Songwriters credited |
+| Release | Track ID | Title | Seconds | Published? | Credited writer IDs |
 |---|---|---|---:|---|---|
 | Ink | 31 | Blue Room | 180 | Yes | Lei, Kit |
 | Ink | 32 | Sketch | 180 | Yes | None yet |
 | Tin | 47 | Drifter | 240 | Yes | Lei |
 | Fog | 53 | Low Sun | 150 | No | None yet |
 
-The catalog needs one line per release showing the number of published tracks, their combined running time and the number of writing credits. Keep Fog in the catalog even if there's nothing to play. **Write the three lines you'd expect, including all three numbers for each release.** Keep them handy to check the fixes.
+The catalog needs one line per release showing the number of published tracks, their combined running time and the number of writing credits on those tracks. Keep Fog in the catalog even if there's nothing to play. **Write the three lines you'd expect, including all three numbers for each release.** Keep them handy to check the fixes.
 
 ## How long is a row?
 
@@ -59,7 +59,9 @@ Each dash is a missing value, called `NULL` in SQL. Fog has one row here because
 | Ink | 2 | 360 | 2 |
 | Tin | 1 | 240 | 1 |
 
-Check that each expected release appears exactly once, then compare every column. If the label asks how many **people** to invite to a launch, adding the credits gives three. Only two people wrote the tracks. Count distinct writer IDs across the whole selection while you still have them. Two people can share a name.
+Check that each expected release appears exactly once, then compare every column.
+
+Now the label wants to invite every credited writer to a launch. **Can you get the guest count from those three lines?** Adding the credits gives three, but Lei appears on both Ink and Tin. You need two invitations. Count distinct writer IDs across the whole selection before you lose them in the totals.
 
 ## Optional · Read the query in pieces
 
@@ -90,7 +92,9 @@ Require valid IDs and a unique track–writer pair for each credit. Grouping wou
 
 Ink plays its two tracks back to back with no gap. A preview starts 135 seconds into the single and stops at 195. How much of each recording can the label include in the preview?
 
-The first contributes 45 seconds and the second 15. For each track that starts before 195 and ends after 135, take the earlier of its end and 195, then subtract the later of its start and 135. A track starting exactly at 195 contributes nothing. If the tracks crossfade, the sum of their contributions can exceed the length of the preview.
+Blue Room contributes 180 − 135 = 45 seconds and Sketch contributes 195 − 180 = 15. Add up the three rows from the original left join and the preview would appear to last 45 + 45 + 15 = 105 seconds.
+
+Do the calculation once per track. For each track that starts before 195 and ends after 135, take the earlier of its end and 195, then subtract the later of its start and 135. A track starting exactly at 195 contributes nothing. If the tracks crossfade, even a correct sum of their contributions can exceed the length of the preview.
 
 ---
 

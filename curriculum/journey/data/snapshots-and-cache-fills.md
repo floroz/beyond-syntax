@@ -10,7 +10,7 @@ By the time a colleague looks, the price is £60 everywhere. You want to catch t
 
 The shop numbers changes to each product in order. The £80 price was revision 41. Your edit became revision 42. Anyone opening the page from your saved edit should see at least 42. A later correction is fine.
 
-The shop keeps frequently requested prices in a **cache**, a place to reuse answers without looking them up again. On a miss, the service fetches the price from a database, then saves the reply in the cache. After a price change it sends a message to clear the old entry. That's **invalidation**.
+The shop keeps frequently requested prices in a **cache**, a place to reuse answers without looking them up again. When a price is missing from the cache, that's a **miss**. The service fetches the price from a database, then saves the reply in the cache. After a price change it sends a message to clear the old entry. That's **invalidation**.
 
 An engineer suggests waiting for the cache to confirm it has cleared the entry before showing *Saved*. **Will that guarantee the sale price on your next visit?** Try the new rule against these events. The cache starts empty. There's no further edit.
 
@@ -25,7 +25,7 @@ Compare two visits at 09:02:02. One uses the cache. The other goes straight to t
 
 The cache serves £80 while the database returns £60. At the instant the message arrived there was nothing to clear. The cache forgot it had ever heard about 42. For this failure you'd want the returned revision, whether the page used a cached answer and the order of the original lookup, invalidation and insertion.
 
-## A check with a gap in it
+## Check again before saving?
 
 A colleague proposes asking the database whether 41 is still current just before putting it in the cache. Try pausing that code for one second. Where would you pause it to get the same wrong answer?
 
@@ -41,9 +41,9 @@ For a handful of editors I'd bypass the cache after a save and read a fresh pric
 
 The same £80 can come straight from a database. Capture **which database answered and when it took its view of the data**. These two alternatives call for different fixes.
 
-**An older view on the main database.** A sequence of queries can share a **snapshot**, the set of committed changes visible to them. Suppose a PostgreSQL transaction using Repeatable Read queried the price at 09:01. That query established its snapshot. A different transaction published the sale at 09:02. The first transaction can still read £80 on the very machine that accepted £60. Compare it with a new transaction there, bypassing caches for both. Knowing only when the old transaction began leaves open when it first took its snapshot.
+**An older view on the main database.** Queries grouped into one transaction can share a **snapshot**, a fixed view of the data. In PostgreSQL's Repeatable Read mode, suppose the first query in a transaction looked up the price at 09:01. That query established its snapshot. A different transaction published the sale at 09:02. The first transaction can still read £80 on the very machine that accepted £60. Compare it with a new transaction there, bypassing caches for both. Knowing only when the old transaction began leaves open when it first took its snapshot.
 
-**A second database catching up.** The shop can send reads to a standby, a copy of the main database. It may have the change on disk and still be busy applying earlier changes. Capture how far that particular standby had applied the database's log when the query took its snapshot. Compare it with the position of the price change in the same log history. Once the copy has applied the change, take a fresh snapshot there.
+**A second database catching up.** The shop can send reads to a standby, a copy of the main database. The standby receives a log of changes in order. It may have the price change on disk and still be busy applying earlier changes. Record the last change that particular standby had applied when the query took its snapshot. Compare its position with the price change in the same log. Once the copy has applied the change, take a fresh snapshot there.
 
 A successful reproduction shows how the old price *could* have appeared. If nobody recorded the original read, seeing £60 everywhere later won't tell you which path failed.
 
@@ -53,7 +53,7 @@ The merchandising report counts products by price band. In a one-product test it
 
 Two. The coat qualified once at £80 and once at £60. One query over both bands, or two queries sharing one fixed snapshot, counts it once.
 
-The report may trail by a minute. A snapshot current through 09:01:20 is 40 seconds old when the report finishes at 09:02:00. Served from cache at 09:02:25, that same report is **65 seconds** behind. Measure its age from the data it includes.
+The report may trail by a minute. A snapshot current through 09:01:20 is 40 seconds old when the report finishes at 09:02:00. **Can you serve it from cache at 09:02:25?** The report has spent just 25 seconds in the cache, but its view of the data is **65 seconds** old. It's already over the limit.
 
 And if checkout must honor every price change completed before the price check begins, your minimum of 42 is too weak. Someone could already have cut the price again at 43. Use the current authoritative price for that check, even if it means waiting or pausing checkout.
 

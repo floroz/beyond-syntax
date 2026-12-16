@@ -1,6 +1,6 @@
 # Tables, keys and constraints
 
-The screen above the bread counter says *Two loaves for £3*. The baker wants to move that offer to the window screen. You've got a small admin tool, a database and a question. Which thing should the *Move* button change?
+The screen above the bread counter says *Two loaves for £3*. The baker wants to move this morning's showing to the window screen. What should the *Move* button send to the database so it changes just that showing?
 
 Here's the full list of promotions approved for Monday. The database keeps it in a **table** called `promotion`. Each horizontal **row** describes one showing of an offer. Each **column** records the same kind of fact for every showing.
 
@@ -37,7 +37,7 @@ Leave 17 on Bread for now. Another promotion arrives for approval. The screen fi
 
 All four have fresh IDs and fresh screen–start pairs. Yet 25 takes the last 15 minutes of the bread offer and 28 sits entirely inside it. Only 26 and 27 fit. A rule allowing just one promotion per screen per day would reject both of those too.
 
-Here's a way to get the boundary right. Two showings on the same screen can coexist if either finishes by the time the other starts. When **neither** finishes in time, you have a collision.
+Here's a way to get the boundary right. First require a start strictly before the end for each showing. Two showings on the same screen can coexist if either finishes by the time the other starts. When **neither** finishes in time, you have a collision.
 
 ```text
 same screen
@@ -55,9 +55,11 @@ You and a colleague both open Bread. You move 17 to Window and save both lists. 
 
 On both screens. Your colleague's copy still contained 17.
 
-To keep the lists, give each a version number. Check the proposed schedules for collisions, then replace both lists together only if both versions still match. Advance the versions on every successful edit. A failed check means reloading and reapplying the edit, even for an unrelated change to 18. Looking up 17 alone also takes a search across lists unless you maintain a directory.
+To keep the lists, give each a version number and advance it on every edit. Say you both opened version 6 of Bread. You check for collisions, then replace Bread and Window together if both versions still match. Your colleague tries to replace Bread version 6, but it's already at 7. They have to reload, reapply the extension and check for collisions again, even though they only wanted to change 18.
 
-I'd keep one row per showing here. Moving 17 changes its screen. Editing 18 touches a separate row. Keep submissions and their history separately, with each approved row referring to its submission. A cancellation removes that row and records the decision together. If a move fails, the original showing stays put.
+The database must check the versions and replace the lists in one operation. Otherwise another save can slip between the check and the replacement. Looking up 17 alone also takes a search across lists unless you maintain a directory.
+
+I'd keep one row per showing here. Moving 17 changes its screen. Editing 18 touches a separate row. A version on each row can catch two people editing the same showing. Keep submissions and their history separately, with each approved row referring to its submission. Record a cancellation and remove the approved row in one operation. If a move fails, the original showing stays put.
 
 Separate rows still leave a race. Two people can both check an empty screen before either saves. Give the database a **constraint**, a rule it enforces on changes, so even an automatic import has to pass the overlap test. Only tell the shop a showing is approved once the database has committed the change, making it final.
 
