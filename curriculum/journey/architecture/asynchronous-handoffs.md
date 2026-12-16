@@ -43,7 +43,7 @@ A payslip arrives at 0 ms and a donation statement at 200 ms. Each commit takes 
 
 Lay out browser, portal and provider tracks on one clock. Choose the reply point and step through both uploads. Mark each browser deadline relative to arrival. Show events at the same millisecond in order. Freeze after the second provider acceptance and before the local write. Compare reply times with the other design from a clean start.
 
-Replay with the stop just before the second send. At restart put the two local stores side by side, hiding the provider tracks. Choose one recovery action for both histories, either skipping the pending mail or repeating it at 500 ms. Reveal the provider tracks and step to 600 ms. Compare distinct acceptances with the portal's proof for each file.
+Replay with the stop at 210 ms, after the second commit and any immediate browser reply, just before sending. At restart put the two local stores side by side, hiding the provider tracks. At 500 ms either leave the row pending in both runs or resend it in both. Reveal the provider tracks and step to 600 ms. Compare distinct acceptances with the portal's proof for each file.
 
 Use a local event sequence with the times above. For recovery, the fictional provider returns its prior acceptance for the same mail ID and identical body within 24 hours. The browser sends no real mail. Reset clears both histories.
 
@@ -55,7 +55,7 @@ Now count the pending rows. The first receipt came off the list at 110 ms. The s
 
 ## Would you send it again?
 
-Move the stop back to just before the second send. The portal still has the same pending row. This time the provider has accepted only the first receipt. If you skip the row, the second receipt never goes out in this history. If you send again, the first history could produce a duplicate.
+Move the stop back to just before the second send. The portal still has the same pending row. This time the provider has accepted only the first receipt. Skip the row and the second receipt is still unsent at 600 ms. Send again without protection against duplicates and the later stop could lead to two copies.
 
 Suppose the provider remembers completed requests for 24 hours. An identical request with the same mail ID gets the original acceptance back. **Repeat the pending request at 500 ms. What will each side know at 600 ms?**
 

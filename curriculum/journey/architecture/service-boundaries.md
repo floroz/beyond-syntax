@@ -54,7 +54,7 @@ Ten invoices arrive each hour. After the fix the renderer can finish 30 PDFs an 
 
 Hold the two process outlines fixed and switch only the release policy. Try replacing the renderer at hour zero. Mark which versions can run under the freeze, then advance the clock one hour at a time or jump to hour 24. Plot pending PDFs as the difference between arrivals and completed jobs.
 
-In the first hour after the freeze, ask the reader to mark how many of 30 slots the incoming invoices need. Fill one slot per arrival and put the rest to work on the backlog. Repeat by the hour. Let the reader cut capacity to ten and watch the next hour's queue. Compare with permission for an emergency joint release at hour zero.
+At hour 24 install any blocked repair. Ask the reader to predict how many of the next 30 slots the incoming invoices need. Compare the prediction with ten arrivals, fill one slot per arrival and use any remaining slots for waiting jobs. Repeat by the hour. Let the reader cut capacity to ten and watch the next hour's queue. Compare with permission for an emergency joint release at hour zero.
 
 Use invented whole-hour rates and an empty starting queue for each browser replay. Show unused capacity only in the hour it was available.
 
