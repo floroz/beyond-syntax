@@ -4,11 +4,9 @@ import {
   ArrowUpRight,
   Bug,
   Check,
-  Copy,
   Lightbulb,
   BookOpen,
   PanelsTopLeft,
-  Link2,
   Mail,
   RotateCcw,
 } from 'lucide-react'
@@ -16,56 +14,11 @@ import { lessonTitle, lessons, sections } from './catalog'
 import { LessonBreadcrumb } from './LessonBreadcrumb'
 import { complete, type Entry, type Id, type Anchor } from './model'
 import { essays } from './lessons/essays'
+import { CopyAction } from './EssayUtilities'
 import { Modal } from './Modal'
 import { Compare } from './Compare'
 import { Guide } from './Guide'
 import { ReplicationEssay, ReplicationHeading } from './lessons/ReplicationEssay'
-
-function CopyAction({ text, action }: { text: string; action: 'lesson' | 'draft' }) {
-  const label = action === 'lesson' ? 'Copy lesson link' : 'Copy draft'
-  const [state, setState] = useState<'ready' | 'copied' | 'manual'>('ready')
-  const ref = useRef<HTMLInputElement>(null)
-  useEffect(() => {
-    if (state === 'manual') ref.current?.select()
-    if (state !== 'copied') return
-    const timer = setTimeout(() => setState('ready'), 1800)
-    return () => clearTimeout(timer)
-  }, [state])
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(text)
-      setState('copied')
-    } catch {
-      setState('manual')
-    }
-  }
-  if (state === 'manual')
-    return action !== 'draft' ? (
-      <input
-        aria-label="Lesson link"
-        readOnly
-        value={text}
-        ref={ref}
-        onFocus={(e) => e.target.select()}
-      />
-    ) : (
-      <span role="status">Select and copy the draft above.</span>
-    )
-  return (
-    <button onClick={copy} className="copy-action" type="button" aria-live="polite">
-      {state === 'copied' ? (
-        <>
-          <Check /> Copied
-        </>
-      ) : (
-        <>
-          {action !== 'draft' ? <Link2 /> : <Copy />}
-          {label}
-        </>
-      )}
-    </button>
-  )
-}
 
 function BugReport({ id, url, close }: { id: Id; url: string; close: () => void }) {
   const to = 'danieletortora.contact@gmail.com'
@@ -243,10 +196,7 @@ const anchors = [
 export function Reader(props: ReaderProps) {
   if (props.id === '05.08')
     return (
-      <ReplicationEssay
-        {...props}
-        share={<CopyAction text={location.origin + '/lesson/05.08'} action="lesson" />}
-      >
+      <ReplicationEssay {...props}>
         <End {...props} />
       </ReplicationEssay>
     )

@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { Bug, ChevronDown, Clock3, List, Mail, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
-import { Modal } from '../Modal'
+import { useState, type ReactNode } from 'react'
+import { ChevronDown, Clock3 } from 'lucide-react'
+import { EssayOutline } from '../EssayOutline'
+import { EssayUtilities } from '../EssayUtilities'
 import { LessonBreadcrumb } from '../LessonBreadcrumb'
-import { lessonTitle, lessons } from '../catalog'
+import { lessons } from '../catalog'
 import type { ReaderProps } from '../Reader'
 import { chapters, topics, type Topic } from './replicationOutline'
 import { WriteJourney } from './WriteJourney'
@@ -30,238 +31,13 @@ export function ReplicationHeading({ topic }: { topic: Topic['id'] }) {
   )
 }
 
-const outlineKey = 'beyond-syntax.prototype.05.08.outlineCollapsed'
-
-function Outline({ enabled, record }: Pick<ReaderProps, 'enabled' | 'record'>) {
-  const [active, setActive] = useState<Topic>(chapters[0]!)
-  const [open, setOpen] = useState(false)
-  const nav = useRef<HTMLElement>(null)
-  const [collapsed, setCollapsed] = useState(() => {
-    try {
-      return localStorage.getItem(outlineKey) === 'true'
-    } catch {
-      return false
-    }
-  })
-  const position = useRef<{ block: Element; top: number } | null>(null)
-  const toggleLabel = collapsed ? 'Show lesson navigation' : 'Hide lesson navigation'
-  function toggleOutline() {
-    // When the column changes width, keep the current paragraph or diagram in place.
-    const blocks = document.querySelectorAll('.essay-column > :is(header, section) > *')
-    const block = Array.from(blocks).find((element) => element.getBoundingClientRect().bottom > 64)
-    if (block && window.scrollY > 0)
-      position.current = { block, top: block.getBoundingClientRect().top }
-    setCollapsed(!collapsed)
-    try {
-      localStorage.setItem(outlineKey, String(!collapsed))
-    } catch {
-      // The control still works when browser storage is unavailable.
-    }
-  }
-  useLayoutEffect(() => {
-    if (!position.current) return
-    const { block, top } = position.current
-    position.current = null
-    window.scrollBy(0, block.getBoundingClientRect().top - top)
-  }, [collapsed])
-  useEffect(() => {
-    if (!enabled) return
-    const sections = topics.map((topic) => ({ topic, element: document.getElementById(topic.id)! }))
-    const descending = sections.slice().reverse()
-    let last: Topic | undefined
-    function update() {
-      const selected = sections.find(({ topic }) => topic.id === location.hash.slice(1))
-      const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2
-      // The last two anchors can have the same maximum scroll position.
-      const selectedVisible =
-        selected &&
-        selected.element.getBoundingClientRect().top >= 0 &&
-        selected.element.getBoundingClientRect().top < innerHeight
-      const section =
-        atEnd && selectedVisible
-          ? selected
-          : atEnd
-            ? sections.at(-1)
-            : descending.find(
-                ({ element }) =>
-                  element.getBoundingClientRect().top <=
-                  Math.min(160, Math.max(100, innerHeight * 0.2)),
-              )
-      const current = section?.topic ?? chapters[0]!
-      if (current === last) return
-      if (last || location.hash) record({ anchor: current.id })
-      setActive(current)
-      last = current
-    }
-    update()
-    window.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
-    window.addEventListener('route', update)
-    window.addEventListener('popstate', update)
-    return () => {
-      window.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
-      window.removeEventListener('route', update)
-      window.removeEventListener('popstate', update)
-    }
-  }, [enabled, record])
-  useEffect(() => {
-    const panel = nav.current?.querySelector<HTMLElement>('#essay-sections')
-    if (!panel?.clientHeight) return
-    const list = panel.scrollHeight > panel.clientHeight ? panel : panel.querySelector('ol')!
-    const link = list.querySelector('a[aria-current]')
-    if (!link) return
-    const box = list.getBoundingClientRect()
-    const row = link.getBoundingClientRect()
-    if (row.top < box.top) list.scrollTop += row.top - box.top
-    if (row.bottom > box.bottom) list.scrollTop += row.bottom - box.bottom
-  }, [active, open, collapsed])
-
-  // A pointer click in WebKit need not focus the menu. Handle dismissal
-  // independently of focus so blurring the trigger never swallows a link.
-  useEffect(() => {
-    if (!open) return
-    function dismiss(event: Event) {
-      if (event.target instanceof Node && !nav.current?.contains(event.target)) setOpen(false)
-    }
-    function escape(event: KeyboardEvent) {
-      if (event.key !== 'Escape') return
-      setOpen(false)
-      nav.current?.querySelector<HTMLButtonElement>('.mobile-outline-toggle')?.focus()
-    }
-    document.addEventListener('pointerdown', dismiss)
-    document.addEventListener('focusin', dismiss)
-    document.addEventListener('keydown', escape)
-    return () => {
-      document.removeEventListener('pointerdown', dismiss)
-      document.removeEventListener('focusin', dismiss)
-      document.removeEventListener('keydown', escape)
-    }
-  }, [open])
-
-  function link(item: Topic) {
-    return (
-      <a
-        href={'#' + item.id}
-        aria-current={active.id === item.id ? 'location' : undefined}
-        onClick={() => setOpen(false)}
-      >
-        <span className="topic-number">{item.number}</span>
-        <span>{item.title}</span>
-      </a>
-    )
-  }
-  return (
-    <nav className="essay-outline" ref={nav} aria-label="In this lesson">
-      <button
-        className="mobile-outline-toggle"
-        aria-expanded={open}
-        aria-controls="essay-sections"
-        onClick={() => setOpen(!open)}
-      >
-        <List />
-        <span>
-          {active.number} {active.title}
-        </span>
-        <ChevronDown />
-      </button>
-      <button
-        className="outline-toggle"
-        aria-label={toggleLabel}
-        title={toggleLabel}
-        aria-controls="essay-sections"
-        aria-expanded={!collapsed}
-        onClick={toggleOutline}
-      >
-        {collapsed ? (
-          <>
-            <PanelLeftOpen /> {toggleLabel}
-          </>
-        ) : (
-          <PanelLeftClose />
-        )}
-      </button>
-      <div id="essay-sections" className={open ? 'expanded' : ''}>
-        <div className="outline-title">
-          <strong>In this lesson</strong>
-          <span title="Estimated time including experiments">
-            <Clock3 />
-            <LessonDuration />
-          </span>
-        </div>
-        <ol role="list">
-          {chapters.map((chapter) => (
-            <li key={chapter.id}>
-              {link(chapter)}
-              {chapter.children.length > 0 && (
-                <ol role="list">
-                  {chapter.children.map((child) => (
-                    <li key={child.id}>{link(child)}</li>
-                  ))}
-                </ol>
-              )}
-            </li>
-          ))}
-        </ol>
-      </div>
-    </nav>
-  )
-}
-
-const fields = ['Steps to reproduce', 'Expected behavior', 'Actual behavior']
-function Report({ close }: { close: () => void }) {
-  const [answers, setAnswers] = useState(['', '', ''])
-  const subject = 'Beyond Syntax · 05.08 Replication lag'
-  const body = [
-    'Lesson 05.08 · Replication lag',
-    location.origin + '/lesson/05.08',
-    ...fields.map((label, i) => '\n' + label + '\n' + answers[i]),
-  ].join('\n')
-  return (
-    <Modal title="Report a bug" close={close}>
-      <div className="mono">{lessonTitle('05.08')}</div>
-      <h2>Report a bug</h2>
-      <p>You can review the report in your email app before sending it.</p>
-      {fields.map((label, i) => (
-        <div key={label}>
-          <label htmlFor={'bug-' + i}>{label}</label>
-          <textarea
-            id={'bug-' + i}
-            rows={i === 0 ? 3 : 2}
-            value={answers[i]}
-            onChange={(event) =>
-              setAnswers(answers.map((answer, n) => (n === i ? event.target.value : answer)))
-            }
-          />
-        </div>
-      ))}
-      <div className="actions">
-        <a
-          className="button small"
-          href={
-            'mailto:danieletortora.contact@gmail.com?subject=' +
-            encodeURIComponent(subject) +
-            '&body=' +
-            encodeURIComponent(body)
-          }
-        >
-          <Mail />
-          Open email app
-        </a>
-      </div>
-    </Modal>
-  )
-}
-
 export function ReplicationEssay({
   entry,
   record,
   enabled,
   children,
-  share,
   fromSample,
-}: ReaderProps & { children: ReactNode; share: ReactNode }) {
-  const [report, setReport] = useState(false)
+}: ReaderProps & { children: ReactNode }) {
   // A completed lesson opens for a fresh read without clearing its history.
   // Keep the landing sample and any interrupted playback in place.
   const [revisiting] = useState(() =>
@@ -279,18 +55,21 @@ export function ReplicationEssay({
   )
   return (
     <article className="replication-essay">
-      <div className="essay-utilities">
+      <EssayUtilities
+        label={'Lesson 05.08 · ' + lessons['05.08'].title}
+        title={'05.08 ' + lessons['05.08'].title}
+        path="/lesson/05.08"
+      >
         <LessonBreadcrumb id="05.08" />
-        <div>
-          {share}
-          <button onClick={() => setReport(true)}>
-            <Bug />
-            Report a bug
-          </button>
-        </div>
-      </div>
+      </EssayUtilities>
       <div className="essay-layout">
-        <Outline enabled={enabled} record={record} />
+        <EssayOutline
+          chapters={chapters}
+          enabled={enabled}
+          record={record}
+          outlineKey="beyond-syntax.prototype.05.08.outlineCollapsed"
+          duration={<LessonDuration />}
+        />
         <div className="essay-column">
           <header>
             <h1>Replication lag</h1>
@@ -472,7 +251,6 @@ export function ReplicationEssay({
           {children}
         </div>
       </div>
-      {report && <Report close={() => setReport(false)} />}
     </article>
   )
 }
