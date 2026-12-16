@@ -15,10 +15,10 @@ The second judgment distinguishes a **retained** reviewed conclusion from a **de
 | Decision | Before | Now | Where the result stops |
 |---|---|---|---|
 | API responsibility | Supported | **Retained.** [Approval can reserve a room where a receipt only records intent](../investigations/conflicts.md#what-did-the-organizer-obtain). | The workplace must establish whether callers can wait for approval. |
-| Module boundaries | Partial | **Open.** Who changes the cleanup rule and who formats a desk view? | Compare the affected callers and tests for each edit. |
+| Module boundaries | Partial | **Demonstrated.** [Moving the cleanup calculation behind the booking operation reduced two rule edits to one](architecture.md#module-boundaries). The desk view stayed local in both versions. | The result depends on the callers sharing the same policy. Count coordinated edits in the real service. |
 | Shared client compatibility | Supported | **Retained.** [The first matching error handler changed across tested releases](../review/interfaces.md#results-from-released-packages). | Which caller actually retried needs its own trace. |
-| Direct or deferred mail | Partial | **Open.** Can both designs survive a restart? | Hold the receipt promise fixed and count outstanding mail. |
-| Separate deployment | Gap | **Open.** Does splitting off a mailer protect bookings? | Keep the handoff fixed and distinguish a worker crash from a shared-store failure. |
+| Direct or deferred mail | Partial | **Derived.** [Recording the same mail obligation before replying removed a send from the critical path](architecture.md#direct-or-deferred-mail). | Only valid for a reply that can precede mail acceptance. A lost acknowledgment can still lead to repeat delivery. |
+| Separate deployment | Gap | **Demonstrated.** [Putting the worker in its own process can contain a crash without a separate release](architecture.md#separate-deployment). | A shared store can still block both paths. Release frequency and operating cost need local evidence. |
 
 ## Concurrency and execution
 
