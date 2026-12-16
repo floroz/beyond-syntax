@@ -92,8 +92,18 @@
 .late-track div span:first-child {
   background: #c9ccff;
 }
-.late-bytes [data-source]:not([data-source='']) {
-  animation: late-arrive 0.3s 0.45s backwards;
+.late-snapshot {
+  display: grid;
+}
+.late-snapshot > * {
+  grid-area: 1 / 1;
+}
+.late-source .late-before {
+  background: #f3f4fd;
+}
+.late-before {
+  opacity: 0;
+  animation: late-before 0.5s step-end;
 }
 .late-bytes span {
   flex: 1;
@@ -125,10 +135,9 @@
     opacity: 0;
   }
 }
-@keyframes late-arrive {
+@keyframes late-before {
   from {
-    background: #f7f7ff;
-    color: transparent;
+    opacity: 1;
   }
 }
 @keyframes late-copy {

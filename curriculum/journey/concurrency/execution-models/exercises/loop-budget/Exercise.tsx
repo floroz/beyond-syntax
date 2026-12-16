@@ -43,8 +43,9 @@ export default function Exercise() {
   return (
     <div className="loop-budget">
       <div>
-        With a suspending download, the report gets the next turn once it’s ready. Drag the handle
-        to change when another job releases the thread.
+        The font arrives the instant it’s sent. The report gets the next turn even if the font
+        arrives just as the loop frees up. Drag the handle to change when another job releases the
+        thread.
       </div>
       <label className="loop-handle">
         <span>

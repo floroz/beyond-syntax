@@ -65,6 +65,9 @@ test('the browser needs a free turn strictly before 80 ms to beat the font', asy
   await expect(reply).toContainText('build has to wait')
   await job.press('Home')
   await expect(reply).toContainText('12 to 52 ms')
+  const table = page.locator('.mdx-body table')
+  await page.evaluate(() => document.fonts.ready)
+  expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(true)
 })
 
 test('one shared byte still needs a shared lock, while the photo can proceed', async ({ page }) => {
@@ -77,7 +80,9 @@ test('one shared byte still needs a shared lock, while the photo can proceed', a
   await press(lab, 'File + start')
   await press(lab, 'Start at 1000')
   await expect(result).toContainText('No overlap')
+  await expect(lab.getByText('No overlap', { exact: true })).toBeVisible()
   await lab.getByRole('slider').press('ArrowLeft')
+  await expect(lab.getByText('1 shared byte', { exact: true })).toBeVisible()
   await expect(result).toContainText('1 shared byte.')
   await expect(result).toContainText('both get permission')
   await press(lab, 'Per file')
@@ -129,7 +134,7 @@ test('requesting cancellation cannot protect a rental that is returned early', a
   await cancel.press('Space')
   await expect(result).toContainText('request loses the race')
   await expect(result).toContainText('Piano on the left')
-  await press(lab, 'Hold until 54 ms')
+  await press(lab, 'Hold until the read finishes')
   await expect(result).toContainText('Drums on both channels')
   await expect(cancel).toBeChecked()
   await cancel.press('Space')

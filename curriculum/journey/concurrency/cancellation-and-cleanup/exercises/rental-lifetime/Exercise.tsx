@@ -42,7 +42,7 @@ export default function Exercise() {
           Return at 50 ms
         </button>
         <button aria-pressed={hold} onClick={() => setHold(true)}>
-          Hold until 54 ms
+          Hold until the read finishes
         </button>
         <label>
           <input
@@ -62,7 +62,7 @@ export default function Exercise() {
           {cancel ? 'Cancel requested · read pending' : 'Read pending'}
         </div>
         <div className="rental-columns">
-          <b>Writes</b>
+          <b>After write</b>
           <b>Left</b>
           <b>Right</b>
         </div>
@@ -96,7 +96,7 @@ export default function Exercise() {
           {hold ? 'Drums on both channels.' : 'Piano on the left. Drums on the right.'}
         </strong>{' '}
         {cancel
-          ? 'The request loses the race. The piano read succeeds at 54 ms. '
+          ? 'The cancellation request loses the race. The piano read succeeds at 54 ms. '
           : 'The piano writes three bytes at 54 ms. '}
         {hold
           ? 'The drums have their own rental B. The piano reader can return A after saving its three bytes.'

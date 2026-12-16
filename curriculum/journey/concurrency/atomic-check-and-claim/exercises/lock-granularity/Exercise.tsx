@@ -8,6 +8,8 @@ export default function Exercise() {
   const [start, setStart] = useState(500)
   const { held, videoWaits, photoWaits, overlap, refused } = claims(scope, start)
 
+  const count = overlap === 0 ? 'No overlap' : `${overlap} shared byte${overlap === 1 ? '' : 's'}`
+
   return (
     <>
       <div className="exercise-controls upload-choices" role="group" aria-label="Lock scope">
@@ -20,15 +22,15 @@ export default function Exercise() {
       <div className="exercise-stage upload-test">
         <div className="upload-window">
           <div>
-            First video <b>0–999</b>
+            Video request 1 <b>0–999</b>
           </div>
           <div className="upload-bars" aria-hidden="true">
             <div />
             <div style={{ left: `${start / 20}%` }} />
-            <i style={{ width: `${overlap / 20}%` }} />
+            {overlap > 0 && <i style={{ width: `${overlap / 20}%` }} />}
           </div>
           <label>
-            Second video
+            Video request 2
             <strong>
               {start}–{start + 999}
             </strong>
@@ -37,7 +39,7 @@ export default function Exercise() {
               min="0"
               max="1000"
               value={start}
-              aria-label="Second video start"
+              aria-label="Start of video request 2"
               aria-valuetext={`Byte ${start}, range ${start}–${start + 999}`}
               onChange={(event) => setStart(event.currentTarget.valueAsNumber)}
             />
@@ -47,6 +49,7 @@ export default function Exercise() {
           <button onClick={() => setStart(500)}>Start at 500</button>
           <button onClick={() => setStart(1000)}>Start at 1000</button>
         </div>
+        <div className="upload-count">{count}</div>
         <div className="upload-held">
           <LockKeyhole aria-hidden="true" />
           <span>
@@ -55,7 +58,7 @@ export default function Exercise() {
         </div>
         <div className="upload-replies">
           <span /> <strong>During</strong> <strong>Final reply</strong>
-          <span>Second video</span>
+          <span>Request 2</span>
           <span key={String(videoWaits)}>{videoWaits ? 'Waits' : 'Granted'}</span>
           <b>{refused ? 'Refused' : 'Go ahead'}</b>
           <span>Photo</span>
@@ -64,9 +67,7 @@ export default function Exercise() {
         </div>
       </div>
       <div className="exercise-result" role="status" aria-atomic="true">
-        <strong>
-          {overlap === 0 ? 'No overlap.' : `${overlap} shared byte${overlap === 1 ? '' : 's'}.`}
-        </strong>{' '}
+        <strong>{count}.</strong>{' '}
         {refused
           ? 'The second request checks after the first records its claim. Only the first gets permission on those bytes.'
           : overlap > 0

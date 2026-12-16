@@ -6,9 +6,9 @@ The server uses an **event loop** to decide which job gets the next turn. It run
 
 ## A blocked thread can leave the CPU idle
 
-Suppose the server records *Build 37 started* in memory at 0 milliseconds and asks for the font. At 12 ms the browser’s request for progress arrives. Ignore the time it takes to switch jobs. Preparing the report takes 40 ms of uninterrupted work. We want the report ready **before the font supplier sends the file at 120 ms**.
+Suppose the server records *Build 37 started* in memory at 0 milliseconds and asks for the font. At 12 ms the browser’s request for progress arrives. Assume instant delivery and ignore the time it takes to switch jobs. Preparing the report takes 40 ms of uninterrupted work. We want the report ready **before the font supplier sends the file at 120 ms**.
 
-With a **blocking** call, the thread stays inside the download until the file arrives. The operating system can use the CPU for other things, but our loop can’t start the report. Even with instant delivery and no other work to do, the earliest finish is 120 + 40 = **160 ms**.
+With a **blocking** call, the thread stays inside the download until the file arrives. The operating system can use the CPU for other things, but our loop can’t start the report. With no other work to do, the earliest finish is 120 + 40 = **160 ms**.
 
 Now use a library that starts the download and hands control back immediately. The build **suspends** until the file is available. The loop can start the report as soon as the browser asks, at 12 ms. It finishes at **52 ms**, with 68 ms to spare. Both jobs are in progress during those 40 ms. That’s **concurrency** on one thread.
 
@@ -20,7 +20,7 @@ I’d choose the suspending call here. Suppose another job keeps the loop busy u
 
 <Exercise id="loop-budget" title="How late can the report start?" />
 
-Starting at 80 ms puts the finish exactly at 120 ms. That misses our strict deadline. Start at 90 ms and the report finishes at 130 ms. It still finishes *before the build resumes*. Even if the file arrives at 120 ms, the loop has to wait for the report to finish before it can resume the build. Measure against the supplier’s send time if that’s the event you care about.
+Starting at 80 ms puts the finish exactly at 120 ms. That misses our strict deadline. Start at 90 ms and the report finishes at 130 ms. It still finishes *before the build resumes*. The file arrives at 120 ms, but the loop can’t resume the build until the report finishes. Measure against the supplier’s send time if that’s the event you care about.
 
 ## A fast answer needs the right history
 
@@ -36,13 +36,13 @@ I’d move just the **blocking download** to a worker thread. The build submits 
 
 Now the font is already here and the build spends 120 ms compressing it. An uninterrupted calculation on the loop makes the report wait from 12 to 120 ms. Declaring the function asynchronous won’t create a pause in the middle of the calculation.
 
-In a small experiment with the CPython 3.9.6 interpreter, two Python calculations stood in for compression and report preparation. They needed at least 120 ms and 40 ms of CPU time respectively. The first job set a marker in memory, like our build number. A controller started the clock when it sent the first job and sent the report job about 12 ms later. This time the target was for the controller to hear that the report was done before 120 ms and see the right marker. The times below include message delivery and are rounded to whole milliseconds.
+In a small experiment with the CPython 3.9.6 interpreter, two Python calculations stood in for compression and report preparation. They needed at least 120 ms and 40 ms of CPU time respectively. The first job set a marker in memory, like our build number. A controller started the clock when it sent the first job and sent the report job about 12 ms later. This time the target was for the controller to hear that the report was done before 120 ms and see the right marker. The table shows when the controller received the report completion and when it had both completions, rounded to whole milliseconds. The last column tells us whether the report saw the marker.
 
-| Where the jobs ran | Report completion received | Both completions received | Report saw marker? |
+| Run | Report (ms) | Both (ms) | Marker? |
 |---|---:|---:|---|
-| One loop | 163 ms | 163 ms | Yes |
-| Two threads | 107 ms | 162 ms | Yes |
-| Two processes | 54 ms | 122 ms | No |
+| One loop | 163 | 163 | Yes |
+| Two threads | 107 | 162 | Yes |
+| Two processes | 54 | 122 | No |
 
 Only the two-thread run gave the right answer before 120 ms. Tighten the target to 80 ms and none of these runs qualifies. These are individual observations with workers already running. A different machine or a busy worker could change the times.
 

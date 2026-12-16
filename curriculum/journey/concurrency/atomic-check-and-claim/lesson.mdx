@@ -50,7 +50,7 @@ Meanwhile, a third connection needs bytes 0–999 of a **photo**. It has a valid
 
 Go back to the original code. Take a lock before the overlap check and keep it through validation and the decision. A request waiting for the lock gives the thread back. **Try one lock for the entire server, one per file, or one for each combination of file and starting byte.** Which gives the original video request priority and lets the photo through? Then move the second video request to 1000–1999.
 
-<Exercise id="lock-granularity" title="Which requests have to wait for the first video?" />
+<Exercise id="lock-granularity" title="Who waits while the first connection validates?" />
 
 I’d use **one lock per file**. The original holds the video lock during validation. The photo uses its own lock and proceeds. Once the original records its claim and releases the lock, the second connection sees the overlap and gets refused. Release the lock on every exit, including validation failure and cancellation. On success, the recorded claim stays in force after the lock is free.
 

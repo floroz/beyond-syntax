@@ -55,6 +55,25 @@ function Drums() {
   )
 }
 
+function ReadStatus({ step, finish, initial }: { step: number; finish: number; initial: string }) {
+  return (
+    <div className="late-snapshot">
+      <span>{step < finish ? initial : 'Read finished'}</span>
+      {step === finish && <span className="late-before">Read pending</span>}
+    </div>
+  )
+}
+
+function Bytes({ source, previous = false }: { source: string; previous?: boolean }) {
+  return (
+    <div data-source={source} className={previous ? 'late-before' : undefined}>
+      {[0, 1, 2].map((n) => (
+        <span key={n}>{source.charAt(0) || '·'}</span>
+      ))}
+    </div>
+  )
+}
+
 export default function Illustration() {
   return (
     <Sequence title="Follow one rental into the drum track" frames={frames}>
@@ -63,12 +82,12 @@ export default function Illustration() {
           <div className="late-source">
             <Piano />
             <strong>Piano</strong>
-            <span>{step < 3 ? 'Read pending' : 'Read finished'}</span>
+            <ReadStatus step={step} finish={3} initial="Read pending" />
           </div>
           <div className="late-source">
             <Drums />
             <strong>Drums</strong>
-            <span>{step < 2 ? 'No rental' : 'Read finished'}</span>
+            <ReadStatus step={step} finish={2} initial="No rental" />
           </div>
           <div className="late-cables">
             {step < 4 && (
@@ -92,10 +111,10 @@ export default function Illustration() {
                 return (
                   <div key={side}>
                     {side}
-                    <div key={source} data-source={source}>
-                      {[0, 1, 2].map((n) => (
-                        <span key={n}>{source.charAt(0) || '·'}</span>
-                      ))}
+                    <div className="late-snapshot">
+                      <Bytes source={source} />
+                      {step === 2 && <Bytes source="" previous />}
+                      {step === 3 && i === 0 && <Bytes source="Drums" previous />}
                     </div>
                   </div>
                 )
