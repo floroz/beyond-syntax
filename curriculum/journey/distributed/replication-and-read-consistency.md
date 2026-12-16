@@ -8,20 +8,26 @@ You try the new setup on your own profile. You change “Based in Leeds” to �
 
 ## Where did the edit go?
 
-A fresh query on the original database, the **primary**, shows “York.” Your refresh went to the second copy, the **replica**. It already has a record of your edit on disk. It's still working through the changes ahead of yours.
+The original database, the **primary**, shows York. Your refresh went to its copy, a **replica** called East. Follow the numbered list of changes the primary sends to East. This list is the **log**. The instruction to change your city ends at position 820.
 
-**Suppose the site had waited for the replica to confirm the record was on disk before showing *Saved*. What city could you see on refresh?**
+East has written through 820 to disk. It's only applied changes through 818 to the profiles that visitors can read. Applying those instructions in order is called **replay**. Your query takes a **snapshot**, a view of the profile at one instant, and keeps that view until it finishes.
 
-| You | Primary | Replica |
-|---|---|---|
-| Save “York” | Commits “York” | Still shows “Leeds” |
-| See *Saved* | Has heard back from the replica | Edit on disk, still shows “Leeds” |
-| Refresh | Shows “York” | Answers “Leeds” |
-| Refresh again after the replica catches up | Shows “York” | Answers “York” |
+**Let the site show *Saved* when East confirms 820 is on disk. In which order would you take the snapshot and apply through 820?** Predict the city the query returns if both steps happen before the answer reaches you. Swap them and check again. Which order is still possible if *Saved* has to wait for East to apply the edit?
 
-At the first refresh, the replica has a durable record of the instruction to change the city. It still needs to **apply** that instruction to the profile that queries read. Applying the records in order is called **replay**. The delay between a change on the primary and its appearance on the copy is one form of **replication lag**.
+<details>
+<summary>Interactive experience · Freeze a profile while East catches up</summary>
 
-With **asynchronous replication**, the primary can tell you *Saved* without waiting for the replica. You could instead wait until the replica confirms it has applied the edit. A fresh query there would then see “York.” But every save now depends on that replica, even if the illustrator never refreshes. If it stops answering, saves can stall.
+Put East's live Leeds profile above two numbered strips, *On disk* through 820 and *Applied* through 818. Mark the York instruction at 820. Choose whether the site acknowledges the save on disk receipt or on application. Light up *Saved* only when the chosen condition holds. The editor can refresh as soon as that notice appears.
+
+Offer *Take snapshot* and *Apply through 820*. Pin a copy of the profile with its snapshot position as replay advances the live strip. Deliver the answer from that copy, then allow another refresh. Rewind to change the order or the acknowledgment rule. This local sequence uses one log and fresh queries with no cache. Show any extra wait on the save itself.
+
+</details>
+
+Take the snapshot first and the answer is **Leeds at 818**. Even if East shows York by the time the query finishes, the query is still reading its earlier view. Apply through 820 first and a new snapshot shows **York**. The time between a change on the primary and its appearance on the copy is one form of **replication lag**.
+
+What did waiting for the disk receipt buy? East already has the instruction if it needs to restart. It still has work to do before that instruction affects a query. With **asynchronous replication**, the primary can acknowledge the save without waiting even for the receipt.
+
+Wait for East to confirm application instead and the next fresh query there can see the edit. Every save now depends on East, even if the illustrator never refreshes. If East stops answering, saves can stall.
 
 ## Who needs to wait?
 
@@ -35,11 +41,9 @@ Suppose the site sends editors back to the replica after one second. On a busy d
 
 ## How can the copy prove it's ready?
 
-Imagine numbering each change in the order the primary saved it. Your edit ends at position **820** in that list, the **log**. A replica that has applied everything through 820 on that same history qualifies. One at 818 needs more time.
+Let the edit carry a minimum position into the next read. A copy qualifies as soon as it has applied everything through **820** on the same history. Check that *before* taking the snapshot.
 
-How would a refresh from your phone know about an edit you made on your laptop? In this example the service saves 820 as the minimum for your account before showing *Saved*. It keeps the highest such number in a separate store that always returns the latest minimum to every device. That extra lookup is part of the cost.
-
-Wait for replay **before** the query takes its snapshot, the view of the data it will read. A snapshot taken at 818 can keep showing “Leeds” even if replay catches up while the query runs.
+How would a refresh from your phone know about an edit you made on your laptop? Here the service saves 820 as the minimum for your account before showing *Saved*. A separate store keeps the highest such number and always returns the latest minimum to every device. That extra lookup is part of the cost.
 
 ## Which reads can you move?
 
@@ -53,11 +57,22 @@ You've added a second replica. Here are the readings 20 ms after the save. All d
 
 Two requests for the editor's profile arrive together. Both need at least 820. One has 60 ms to finish and the other has 25 ms. A directory report can use data up to a minute old, and a separate measurement puts East's view half a second behind.
 
-**Where would you send each request to leave as much room as possible on the primary?** Predict when each answer will arrive.
+**Route all three requests while leaving as many primary starts free as possible.** For each one, pick a database and decide whether to start now or wait for replay. Write down the snapshot position and finish time you can promise. What evidence would you need to move the shorter request to West?
 
-The report can start on East immediately and finish in 10 ms. The age measurement makes that choice possible. Two positions in a log could span a fraction of a second or an entire afternoon.
+<details>
+<summary>Interactive experience · Route three reads against the clock</summary>
 
-The editor's first request can wait for East and finish in **35 + 10 = 45 ms**. The shorter request has only **25 − 10 = 15 ms** to wait. I'd send it straight to the primary and finish in 10 ms. West is closer in the log, but we have no evidence it will be ready in time.
+Reset to the table's common instant. Keep the two positions on each database, East's measured age and its 35 ms replay marker visible. Give the primary twelve slots available only at time zero. Place the report and two editor requests beside a shared clock with deadline marks at 25 and 60 ms.
+
+Assign a destination and start condition to each request before advancing time. Reserve primary slots immediately. Draw each wait, pin the snapshot when the query starts and extend its bar by 10 ms. Compare version or measured age separately from finish time. Leave an unknown wait open without inventing a speed for West. Reallocate from zero to try another plan. Calculate the bars locally using the given times. Queries run independently with no network cost.
+
+</details>
+
+I'd send the report to East immediately. It finishes in 10 ms. The half-second age measurement puts the snapshot inside the minute the report allows. Two log positions alone could span a fraction of a second or an entire afternoon.
+
+Start either editor query on East immediately and it too finishes in 10 ms, with Leeds. The 60 ms request can wait for East instead. Its snapshot includes 820 and it finishes in **35 + 10 = 45 ms**.
+
+The shorter request has only **25 − 10 = 15 ms** to wait. I'd spend one primary start now and finish in 10 ms, leaving **eleven starts** for other requests arriving at this instant. West is closer in the log. To rely on it we'd need to know it could apply through 820 and start the query within those 15 ms.
 
 ## Optional · What if 20 short requests arrive together?
 
@@ -71,7 +86,16 @@ Now suppose West can apply through 820 and start eight queries together by 15 ms
 
 **This time you only have a screenshot of “Leeds.”** A minute later, every copy shows “York.” Can you blame a replica? Even the primary could have used a transaction with a snapshot from before the save. Or a slow request could have fetched “Leeds” before the edit, then put it back into a cache of saved answers after the old entry was cleared. Record the returned version, cache path, answering database and replay position when the snapshot was taken. Bypass cached answers whose freshness you can't establish.
 
-**West takes over as primary.** Suppose it never received 820 and has since reached 821 with different changes. The number passes the test while your edit is missing. Verify that West's history includes your save before comparing positions.
+**West takes over as primary.** Draw a fork after 819. Keep the York edit at 820 on the original line. Put two unrelated changes on West's line at 820 and 821. Would you serve the editor from West now?
+
+<details>
+<summary>Interactive experience · Follow York across a change of primary</summary>
+
+Split a local copy of the log at 819. Advance West twice without receiving the York entry. Let the reader inspect West's 821 by number, then trace its predecessors back to the fork. Show the resulting city beside the original save receipt and mark the entries the two histories actually share.
+
+</details>
+
+West passes the numeric test while the city is still Leeds. Verify that West's history includes your save before comparing positions.
 
 **An illustrator withdraws an assistant's access at 821.** The assistant's last save was 820. A copy at 820 still grants access. A new permission check begun after the withdrawal must include the illustrator's decision too. If access must still hold when a private file is released, the service must also prevent a withdrawal from slipping between the check and the release.
 

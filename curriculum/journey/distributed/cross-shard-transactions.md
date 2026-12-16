@@ -4,9 +4,20 @@ Two film crews need the same actor on Friday. Cedar wants a scene from 16:00 to 
 
 A single scheduling database can make the crews take turns. Check the stage and the actor's diary together, then put the shoot on both calendars or neither. Once a crew gets a yes, both are theirs for the booked time.
 
-Your team wants to give each studio its own piece of the database. Cedar and Dock could then write at the same time. **Give both studios a perfectly current copy of the actor's empty diary. Can they still promise the actor to both crews?**
+Your team wants to give each studio its own piece of the database. Cedar and Dock could then write at the same time. Give both studios a perfectly current view of the actor's empty diary. Let each save a shoot locally on the strength of its checks.
 
-Let both read before either writes. Each finds a free stage and a free actor. Each can now add a different shoot to its own records. For ten minutes the actor owes both crews a performance.
+**Have both crews check availability before either promises a shoot. Then issue the two confirmations.** Draw the stage bookings above a single row for the actor. Where do the bookings overlap? Which check, if any, returned stale information?
+
+<details>
+<summary>Interactive experience · Put both call sheets on Friday's calendar</summary>
+
+Align the two stages and the actor's diary on a common time axis. Give each crew *Check stage and actor* and *Confirm from this check*. Pin what each crew saw at check time. Let both save independently, then bring their actor claims together on the shared row. Label the intersection with its endpoints and duration. Keep the original observations beside the resulting promises.
+
+Rewind the local calendars and finish one shoot's booking before the other crew checks. Let the second check see the first claim immediately. This run isolates the gap between a check and a write, with no delay in copying the diary.
+
+</details>
+
+Both checks were accurate when taken. The stages are different and the actor was free. But from 17:20 to 17:30 the actor now owes both crews a performance. Ten minutes of double booking came from letting each crew make a promise after the other had checked.
 
 ## Can we keep those two studios together?
 
@@ -22,28 +33,41 @@ Only Cedar and Dock share an actor. Everyone works on the same lot. Assume no tr
 
 **Which studios would you put on each writer?** Try to keep the actor's diary local to both crews. If you have to split them, leave as much spare room as possible on the busier machine.
 
-Cedar and Dock together need at least `58 + 46 + 12 = 116`. Even a third identical writer couldn't fit that pair on one machine. Two splits fit the initial budget.
+<details>
+<summary>Interactive experience · Fit four studios onto two writers</summary>
 
-| First writer | Work | Second writer | Work |
-|---|---:|---|---:|
-| Cedar + Hill | 96 | Dock + Mill | 76 |
-| Cedar + Mill | 88 | Dock + Hill | 84 |
+Start two 100-unit bars with the report's 12 units already on each. Assign whole studios by name. Recalculate both loads and spare capacities after every move. Draw the shared actor's route between Cedar and Dock whenever their writers differ. Let the reader keep one placement visible while testing another.
 
-I'd test the second split first. It leaves 12 units free on the busier writer. We still have to pay for a way to share the actor.
+Once the reader chooses a split, add an optional 13 units to Cedar's writer. Mark any work beyond 100 and allow the reader to take that cost away. This browser calculation sums fictional peak loads. The added cost is a sensitivity test, with no measured coordination cost available.
+
+</details>
+
+Cedar and Dock alone need `58 + 46 + 12 = 116`. Even a third identical writer couldn't fit that pair on one machine. Put Cedar with Hill and the loads are 96 and 76. Swap Hill for Mill and they become **88 and 84**.
+
+I'd test Cedar with Mill first. That leaves 12 units free on the busier machine. If sharing the diary adds 13 units there, it reaches **101**. The other writer's 16 spare units can't help. Measure the extra work and time a stalled transaction against the crews' deadline before accepting the split.
 
 ## One diary, two writes
 
-Keep the actor's diary on Cedar's writer. Dock needs to claim the actor there and its stage locally. **Which claim would you save first if the connection could drop between writes?**
+Keep the diary on Cedar's writer. Dock must claim the actor there and its own stage locally. A provisional hold that expires might work elsewhere. These crews need one binding answer.
 
-Save the actor first and a broken connection can tie up 25 minutes in the diary while the stage remains free. Reverse the writes and the crew can get a stage with nobody to record.
+**Pick which claim Dock should save first. Break the link before the second save.** If the writers instead agree to save both claims or neither, can the two crews still double-book the actor? Try giving both crews a view of the free diary before they add distinct bookings.
 
-Temporary holds that expire might suit a company willing to leave a shoot provisional. These crews need one binding answer. I'd test a database that can run a transaction across both shards, with two guarantees.
+<details>
+<summary>Interactive experience · Lose the link halfway through a booking</summary>
 
-**Atomic commitment** gives both writers the same outcome. Either both claims stick or neither does.
+Reset to free calendars on separate writers. Choose *Save Dock's stage* or *Save the actor* and cut the connection. Keep the surviving reservation visible beside the missing one. Replay with a shared commit decision. Distinguish an unresolved request waiting for that decision from a confirmed booking.
 
-**Serializable execution** makes the result fit some one-at-a-time order. Every crew has to check all overlapping active claims on both the actor and the stage inside the transaction that adds the shoot. Otherwise even two perfectly atomic transactions could both read “free” and add separate rows.
+Restore the link and give both crews all-or-nothing writes. Let them both check free and insert separate complete bookings. Overlay their actor claims. Next let the crews take turns. Each transaction checks every overlapping claim on the stage and actor before saving both reservations. Choose Dock or Cedar to go first. Display the interval that blocks the other crew, then move Dock to 17:30–17:55 and retry. The local model allows back-to-back bookings with zero travel time.
 
-Run Cedar first. Dock finds the actor busy at 17:20. Run Dock first and Cedar loses instead, even though the actor is free at Cedar's start time. Move the recording to 17:30–17:55 and both can succeed.
+</details>
+
+Save the actor first and the link failure can tie up 25 minutes in the diary while the stage remains free. Reverse the writes and the crew gets a stage with nobody to record.
+
+**Atomic commitment** gives both writers the same outcome. Either both claims stick or neither does. If the outcome is still in doubt, keep the booking open. This prevents a final half-booking. It still allows two complete bookings to overlap if both crews check free and write separate rows.
+
+**Serializable execution** makes the result fit some one-at-a-time order. Each crew must check *all overlapping active claims* for both the actor and the stage inside the transaction that adds the shoot. I'd test a database offering both guarantees across these shards.
+
+Let Dock go first. Cedar loses even though the actor is free at Cedar's start time. Its last ten minutes run into Dock's recording. Run Cedar first and Dock loses instead. Move Dock to 17:30–17:55 and either order works.
 
 If the database definitely aborts an attempt because of a retryable conflict, repeat the checks as well as the writes. If the answer went missing, look up the decision saved with the original request ID before trying again.
 
@@ -51,20 +75,20 @@ If the database definitely aborts an attempt because of a retryable conflict, re
 
 One way to get a common outcome is **two-phase commit**. First a coordinator asks both writers to prepare. Each writer that agrees saves its promise durably and holds the resources it needs. Then the coordinator records one decision and distributes it. Committing requires both promises.
 
-Dock has promised. Now it hears nothing. Consider two possible evenings.
+Dock has prepared and saved its promise to honor the decision. Ten minutes pass without another message. **Choose whether to commit, abort or wait.** Try your choice against two histories. In one, Cedar never prepared and the coordinator recorded an abort. In the other, Cedar prepared and received a commit decision that never reached Dock.
 
-- Cedar never prepared. The coordinator recorded an abort.
-- Cedar prepared. The coordinator recorded a commit and told only Cedar before the connection failed.
+<details>
+<summary>Interactive experience · Ten silent minutes at Dock</summary>
 
-**What could Dock safely decide after ten minutes of silence?**
+Show only Dock's durable prepare record, the hold on the stage and ten minutes of silence. Apply its chosen response to two copies of that same local view. Reveal each coordinator decision alongside Cedar's records. Mark any disagreement, or the hold still blocking another crew. Restore communication and deliver the decision to a waiting Dock. These are possible local traces with no assigned likelihoods.
+
+</details>
 
 A local commit would split the first decision. A local abort would split the second. Dock has to recover the coordinator's decision. Until then, it may hold locks that other crews need. Keep the request open and wait for verified success before confirming the shoot. This protocol alone gives no upper bound on the wait.
 
 ## Optional · Will the split last a season?
 
-Start with 88 and 84. Suppose moving the diary and coordinating shoots add 13 units to Cedar's writer. It reaches **101**. The other writer's 16 spare units can't help. Measure those costs and time a stalled transaction against the crews' deadline before accepting the split.
-
-During the stall, try a Mill shoot. It needs nothing from Dock, but it can still queue if every shared worker is waiting for Dock. Reserve some workers for independent jobs and try again. A company report that can't reach Dock has to wait or say which figures are missing.
+Return to the 88 and 84 split. During a stall, try a Mill shoot. It needs nothing from Dock, but it can still queue if every shared worker is waiting for Dock. Reserve some workers for independent jobs and try again. A company report that can't reach Dock has to wait or say which figures are missing.
 
 Next season Cedar grows to 72. Its smallest possible partner brings the total to `72 + 18 + 12 = 102`. Put Cedar alone and the other three need `46 + 26 + 18 + 12 = 102`. No two-writer split fits. A third writer could take Mill, leaving loads of 84, 84 and 30 before coordination, if the move finishes in time. Once Cedar exceeds 88, even a writer of its own runs out of room with the report.
 

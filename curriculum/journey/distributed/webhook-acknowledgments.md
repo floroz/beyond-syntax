@@ -10,30 +10,45 @@ A build takes six minutes.
 
 You've checked the sender's signature and verified which repository and branch the event belongs to. A restart wipes the server's memory. Committed database records survive. An event ID alone can't retrieve a push. The host keeps the code available by revision for the whole recovery period.
 
-**Which of these designs lets you send success soonest without losing a build?** If the host hears back in time, assume your server dies on the next line. What will tell a replacement worker which code to build?
+Event `e51` announces push `p8` of revision B to the release branch. Allow enough time for any of the short saves and a reply within two seconds. As soon as the host receives HTTP 200, your server dies. By the time the replacement starts, the branch points to A again.
 
-1. You put the job on a queue in memory.
-2. You save just the event ID in a database table of events you've seen.
-3. You save the event and a pending build in one database transaction.
-4. You finish the build and save its result.
+**Choose the earliest moment you'd send 200. Then put yourself in the replacement worker's chair. Which surviving record tells you what to build?** On paper, cross out the host's delivery and everything in memory. Try a job in memory, a saved event ID alone, a receipt and pending job committed together, or a saved build result.
 
-In design 1 both queues can empty at once. The host retires its copy and the restart wipes yours. Design 2 is sneakier. Even if the host misses your reply and tries again, the next copy might hit the “already seen” check and get thrown away. Nobody has a job to run.
+<details>
+<summary>Interactive experience · Recover the build after the reply</summary>
 
-I'd choose 3. Save the repository, branch, push ID, exact revision and build instructions with the pending job. Either both the event and the job survive the transaction or neither does. A worker looks for unfinished jobs after every restart. Building the latest tip of the branch could test an entirely different change.
+Show the host's outstanding delivery, the receiver's memory and its durable records beside a two-second reply window. Choose a save plan and step through it. Let the reader send 200 at a step boundary. Retire the host copy on timely receipt and restart the receiver immediately. If time runs out first, show the host scheduling another delivery. Mark the six-minute build on a compressed clock so the reply deadline stays visible.
 
-If the database goes quiet just as you commit, check whether the transaction went through. Withhold success until you can verify the work is safe. A later delivery that finds the saved job can get a 200 while the build is still running.
+Switch to the worker's view. Hide the original payload. Let the reader inspect surviving rows, try an event lookup or fetch code by branch or recorded revision. Compare the chosen build with the promised push. Rewind and lose the database's commit confirmation. Keep the result unknown until a check reveals the saved state. All deliveries, commits and code lookups use local fictional records.
 
-In design 4 the result is safe, but the two-second window closed at least five minutes and 58 seconds ago. The host may already have sent several more copies. Answering earlier costs you a durable queue and someone to notice when its oldest job has been waiting too long.
+</details>
+
+A job in memory disappears with the server. A lone `e51` survives but leads nowhere. Worse, if the host misses the 200 and tries again, the next copy could hit the “already seen” check and get thrown away. Checking out the branch would build A.
+
+I'd save the receipt and a pending job in one transaction. Give the job the repository, branch, push ID, exact revision and build instructions. Now a replacement can fetch B by name. Send 200 as soon as you can verify the commit. If the database goes quiet, withhold success and check what survived. A later delivery that finds the saved job can get a 200 while the build is still running.
+
+Waiting for the build result misses the deadline by at least 358 seconds. Answering earlier transfers responsibility to your team. Someone has to scan for unfinished jobs after every restart and notice when the oldest one has been waiting too long.
 
 ## The same push arrives three times
 
-You commit the job. The response gets lost. The host sends event `e51` again, then another notification, `e64`, about the same push. In this example both contain push ID `p8`.
+Start again with a committed job for `p8`. This time the HTTP 200 gets lost. The host sends `e51` again, then `e64` about the same push. Finally `e72` announces another push `p9` of the same revision B in the same repository.
 
-Which identifier should be unique in the build queue?
+**Choose what must be unique in the build queue.** Try event ID, revision or the pair of repository and push ID. Keep a separate list of event receipts. Which rows does each delivery find or create?
 
-A unique receipt for `e51` handles its redelivery. To keep `e64` from starting a second job, make the repository and push ID unique together for the promised build. Record the receipt and create or find that job in the same transaction. Two real pushes can point to the same revision, so the revision alone would throw away work.
+<details>
+<summary>Interactive experience · Sort the release desk's incoming mail</summary>
 
-Suppose the build finishes before a delayed notification arrives. Look up the job's current result and leave it complete. If a separate build runner accepted the job just before your worker died, check with the runner using the saved job ID. One row in your queue can't tell you how many times another machine started the build.
+Seed the browser's receipt book and build queue with the first delivery. Select a queue rule, then admit each envelope in order. Link its event ID to the receipt found or inserted and its chosen key to the corresponding job. Show which push each job actually covers. Commit both lookups and any new rows together.
+
+Let the reader finish the first job before admitting the next envelope. Preserve its result whenever a delivery finds that job. Restart from the initial pair of records to compare queue rules.
+
+</details>
+
+With one receipt per event, the repeat of `e51` finds its receipt. A queue keyed by event still creates another job for `e64`. A queue keyed by revision quietly folds `p9` into `p8`.
+
+I'd make repository and push ID unique together. The final ledger has **three receipts and two jobs**. Both `e51` and `e64` point to the job for `p8`, even if it already finished. Only `e72` needs the job for `p9`.
+
+If a separate runner accepted a job just before your worker died, check with the runner using the saved job ID. One row in your queue can't tell you how many times another machine started the build.
 
 ## Turn off every notification for five minutes
 

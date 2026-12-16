@@ -6,13 +6,26 @@ Your payment worker restarts. It was waiting for an answer about the shelter whe
 
 In this fictional integration the processor lets you attach a label to a payment. For 24 hours after it first receives the label in that account, it treats identical requests with that label as one operation. It returns the saved answer, reports a conflict if it's still busy or rejects an attempt to change the details. It can forget the label after that. For this first decision, assume all the requests arrive within minutes if they arrive at all.
 
-**Which requests should carry the same label?** Write one beside the original shelter request, one beside a second attempt and one beside the pantry request. Try your scheme twice, first assuming the shelter payment went through and then assuming the request never arrived.
-
 ## Two gifts, three attempts
 
-Use the donor's ID on all three and the pantry can get a copy of the shelter's answer. The charity might credit £24 to its appeals while collecting £12. Give each send a fresh label and the shelter could collect twice.
+**Give each outgoing request a label. Which ones should match?** Plan the labels before the first send. Write down the shelter original, the shelter retry after the restart and the pantry request. Once a request leaves, its label is fixed.
 
-I'd use `shelter-83`, `shelter-83`, `pantry-29`. Each gift gets its own **idempotency key**. Within the processor's rules, repeating the same operation can leave the donor with a single charge even if the worker has to ask several times.
+Predict the statement twice. In one history the original succeeded and its reply disappeared. In the other the original never arrived. Let the remaining requests finish in order. Assume every new payment succeeds. Can you match each appeal to its own charge in both histories?
+
+<details>
+<summary>Interactive experience · Match three slips to two gifts</summary>
+
+Lay out the two £12 authorizations beside three outgoing slips, with a restart between slips one and two. Let the reader create a label or reuse any earlier one on each slip. Dispatch locks the labels. Run both histories side by side in the browser. At the processor, group arrivals by account and label. Add a statement row for each new payment and mark a returned copy of an earlier receipt as *reused*. Lose the first reply in the completed history.
+
+Trace each answer the worker actually receives back to its charge and forward to the charity's gift records. Leave both statement totals and any unmatched or shared charges visible. Rewind before dispatch to change the scheme. Use the fictional processor's sequential success case throughout this run.
+
+</details>
+
+Give each send a fresh label and the statement reads £36 if the first request succeeded, £24 if it vanished. Use the donor's ID everywhere and both statements read £12. The worker has two answers, but the pantry and the shelter are claiming the same money.
+
+I'd use `shelter-83`, `shelter-83`, `pantry-29`. Both statements now read £24. In one history the shelter retry retrieves a receipt. In the other it creates the charge. Each gift has its own **idempotency key**, a name the processor recognizes across attempts to carry out that one operation.
+
+## What must survive the restart?
 
 Save the key with the gift before any worker can send it. Include the account, amount, currency, exact request details or secure references to them, earliest possible send time and permission to collect. Give the donor a way back to that gift before they press *Donate*. Otherwise a browser that missed the confirmation can start an entirely new gift, complete with a legitimate new key.
 
@@ -26,9 +39,18 @@ Spend the next call looking up the payment itself. Suppose both gifts have now b
 
 Rewind to the restart. Suppose the first shelter request vanished and the donor withdrew the gift before the worker came back. A fresh request would go through.
 
-**How many charges will a perfectly functioning retry produce for the shelter?**
+**Run the retry with the saved key. How many shelter charges does the donor get, and how many do they want?** Which decision should the worker make on the same record as the withdrawal?
 
-One. The donor now wants zero. Use a status check while you investigate a possible earlier charge. If a charge comes through, follow the charity's agreement with the donor about returning it.
+<details>
+<summary>Interactive experience · The donor calls during the restart</summary>
+
+Start with a lost original, a saved shelter key and a withdrawal on the gift record. Let the worker send from its old queue or consult the gift record as it claims permission to dispatch. Pair the resulting statement with the amount still authorized. Leave the pantry out of this run.
+
+Rewind the local sequence and grant dispatch just before withdrawal. Hold the outgoing slip in transit until after withdrawal, then deliver it. Keep the authorization time and debit time visible together.
+
+</details>
+
+An unchecked retry creates one shelter charge. The donor wants zero. The processor has never seen this key before. Use a status check while you investigate a possible earlier charge, and follow the charity's agreement with the donor about returning any money collected.
 
 A worker can read “still wanted,” pause, then send after the donor withdraws. Put the decision to allow each dispatch and the decision to withdraw in transactions that take turns on the same gift record. If withdrawal wins, block new attempts, including automatic retries. If dispatch wins, treat it as possibly on its way even after a crash. To promise that no later debit can occur, you'd also need the processor to stop every outstanding attempt.
 
@@ -40,7 +62,16 @@ There are **20** spare calls across all workers. The checks leave **15** for ret
 
 At hour 23 after the earliest possible send, a job can wait two hours in the queue. It might reach the processor at hour 25, after the key has gone. I'd stop automatic sends and give the charity's payments team the open case to match against processor records.
 
-Even an early retry can arrive *first*. Imagine it reaches the processor at hour 1 and starts the clock. The original wanders in at hour 26 after the key has been removed. That's another way to collect twice. A guarantee needs a bound on the arrival of every copy, including automatic retries, with room for clock error and time in transit. Keeping the key forever at the charity can't extend the processor's memory.
+An early retry can arrive *first*. Suppose it reaches the processor at hour 1 and starts the clock. **Mark the end of guaranteed protection. What might the processor do when the original arrives at hour 26?**
+
+<details>
+<summary>Interactive experience · Follow a payment that arrives a day late</summary>
+
+On a local timeline, send the original at hour 0 and hold it in transit. Deliver the retry at hour 1. Start a 24-hour band at that arrival. Move the original from hour 24 to hour 26 and compare the statement under two permitted processor histories, *still retained* and *forgotten once protection ended*. Keep the charity's saved key visible throughout.
+
+</details>
+
+Protection runs to hour 25. At hour 26 a retained label still ties both requests to one shelter charge. A forgotten label allows a second charge. To guarantee a single charge you need a bound on the arrival of every copy, including automatic retries, with room for clock error and time in transit. Keeping the key forever at the charity can't extend the processor's memory.
 
 ---
 

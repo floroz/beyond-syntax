@@ -4,43 +4,53 @@
 
 You're trying out the till you built for a Saturday market. There's one lemon cake left. The seller has boxed it up, the buyer has tapped her card for €18 and the till has spent two seconds waiting for the payment company. Now it offers a big green button marked *Try again*.
 
-The button starts a separate €18 payment. The seller opens the payment company's list of completed charges. It's empty. Give that list every advantage. It's perfectly up to date at the instant she looks.
+It's 11:45. The seller checks the payment company's list of completed charges. It's empty. For this sale, give the list every advantage. It includes every charge completed by the instant she looks.
 
-**Would you leave the button enabled?** Try to tell a story in which the buyer taps again, both payments go through and the list was right all along.
+The button starts a **separate** €18 payment. You could replace it with *Check this attempt*, which only looks up the original. Assume a second payment would succeed.
+
+**Pick a button for the seller. What total can she promise the buyer?** Draw two timelines and mark the empty check on each. In one history the request never arrived. In the other it arrived and the company is still working on it. Carry your decision past the check in both histories.
+
+<details>
+<summary>Interactive experience · Behind the till at 11:45</summary>
+
+Show one €18 attempt, two seconds elapsed, no reply and the empty list. Offer *Take another €18 payment* and *Check this attempt*. Keep the seller's view fixed above two possible journeys for the original request. Reveal them after the choice. Advance one event at a time through the check, the chosen action and the completion of any pending payments. Each completed charge prints its own row on the buyer's statement.
+
+Rewind to compare the other button. Let the reader move the original completion just before the check and lose its reply. Redraw the list at the line. These are scripted possibilities in the browser, with no live payments or odds attached.
+
+</details>
 
 ## Two seconds according to whom?
 
-The till sets a **timeout**. At two seconds it stops waiting for an answer. The company processing the payment can carry on. Even when both machines work, a message between them can go missing. One part of the system can fail while the rest keeps going. That's **partial failure**.
+If the request never arrived, a second tap brings the total to €18. If the company was still working, it can finish the first payment just after the check. The second tap now brings the total to €36. The empty list was accurate both times.
 
-Run the sale three times. Each time the till reaches its deadline without an answer.
+Checking alone leaves the buyer with either €0 or €18 once the company finishes. I'd offer that check with the sale reference. It can find an existing payment. It can't collect money for a request that never reached the company.
 
-| Where the first payment got to | What the seller sees when she checks |
-|---|---|
-| The request disappeared on the way out. | An empty list |
-| The company charged €18 before the deadline. The reply disappeared on the way back. | One charge |
-| The company took the request and is still working on it. | An empty list |
+The two-second **timeout** ends the till's wait. It sends no instruction to stop the charge. The till, the payment service and the connection between them can fail independently. That's **partial failure**. Even a successful charge can lose its reply on the way back.
 
-The check rules out the middle row. In the last row the first payment could finish just as the seller turns the screen back to the buyer. A second tap can bring the total to €36. If the list itself takes time to catch up, even the middle row could look empty.
-
-I'd replace the button with *Check payment* and show the original sale reference. A check can find a payment. It can't collect €18 if the first request never arrived.
+Could a lost reply explain a charge completed *before* our check? The seller would have seen a row. Give the list a delay of its own and even that history fits an empty screen.
 
 ## Someone else wants the cake
 
-The stall only hands over paid orders. It promises to follow up on every sale it starts and to return the money if the buyer withdraws before collection or the stall can't supply the cake. It's 11:45. The buyer can come back in fifteen minutes.
-
-**Would you keep the box under the counter or sell it to the next buyer?** Holding it buys fifteen minutes to investigate and might cost a sale to the next person in line. I'd take that risk here.
+The stall hands over paid orders only. It promises to follow up on every sale it starts and to return the money if the buyer withdraws before collection or the stall can't supply the cake. The buyer can come back in fifteen minutes. Holding the last box might cost a sale to the next person in line. I'd take that risk here.
 
 > I'll keep this for you until noon. Your payment is still in doubt. Please keep this slip and hold off on tapping again. I'll have an update for you at noon.
 
-**At noon the seller still has no answer. She releases the cake and sells it to someone else. What can she close on the till?**
+**At noon there's still no answer. Sell the cake to the next buyer. Which parts of the first sale can you close?** Write the handover note for the next shift, then take a call at 12:01 confirming the original charge.
 
-The hold can end. The payment still needs an answer. If the charge arrives at 12:01, the stall owes the first buyer €18. It owes the same if she changed her mind while waiting. If she still wants the cake and it's available when payment comes through, the till must check and assign that last box in one operation so two sellers can't both promise it.
+<details>
+<summary>Interactive experience · The box and the payment slip</summary>
 
-I'd save the sale reference, amount, permission to charge and payment request ID before sending anything. Keep unresolved sales through a restart, with an owner and a time to contact the buyer. Match the company's records against each open sale. Track any refund separately until the buyer gets her money or agrees to another remedy. The noon update can be as simple as arranging the next call.
+Reset the local sale to one unresolved attempt and a box held until noon. Put a stock ticket beside a contact slip with the sale reference and amount. Advance to noon. Let the seller release the box, assign it to the next buyer and decide whether to close the first slip or leave an owner and a next contact time.
 
-Go back to 11:45. This time the company identifies the only request the till sent, reports a final decline and guarantees it can never complete. **Would you put the green button back?**
+Post the €18 charge at 12:01. Match it against the original reference even if the slip was closed. Show who will pick up the refund, or flag an unassigned debt. Keep money owed separate from a refund actually paid. Rewind to 11:45 and substitute a guaranteed final decline for the silence. Let the seller reconsider a new tap while the cake is free.
 
-If the cake is still available and the buyer still wants it, I'd offer another tap. That's evidence the timer couldn't give us.
+</details>
+
+The stock hold can end at noon. I'd leave a note like “Sale 27, €18, attempt 91 still unresolved. Jo to call the buyer at 12:15.” At 12:01 the stall owes the first buyer €18. Keep the refund open until she gets her money or agrees to another remedy. Waiting fifteen minutes did nothing to cancel the request.
+
+Save the reference, amount, permission to charge and request ID before sending anything. Keep unresolved sales through a restart and match them against the company's records. If payment arrives while the buyer still wants the cake, check and assign the last box in one operation so two sellers can't both promise it.
+
+What would put *Try again* back on the screen? Suppose at 11:45 the company identifies the only attempt and guarantees it has finally declined and can never complete. With the box still free and the buyer still willing, I'd offer another tap. The company has ruled out the late charge that the timer left possible.
 
 ---
 

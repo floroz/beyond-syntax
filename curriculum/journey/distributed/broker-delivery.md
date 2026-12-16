@@ -6,35 +6,47 @@ Finance needs to keep approving expenses even when the reporting program is down
 
 The approval sits at position 41. The next entry is at 42. A position on the list is called an **offset**. The saved offset is 41, meaning *read this one next*. Reading moves the program's place in memory. It leaves the saved bookmark alone.
 
-## Pick which write goes first
+## Where does the replacement start?
 
-The program has just read the approval. It needs to do two things.
+The worker has just read 41. Its finger is on 42, its saved bookmark is still at 41 and the report shows $0. Two changes remain. Add $20 to the report and save 42 as the next offset. For now each write survives independently. One worker runs at a time, and the broker keeps the entries available for another read.
 
-- Add $20 to the total.
-- Save 42 as the next offset.
+**Choose which change to save first. Cut the power before the second.** Write down the surviving pair *(total, next read)*. Start a replacement there and stop just before processing 42. What will finance see? Reverse the order and compare.
 
-For now each write survives independently. There's one worker, nobody else moves the bookmark, and the broker keeps the entries available for another read.
+<details>
+<summary>Interactive experience · Pull the plug on the lunch report</summary>
 
-**Cut the power between the two writes.** Let a replacement worker finish the report from the saved bookmark. Which ordering gets you $20?
+Place a movable reading cursor above entries 41 and 42. Below them put the saved bookmark and report total. Choose *Save next read* or *Add lunch*, then interrupt. Remove the cursor, pin a copy of the surviving pair and start the replacement at the bookmark. Step until it reaches 42. Keep the recovered pair beside the original one when replaying the other order.
 
-| What survived | What the replacement does | Total |
-|---|---|---:|
-| The bookmark moved to 42. | Skips the expense. | $0 |
-| The total went up by $20. | Reads 41 and adds $20 again. | $40 |
+For a third run, enclose the check for 41, the addition and the advance in a single transaction. Lose the commit reply. Let the reader reopen the store under either possible outcome and recover from what they find. This browser model uses retained entries, one worker and eventual recovery. A restart simply discards unsaved work.
 
-Moving the bookmark first gives **at most once** processing here. You can miss an entry. Moving it last lets you get **at least once** processing if retries continue and eventually succeed.
+</details>
+
+Bookmark first leaves **($0, 42)**. The replacement opens at 42 and never sees the lunch. That's **at most once** processing here. An entry can be missed.
+
+Addition first leaves **($20, 41)**. The replacement reads 41, adds another $20 and saves 42. Finance sees **$40**. Delaying the bookmark update gives **at least once** processing if retries continue and eventually succeed. Now we have to make repeating the work safe.
 
 ## What should survive a restart?
 
-Store the next offset in the same database as the total. Make the two changes stick together or disappear together. In one transaction check that the offset is still 41, add $20 and advance to 42. If the check fails, discard the whole attempt. Always resume from this database.
+I'd store the next offset in the report database. In one transaction check that the offset is still 41, add $20 and advance to 42. If the check fails, discard the whole attempt. Always resume from this database.
 
-A crash before the transaction commits leaves $0 and 41. A crash after it commits leaves $20 and 42. If you lose the answer to the commit itself, read the saved offset again. Either way, after recovery the report shows **$20 and 42**. That's an **exactly-once effect** for position 41 even when the program reads it twice.
+Lose the commit reply and two pairs are possible. With ($0, 41), read the lunch again and do the work. With ($20, 42), leave it alone. Both recover to **($20, 42)**. The program can read the approval twice while the report gets an **exactly-once effect** for position 41.
 
-Recovery now depends on the report database, and each update costs a transaction. If workers can overlap during a handover, give the new worker a fresh ownership number in the store and check it in the same transaction. Otherwise an old worker can keep writing.
+Every advance now costs a database transaction, and recovery depends on that database. If workers can overlap during a handover, give the new worker a fresh ownership number in the store and check it in the same transaction. Otherwise an old worker can keep writing.
 
-**Now finance sends the lunch approval again at position 58.** Both transactions can pass their position checks. How would you count this receipt once and still allow another $20 lunch?
+## Which lunch did we count?
 
-I'd keep one row per approved expense ID and sum those rows. Insert the row before advancing the bookmark. A repeat finds the same row, even if a crash separated the two writes. At 58 the worker can move on without adding another $20. Tomorrow's lunch gets its own ID and adds another $20. Investigate different details under the same ID. Keep the row for as long as a repeat can arrive.
+Finance sends approval L7 from position 41 again at 58. At 59 comes L8, another genuine $20 lunch. **Choose what identifies a lunch. How much will these entries contribute together with 41?** Ignore unrelated expenses between them.
+
+<details>
+<summary>Interactive experience · Two lunches, three approvals</summary>
+
+Reset to an empty report. Show 41 and 58 with expense ID L7 and 59 with L8, each worth $20. Select one row per position, amount or expense ID. Feed the three entries to the local report in order. Mark the row each approval creates or finds, and move the bookmark past every processed entry even when the total holds still. Allow a rewind to compare which lunches actually got counted.
+
+</details>
+
+Position checks let all three entries through for $60. Grouping by amount collapses tomorrow's lunch into today's for $20. I'd keep one row per approved expense ID and sum those rows. At 58 the worker finds L7 and moves on. L8 brings the total to $40.
+
+Insert the row before advancing the bookmark. A repeat finds the same row even if a crash separated the two writes. Investigate different details under the same ID. Keep the row for as long as a repeat can arrive.
 
 ## Optional · Two ways a bookmark can mislead
 
