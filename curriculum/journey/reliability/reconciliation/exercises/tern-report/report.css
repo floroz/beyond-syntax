@@ -1,0 +1,87 @@
+.tern-trace,
+.tern-replacement {
+  display: flex;
+  gap: 8px 12px;
+  align-items: center;
+  cursor: pointer;
+}
+.tern-trace {
+  flex-wrap: wrap;
+  font-weight: 600;
+}
+.tern-trace select {
+  padding: 8px;
+  min-height: 44px;
+  border: 1px solid #8385a6;
+  border-radius: 6px;
+  color: #30357b;
+  background: #fffefa;
+}
+.tern-trace select:focus-visible {
+  outline: 3px solid #8384ff;
+  outline-offset: 3px;
+}
+.journey-exercise .tern-replacement input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex-shrink: 0;
+}
+.tern-report {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-block: 1px dashed #7b829e;
+  font-size: 14px;
+  background: #f6f7fc;
+}
+.tern-places {
+  display: grid;
+  grid-template-columns: repeat(17, 1fr);
+  gap: 6px 2px;
+}
+.tern-places span {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  height: 40px;
+  border-bottom: 1px solid #aeb2cb;
+}
+.tern-places i,
+.tern-places b {
+  width: 100%;
+  max-width: 24px;
+  height: 16px;
+  border-radius: 3px;
+  border: 1px solid #286656;
+  background: #a4e1ce;
+}
+.tern-places i::before {
+  display: block;
+  content: '';
+  border-bottom: 1px dashed #286656;
+  height: 4px;
+}
+.tern-places i + i {
+  background: #ffce90;
+  border-color: #944117;
+}
+.tern-places b {
+  text-align: center;
+  line-height: 14px;
+  color: #343471;
+  border: 1px dashed #565696;
+  background: white;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tern-places i {
+    animation: tern-issued 240ms ease-out;
+  }
+}
+@keyframes tern-issued {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
