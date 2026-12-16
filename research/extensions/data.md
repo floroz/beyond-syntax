@@ -77,7 +77,7 @@ Running again with r1 starting at 570, r2 ending at 750 and an added active C re
 
 ## Query plans
 
-**Observed choice.** A bare predicate with a room-and-start index won the narrow lookup. The broad report ran faster with a table scan even though the planner chose the index and that plan executed fewer virtual machine instructions. The two comparisons below separate expression work from access path and index maintenance.
+**Observed choice.** A bare predicate with a room-and-start index won the narrow lookup. The broad report ran faster with a table scan even though the planner chose the index and that plan executed fewer virtual machine instructions. A second index carrying the fee reversed that broad result against its own scan. The experiments below separate expression work, access path and index maintenance.
 
 ### Read experiment
 
@@ -119,7 +119,7 @@ Run both forms before and after `CREATE INDEX by_room_start ON booking(room,star
 
 **Measured [Pages, Images].** Before writes, `SELECT name,count(*),sum(pgsize) FROM dbstat GROUP BY name` showed 465 table pages (1,904,640 bytes) in both cases. The additional index occupied 325 pages (1,331,200 bytes), about 70% of the table's allocated space. Those sizes exclude schema and statistics pages. Each row below is a separate transaction on the original data, rolled back before the next. Every operation affected 1,000 rows.
 
-**Independent control.** The research lead reproduced 465 table pages and 325 index pages in the shell. Running the same setup through Python's `sqlite3.connect(':memory:')` gave 460 and 324 despite the same source ID, results and chosen access paths. I repeated the Python page counts. The source of the allocation difference remains unresolved. The measurements below are from the shell only.
+**Allocation control [Format].** The shell reserved 12 bytes per page, leaving 4,084 usable. Check header byte 20 with `SELECT substr(hex(data),41,2) FROM sqlite_dbpage WHERE pgno=1` (hex `0C`). Python’s SQLite backup had zero reserved and 460 table pages plus 324 index pages. To isolate the layout, create an empty file in Python with `PRAGMA auto_vacuum=NONE` and `VACUUM`, close it, then use `.open --deserialize FILE` in the same Apple shell before running the fixture. The header stayed at zero. Counts switched to 460 and 324 with identical total payloads of 1,289,100 and 1,011,005 bytes. The original shell layout had three internal table pages versus one in this control. A matching source ID and nominal page size do not imply equal usable space. The table below uses the shell default.
 
 | Mutation | VM steps without / with index | Table pages changed without / with | Additional index pages changed |
 |---|---:|---:|---:|
@@ -138,7 +138,40 @@ WHERE d.data IS NOT saved.data GROUP BY s.name;
 
 Counts include newly allocated pages, so the insert can change more index pages than existed initially. It also changed page 1, attributed to `sqlite_schema`, in both cases. These are net changed or added page images belonging to the named trees. They omit intermediate rewrites and measure neither bytes flushed nor journal traffic, commit delay or durability.
 
-**Decision boundary.** If the narrow lookup is frequent or has a tight latency requirement, this index earns a case for testing on representative traffic. For a broad reporting workload alone, the rewritten scan avoided both extra storage and the measured maintenance penalty. A covering index including fee could remove fee lookups but would make fee changes affect the key. Its size, plan and benefit were not measured. Neither a fixed scan directive nor a write budget follows from this microbenchmark. Recheck with the deployed build, real distribution and update mix, caching, concurrent writers and persistent storage.
+### Hold the query shape fixed
+
+**Measured [Cover, Cache].** Repeat the same fixture in two fresh shell databases, one with the original index, the other with `(room,start_min,fee)` instead. Run `ANALYZE` after index creation. Only vary the final room K in `room BETWEEN 1 AND K AND start_min>=0 AND start_min<60000`. The projection is always the same count and fee sum. Compare each chosen plan with its own `NOT INDEXED` scan. The wider index covers both filtering and output, so the search no longer needs the table. Both searches visited 1,000 × K entries. Both scans visited 100,000.
+
+| K | Count | Fee sum | Scan misses, either file | Room/start misses | Covering misses |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 1,000 | 102,998 | 465 | 469 | 6 |
+| 10 | 10,000 | 1,029,998 | 465 | 498 | 39 |
+| 50 | 50,000 | 5,149,998 | 465 | 627 | 187 |
+| 90 | 90,000 | 9,270,001 | 465 | 757 | 336 |
+
+Use a file per design and a new shell connection **per query and plan**. Set `mmap_size=0` and `cache_size=-8192`, run `SELECT count(*) FROM sqlite_schema`, enable `.stats on`, run `SELECT 1` to reset counts, then enable `.scanstats est` and run each statement twice. All paths returned the shown pairs. Each immediate repeat had zero pager misses. The OS may already have cached both files. These are SQLite cache misses, with no count of physical device reads. Even one room spread through the season touches much of the ledger.
+
+**Separate warm timings.** In a fresh in-memory shell per design, use the earlier timing procedure with four statements in order (K=1 search and scan, then K=90 search and scan), rotating left for 12 rounds. Medians in milliseconds follow. Compare within each pair since the two designs ran separately.
+
+| Index | K=1 search / scan | K=90 search / scan |
+|---|---:|---:|
+| Room/start | 0.267 / 2.078 | 20.161 / 5.595 |
+| Room/start/fee | 0.073 / 2.116 | 4.581 / 5.574 |
+
+The covering index occupied 374 pages. The earlier fee-only mutation changed five table pages and 104 covering pages, versus five and zero with the narrower index. The faster broad read comes with a new cost for fee editors.
+
+### Include commit in the write comparison
+
+**Measured [Settings].** Python 3.9.6, SQLite 3.54.0, macOS arm64, 16 December 2026. For each mutation build three fresh local files from the generator, with no secondary index, the two-column index or the covering index. Analyze after creation. Read back identical settings of 4,096-byte pages, `journal_mode=WAL`, `synchronous=FULL`, `fullfsync=ON`, `wal_autocheckpoint=0` and `cache_size=-8192`. Read all bookings once. In each file alternate adding and subtracting one on IDs 10001–11000, starting with addition. Time from before `BEGIN IMMEDIATE` through the return from `COMMIT` using `perf_counter_ns`. Use a single parameterized update per batch. Rotate the first file by one each round, discard two warm-up rounds and retain 24 per file.
+
+| Batch of 1,000 edits | No index, median ms (range) | Room/start | Room/start/fee |
+|---|---:|---:|---:|
+| Fee only | 0.58 (0.48–1.21) | 0.68 (0.49–1.12) | 1.83 (1.68–2.34) |
+| Both endpoints | 0.91 (0.51–1.19) | 2.12 (1.73–2.43) | 2.17 (1.76–2.85) |
+
+Outside each timer check the affected count and compare all 1,000 rows with their expected values. After reopening, all six files passed `integrity_check` and matched all 100,000 original rows. This run excludes checkpoints from the timed path, concurrent traffic, crashes and power loss. Identical sync settings provide a matched comparison, without independently testing storage guarantees. The small fee difference between no index and room/start falls within overlapping ranges. Do not rank those two on that evidence or combine these batch timings with the memory read medians to predict throughput.
+
+**Decision boundary.** Test the narrow index for frequent desk searches. For finance alone, compare the simple scan with the covering design under the actual fee-change rate and storage budget. A mix heavy in reschedules could favor no additional index. Recheck on the deployed build with real distributions, caching, checkpoint work and concurrent writers before fixing any plan.
 
 ## Reading notes
 
@@ -146,7 +179,7 @@ All sources accessed publicly on **16 December 2026**. These are original notes 
 
 ### Reservation contracts
 
-* **[Bayou]** Douglas B. Terry, Marvin M. Theimer, Karin Petersen, Alan J. Demers, Mike J. Spreitzer and Carl H. Hauser, Xerox PARC, [Managing Update Conflicts in Bayou, a Weakly Connected Replicated Storage System](https://pages.cs.wisc.edu/`ra/Classes/739-sp20/papers/terry95managing.pdf), 1995. Wisconsin-hosted scan, §2.1, §4 opening calendar example, §6 discussion of disconnected non-primary servers. Stale calendars can produce provisional claims. File and record conflicts each misclassify some updates. This establishes the semantic issue, without a performance comparison of the two proposed schemas.
+* **[Bayou]** Douglas B. Terry, Marvin M. Theimer, Karin Petersen, Alan J. Demers, Mike J. Spreitzer and Carl H. Hauser, Xerox PARC, [Managing Update Conflicts in Bayou, a Weakly Connected Replicated Storage System](https://pages.cs.wisc.edu/~ra/Classes/739-sp20/papers/terry95managing.pdf), 1995. Wisconsin-hosted scan, §2.1, §4 opening calendar example, §6 discussion of disconnected non-primary servers. Stale calendars can produce provisional claims. File and record conflicts each misclassify some updates. This establishes the semantic issue, without a performance comparison of the two proposed schemas.
 * **[Documents]** MongoDB, [Best Practices for Data Modeling in MongoDB](https://www.mongodb.com/docs/manual/data-modeling/best-practices/), embedding versus referencing scenario table and “Enforce Data Consistency”. Co-querying, co-updating and common archival favor embedding. Independent writes, large collections and unbounded growth favor separate records. This is workload guidance without a threshold.
 * **[Atomicity]** MongoDB, [Atomicity and Transactions](https://www.mongodb.com/docs/manual/core/write-operations-atomicity/), opening concurrent update examples and multi-document discussion. A single-document conditional mutation tests the matching state. A predicate on an unchanged ID alone permits a later overwrite. Multi-document writes need an explicit atomicity strategy. None of these operations supplies the overlap predicate by itself.
 * **[Unique]** MongoDB, [Unique Indexes and Duplicate Values](https://www.mongodb.com/docs/manual/core/index-unique/), “Unique Constraint Across Separate Documents”. Repeated keys generated inside one document can collapse into a single index entry. Uniqueness between documents alone leaves array membership unchecked.
@@ -168,3 +201,6 @@ The following sources are from the **SQLite project**. The instrumented local bu
 * **[Shell]** [Command Line Shell For SQLite](https://sqlite.org/cli.html), §2 dot-command list for `.scanstats`, `.stats` and `.timer`. The shell exposes separate profiling, statement statistics and timing controls. Optional instrumentation depends on the build.
 * **[Pages]** [The DBSTAT Virtual Table](https://sqlite.org/dbstat.html), updated 9 October 2026, schema and aggregate-mode column table. Normal rows describe individual B-tree pages with a page number, owner and size. Summed allocated size includes unused space and does not report query traffic.
 * **[Images]** [The SQLITE_DBPAGE Virtual Table](https://sqlite.org/dbpage.html), updated 22 October 2024, §§1–2.1. The pager exposes raw transactional page images, selectable by database schema. Reading them before rollback permits a net byte comparison. The observations cannot count repeated changes to a page or predict physical writes.
+* **[Format]** [Database File Format](https://sqlite.org/fileformat2.html#reserved_bytes_per_page), §1.3.4. The byte at offset 20 specifies reserved space per page. This identifies the layout difference without establishing why either build chose it.
+* **[Cover]** [Query Planning](https://sqlite.org/queryplanner.html#covidx), §1.7. An index carrying the output columns can answer the query without table lookups. Its read and write costs depend on the workload.
+* **[Settings]** [PRAGMA statements](https://sqlite.org/pragma.html), `synchronous`, `fullfsync` and `wal_autocheckpoint`. FULL in WAL mode requests a transaction sync. The macOS flag selects the stronger sync method where supported. Disabling automatic checkpoints defers work beyond this trial.

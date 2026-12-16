@@ -27,11 +27,20 @@ A join pairs a row with **every** matching row on the other side. A left join ke
 
 Counting present booking IDs gives three and adding the lengths gives 180. The registration count of two is correct. The desk's ledger has two bookings occupying 120 minutes. Counting distinct booking IDs fixes one column. Summing distinct lengths gives **60** because both bookings happen to last an hour.
 
-An inner join to guests drops r2. It happens to leave two rows totaling 120 minutes in A, both copies of r1. Add a third guest to r1 and watch the answer change. A plausible total can come from the wrong bookings.
+An inner join to guests drops r2. It happens to leave two rows totaling 120 minutes in A, both copies of r1. Add a third guest to r1 and the inner join now reports 180 minutes. A plausible total can come from the wrong bookings.
 
 ## Give each booking one place in the sum
 
-First reduce registrations to one count per reservation. A registration is one unique booking–guest pair. Room and reservation IDs are unique in their own tables. The following query uses the ledger above as its entire input.
+First reduce registrations to one count per reservation. A registration is one unique booking–guest pair. Room and reservation IDs are unique in their own tables. Here is the input to the final sums after grouping the guest list and matching it back to the bookings. A dash means no match.
+
+| Room | Booking | Minutes | Guest count |
+|---|---|---:|---:|
+| A | r1 | 60 | 2 |
+| A | r2 | 60 | — |
+| B | r3 | 60 | 1 |
+| C | — | — | — |
+
+The SQL below uses only the original ledger. `WITH guests` names the grouped list. The last `GROUP BY` collects the rows above by room. Before using a full booking history, also restrict the dates and clip the minutes as in the [windowed query](../../../research/extensions/data.md#occupancy-totals).
 
 ```sql
 WITH guests AS (
@@ -59,7 +68,7 @@ The first join retains C even though its only candidate is canceled. Moving the 
 | B | 1 | 60 | 1 |
 | C | 0 | 0 | 0 |
 
-Compare every room and column with your ledger, including the number of times each room appears. Grouping all registrations takes work. If the desk drops the guest column, remove that join entirely. If it asks only about a small selection of bookings, try counting registrations for that selection and compare results and work.
+Compare every room and column with your ledger, including the number of times each room appears. For a sign-in roster the repeated r1 rows are exactly what you need. Grouping would erase the guests’ identities. Grouping all registrations also takes work. If the desk drops the guest column, remove that join entirely. If it asks only about a small selection of bookings, try counting registrations for that selection and compare results and work.
 
 ## Change the question
 

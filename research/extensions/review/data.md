@@ -1,0 +1,25 @@
+# Data Systems · Critical comparison
+
+16 December 2026 · [Six lessons and chapter guide](../../../curriculum/journey/data/README.md) · [Evidence and experiments](../data.md)
+
+## Decisions and counterexamples
+
+These are editorial findings. The execution results below are limited to the constructed fixtures.
+
+- **Records.** A receipt leaves a decision due, even when a conflicting allocation already exists. The revised list design revalidates the state and advances both versions. Self-edits, reactivation and an overnight collision now challenge different mistakes. Independent integer-slot intersections agreed with the two strict inequalities for all 400 ordered pairs over two rooms and boundaries 0–4. Exactly 140 conflicted.
+- **Transactions.** Compare all repairs on the original pair before changing capacity. A rolled-back first claim must allow progress. Starting the staff sweep with active classes and then counting the left edge again would invent a refusal. A lost commit reply also defeats the assumption that every failed call rolled back. No live PostgreSQL contention or recovery test.
+- **Joins.** Ran both SQLite queries. The four booking fixture gives A (2,120,2), B (1,60,1), C (0,0,0). Extend r1 and r2 by 30 minutes at the outer edges, add C [720,750) and empty D. The short query now gives A 180 minutes and C 30. The windowed query keeps the original totals and D zeros. Kept the short query explicitly scoped and showed its intermediate rows before SQL. A roster reverses the grouping decision.
+- **Indexes.** The original desk and finance queries change both condition shape and selectivity. Reproduced the 10 versus 1,000 visits for equivalent room predicates and independently summed the fee sequence. The [constant-shape comparison](../data.md#hold-the-query-shape-fixed) varies only the upper room. Adding fees reversed the broad timing against a matched scan. An immediate repeat had no pager misses. The [commit trial](../data.md#include-commit-in-the-write-comparison) includes a fee-only control, equal sync settings and post-reopen checks. Reserved bytes explain the differing page layouts in a same-shell control. The cause of the default setting is unverified.
+- **Snapshots.** A delayed invalidation must never lower a remembered minimum. A newly cached answer can already be too old for the report. At 09:02:25 the 09:01:20 snapshot fails by five seconds. The cache repair assumes a single history and bounded retention of outstanding replies or indefinite retention of the minimum.
+- **Sharding.** Enumerating all 8 and 27 placements of the three 60-unit halls yielded best maximum loads of 120 and 60. A 115-unit hall cannot fit even with four 100-unit writers. Added the concrete instructor collision, overnight partition failure and shared worker counterexample. These calculations say nothing about actual load or migration safety.
+
+## Primary passages reopened
+
+Partial readings on 16 December 2026. The linked [reading notes](../data.md#reading-notes) give the full bibliographic details for the experiment and schema sources.
+
+- Terry et al., [Bayou](https://pages.cs.wisc.edu/~ra/Classes/739-sp20/papers/terry95managing.pdf), 1995, §§2.1 and 4. Corrected the broken URL. The scheduler treats assignments as provisional. MongoDB’s [conditional writes](https://www.mongodb.com/docs/manual/core/write-operations-atomicity/) opening and [unique index rule](https://www.mongodb.com/docs/manual/core/index-unique/#unique-constraint-across-separate-documents) delimit the embedded alternative.
+- PostgreSQL 18 [ranges §8.17.10](https://www.postgresql.org/docs/18/rangetypes.html#RANGETYPES-CONSTRAINT), [CREATE TABLE, EXCLUDE](https://www.postgresql.org/docs/18/sql-createtable.html), [isolation §13.2](https://www.postgresql.org/docs/18/transaction-iso.html), [locking §13.4.2](https://www.postgresql.org/docs/18/applevel-consistency.html) and [retry §13.5](https://www.postgresql.org/docs/18/mvcc-serialization-failure-handling.html) support the conflict rule and snapshot caveat. They give no throughput ranking.
+- PostgreSQL 18 [standby monitoring and synchronous replication §26.2](https://www.postgresql.org/docs/18/warm-standby.html) distinguish flush from replay. Meta’s [Cache made consistent](https://engineering.fb.com/2022/06/08/core-infra/cache-made-consistent/), 8 June 2022, opening fill and eviction example, supports the race. The proposed repair is a derivation.
+- SQLite [SELECT §2.1](https://sqlite.org/lang_select.html), [count](https://sqlite.org/lang_aggfunc.html), [optimizer §§2–2.1](https://sqlite.org/optoverview.html), [covering indexes §1.7](https://sqlite.org/queryplanner.html), [reserved bytes §1.3.4](https://sqlite.org/fileformat2.html) and [sync and checkpoint settings](https://sqlite.org/pragma.html) explain the controls. Measurements are local. OS reads, device writes, sustained checkpoint costs and competing traffic remain unmeasured.
+
+**Register recommendation.** Mark the shape, pager, covering and committed update comparisons as locally exercised. Keep production economics open. No navigation or ID change proposed.

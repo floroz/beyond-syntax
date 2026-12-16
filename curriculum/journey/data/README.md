@@ -2,7 +2,7 @@
 
 Two request handlers each saw a free room. You can make them take turns inside one process, but tomorrow an import will approve requests from another process. Where does a decision become binding for everyone?
 
-Follow one fictional reservation desk from the first approval to a proposal for a second database. A **receipt** promises review. A **confirmation** means the allocation committed. Rooms are occupied over half-open intervals, so a session ending at 11:00 leaves the room free at 11:00. Taught sessions can also require the same instructor. The lessons change one obligation at a time and state the assumptions needed to start anywhere.
+Follow one fictional reservation desk from the first approval to a proposal for a second database. A **receipt** means the desk owes a decision. It claims no room. A **confirmation** grants exclusive use of that room once the allocation commits. The interval includes its start and excludes its end, written `[start, end)`. A session ending at 11:00 leaves the room free at 11:00. Taught sessions can also require the same instructor. The lessons change one obligation at a time and state the assumptions needed to start anywhere.
 
 | When you need to… | Start here |
 |---|---|

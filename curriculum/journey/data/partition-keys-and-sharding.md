@@ -1,6 +1,6 @@
 # Partition keys and sharding · Will a second writer help?
 
-Monday's booking rush coincides with the occupancy report. Engineers propose hashing the room number to choose a database. North Hall has rooms A and B, which share one instructor. Every taught session in either room must claim that instructor and a room together. Different halls have independent staff and rooms. Each booking stays in one hall.
+Monday's booking rush coincides with the occupancy report. Engineers propose hashing the room number to choose a database. North Hall has rooms A and B, which share one instructor. Every taught session in either room must claim that instructor and a room together. Different halls have independent staff and rooms. Each booking stays in one hall. A confirmation must reserve both resources exclusively from the start until the end. A receipt only promises a decision.
 
 ## Decide which change to try
 
@@ -12,9 +12,9 @@ Pick a key for that last case. Draw where the desk will check A, B and their ins
 
 A **read replica** copies changes. An eligible report can use it, subject to the report's freshness limit. The primary still accepts every booking. Try this if moving the report actually removes enough of the limiting work. Include the load when a lagging replica sends reports back to the primary.
 
-A **local partition** divides a table into parts on the same database. For example, retiring an entire expired period can replace many individual deletions if the retention rules allow it. Check what happens to a booking that spans midnight on the boundary. Removing a part just because its start times have expired can discard a still-live claim. Verify that conflict checks still reach every competing row. There is still one writer.
+A **local partition** divides a table into parts on the same database. For example, retiring an entire expired period can replace many individual deletions if the retention rules allow it. Try a 23:30–00:30 booking followed by a 00:15 start in the same room. Separate checks in each start-date partition miss 15 minutes of overlap. Dropping yesterday’s part at midnight would also discard a live claim. One option is to keep live claims together and partition only finished history. There is still one writer.
 
-A **shard** gives a subset of records a writer of its own. If A and B go to separate writers, each can approve a free room correctly and both can promise the same instructor. Giving each a copy of the instructor's calendar recreates the race. Either arrange a shared decision across owners or place the whole hall together. With the assumptions above I'd try the hall key first. The remaining question is whether any actual assignment fits.
+A **shard** gives a subset of records a writer of its own. If A and B go to separate writers, each can approve a free room correctly and both can promise the same instructor. If each copy starts empty, writer one can confirm A from 14:00 to 15:00 and writer two can confirm B from 14:30 to 15:30. Copying the calendars afterward exposes the double promise too late. Either arrange a shared decision across owners or place the whole hall together. With the assumptions above I'd try the hall key first. The remaining question is whether any actual assignment fits.
 
 ## Place the halls yourself
 
@@ -34,7 +34,7 @@ All 115 units still land together. Moving the hall whole cannot solve that. A la
 
 Suppose a corrected report and a larger protected database together handle the forecast peak within the deadline, including maintenance and fallback. Keep the single writer while that margin covers the next review and time to make a safe move. Measure the combined change once. The same report work can appear in both an index saving and a replica saving.
 
-Reopen the split if the remaining write load outgrows that margin or if halls must survive one another's database failures. Price routing, cross-hall reports, temporary copy space, recovery and the next move. A hall key that fits today gives you a candidate to test. Carry the original mix of bookings and reports into the performance work before committing to a move.
+Reopen the split if the remaining write load outgrows that margin or if halls must survive one another's database failures. For that second goal, check whether a shared router or worker pool can still stall every hall. Price routing, cross-hall reports, temporary copy space, recovery and the next move. A hall key that fits today gives you a candidate to test. Carry the original mix of bookings and reports into the performance work before committing to a move.
 
 *Evidence.* The halls and service obligations are fictional. The [placement models](../../../research/knowledge/sharding.md#can-this-layout-possibly-work) and [independent recomputation](../../../research/review/placement.md#independent-recomputation) supply the numerical examples. [Alternatives on one writer](../../../research/investigations/placement.md#hold-the-promise-fixed) distinguish the changes above.
 

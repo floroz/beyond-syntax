@@ -8,7 +8,14 @@ A synthetic schedule has 100 rooms and 1,000 hourly starts per room. Every booki
 
 Imagine two paper files. The ledger contains each booking and its fee in insertion order. The index lists room, start and a pointer back to the ledger. Would you walk the ledger once or look up each matching fee through the index? Estimate how many ledger entries each caller needs. Decide what would convince you to keep the extra file when every reschedule has to maintain it.
 
-Here is the desk's small query. The original code adds zero to each filtered column. Assume integer values throughout.
+Read the request from the table or use the SQL below. Both callers want the booking count and total fees.
+
+| Caller | Rooms included | First start included | Stop before |
+|---|---|---:|---:|
+| Desk | 7 | 30,000 | 30,600 |
+| Finance | 1 through 90 | 0 | 60,000 |
+
+The desk’s original code adds zero to each filtered column. Assume integer values throughout.
 
 ```sql
 SELECT count(*), sum(fee)
@@ -21,7 +28,7 @@ For finance, replace the room comparison with `room + 0 BETWEEN 1 AND 90` and us
 
 ## Fix the answers before reading the clock
 
-Room 7 contributes ten starts, from 30000 through 30540. Finance needs 90 × 1,000 = 90,000 rows. Using fees that repeat from 100 through 106 in insertion order, the expected sums are 1,028 and 9,270,001. Check both numbers for each caller after each change. If a query silently loses the final hour, its timing is useless.
+Room 7 contributes ten starts, from 30000 through 30540. Finance needs 90 × 1,000 = 90,000 rows. Using fees that repeat from 100 through 106 in insertion order, the expected sums are 1,028 and 9,270,001. Check both numbers for each caller after each change. If a query silently loses the final hour, its timing is useless. Even matching totals can hide a substitution. For the desk, compare the ten start times as well.
 
 ## Read the plan against the work
 
@@ -46,13 +53,22 @@ Try replacing `room = 7` with `room BETWEEN 7 AND 7`. Would the engine do the sa
 
 The table occupied 465 pages. The extra index occupied 325 pages of 4,096 bytes each, about 1.27 MiB. Moving 1,000 consecutive bookings one minute later changed five table pages plus 105 index pages. Without the index only the five table pages changed. Changing only those fees touched five table pages either way. The index contains the start time and omits the fee. Changed pages alone do not tell you how many bytes reached disk.
 
-For frequent short desk lookups I'd keep the index and test the forced finance scan under realistic concurrent traffic. Verify that both callers get the intended plans together. If finance dominates and the desk rarely searches, the scan-only design deserves a trial first. Replay the actual report mix alongside reschedules and check booking deadlines before deciding.
+For frequent short desk lookups I’d test this index alongside a finance scan. Before committing to that split, give the index one more chance on the big report.
 
 ## A tempting extension
 
 What if the index also carried the fee? Predict what changes in the lookup and in the fee-only edit.
 
-An index containing every value needed by this query could supply the sum without fetching the ledger rows. The wider entries consume space and fee edits now change the index. Finance still needs 90,000 fees. Measure that version separately before claiming it wins. A faster single-room lookup alone cannot justify a change to the whole service.
+A **covering index** contains every value this query needs. In a separate trial, finance still counted 90,000 starts and summed 9,270,001 in fees. This time the search read the fees directly from the index. Compare each warm search with a scan of the same database.
+
+| Index | Finance search | Finance scan | Index pages changed by 1,000 fee edits |
+|---|---:|---:|---:|
+| Room, start | 20.16 ms | 5.60 ms | 0 |
+| Room, start, fee | 4.58 ms | 5.57 ms | 104 |
+
+The wider index beat its scan and occupied 49 extra pages. In a separate file-backed trial including commit, the median fee batch took 1.83 ms with the wider index versus 0.68 ms with the narrower one. These are different experiments. Adding the times together would give a misleading service budget.
+
+If reports dominate and fees rarely change, I’d test the covering index first. If fees change frequently, try the narrower index with a finance scan. If reschedules dominate and reads already meet their deadlines, test dropping the extra index. Replay the real mix and check confirmation deadlines in each case.
 
 *Evidence.* The [query-plan experiment](../../../research/extensions/data.md#query-plans) records the data generator, counter definitions and limitations. The [Buttondown account](../../../research/investigations/placement.md#hold-the-promise-fixed) describes several changes together, so its reported improvement cannot isolate the effect of this index.
 
