@@ -46,11 +46,11 @@ Drop the blank and you get two tracks and 360 seconds. You could ship that fix o
 
 Count distinct IDs and you get two tracks. Add distinct durations and you get only 180 seconds. Both recordings happen to last exactly three minutes. Removing duplicate numbers throws away a genuine contribution.
 
-## Count the credits while you still know the track
+## Can you keep Fog in the catalog?
 
 For a printed list of writers, you want a row for each credit. For the catalog, you want each track to bring its duration to the sum exactly once. You can **group** records by a shared value and replace each group with a count. At what point do you know enough to do that?
 
-**Return to the original credits. Choose which records to group and what to group them by. Build one line per release, including Fog. What information would you lose if the label then asked for a launch invitation list?**
+**Return to the original credits. Choose which records to group and what to group them by.** Try building the catalog twice. Start with published tracks, then start with all releases and match only their published tracks. Where does Fog go each time? Keep one invitation per writer in mind as you decide which IDs to discard.
 
 <details>
 <summary>Interactive experience · Assemble the catalog and the guest list</summary>
@@ -63,7 +63,7 @@ Fold the rows by release. For the track total, count all rows or only present tr
 
 Start with the credit list. Put Lei and Kit together under track 31 and write down 2. Under 47 write 1. There's no entry for 32, so keep its length when you come to the match.
 
-Now take every release, match its published tracks and attach those grouped counts. Here are all the rows before the final addition.
+Start with published tracks and there's no mention of Fog anywhere. No amount of grouping those rows will bring it back. Start with every release instead, keep it even if no published track matches and attach the grouped counts. Here are all the rows before the final addition.
 
 | Release | Track ID | Seconds | Credit count |
 |---|---|---:|---:|

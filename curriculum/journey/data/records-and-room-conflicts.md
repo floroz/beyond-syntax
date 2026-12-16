@@ -12,18 +12,18 @@ Here's the full list of promotions approved for Monday. The database keeps it in
 | 18 | Half-price rolls | Bread | 12:00 | 13:00 |
 | 24 | Two loaves for £3 | Window | 16:00 | 17:00 |
 
-**Choose what to send with the new screen name. Would you send the words on the sign or the number 17? Circle every matching row before you change anything.**
+**Would you send the words on the sign or the number 17?** Try both on copies of Monday's list. Circle every matching row, then underline just the rows whose screen actually changes. Now use the same search to cut the morning price to £2. Which signs will the baker have to honor?
 
 <details>
 <summary>Interactive experience · Move the morning offer into the window</summary>
 
 Draw a strip of Monday's hours for each screen beside the three rows. Selecting a showing links its row and its block of time. Choose the offer text or the ID as the only search condition. Preview the matched IDs, then apply the move to Window, keeping the hours fixed. Show both the rows matched and the rows whose screen actually changed. Undo and compare the other choice.
 
-The browser edits a copy of the three rows. Keep the two schedules visible even when the final pictures look identical.
+Keep the two schedules visible even when the final pictures look identical. Apply the £2 edit with each search and compare the two afternoon signs. The browser edits local copies of the three rows.
 
 </details>
 
-Searching for *Two loaves for £3* finds 17 and 24. Moving both to Window looks fine because 24 was there already. Try changing the price on the morning sign with the same search and you'll see the problem.
+Searching for *Two loaves for £3* finds 17 and 24. Moving both to Window looks fine because 24 was there already. Change the price with that search and the baker is selling two loaves for £2 again at 16:00.
 
 I'd send `17`. The **primary key** is the column, or combination of columns, that uniquely identifies each row. Here the database requires an ID on every row and refuses a repeat. We keep that ID even when a showing moves.
 

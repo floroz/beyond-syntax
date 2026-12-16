@@ -35,7 +35,9 @@ WHERE room = 7
 
 For the broad query use `room BETWEEN 1 AND 90`, including both ends, and change the time limits to 0 and 60,000.
 
-**How many fees must each query collect?** Choose a plan for each request. You can read the table straight through, called a scan, or search the index ordered by room and then start. Sketch the next two table IDs you'll visit after 50007 if you follow the index for room 7.
+You can read the table straight through, called a scan, or search the index ordered by room and then start. Sketch the next two table IDs you'll visit after 50007 if you follow the index for room 7.
+
+**How many fees must each query collect? Which plan would you bet finishes sooner for each request?** Keep your bets separate from what you think SQLite will pick.
 
 <details>
 <summary>Interactive experience · Follow the fee back to its booking</summary>
@@ -89,14 +91,14 @@ For frequent short lookups I'd try the room-and-start index alongside a scan for
 
 Suppose the report runs all day and fees rarely change. Add the fee after room and start. Now the index **covers** the query, meaning it contains every value needed to answer it.
 
-**Cross out the trips you can skip on the finance report. Then raise 1,000 fees by one each. Which copies need correcting? Would you keep the extra column if corrections ran all day instead?**
+**Cross out the trips you can skip on the finance report. Then raise each fee from booking 10001 through 11000 by one. Which copies need correcting? How much should the report gain?**
 
 <details>
 <summary>Interactive experience · Correct the fees in a second place</summary>
 
 Open the separate covering trial with the original schedule. Switch between the two index definitions and follow one report entry. Mark where the fee comes from, then reveal that search beside the scan from the same database. Keep the report count and sum visible.
 
-In a fresh copy, apply the batch to IDs 10001 through 11000. Inspect booking 10001 before and after, showing a dash for the fee in the narrower index. Recalculate the report from the rows. Keep the measured read times with the original schedule. Compare the recorded numbers of changed table and index pages. Give the file-based commit timings their own comparison.
+In a fresh copy, predict the change in the sum and apply the batch to IDs 10001 through 11000. Inspect bookings 10001 and 10091 before and after, showing a dash for the fee in the narrower index. Mark which of the two belongs in the report. Recalculate the report from the rows. Keep the measured read times with the original schedule. Compare the recorded numbers of changed table and index pages. Give the file-based commit timings their own comparison.
 
 </details>
 
@@ -109,7 +111,9 @@ A separate warm trial compared each index with a scan of its own database. Both 
 
 Reading fees directly from the index reversed the result. The wider index occupied 49 extra pages. After the edits, the report should gain **900** in either design. The batch covers ten hours of 100 rooms each, and 90 rooms per hour count toward the report.
 
-In another trial, using files and timing through commit, the median fee batch took 1.83 ms with the wider index versus 0.68 ms with the narrower one. Adding those write times to the in-memory read times would mix experiments. Try the real combination of reports and edits, including concurrent work, before promising a deadline.
+In another trial, using files and timing through commit, the median fee batch took 1.83 ms with the wider index versus 0.68 ms with the narrower one.
+
+**Would you keep the extra column if corrections ran all day and finance ran one report at closing?** Compare the wider index with the best option you had before adding the fee. Finance could already scan in about 5.6 ms. Adding the write times to the in-memory read times would mix experiments. Try the real combination of reports and edits, including concurrent work, before promising a deadline.
 
 ## Optional · Does the spelling of the query matter?
 

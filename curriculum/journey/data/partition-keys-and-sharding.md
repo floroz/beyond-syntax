@@ -15,7 +15,7 @@ At peak times orders are starting to miss their deadlines. The team wants to giv
 
 Call the database that accepts changes to a set of records its **writer**. Splitting the records into groups with independent writers is **sharding**. The value that decides where a record goes is its **partition key**. With shop ID as the key, each shop can keep its own orders together.
 
-Every order ships from one warehouse. Warehouses have separate stock and never borrow from each other. You can route an order by shop or by warehouse. Each writer starts with an accurate count for the stock it can sell. It accepts a sale if its own count is positive and sends any updates to other writers afterward.
+Every order ships from one warehouse. Warehouses have separate stock and never borrow from each other. Route by shop and each shop's writer gets a copy of Coast's stock count, one tent. Route by warehouse and Coast's writer alone keeps that count. Each writer finishes one sale at a time. It accepts a sale if its own count is positive, deducts the unit and records the order together, then sends any updates to other writers.
 
 **Choose a key and hold back the updates. Process both slips, then count the tents dispatch owes. Try the other key. Where would you look for all of the camping shop's orders if it also sells goods from Hill?**
 
@@ -40,14 +40,14 @@ Route by **warehouse ID** and both slips arrive at Coast's writer. If 61 gets th
 
 A slow order tells you little about which work to move. Imagine three different findings from the busiest minute. In one case a stock report dominates reads. In another, deleting old orders stalls new ones. In the third, sales alone overwhelm the writer.
 
-**For each finding, pick the first change you'd test. Which one gives you a reason to split who can approve sales?**
+You could narrow the report to just the stock it needs, keep finished orders in batches you can retire together, or give Hill its own writer. **For each finding, pick the first change you'd test. Trace a Hill sale before and after. Which work leaves the original writer?**
 
 <details>
 <summary>Interactive experience · Trace the work behind a late order</summary>
 
 Choose a finding and start with one writer. Trace a stock report and one sale each at Coast and Hill. Narrowing the report keeps it on the writer. Moving Hill to a second writer sends Hill's sale there. Retiring finished history leaves both sales on the original writer.
 
-Route the report to a copy, then let the copy fall too far behind and repeat the report on the writer. In a separate history trial, hold the last tent from 23:30 to 00:30. At midnight retire all of yesterday's records or only finished ones. Try selling the tent at 00:15. Approve the sale only if the check finds no live hold. Reset between trials. Trace these requests locally without predicting how long they take.
+Route the report to a copy, then let the copy fall too far behind and repeat the report on the writer. In a separate history trial, hold the last tent from 23:30 to 00:30. At midnight retire all of yesterday's records or only finished ones. Try selling the tent at 00:15. Search today's records alone or all remaining records. Show which holds survive and which the search sees. Approve the sale only if the check finds no live hold. Reset between trials. Trace these requests locally without predicting how long they take.
 
 </details>
 
@@ -57,9 +57,11 @@ If the report can trail the live count a little, try a read replica, a copy that
 
 **Deleting old records disrupts orders.** A database can keep one table in several local parts, or **partitions**. If the retention policy allows it, you can retire a whole part of finished history at once. There's still one writer.
 
-Be careful with the split date. Suppose an unpaid cart holds the last tent from 23:30 until 00:30. A sale at 00:15 that checks only records created today misses a hold with 15 minutes left to run. Dropping yesterday's records at midnight makes the same mistake. I'd keep live holds together and split only history that's safe to retire.
+Suppose an unpaid cart holds the last tent from 23:30 until 00:30. A sale checks for live holds using the date each hold began. **At midnight, retire yesterday's records. Would the check let a new buyer take the tent at 00:15? Now keep yesterday's records but search only today's.**
 
-**The sales themselves exceed one writer's capacity.** Check the largest suitable machine with backups and recovery protection in place. If it still falls short, take the warehouse key out for a trial.
+Both checks would let the sale through with 15 minutes left on the hold. I'd keep live holds together and split only history that's safe to retire.
+
+**The sales themselves exceed one writer's capacity.** The first two changes still send every Hill sale to the original writer. Check the largest suitable machine with backups and recovery protection in place. If it still falls short, take the warehouse key out for a trial.
 
 ## Draw the map
 

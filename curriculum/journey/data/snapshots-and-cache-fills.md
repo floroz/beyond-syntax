@@ -21,7 +21,7 @@ An engineer suggests waiting for the cache to confirm it has cleared the entry b
 | 09:02:00 | The database commits £60 at revision 42. The cache confirms it has cleared the entry. You see *Saved*. |
 | 09:02:01 | The shopper's reply reaches the service. It normally saves any reply in the cache. |
 
-**At 09:02:02, open the page twice. What revision comes from the cache? What does a fresh read on the database that accepted your edit return?** On paper, give the delayed reply its own column beside the database and cache.
+**At 09:02:02, try two routes. What revision comes from the cache? What does a fresh read on the database that accepted your edit return?** Give the delayed reply its own column beside the database and cache. Now deliver it just before the clear. Which route changes its answer?
 
 <details>
 <summary>Interactive experience · Hold a price reply across the sale</summary>
@@ -32,7 +32,7 @@ Rewind and deliver the reply just before the clear instead. Show a miss as a fre
 
 </details>
 
-The cache serves £80 while the database returns £60. At the instant the message arrived there was nothing to clear. The cache forgot it had ever heard about 42. For this failure you'd want the returned revision, whether the page used a cached answer and the order of the original lookup, invalidation and insertion.
+With the delay, the cache serves £80 while the database returns £60. At the instant the message arrived there was nothing to clear. Deliver the reply early and the clear removes 41. The next page misses and fetches £60. For this failure you'd want the returned revision, whether the page used a cached answer and the order of the original lookup, invalidation and insertion.
 
 ## Check again before saving?
 
@@ -59,9 +59,16 @@ For a handful of editors I'd bypass the cache after a save and read a fresh pric
 
 ## What if the page missed the cache?
 
-The same £80 can come straight from a database. A **snapshot** fixes which changes a query sees. A **standby** is a second database that applies a log of changes sent by the main database.
+The same £80 can come straight from a database. A **snapshot** fixes which changes a query sees. A **standby** is a second database that applies a log of changes sent by the main database. Each change becomes visible to new snapshots there once the standby applies it.
 
-**Take two more £80 receipts. One came from a transaction whose first query ran at 09:01. The other came from a standby that had received the sale but was still applying earlier changes. Which fact on each receipt would tell you when to try again?**
+It's 09:03. Two pages just returned £80 without touching the cache. Here are their receipts.
+
+| Database | What the read used |
+|---|---|
+| Main | A transaction still using the snapshot from its first query at 09:01 |
+| Standby | A new snapshot. The standby has received 42 and applied through 41. |
+
+**Retry both queries immediately. Keep the same transaction on the main database and take another new snapshot on the standby. If the standby hasn't advanced, which retry gets £60? What must change on each route?**
 
 <details>
 <summary>Interactive experience · Open the receipt for an old price</summary>
@@ -72,7 +79,9 @@ Compare each returned revision with the editor's minimum of 42. Hide the origina
 
 </details>
 
-**An older view on the main database.** In PostgreSQL's Repeatable Read mode the first price query at 09:01 established the transaction's snapshot. A different transaction published the sale at 09:02. The first transaction can still read £80 on the very machine that accepted £60. Start a new transaction there and take a fresh snapshot after the sale. Knowing only when the old transaction began leaves open when it first took its snapshot.
+Both retries still return £80.
+
+**An older view on the main database.** In PostgreSQL's Repeatable Read mode the first price query at 09:01 established the transaction's snapshot. A different transaction published the sale at 09:02. Start a new transaction on the main database and take a fresh snapshot after the sale. Knowing only when the old transaction began leaves open when it first took its snapshot.
 
 **A second database catching up.** Record the last change that particular standby had applied when the query took its snapshot. Compare its position with the price change in the same log. Receiving the sale puts it on the standby's to-do list. Once the copy has applied the change, take a fresh snapshot there.
 

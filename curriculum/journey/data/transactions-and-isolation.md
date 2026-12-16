@@ -19,7 +19,7 @@ Friday's calendar is empty. Two requests come in.
 | 81 | Beside the door | 14:00–15:00 |
 | 92 | By the sink | 14:30–15:30 |
 
-Each copy sees the runs committed by the time of its first check. Its view stays fixed for that transaction. If both try to change the same existing row, one has to give way. The database has no separate rule for the meter yet.
+Each copy sees the runs committed by the time of its first check. That view, called a **snapshot**, stays fixed for the transaction. If both try to change the same existing row, one has to give way. The database has no separate rule for the meter yet.
 
 **Let both copies check before either commits. Write down what each sees and which rows it changes. Can you reproduce the finished calendar by running one request from start to finish, then the other? Try both orders.**
 
@@ -63,7 +63,9 @@ Suppose you can't add the overlap rule for the meter. Keep the bench rule and tr
 
 **Make the schedulers take turns.** What could both copies lock on an empty Friday? A search for competing runs would find nothing. Keep a permanent database row for the meter. Before checking availability, each scheduler takes an exclusive lock on that row. Everyone else who needs the lock waits until the holder commits or rolls back. Imports and changes to capacity must follow the same rule.
 
-In PostgreSQL at the Read Committed isolation level, issue a **new query after acquiring the lock** to check the runs. If 81 committed, 92 sees it and must find another time. If 81 rolled back, 92 sees a free meter. A fixed view of the data, or snapshot, taken before the wait can still hide a committed run after the lock is yours. The queue is simple, though a long Friday import can delay a check for next Tuesday.
+Try the lock with the fixed views from Friday. While 81 holds the lock, 92 takes its snapshot and waits. Now 81 commits and 92 gets the lock. **Does run 81 appear in 92's snapshot? Would 92 turn the light green?** Try again with a fresh view taken after the wait.
+
+The lock made 92 wait. Its old view still shows an empty calendar, so both lights can go green. In PostgreSQL at the Read Committed isolation level, issue a **new query after acquiring the lock** to check the runs. If 81 committed, 92 sees it and must find another time. If 81 rolled back, 92 sees a free meter. The queue is simple, though a long Friday import can delay a check for next Tuesday.
 
 **Let the database reject an unsafe order.** Use serializable transactions for every participating check and change. Successful decisions must have an explanation in which they ran one at a time. Either attempt might be canceled to preserve that guarantee. Repeat the whole canceled decision, starting with the reads. Retrying just the write would reuse the old answer. If 81 committed, a fresh check for 92 finds it busy. If 81 rolled back, 92 can go ahead.
 
