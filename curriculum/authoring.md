@@ -11,7 +11,7 @@ Use [API contracts](journey/architecture/api-contracts/lesson.mdx) as a worked e
 
 ## Give each visual one job
 
-- **Illustrate** with `<Illustration id="…" />`. Draw the relationship in a still when space alone explains it. For timing or causality, let a recognizable object move between stable, labeled places. Change the receiving state on arrival. Keep the unaffected record visible. [Sequence](journey/architecture/Sequence.tsx) supplies playback, captions, replay and reduced-motion stepping for architecture illustrations. Render the settled scene for each zero-based step.
+- **Illustrate** with `<Illustration id="…" />`. Draw the relationship in a still when space alone explains it. For timing or causality, let a recognizable object move between stable, labeled places. Change the receiving state on arrival. Keep the unaffected record visible. [Sequence](journey/shared/Sequence.tsx) supplies playback, captions, replay and reduced-motion stepping for preview illustrations. Render the settled scene for each zero-based step.
 - **Investigate** with `<Exercise id="…" title="…" />`. Start with a useful result. A reader should see which decision changes which consequence, repeat it and change their mind freely. Skip setup screens, scores and progress tracking.
 - Use the reader’s warm paper, indigo accents and type. Give the cause and result more space than controls. Build the actual objects in the story, such as a ticket and a billing calendar. Reserve motion for the mechanism. Label states in words and offer the same explanation with motion off.
 
