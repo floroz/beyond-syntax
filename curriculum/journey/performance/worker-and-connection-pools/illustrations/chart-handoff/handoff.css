@@ -1,0 +1,182 @@
+.gh-handoff {
+  padding: clamp(12px, 4cqi, 25px);
+  padding-top: 12px;
+}
+.gh-columns {
+  display: grid;
+  grid-template-columns: 39% 28% 33%;
+  align-items: center;
+}
+.gh-columns:first-child {
+  font-size: 14px;
+  color: #46496d;
+  font-weight: 560;
+  text-align: center;
+  padding-bottom: 10px;
+}
+.gh-columns:first-child strong {
+  text-align: left;
+  font: 500 17px/1.5 var(--mono);
+  color: #33389e;
+}
+.gh-job {
+  padding-block: 10px;
+  background: var(--white);
+  border-top: 1px solid #d6d7df;
+}
+.gh-job:nth-child(2) {
+  border-radius: 9px 9px 0 0;
+  border: none;
+}
+.gh-job:nth-child(4) {
+  border-radius: 0 0 9px 9px;
+}
+.gh-job:last-child {
+  background: transparent;
+  margin-top: 9px;
+  border-top-style: dashed;
+  padding-bottom: 0;
+}
+.gh-job-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-left: 14px;
+}
+.gh-job-name svg {
+  color: #46496d;
+  width: 23px;
+  height: 23px;
+}
+.gh-job-name span {
+  display: block;
+  color: #515268;
+  font-size: 14px;
+}
+.gh-pair,
+.gh-saved,
+.gh-unclaimed {
+  grid-column: 2 / 4;
+  display: grid;
+  grid-template-columns: 46% 54%;
+  align-items: center;
+  justify-items: center;
+  position: relative;
+  height: 44px;
+}
+.gh-worker,
+.gh-db {
+  position: relative;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-weight: 650;
+  color: white;
+  background: #4147bf;
+}
+.gh-db {
+  border-radius: 50% / 20%;
+  color: #31358d;
+  background: #e2e4ff;
+  border: 1.5px solid;
+  padding-top: 5px;
+}
+.gh-db::before {
+  content: '';
+  position: absolute;
+  inset: -1px -1px auto;
+  border: 1.5px solid;
+  border-radius: 50%;
+  height: 9px;
+  background: #f7f8ff;
+}
+.gh-link {
+  position: absolute;
+  left: 23%;
+  width: 50%;
+  height: 2px;
+  background: #6568c4;
+}
+.gh-job:last-child .gh-worker {
+  border-radius: 8px;
+  font-size: 13px;
+  background: #525674;
+}
+.gh-unclaimed {
+  display: flex;
+  justify-content: center;
+  text-align: center;
+  color: #814612;
+  background: #fff3da;
+  font-size: 14px;
+  margin-inline: 5% 9%;
+  border-radius: 6px;
+}
+.gh-saved {
+  color: #116651;
+  font-size: 14px;
+}
+.gh-saved svg {
+  width: min(80%, 94px);
+}
+.gh-saved span:only-child {
+  grid-column: 1 / -1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gh-job:nth-child(4) .gh-pair {
+    animation: gh-borrow 700ms ease-out;
+  }
+  .gh-link::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    width: 8px;
+    height: 8px;
+    background: #31358d;
+    border-radius: 50%;
+    animation: gh-request 1.15s ease-in-out 2 both;
+  }
+  .gh-saved svg path:last-child {
+    stroke-dasharray: 1;
+    animation: gh-trace 600ms ease-out;
+  }
+}
+@keyframes gh-borrow {
+  from {
+    transform: translateY(-130px);
+  }
+}
+@keyframes gh-request {
+  from {
+    left: 0;
+  }
+  to {
+    left: 98%;
+  }
+}
+@keyframes gh-trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@container (max-width: 425px) {
+  .gh-job-name {
+    padding-left: 7px;
+  }
+  .gh-job-name svg {
+    display: none;
+  }
+  .gh-columns,
+  .gh-job-name span,
+  .gh-columns:first-child,
+  .gh-saved {
+    font-size: 13px;
+  }
+  .gh-unclaimed {
+    line-height: 1.25;
+    margin-inline: 2%;
+  }
+}

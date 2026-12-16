@@ -29,9 +29,13 @@ In this example every chart succeeds and holds its connection for exactly four s
 
 At zero the workers take temperature and humidity. Each gets a connection immediately. At second 4 both charts are saved and the workers and connections are free again. Only now can a worker call `draw(light)`. It saves the chart at **second 8**, three seconds late.
 
+<Illustration id="chart-handoff" />
+
 ## An empty list can hide a wait
 
 Light must start its four seconds of database work by second 1. Which purchase would get it there? Track when a worker takes the job and when that worker can start the query.
+
+<Exercise id="light-deadline" title="Can light start its query by second 1?" />
 
 | Change at refresh | Light taken | Query starts | Light saved |
 |---|---:|---:|---:|
