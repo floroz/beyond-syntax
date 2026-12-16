@@ -1,0 +1,5 @@
+# Put the retry on the calendar
+
+The reader has calculated the forum’s peak after five months from a rate of 6,400 operations per second and 8% monthly growth. Make visible why four months of work can require five months of capacity. Use a single paper wall planner with numbered months, two months for Build, one for Setup including rehearsal and one dashed slot for Retry. Put the compounded peaks at the foot of the same columns. Calculate before rounding. Keep all five forecasts fixed as work moves.
+
+Use three shared playback frames. Starting today with a successful rehearsal puts the last evening in month 3 at 8,062. Add the retry and mark month 4 at 8,707. Shift the entire job one slot and fill month 1 with Wait. Circle month 5 at 9,404 against the 9,600 maintenance test. Show units, the selected month and the work itself. Do not assign probabilities to a retry. Fit the month labels and figures across a 320 px viewport. Narrate each outcome for assistive technology and allow replay and reduced-motion stepping.

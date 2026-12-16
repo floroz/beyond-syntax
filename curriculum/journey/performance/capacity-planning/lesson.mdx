@@ -37,6 +37,8 @@ const lastEvening =
 
 The `**` raises the monthly multiplier to a power. Five months of growth give `lastEvening` a value of **9,404** operations per second, rounded once at the end. On this forecast we can wait a month. That leaves room for about 196 more operations per second on the last evening.
 
+<Illustration id="retry-month" />
+
 ## A faster forecast can put the start date in the past
 
 **Would starting today be enough if demand grew 12% a month?** The old database still has to get through month four. Replace the last two arguments with `0.12` and `4`. The peak rounds to **10,071**, above the maintenance limit even with an immediate start.
@@ -57,6 +59,8 @@ That gives about 3.58 months. Subtract four months for the work, including the r
 | 12% | Month 3.58 | About 13 days ago |
 
 These dates mark where the test evidence runs out. They can’t predict the first slow reply. If both forecasts are credible, I’d start now and arrange temporary relief before month 3.58. That commits the team early if growth stays slow. Waiting adds another month to the gap if growth is fast.
+
+<Exercise id="start-date" title="How long can the forum team wait?" />
 
 ## Check special events on their own dates
 

@@ -1,0 +1,118 @@
+.planning-reading {
+  display: grid;
+  gap: 12px;
+}
+.planning-start {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  font-size: 14px;
+}
+.planning-start b,
+.planning-start input {
+  grid-column: 1/-1;
+}
+.planning-start input {
+  width: 100%;
+  margin: 0;
+  height: 40px;
+  cursor: ew-resize;
+}
+.planning-start span {
+  color: #505367;
+}
+.planning-paper {
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 14px;
+  background: #f4f4fb;
+}
+.planning-grid {
+  position: relative;
+  margin: 20px 8px 60px 48px;
+  height: 172px;
+  background: linear-gradient(to right, #cdd0eb 1px, transparent 1px) left / calc(100% / 6) 100%;
+  border-right: 1px solid #cdd0eb;
+}
+.planning-zone {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 8px 0 0 8px;
+  font-weight: 550;
+  font-size: 13px;
+  color: #89401a;
+  border-bottom: 2px dashed #aa5020;
+  background: #ffe5cb8c;
+}
+.planning-rate,
+.planning-month {
+  position: absolute;
+  font: 500 12px/1.2 var(--mono);
+  white-space: nowrap;
+}
+.planning-rate {
+  right: calc(100% + 6px);
+  transform: translateY(-50%);
+}
+.planning-month {
+  top: calc(100% + 37px);
+  transform: translateX(-50%);
+}
+.planning-grid svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.planning-crossing,
+.planning-last {
+  position: absolute;
+  bottom: -3px;
+  border-left: 2px dashed #a74b1d;
+}
+.planning-last {
+  border-left: 2px solid #34387d;
+  color: #34387d;
+}
+.planning-last[data-over='true'] {
+  border-left-color: #934017;
+  color: #934017;
+}
+.planning-last::before {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: currentColor;
+  transform: translate(-57%, -50%);
+}
+.planning-project {
+  position: absolute;
+  top: calc(100% + 3px);
+  background: #3a3b87;
+  color: white;
+  font-weight: 600;
+  line-height: 28px;
+  text-align: center;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.planning-axis {
+  text-align: center;
+  font-size: 13px;
+  margin-left: 40px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .planning-grid polyline {
+    animation: planning-ink 0.5s ease-out;
+  }
+}
+@keyframes planning-ink {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
