@@ -19,7 +19,7 @@ Write the six arrivals in order. The first four want to buy space. The last two 
 <details>
 <summary>Interactive experience · Find two places for the file lists</summary>
 
-Line up four buyer receipts and two file requests beside four empty worker places. Choose where to put the two payment slots or remove the limit. Step through arrivals in order. Move a receipt to the provider's ledger only on dispatch. A worker waiting for a slot still occupies a place.
+Line up four buyer receipts and two file requests beside four empty worker places. Choose where to put the two payment slots or remove the limit. Step through arrivals in order. Log each dispatch on the drive's side. Leave the provider's record hidden while the call goes unanswered. A worker waiting for a slot still occupies a place.
 
 Stop first at the list deadline, then just after the two-minute timeouts, before any new dispatch. Keep separate labels for refused, waiting, sent without confirmation and list completed or late. Release timed-out workers while leaving the corresponding payment records open. Compare a different admission rule from the same empty start. All six arrivals and the silent provider are simulated in the browser.
 

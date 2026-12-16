@@ -43,9 +43,11 @@ Before anyone acts, someone finds a scheduled job that converts unused points in
 
 Put two balances of 500 beside an empty voucher register. Keep the till route visible. Choose a wake-up over the surviving connection, a reconnect with last night's input or a queued instruction reaching the new program. Trace the chosen route to its attempted deduction and voucher issue, one step at a time.
 
-In the local rehearsal, choose whether the old database rejects obsolete work at commit and whether the issuer rejects stale instructions. For work reaching the new side, compare trusting the saved amount with rechecking current funds and prior conversion. Try a current balance of zero or an already recorded conversion. Show which record changed, which request was refused and any issuance already sent for which the result is unknown. A new rule cannot settle a send already in flight.
+On the old connection, let the database accept or reject the deduction at commit. In this trial the job also sends the voucher instruction directly, even if the deduction fails. Let the issuer honor or refuse that stale instruction independently. Keep any earlier send with a missing reply marked unknown.
 
-Reset to a clean handoff without the job. Redeem 500 points live on the new side. Try a repeat of that redemption and a fresh purchase at the old till, then compare their answers with the new receipt. Keep the earlier timing estimate withdrawn until the return has been rehearsed with these extra records.
+On the new side, try a customer who has already spent the points, then one who has already received the voucher and earned another 500 points. A job that trusts last night's figures writes zero and requests a voucher in both cases. Compare an operation that checks for 500 available points and no previous conversion under this ID, deducts 500 and records the request in one step. If either check fails, leave both records alone.
+
+Reset to a clean handoff without the job. Redeem 500 points live on the new side. In separate trials, preview reopening the old database for a repeat of that redemption or a fresh purchase. Compare its answers with the new receipt. Keep the earlier timing estimate withdrawn until the return has been rehearsed with these extra records.
 
 </details>
 

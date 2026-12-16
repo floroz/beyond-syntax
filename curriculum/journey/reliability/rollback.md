@@ -24,7 +24,7 @@ The old till will create a fresh request for each return. Assume the payment com
 
 Show both orders in full beside a payment ledger. Switch to the fields yesterday's version reads for a fresh request. Choose an order and start the return under a new identifier. Step through the till's offer and let the simulated provider apply its duplicate check. Keep the amount under S8 visible beside any new payment.
 
-Restore yesterday's shop records and look for S8 on both sides. Let the reader hold new returns at the counter, stop delayed senders and continue receiving results separately. Wake a delayed full-price request to see which paths remain open. Reset to the two original orders for each comparison. The browser keeps separate shop and provider records under the fictional payment contract above.
+In a separate replay, restore the shop to just before S8 and look for that payment on both sides. Reset to today's orders for a trial with a queued €100 refund on the scarf and coat under a fresh identifier. Close the counter and wake the worker. Only stopping the sender too keeps that payment from going out. Replay the provider's confirmation of S8 while both are stopped and check that the shop can still receive it.
 
 </details>
 
@@ -43,7 +43,7 @@ Last week the team installed a version that understood partial refunds before an
 <details>
 <summary>Interactive experience · Test the archived till with a missing reply</summary>
 
-Place the shop receipt, expected behavior and simulated provider calls side by side. Pick a trial from the table below. Reload the original S8 state for each trial, then follow the candidate's read, decision and any outgoing call. For the address edit let the reader reload the order and inspect what survived.
+Place the shop receipt, expected behavior and simulated provider calls side by side. Pick a trial from the table below. Both simulated versions pass these trials. Reload the original S8 state for each one, then follow the candidate's read, decision and any outgoing call. For the address edit let the reader reload the order and inspect what survived.
 
 Introduce the unanswered C9 separately. Switch the candidate's calculation between subtracting confirmed payments alone and also reserving amounts already sent. Request the coat again and let C9 finish late. Keep each request, amount, available balance and eventual payment total visible. Both candidates are scripted locally. Use the resulting differences to specify tests for the real program.
 

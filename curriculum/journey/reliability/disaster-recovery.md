@@ -38,7 +38,7 @@ While you prepare the import, the architect uploads a replacement from a laptop.
 <details>
 <summary>Interactive experience · Let a laptop save between two checks</summary>
 
-Place the protected staircase files alongside the live deletion record. Select the content to import under current permissions. Inspect the deletion and keep its identifier on the proposed repair. Choose either to rely on that inspection or to require that exact deletion to remain current at the instant of writing.
+Place the protected staircase files alongside the live deletion record. Select the drawing, notes and model as one repair under current permissions. Inspect the deletion and keep its identifier on the proposed repair. Choose either to rely on that inspection or to require that exact deletion to remain current at the instant of writing.
 
 Insert a laptop save, then step the import. Show the current record, the saved condition and what the architect can now open. Rewind to compare both checks on the same local sequence. When the condition fails, keep both versions available for owner review outside the live design.
 

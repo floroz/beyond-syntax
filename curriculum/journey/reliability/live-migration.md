@@ -22,7 +22,7 @@ The earliest you can pause is 08:04. Five of your 15 seconds go to stopping writ
 <details>
 <summary>Interactive experience · Catch the last edit before the morning rush</summary>
 
-Keep the listener's two song orders beside a strip of recorded edits. The move belongs to that stream, with its precise position unknown. Plot changes still waiting as the reader advances from 08:00 to either pause. Each second adds arrivals and subtracts verified copies at the rehearsal rates.
+Keep the listener's two starting song orders beside a strip of recorded edits. The move belongs to that stream, with its precise position unknown. Until the backlog clears, mark the current order on the copy as unverified. Assume nobody moves another song on this playlist. Plot changes still waiting as the reader advances from 08:00 to either pause. Each second adds arrivals and subtracts verified copies at the rehearsal rates.
 
 At the chosen pause stop arrivals. Lay the remaining work across a 15-second strip, reserving five seconds for the other steps. Label any overrun or spare time and leave the arithmetic visible. Rewind with the same 1,800 changes at 07:59:40 and quiet rates until 08:04. The browser uses fixed rates and never assigns a completion time to the individual song move.
 
@@ -52,7 +52,9 @@ In an afternoon rehearsal the copier crashes and restarts. It declares victory w
 
 Start this separate rehearsal with two rows on each side and a shared marker for the history point being compared. Apply just the deletion to the copy and switch between stored rows and playable titles. Select each original to find its match, then reverse direction. Leave unmatched names on the side where they actually exist.
 
-Ask the reader to choose between copying again and resuming from the highest finished change. Illustrate how one worker can finish beyond another worker's gap. Label that history as a possibility. In a separate replay supply a verified complete base, durable progress through every change up to a marked point and safe repetition after it. Let the reader resume there and inspect a deletion, a repeated edit and the song order. The browser uses example records for both runs.
+Compare replacing the copy from the original with resuming after the highest finished change. At “100%” the copier sees no later changes to replay, so the gaps survive a restart. Show one possible history where a worker finished the final change while an earlier one was still waiting.
+
+In a separate replay, start at a verified checkpoint with *Rain* at 17, *Long Run* at 8 and no *Kitchen*. Apply the deletion and the song move. Repeat the move with the same edit ID. Return its saved result at revision 9 and check that only the original last song moved to the front.
 
 </details>
 

@@ -11,7 +11,7 @@ For the first three minutes, one signup in ten goes through the new version. Thi
 
 Start with three delivered envelopes. Open each to compare the saved language and library branch with the message and sender version. Expand the view to the first three rows of ten signups. Link each envelope to position 1 in its row. Select the Welsh preference in minute 1 to inspect which sender handled it.
 
-Choose to expand, hold the live sample or send a Welsh signup through the new sender to an isolated inbox. For this invented fault the new sender always uses English and preserves the branch. Show the test letter beside its request, outside the live counts. Rewind locally to inspect another choice with the same arrivals.
+Choose to expand at minute 3, hold the live sample at position 1 or send a Welsh signup through the new sender to an isolated inbox. For either live choice, follow the next Welsh signup in minute 4 to its envelope. In the test, show the letter beside its request, outside the live counts. For this invented fault the new sender always uses English and preserves the branch. Rewind locally to inspect another choice with the same arrivals.
 
 </details>
 

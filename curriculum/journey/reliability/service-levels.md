@@ -15,7 +15,7 @@ Here's the shopper's receipt from a checkout rehearsal. The server takes 80 ms f
 
 Open a single receipt with four selectable events in order. Show the first tap, server receipt, acknowledgment and displayed price. Selecting two events draws a bracket and replays the price visible at each end. Mark the one-second deadline relative to the tap even when the bracket moves.
 
-Use the two durations in the story as the browser's entire timing record. Show “interval unknown” for pairs that would require a network delay we never measured. Keep both chosen event names and the screen text in the readout when stepping back.
+Keep the 80 ms server interval on its own strip. We don't know where it falls relative to the deadline. Show “interval unknown” for pairs that would require a delay we never measured. In this replay the screen says *€50 · Checking…* from the tap until the price changes at three seconds.
 
 </details>
 
@@ -58,7 +58,7 @@ The fraction we measured is a **service level indicator**. The target, including
 
 A missing display record could mean the shopper closed the page or the reporting code broke. Investigate that basket even though the verdict is settled. If first taps can disappear too, we need another way to check the count of 200.
 
-Tomorrow's report shows 198 timely, correct answers out of 200. The other two receipts both say *GIFT42 · redeemed*, with the same single-use code. **What would you suspend?**
+Tomorrow's report shows 198 timely, correct answers out of 200. The other two shoppers used the same single-use code on separate orders. Both got the discount and a receipt saying *GIFT42 · redeemed*. **What would you suspend?**
 
 I'd suspend that code and investigate both purchases. Even counting both as failures, the team met its 99% target. The two receipts expose a separate promise the shop broke.
 

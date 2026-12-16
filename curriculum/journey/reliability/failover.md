@@ -22,7 +22,7 @@ The registry expects 24 ownership changes a minute. Every new change must surviv
 <details>
 <summary>Interactive experience · Follow registration 805 from disk to lookup</summary>
 
-Leave the two votes for a building above the records they never inspected. Draw a saved and a queryable history for each spare, aligned by change number. Choose a spare and try a publication or another registration of the name. Show the ownership lookup behind that decision beside the developer's receipt.
+Leave the two votes for a building above the records they never inspected. Draw a saved and a queryable history for each spare, aligned by change number. In this example the name is free through 804. Choose a spare and preview a publication by the developer's team or a registration by a rival. Show the lookup behind that decision beside the receipt. Leave both histories unchanged.
 
 Step North through changes 804 and 805 and ask again. Uncover two possible endings on the unreachable original, one stopping at 805 and another with a later transfer. Keep the receipt and both spares identical across these local alternatives. Mark the transfer as a hypothetical event. Let the reader hold the request under its original identifier.
 
@@ -43,7 +43,7 @@ Either spare can take sole control and wait for its partner to save each new cha
 
 Start a fresh local rehearsal with matching histories through 805 and the original barred from committing. Choose one primary. Place 55 repeats beside the 24 new arrivals each minute. Serve newcomers first, retaining any unfinished work. Step a minute at a time at the chosen primary's stated rate and show remaining repeats and total waiting separately.
 
-Rewind to compare the other primary under the same load. After a successful confirmation, disconnect its partner. Follow a verified ownership lookup and one new change in parallel. Show the saved copies behind each answer and hold the confirmation if its second save is missing.
+Rewind to compare the other primary under the same load. In a separate trial, confirm one registration and disconnect the partner. Look up that name and attempt a different registration. Show the saved copies behind each answer. In this rehearsal a change waiting for its second save remains invisible and unconfirmed.
 
 </details>
 
