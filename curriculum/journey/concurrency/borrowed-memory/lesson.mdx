@@ -19,6 +19,8 @@ For parcel 381 you put a new instruction in the queue. It holds the number 381 a
 
 The scanner takes parcel 382 and writes OSLO over LIMA. You queue a second instruction with its own number and a view of those same bytes. When the conveyor restarts, the sorter looks up the letters for 381, then for 382. **Both parcels go to OSLO.**
 
+<Illustration id="shared-scanner" />
+
 The number 381 survived because the instruction stored the number itself. The view in that instruction still points to the same place. Making the view read-only would prevent the sorter from writing through it. The scanner could still replace the letters. A single thread can run every step in order and send 381 down the wrong chute.
 
 ## Copy while the original is still there
@@ -26,6 +28,8 @@ The number 381 survived because the instruction stored the number itself. The vi
 The sorter needs a snapshot of the label at scan time. You could give each instruction four bytes of its own when it enters the queue, or wait until the belt restarts to make those copies.
 
 **Move the copy from one end of the queue to the other.** Keep the belt stopped for both scans. Which letters are available when you make the copy for 381?
+
+<Exercise id="copy-boundary" title="Which bytes reach each chute?" />
 
 On the way in, you can copy LIMA before the scanner takes 382. The next instruction gets its own OSLO. Wait until the instructions leave the queue and you get two independent copies of OSLO. By then the scanner has already erased LIMA.
 

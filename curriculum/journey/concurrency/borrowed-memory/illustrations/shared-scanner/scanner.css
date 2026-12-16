@@ -1,0 +1,100 @@
+.borrow-sorter {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: center;
+  max-width: 440px;
+  margin: auto;
+  padding: 15px 8px 25px;
+  text-align: center;
+}
+.borrow-parcel {
+  width: 100%;
+  display: grid;
+  grid-template-rows: auto auto 48px;
+  justify-items: center;
+}
+.borrow-parcel > svg:first-child {
+  width: min(94%, 156px);
+  display: block;
+  margin-bottom: 8px;
+}
+.borrow-parcel text {
+  font: 500 13px var(--mono);
+  fill: var(--ink);
+  stroke: none;
+}
+.borrow-parcel > div {
+  padding: 7px 5px;
+  width: min(96%, 144px);
+  border: 1px solid #47497c;
+  box-shadow: 0 3px #d9dbf8;
+  border-radius: 4px;
+  font-size: clamp(13px, 3cqi, 15px);
+  background: var(--white);
+  font-weight: 600;
+}
+.borrow-parcel > div[data-routed='true'] {
+  background: #dcf4ea;
+  border-color: #32755f;
+  animation: borrow-route 0.65s ease-out;
+}
+.borrow-parcel > div[data-mismatch='true'] {
+  background: #ffe5cf;
+  border-color: #9c4a14;
+}
+.borrow-pointer {
+  width: 100%;
+  height: 48px;
+  stroke: var(--primary);
+  fill: none;
+  stroke-linejoin: round;
+}
+.borrow-pointer path {
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.borrow-parcel:nth-child(2) .borrow-pointer {
+  transform: scaleX(-1);
+}
+.borrow-reader {
+  grid-column: 1/-1;
+  background: #343765;
+  color: #fff;
+  padding: 7px 14px 14px;
+  border-radius: 9px;
+  border: 1.5px solid var(--ink);
+  box-shadow: 0 5px #969ad3;
+}
+.borrow-reader b {
+  font-weight: 500;
+  font-size: 14px;
+}
+.borrow-reader > div {
+  display: flex;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.borrow-reader span {
+  width: clamp(40px, 10cqi, 48px);
+  background: #f6f7ff;
+  color: var(--ink);
+  font: 500 22px/1.8 var(--mono);
+}
+.borrow-reader span + span {
+  border-left: 1px solid #898cb8;
+}
+.borrow-reader div:last-child span {
+  animation: borrow-write 0.55s ease-out;
+}
+@keyframes borrow-write {
+  from {
+    transform: translateY(-100%);
+  }
+}
+@keyframes borrow-route {
+  from {
+    transform: translateY(45px);
+    opacity: 0;
+  }
+}

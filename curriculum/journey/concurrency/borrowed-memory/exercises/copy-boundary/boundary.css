@@ -1,0 +1,110 @@
+.borrow-controls,
+.borrow-boundary {
+  container-type: inline-size;
+}
+.journey-exercise .borrow-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.journey-exercise .borrow-controls button:not(.button) {
+  padding-inline: 4px;
+}
+.borrow-boundary {
+  text-align: center;
+}
+.borrow-run,
+.borrow-headers {
+  display: grid;
+  grid-template-columns: 1fr 0.46fr 1.15fr 0.46fr 1fr;
+  align-items: center;
+  max-width: 515px;
+  margin: auto;
+}
+.borrow-headers b {
+  font-size: clamp(13px, 3.8cqi, 15px);
+  font-weight: 600;
+}
+.borrow-headers b:nth-child(2) {
+  grid-column: 3;
+}
+.borrow-headers b:last-child {
+  grid-column: 5;
+}
+.borrow-stop {
+  font-size: 14px;
+  font-weight: 520;
+  margin-bottom: 16px;
+  text-wrap: balance;
+}
+.borrow-stop:last-child {
+  margin: 16px 0 0;
+  color: #303591;
+}
+.borrow-stop svg {
+  vertical-align: middle;
+  margin-right: 4px;
+}
+.borrow-run {
+  margin-block: 10px;
+  font-size: 13px;
+}
+.borrow-run b {
+  display: block;
+  font: 500 clamp(14px, 4cqi, 18px)/1.6 var(--mono);
+}
+.borrow-tag,
+.borrow-hold,
+.borrow-chute {
+  padding: 7px 0;
+  border: 1.5px solid #44466f;
+  border-radius: 4px;
+}
+.borrow-tag {
+  background: #ffe2ae;
+  box-shadow: 0 3px #c38947;
+}
+.borrow-hold {
+  background: #e2e4ff;
+  color: #292f92;
+  border-style: dashed;
+}
+.borrow-hold b {
+  font:
+    600 clamp(13px, 3.5cqi, 16px)/1.8 DM,
+    sans-serif;
+}
+[data-entry='true'] .borrow-hold {
+  border-style: solid;
+  background: var(--white);
+}
+.borrow-run span {
+  display: grid;
+  justify-items: center;
+}
+.borrow-run .lucide-copy {
+  color: var(--primary);
+}
+.borrow-chute {
+  background: #e0f6ee;
+  border-radius: 0 0 9px 9px;
+  border-top: 4px double #323455;
+}
+.borrow-chute[data-wrong='true'] {
+  background: #ffd6b9;
+  border-color: #994a16;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .borrow-chute b {
+    animation: borrow-deliver 0.45s ease-out;
+  }
+  [data-entry='false'] .borrow-chute b {
+    --origin: -55%;
+  }
+}
+@keyframes borrow-deliver {
+  from {
+    opacity: 0;
+    transform: translateX(var(--origin, -140%));
+  }
+}
