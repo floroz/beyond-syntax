@@ -6,9 +6,17 @@ A schedule that's cheap to read can be expensive to correct. A worker that handl
 
 ## Reading the record
 
-The starting inventory had **18 supported decisions, 12 partial and 6 gaps**. “Supported” meant a defensible comparison under stated assumptions. “Partial” meant an important condition or rival was missing. A “gap” lacked the decisive comparison. These were judgments about the available work, not ratings of the fields.
+[Architecture](architecture.md) · [Execution](concurrency.md) · [Data](data.md) · [Performance](performance.md) · [Distribution](distributed.md) · [Reliability](reliability.md)
 
-The second judgment distinguishes a **retained** reviewed conclusion from a **demonstrated** result in a bounded experiment or deterministic simulation, or a **derived** result from a contract, schedule or model. **Open** identifies a material comparison we still lack. A derived counterexample can disprove a guarantee. A count from an invented arrival schedule cannot estimate how frequently the failure occurs in production.
+The [starting record](../review/README.md) underlies the assessment at `a1dd855`. The 36 decision groups had **18 supported comparisons, 12 partial and 6 gaps**. “Supported” meant a defensible comparison under stated assumptions. “Partial” meant an important condition or rival was missing. A “gap” lacked the decisive comparison.
+
+- **18 retained** conclusions still rest on the earlier reviewed work. Its corrections and limits stand.
+- **13 demonstrated** comparisons now include a local experiment or a deterministic simulation. The result applies to that setup. Check the linked notes before transferring the mechanism to a different workload.
+- **5 derived** comparisons reason from documented contracts, explicit assumptions or both. Where a row includes several kinds of evidence, its label describes the central comparison. The last column names the remaining uncertainty.
+
+A single legal execution can disprove a guarantee. A count from an invented arrival schedule cannot estimate how frequently the failure occurs in production. In particular, the appropriate booking deadline, spending decision and value of separate releases still require local evidence.
+
+Six independent investigators received the charter, a bounded decision brief and a named subset of earlier investigations or reviews. Each began in a fresh context with GPT-6.3 Astra at High effort. These were targeted extensions to the earlier review. Each file keeps original notes on the primary passages consulted, with access limits and either the working or a reproduction for the comparison.
 
 ## Software architecture and design
 
@@ -67,11 +75,11 @@ The second judgment distinguishes a **retained** reviewed conclusion from a **de
 
 | Decision | Before | Now | Where the result stops |
 |---|---|---|---|
-| Service levels and monitoring | Partial | **Open.** Which requests count, and how long can people wait? | Compare the measurement boundary with customer outcomes. |
-| Paging policy | Gap | **Open.** Which alert leaves time to intervene? | Count missed incidents and needless calls during bursts and stalls. |
+| Service levels and monitoring | Partial | **Derived, target open.** [Counting the original requests exposes late or missing decisions that fast receipts conceal](reliability.md#service-levels-and-monitoring). | Waiting behavior in search or video cannot set a booking deadline. Measure repeat attempts and abandonment for this service. |
+| Paging policy | Gap | **Demonstrated.** [A saturation alert and a customer alert can save the same count in different incidents](reliability.md#paging-policy). Waiting for a pattern can miss a sparse failure. | Response time, quiet periods and the cost of a needless page determine which rule earns its keep. |
 | Incident diagnosis | Supported | **Retained.** [Original read evidence separates three stale histories](../review/placement.md#0508--three-histories-and-a-failed-remedy). | Later health establishes none of them. |
-| Isolation, breakers and degradation | Partial | **Open.** When does a circuit breaker improve on a hard limit? | Count displaced reads, rejected payments and overload during recovery. |
-| Staged deployment | Partial | **Open.** What did a quiet release actually exercise? | Compare direct and staged exposure with sparse and delayed work. |
+| Isolation, breakers and degradation | Partial | **Demonstrated.** [A limit preserved reads. A successful probe still admitted too much work during recovery](reliability.md#failure-isolation). | The modeled dependency recovers in steps. Measure how much an actual trial predicts and reconcile uncertain payments. |
+| Staged deployment | Partial | **Demonstrated.** [A small sample caught a common failure but missed a sparse path and expanded before a delayed job ran](reliability.md#staged-deployment). | Count affected customers through queued work. The direct switch avoids mixed versions only under a stronger deployment assumption. |
 | Migration and rollback | Supported | **Retained.** [The first incompatible operation and the time needed to return both constrain rollback](../review/histories.md#migration). | Verify every old writer and time the failed opening too. |
 | Redundancy and failover | Supported | **Retained.** [A majority of controllers can lack acknowledged changes](../review/histories.md#recovery). | Prove history, exclusive authority, protection and capacity for the proposed opening. |
 | Recovery and reconciliation | Supported | **Retained.** [Restore can leave independent obligations outstanding](../investigations/recovery.md#can-this-backup-repair-this-unit). | Time the actual restore and reconcile partner records before evidence expires. |
