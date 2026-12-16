@@ -21,6 +21,8 @@ Pause after four clicks and follow each one under round robin.
 
 Send that fourth click to B instead. B resizes it from 4 to 5, just as the database finishes saving preview 3. Preview 4 appears at **6**. One routing choice cuts a fifteen-second wait to two.
 
+<Illustration id="fourth-photo" />
+
 ## Count the replies each server still owes
 
 A load balancer rarely knows how long a particular resize will take. It can count **outstanding requests**. In our gallery a request counts against its original server from assignment until the picture appears, even while the database is saving it.
@@ -70,6 +72,8 @@ The sheet reaches storage at second 12 either way. Under round robin, preview 11
 | Fewest outstanding | 1, 3, 5, **6**, 7, 9 | 23 s |
 
 Only preview 1 appears on time under either rule. Even the second save finishes at 8, too late for preview 3, due at 7. Getting preview 6 to storage earlier makes the sheet late without delivering another preview on time. I’d keep round robin for this workload and investigate the shared save queue.
+
+<Exercise id="save-order" title="What moves ahead of the contact sheet?" />
 
 ## Check the result for each kind of work
 

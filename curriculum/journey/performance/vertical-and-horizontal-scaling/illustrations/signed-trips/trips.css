@@ -1,0 +1,91 @@
+.trip-flow {
+  --row: 76px;
+  padding: 6px clamp(8px, 3cqw, 22px);
+  color: #393e69;
+}
+.trip-flow > div {
+  display: grid;
+  grid-template-columns: 58px 128px 1fr;
+  gap: 12px;
+  height: var(--row);
+  align-items: center;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.trip-flow > div + div {
+  border-top: 1px solid #d6daef;
+}
+.trip-flow svg {
+  display: block;
+  width: 100%;
+}
+.trip-flow strong {
+  display: block;
+  min-height: 1.35em;
+  font-weight: 650;
+  margin-top: 3px;
+}
+.trip-flow [data-current='true'] {
+  color: #3a3dac;
+}
+.trip-flow [data-wait='true'] {
+  color: #924323;
+}
+.trip-flow > div:last-child[data-current='true'] {
+  color: #146451;
+}
+.trip-slips {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: clamp(1px, 0.6cqw, 5px);
+  place-items: center;
+}
+.trip-slips span {
+  width: 100%;
+  max-width: 35px;
+  aspect-ratio: 4 / 5;
+  background: #dfe2f5;
+  border-radius: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trip-slips [data-arriving='true'] {
+    animation: trip-transfer 600ms ease-in-out backwards;
+  }
+}
+@keyframes trip-transfer {
+  from {
+    transform: translateY(calc(-1 * var(--row)));
+    color: #393e69;
+  }
+}
+@container (max-width: 490px) {
+  .trip-flow {
+    --row: 82px;
+  }
+  .trip-flow > div {
+    grid-template-columns: 46px 1fr;
+    column-gap: 9px;
+    row-gap: 0;
+    font-size: 14px;
+  }
+  .trip-flow > div > svg {
+    grid-row: span 2;
+  }
+  .trip-flow > div > div:first-of-type {
+    display: flex;
+    justify-content: space-between;
+    align-self: end;
+    gap: 4px;
+  }
+  .trip-flow strong {
+    margin: 0;
+    min-height: 0;
+  }
+  .trip-slips {
+    align-self: start;
+    margin-top: 6px;
+  }
+  .trip-slips span {
+    max-width: 25px;
+  }
+}

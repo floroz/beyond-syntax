@@ -10,6 +10,8 @@ One of two application servers checks the signature and calculates the distance.
 
 In fleet A, the application servers finish checking 100 readings every second. The writer saves 60. The other 40 join the queue for writes. In one minute that’s **2,400 more trips waiting**. The vans are holding copies of those same trips. Count each trip once.
 
+<Illustration id="signed-trips" />
+
 Separate tests with plenty of work show that each application server can check 60 readings a second. Together they can check 120. Adding two more would raise that to 240, all feeding the same writer that can finish only 60.
 
 For A, I’d put the bigger writer through a full test. Assume the upgrade doubles its tested rate and the standby can keep up. With both stages able to handle 120 readings a second and 100 still arriving, the backlog shrinks by 20 per second. At that pace it takes **two minutes** to clear the minute’s backlog.
@@ -24,6 +26,8 @@ Fleet B also sends 100 readings a second and gets 60 replies. This time only 60 
 |---|---:|---:|
 | A | 60 | 60 |
 | B | 30 | 120 |
+
+<Exercise id="fleet-backlogs" title="Which upgrade clears the queue?" />
 
 For B, I’d test adding the servers instead. Four can check 120 readings a second and the writer can take all 120. Upgrading the writer alone would leave 40 more trips waiting for checks every second.
 

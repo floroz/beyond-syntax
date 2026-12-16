@@ -1,0 +1,120 @@
+.fleet-backlogs {
+  display: grid;
+  gap: 12px;
+  container-type: inline-size;
+}
+.fleet-chart {
+  --axis: 46px;
+  --series: #3c42ad;
+  padding: 14px 18px 10px 12px;
+  background: #f5f5fc;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.fleet-chart-title,
+.fleet-quote,
+.fleet-ticks {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.fleet-chart-title {
+  margin-bottom: 6px;
+  font-size: 15px;
+}
+.fleet-chart-title span {
+  font: 500 14px/1.5 var(--mono);
+}
+.fleet-quote {
+  justify-content: start;
+  gap: 8px;
+  padding-block: 2px;
+}
+.fleet-chart [data-apps='true'] {
+  --series: #995025;
+}
+.fleet-quote strong {
+  margin-left: auto;
+  color: var(--series);
+  font: 500 16px/1.5 var(--mono);
+}
+.fleet-marker {
+  display: block;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--series);
+  border: 1.5px solid white;
+  box-shadow: 0 0 0 1px var(--series);
+}
+.fleet-chart [data-apps='true'] .fleet-marker {
+  border-radius: 1px;
+  width: 11px;
+  height: 11px;
+  margin-inline: 1px;
+}
+.fleet-plot {
+  position: relative;
+  height: clamp(139px, 35cqw, 190px);
+  margin: 24px 0 0 var(--axis);
+}
+.fleet-rule {
+  position: absolute;
+  width: 100%;
+  border-bottom: 1px solid #c6c9df;
+}
+.fleet-rule span {
+  position: absolute;
+  right: calc(100% + 9px);
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+.fleet-rule span,
+.fleet-ticks {
+  color: #525675;
+  font: 500 12px/1.5 var(--mono);
+}
+.fleet-series svg,
+.fleet-cursor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.fleet-series svg {
+  color: var(--series);
+
+  overflow: visible;
+}
+.fleet-series[data-apps='true'] line {
+  stroke-dasharray: 7 4;
+}
+.fleet-chart .fleet-series .fleet-marker {
+  position: absolute;
+  margin: 0;
+  transform: translate(-50%, 50%);
+}
+.fleet-cursor {
+  width: 1px;
+  height: calc(100% + 16px);
+  background: #65698f;
+}
+.fleet-chart input {
+  display: block;
+  width: calc(100% - var(--axis) + 16px);
+  margin: 0 0 0 calc(var(--axis) - 8px);
+  height: 43px;
+  cursor: ew-resize;
+}
+.fleet-ticks {
+  margin-left: calc(var(--axis) - 8px);
+  margin-top: -6px;
+}
+.fleet-series line {
+  transform-origin: 0 66.6667%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fleet-series line {
+    transition: transform 390ms ease;
+  }
+}

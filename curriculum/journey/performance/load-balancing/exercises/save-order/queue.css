@@ -1,0 +1,101 @@
+.save-order {
+  display: grid;
+  gap: 14px;
+  container-type: inline-size;
+}
+.save-strip {
+  background: #f3f4fd;
+  border-radius: 9px;
+  padding: 12px;
+}
+.save-strip-summary,
+.save-replay {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 12px;
+}
+.save-strip-summary strong {
+  color: #333a98;
+}
+.save-film {
+  --slot: 54px;
+  position: relative;
+  height: var(--slot);
+  margin: 9px 0;
+}
+.save-film button {
+  position: absolute;
+  display: grid;
+  width: calc(100% / 13 - 3px);
+  height: calc(var(--slot) - 3px);
+  left: calc(100% / 13 * var(--place));
+  place-items: center;
+  font: 500 14px/1.1 var(--mono);
+  background: var(--white);
+  border-radius: 5px;
+  box-shadow: 0 1px 3px #36386d30;
+  padding: 3px;
+  color: #242850;
+}
+.save-film button[aria-pressed='true'] {
+  background: #373cac;
+  color: white;
+  box-shadow: 0 0 0 1px #373cac;
+  z-index: 1;
+}
+.save-film button:focus-visible {
+  z-index: 2;
+}
+.save-film button:hover {
+  box-shadow: 0 0 0 2px #4e54bf;
+}
+.save-film .lb-photo {
+  border-radius: 2px;
+  max-width: 39px;
+}
+.save-sheet {
+  font-weight: 600;
+}
+.save-replay {
+  border-top: 1px solid #d5d9ea;
+  margin-top: 8px;
+  padding-top: 8px;
+  font-size: 14px;
+}
+.save-replay strong {
+  color: #343994;
+}
+@container (max-width: 515px) {
+  .save-strip {
+    padding: 9px;
+    font-size: 14px;
+  }
+  .save-film {
+    height: calc(2 * var(--slot));
+  }
+  .save-film button {
+    width: calc(100% / 7 - 3px);
+    left: calc(100% / 7 * var(--column));
+    top: calc(var(--slot) * var(--row));
+  }
+  .save-order .exercise-controls {
+    gap: 7px;
+  }
+  .save-order .exercise-controls button:not(.button) {
+    padding: 8px;
+  }
+}
+@container (max-width: 300px) {
+  .save-order .exercise-controls strong {
+    flex-basis: 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .save-film button {
+    transition:
+      top 400ms ease,
+      left 400ms ease;
+  }
+}
