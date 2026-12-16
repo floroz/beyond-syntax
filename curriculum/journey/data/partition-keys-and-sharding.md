@@ -45,9 +45,9 @@ A slow order tells you little about which work to move. Imagine three different 
 <details>
 <summary>Interactive experience · Trace the work behind a late order</summary>
 
-Choose a finding and start with one writer. Highlight which requests still reach it after narrowing the report, sending reads to a copy, retiring a local history partition or moving a warehouse to another writer.
+Choose a finding and start with one writer. Trace a stock report and one sale each at Coast and Hill. Narrowing the report keeps it on the writer. Moving Hill to a second writer sends Hill's sale there. Retiring finished history leaves both sales on the original writer.
 
-For the copy, send a delayed report back to the writer. For history, place a live hold from 23:30 to 00:30 across a midnight boundary. Choose which records to retain and run a sale at 00:15. Trace which records the sale can still check. Reset between findings. Trace only these example requests and holds in the browser. The exercise makes no timing predictions.
+Route the report to a copy, then let the copy fall too far behind and repeat the report on the writer. In a separate history trial, hold the last tent from 23:30 to 00:30. At midnight retire all of yesterday's records or only finished ones. Try selling the tent at 00:15. Approve the sale only if the check finds no live hold. Reset between trials. Trace these requests locally without predicting how long they take.
 
 </details>
 

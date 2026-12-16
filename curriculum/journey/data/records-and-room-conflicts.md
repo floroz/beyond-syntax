@@ -55,7 +55,7 @@ Start again with 17 on Bread. Each screen fills with a single offer at a time an
 
 Lay one proposed block over its screen's schedule. Let the reader record a decision for each ID, then test a unique start per screen, one showing per screen per day or a ban on overlapping times on the same screen. Compare the decisions side by side. For each disagreement, show the minutes the rule would allow the offers to share or the free slot it would refuse. Flag any existing rows that already break the chosen rule.
 
-Extend every occupied block with a labeled reset period of zero or 15 minutes. Keep the advertised end fixed. Step the start of 26 forward in five-minute increments, preserving its length. Recompute the first available start locally against Monday's three approvals. Each trial leaves that list intact.
+Switch to the overlap check. Extend each approved and proposed block with a labeled reset period of zero or 15 minutes. Keep the advertised end fixed. Step the start of 26 forward from 11:00 in five-minute increments, preserving its length. Find the first fit at or after 11:00 against Monday's three approvals. Each trial leaves that local list intact.
 
 </details>
 

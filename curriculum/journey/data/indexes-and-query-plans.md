@@ -96,7 +96,7 @@ Suppose the report runs all day and fees rarely change. Add the fee after room a
 
 Open the separate covering trial with the original schedule. Switch between the two index definitions and follow one report entry. Mark where the fee comes from, then reveal that search beside the scan from the same database. Keep the report count and sum visible.
 
-In a fresh copy, apply the batch to IDs 10001 through 11000. Inspect one fee before and after in both structures. Compare the recorded numbers of changed table and index pages. Give the file-based commit timings their own comparison. Replay only the recorded batches locally, without adding the timings from different trials.
+In a fresh copy, apply the batch to IDs 10001 through 11000. Inspect booking 10001 before and after, showing a dash for the fee in the narrower index. Recalculate the report from the rows. Keep the measured read times with the original schedule. Compare the recorded numbers of changed table and index pages. Give the file-based commit timings their own comparison.
 
 </details>
 
@@ -107,7 +107,9 @@ A separate warm trial compared each index with a scan of its own database. Both 
 | Room, start | 20.16 ms | 5.60 ms | 0 |
 | Room, start, fee | 4.58 ms | 5.57 ms | 104 |
 
-Reading fees directly from the index reversed the result. The wider index occupied 49 extra pages. In another trial, using files and timing through commit, the median fee batch took 1.83 ms with the wider index versus 0.68 ms with the narrower one. Adding those write times to the in-memory read times would mix experiments. Try the real combination of reports and edits, including concurrent work, before promising a deadline.
+Reading fees directly from the index reversed the result. The wider index occupied 49 extra pages. After the edits, the report should gain **900** in either design. The batch covers ten hours of 100 rooms each, and 90 rooms per hour count toward the report.
+
+In another trial, using files and timing through commit, the median fee batch took 1.83 ms with the wider index versus 0.68 ms with the narrower one. Adding those write times to the in-memory read times would mix experiments. Try the real combination of reports and edits, including concurrent work, before promising a deadline.
 
 ## Optional · Does the spelling of the query matter?
 

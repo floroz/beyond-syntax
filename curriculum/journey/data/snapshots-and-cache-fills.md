@@ -41,11 +41,11 @@ A colleague proposes asking the database whether 41 is still current just before
 <details>
 <summary>Interactive experience · Empty the cache and send the old reply again</summary>
 
-Split the proposed repair into a freshness question and a later insertion. Place the price change and clear before, between or after those steps. Compare the database answer at check time with the value actually stored.
+Split the proposed repair into a freshness question and a later insertion. Place the price change and clear before, between or after those steps. Skip insertion if the database says 41 is out of date. Inspect the cache after both steps and the clear, then open the editor's page.
 
 Reset with an empty value slot and a separate minimum revision. Choose whether a clear forgets everything or raises that minimum, removing any older value at the same instant. For the latter policy, accept a fill in one step only if it meets both the minimum and any current entry. Step through message 42 and a fill of 42. Evict the value, choose whether to retain the minimum, then deliver message 41 and the old reply. Show the comparison each time, including why a message can only raise the minimum.
 
-In a separate local trial, show *Saved* as soon as the database commits. Delay message 42 until after the editor's visit. Keep the saved revision visible beside what the cache knows.
+In a separate local trial, start with 41 in the cache and show *Saved* as soon as the database commits 42. Open the editor's page before message 42 arrives, deliver the message and open it again. Fetch a fresh price on a miss. Keep the saved revision visible beside what the cache knows.
 
 </details>
 

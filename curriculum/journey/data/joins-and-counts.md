@@ -55,9 +55,9 @@ For a printed list of writers, you want a row for each credit. For the catalog, 
 <details>
 <summary>Interactive experience · Assemble the catalog and the guest list</summary>
 
-Restore the four tracks and three credits. Let the reader start from releases or published tracks and attach either individual credits or credit counts grouped by track. Show the rows after each match, with a blank cell for a missing partner. Fold those rows by release. Expand any total to check the contributing IDs against the reader's list.
+Restore the four tracks and three credits. Start from releases or published tracks. Only when starting from releases, let the reader choose whether to check publication during the match or filter afterward. Attach individual credits or credit counts grouped by track. Keep unmatched rows with a blank for the missing partner.
 
-Try counting all rows or only present track IDs. Move the publication check between the match and a filter applied afterward. Connect each choice to the corresponding line of the optional query below. For invitations, open the credit list before grouping and set aside one invitation per writer ID. All matches and counts use the four catalog rows above and their listed credits.
+Fold the rows by release. For the track total, count all rows or only present track IDs. For credits, count present writers or add the grouped counts. Expand any total to check the contributing IDs against the reader's list. Highlight the lines of the optional query that would change. For invitations, return to the original credits on published tracks and set aside one invitation per writer ID. Use only the local catalog.
 
 </details>
 

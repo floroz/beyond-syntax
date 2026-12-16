@@ -28,7 +28,7 @@ Each copy sees the runs committed by the time of its first check. Its view stays
 
 Set two blank bench calendars beside a single meter socket. Choose which scheduler checks first, then whether to finish its work or switch desks. Each check pins a copy of the committed runs visible to that desk. Base the approval on that copy alone. Show the proposed run and approval together in pencil until commit makes them final or rollback removes both.
 
-Align the completed calendars on a common clock. Select any minute to see the IDs asking for the cable. Save that result beside two fresh trials in which one desk finishes before the other starts. Compare the sets of green lights. The browser tracks only these requests, their fixed views and the stated rules for conflicting changes.
+Align the completed calendars on a common clock. Select any minute to see the IDs promised the cable. Each claim ends the instant its run ends. Save that result beside two fresh trials in which one desk finishes before the other starts. A busy meter leaves the submission pending. Compare the sets of green lights. The browser tracks only these requests, their fixed views and the stated rules for conflicting changes.
 
 </details>
 
