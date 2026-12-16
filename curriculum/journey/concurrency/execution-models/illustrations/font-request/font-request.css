@@ -32,6 +32,7 @@
 }
 .font-browser,
 .font-thread {
+  display: grid;
   background: #fffefa;
   border: 1.5px solid #2a2e59;
   border-radius: 7px;
@@ -74,6 +75,7 @@
   color: white;
 }
 .font-run span {
+  grid-area: 2 / 1;
   display: grid;
   place-content: center;
   font-weight: 600;
@@ -98,8 +100,16 @@
 .font-wire .font-reply {
   animation-direction: reverse;
 }
-.font-received {
-  animation: font-receive 300ms ease-out 900ms backwards;
+.font-before {
+  background: #fffefa;
+  color: #24264f;
+  opacity: 0;
+  animation: font-wait 900ms step-end;
+}
+@keyframes font-wait {
+  from {
+    opacity: 1;
+  }
 }
 .font-sent {
   animation: font-receive 260ms ease-out;

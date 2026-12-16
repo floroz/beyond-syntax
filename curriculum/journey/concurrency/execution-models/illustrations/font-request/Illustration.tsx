@@ -64,9 +64,12 @@ function Download({ step, blocking }: { step: number; blocking: boolean }) {
       <strong>{blocking ? 'Blocking' : 'Suspending'} call</strong>
       <div className="font-browser">
         <div>Browser</div>
-        <span key={String(replied)} className={step === starts + 1 ? 'font-received' : ''}>
-          {replied ? 'Build 37 started' : pending ? 'Waiting…' : 'No request'}
-        </span>
+        <span>{replied ? 'Build 37 started' : pending ? 'Waiting…' : 'No request'}</span>
+        {step === starts + 1 && (
+          <span aria-hidden="true" className="font-before">
+            Waiting…
+          </span>
+        )}
       </div>
       <div className="font-wire" aria-hidden="true">
         {(step === 1 || step === starts + 1) && (
@@ -85,7 +88,12 @@ function Download({ step, blocking }: { step: number; blocking: boolean }) {
       </div>
       <div className="font-thread" data-busy={working} data-blocked={blocked}>
         <div>Server thread</div>
-        <span className={step === 1 ? 'font-received' : ''}>{action}</span>
+        <span>{action}</span>
+        {step === 1 && !blocking && (
+          <span aria-hidden="true" className="font-before">
+            Free
+          </span>
+        )}
       </div>
     </div>
   )
