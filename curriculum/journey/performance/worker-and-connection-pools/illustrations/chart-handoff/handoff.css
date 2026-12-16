@@ -64,7 +64,7 @@
   position: relative;
   height: 44px;
 }
-.gh-worker,
+.gh-pool-worker,
 .gh-db {
   position: relative;
   display: grid;
@@ -100,7 +100,7 @@
   height: 2px;
   background: #6568c4;
 }
-.gh-job:last-child .gh-worker {
+.gh-job:last-child .gh-pool-worker {
   border-radius: 8px;
   font-size: 13px;
   background: #525674;
@@ -129,7 +129,7 @@
   .gh-job:nth-child(4) .gh-pair {
     animation: gh-borrow 700ms ease-out;
   }
-  .gh-link::after {
+  .arch-scene[data-mode='play'] .gh-link::after {
     content: '';
     position: absolute;
     top: -3px;
@@ -137,7 +137,7 @@
     height: 8px;
     background: #31358d;
     border-radius: 50%;
-    animation: gh-request 1.15s ease-in-out 2 both;
+    animation: gh-request 1.15s ease-in-out both;
   }
   .gh-saved svg path:last-child {
     stroke-dasharray: 1;

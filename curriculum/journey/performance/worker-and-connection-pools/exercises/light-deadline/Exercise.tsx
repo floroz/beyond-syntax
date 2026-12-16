@@ -52,7 +52,7 @@ export default function Exercise() {
         <div className="gh-title">
           <Sun /> Light chart
         </div>
-        <div className="gh-axis">
+        <div className="gh-light-axis">
           <span>0 s</span>
           <strong>Due 5 s</strong>
           <span>8 s</span>

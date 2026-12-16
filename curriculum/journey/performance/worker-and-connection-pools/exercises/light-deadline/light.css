@@ -56,14 +56,14 @@
   font-size: 16px;
   margin-bottom: 8px;
 }
-.gh-axis {
+.gh-light-axis {
   display: flex;
   position: relative;
   justify-content: space-between;
   font: 500 13px/1.6 var(--mono);
   color: #474966;
 }
-.gh-axis strong {
+.gh-light-axis strong {
   position: absolute;
   left: 62.5%;
   transform: translateX(-50%);

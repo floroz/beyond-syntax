@@ -89,7 +89,7 @@ export default function Illustration() {
                   </div>
                 ) : (
                   <div className="gh-pair">
-                    <div className="gh-worker">{worker}</div>
+                    <div className="gh-pool-worker">{worker}</div>
                     <div className="gh-link" />
                     <div className="gh-db">{connection}</div>
                   </div>
