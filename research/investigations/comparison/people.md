@@ -1,6 +1,6 @@
 # Who can supply the missing fact or change a decision?
 
-Comparison by the phase lead after all independent reports were committed. The earlier [problem notebook](../../../sources/01/README.md) and [organization notebook](../../../sources/07/README.md) distinguish a proposed remedy, the person who knows why it was requested and the authority to change the rule. The new cases show where even well-informed help or a fully accurate message can make someone worse off. This note revisits [book nominations](../../../reading-list.md) B12, B18 and B26–B31. The source record below distinguishes inspected texts from adjacent works and leads.
+Comparison by the phase lead after all independent reports were committed. The earlier [problem notebook](../../sources/01/README.md) and [organization notebook](../../sources/07/README.md) distinguish a proposed remedy, the person who knows why it was requested and the authority to change the rule. The new cases show where even well-informed help or a fully accurate message can make someone worse off. This note revisits [book nominations](../../reading-list.md) B12, B18 and B26–B31. The source record below distinguishes inspected texts from adjacent works and leads.
 
 ## What changes in five decisions
 

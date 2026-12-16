@@ -2,9 +2,9 @@
 
 Phase 2 coordinator's record · 15 December 2026 · Keep separate from specialist assignments
 
-The [independent map](map.md) and [deliberation](deliberation.md) were committed in `53c2cc3` before opening the [archive record](../../orchestration.md). I then compared the [earlier disciplines](../../../curriculum/README.md), every decision brief, the [combined cases](../../../curriculum/cases.md) and the [review](../../reviews/README.md), consulting the [source library](../../sources/README.md) selectively. Git showed no changes to the curriculum, reviews, reading list or source library relative to snapshot `a07354caa075b05d494f0f93e8bcf2cb091e36fe`. The identifiers below refer only to that collection.
+The [independent map](map.md) and [deliberation](deliberation.md) were committed in `53c2cc3` before opening the [archive record](../methodology/recovery.md). I then compared the [earlier disciplines](../../curriculum/README.md), every decision brief, the [combined cases](../../curriculum/cases.md) and the [review](../reviews/README.md), consulting the [source library](../sources/README.md) selectively. Git showed no changes to the curriculum, reviews, reading list or source library relative to snapshot `a07354caa075b05d494f0f93e8bcf2cb091e36fe`. The identifiers below refer only to that collection.
 
-This is an editorial comparison of questions and reasoning. Earlier scenarios count as challenges to the map. They supply no new empirical observations. The underlying bibliography has not been reverified. For example, [05's notebook](../../sources/05/README.md#0509--which-cost-changes) distinguishes book openings, a routing example and a separate index model. The [earlier review](../../reviews/README.md) flags partial access and an unavailable replication source in 07. Preserve those limits. No book, platform guarantee or estimate acquires independent support by appearing here.
+This is an editorial comparison of questions and reasoning. Earlier scenarios count as challenges to the map. They supply no new empirical observations. The underlying bibliography has not been reverified. For example, [05's notebook](../sources/05/README.md#0509--which-cost-changes) distinguishes book openings, a routing example and a separate index model. The [earlier review](../reviews/README.md) flags partial access and an unavailable replication source in 07. Preserve those limits. No book, platform guarantee or estimate acquires independent support by appearing here.
 
 ## Changes to the remit
 
@@ -26,7 +26,7 @@ The remaining distinctions survive. Keep local execution visible even in a singl
 
 **Rediscovered** means the independent record already distinguishes the central choice, possibly through a different example. **Extend** identifies a decision the map missed or left too implicit. **Defer** limits the standing of a particular technique, metric or example. A transfer argument can survive a deferral. Letters refer to the changes above.
 
-### [01 · Problem framing](../../../curriculum/disciplines/01-problem-framing.md)
+### [01 · Problem framing](../../curriculum/disciplines/01-problem-framing.md)
 
 The strongest omission. Human capabilities and evidence quality left no clear home for challenging the requested intervention itself.
 
@@ -38,7 +38,7 @@ The strongest omission. Human capabilities and evidence quality left no clear ho
 | 01.04 | **Rediscovered.** Identity depends on scope. Add the independent challenge that one candidate can still be the wrong entity. A. |
 | 01.05 | **Extend A.** Trade repeatability and breadth against a deadline without quietly shortening required history. Preserve evidence before the options expire. |
 
-### [02 · Computational thinking](../../../curriculum/disciplines/02-computational-thinking.md)
+### [02 · Computational thinking](../../curriculum/disciplines/02-computational-thinking.md)
 
 The independent sort case is too narrow to carry reasoning about general growth and proof alone. A predetermined survey of named methods would overcorrect.
 
@@ -52,7 +52,7 @@ The independent sort case is too narrow to carry reasoning about general growth 
 | 02.06 | **Defer** a required path algorithm. Reopen for a documented decision where the objective, accumulated state or right to stop changes the chosen route. D. |
 | 02.07 | **Defer** a required dynamic programming case. Keep the question of when two apparent subproblems differ because a scarce option was consumed. D. |
 
-### [03 · Software design](../../../curriculum/disciplines/03-software-design.md)
+### [03 · Software design](../../curriculum/disciplines/03-software-design.md)
 
 Keep the disagreements about maintenance. The missing evidence is how later changes affect readers, callers and maintainers. A pattern name cannot settle that.
 
@@ -68,7 +68,7 @@ Keep the disagreements about maintenance. The missing evidence is how later chan
 | 03.08 | **Extend B, E.** Find a controllable point that reaches every effect before observing legacy behavior. A substitute can miss a direct path. |
 | 03.09 | **Extend B, E.** Separate preserving old results from authorizing a policy change. Historical reproduction can remain necessary after new calculations change. |
 
-### [04 · Correctness and verification](../../../curriculum/disciplines/04-correctness-and-verification.md)
+### [04 · Correctness and verification](../../curriculum/disciplines/04-correctness-and-verification.md)
 
 Discovery recovered the central evidentiary question and extended it to experiments. Retain the effort to construct a defect that a plausible check misses.
 
@@ -80,7 +80,7 @@ Discovery recovered the central evidentiary question and extended it to experime
 | 04.04 | **Rediscovered.** The assertion and the input population can each conceal the defect. Sortedness, multiplicity and stability answer different questions. D, E. |
 | 04.05 | **Extend E.** Select realism according to the disputed mechanism. A serialized substitute cannot demonstrate overlap, and one occupied seat cannot count confirmations. |
 
-### [05 · Architecture and distributed systems](../../../curriculum/disciplines/05-architecture-and-distributed-systems.md)
+### [05 · Architecture and distributed systems](../../curriculum/disciplines/05-architecture-and-distributed-systems.md)
 
 This grouping spans different judgments. It gave unusually close attention to partial failure yet started its partitioning case after the first split. Keep architecture as an explicit comparison of what belongs together, what must operate separately and what can still be guaranteed afterward.
 
@@ -101,7 +101,7 @@ This grouping spans different judgments. It gave unusually close attention to pa
 | 05.13 | **Extend D, E.** Trace durable intent, actual routing and the recipient's effect separately. Define what each acknowledgment proves before choosing publication machinery. |
 | 05.14 | **Extend D.** A compensating action can itself fail, cost money or follow an unknown outcome. Reconstruct the commitment before trying to cancel it. |
 
-### [06 · Production engineering](../../../curriculum/disciplines/06-production-engineering.md)
+### [06 · Production engineering](../../curriculum/disciplines/06-production-engineering.md)
 
 Production is where many obligations meet. The independent map needed a clearer account of deciding whether to intervene while evidence is incomplete.
 
@@ -116,7 +116,7 @@ Production is where many obligations meet. The independent map needed a clearer 
 | 06.07 | **Rediscovered.** Recovery must account for surviving history and actual service. Extend the check to continuity of evidence through a timed restoration. E. |
 | 06.08 | **Defer** a prescribed set of delivery metrics. Keep the effect of repair work on the denominator and competing explanations for a changed ratio. E, F. |
 
-### [07 · Engineering organizations](../../../curriculum/disciplines/07-engineering-organizations.md)
+### [07 · Engineering organizations](../../curriculum/disciplines/07-engineering-organizations.md)
 
 The earlier breadth challenges an overly narrow focus on review. Its scenarios also invite causal claims that observational evidence alone cannot bear.
 
@@ -128,11 +128,11 @@ The earlier breadth challenges an overly narrow focus on review. Its scenarios a
 | 07.04 | **Extend F.** Convening a meeting, committing staff and stopping exposure involve different decision rights. Investigate who can exercise each and when authority returns. |
 | 07.05 | **Extend F.** A target can change what work gets done or simply coincide with more arrivals. Compare the flows and affected people before inferring motivation. |
 
-The [combined cases](../../../curriculum/cases.md) sharpen the same changes. A one-to-one pairing of missing identifiers still lacks evidence of identity (A). A nominally observational change can still consume scarce execution capacity (C, E). Choosing a primary and establishing which history survives remain separate judgments (D, E). The last case and discovery draw on the same GitHub account.
+The [combined cases](../../curriculum/cases.md) sharpen the same changes. A one-to-one pairing of missing identifiers still lacks evidence of identity (A). A nominally observational change can still consume scarce execution capacity (C, E). Choosing a primary and establishing which history survives remain separate judgments (D, E). The last case and discovery draw on the same GitHub account.
 
 ## Would we know when to shard a database?
 
-The user's question challenges both maps. The earlier [05.09](../../../curriculum/disciplines/05-architecture-and-distributed-systems.md#0509--partitioning-indexes-and-workload-skew) starts with data already split. The independent map makes bottlenecks and recovery visible but never directly asks whether to distribute state. The missing decision is when a new operating burden buys enough relief to justify crossing that boundary.
+The user's question challenges both maps. The earlier [05.09](../../curriculum/disciplines/05-architecture-and-distributed-systems.md#0509--partitioning-indexes-and-workload-skew) starts with data already split. The independent map makes bottlenecks and recovery visible but never directly asks whether to distribute state. The missing decision is when a new operating burden buys enough relief to justify crossing that boundary.
 
 Here is an invented comparison for testing the remit. These are assumptions and arithmetic, with no product-specific performance claim or recommended trigger.
 

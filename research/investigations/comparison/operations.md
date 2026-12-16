@@ -2,7 +2,7 @@
 
 15 December 2026 · Phase 4 retrospective, after the independent investigations were saved
 
-I compared the six investigations with the [architecture notebook](../../../sources/05/README.md), the [production notebook](../../../sources/06/README.md), and the [reading list](../../../reading-list.md). The [collaboration notebook](../../../sources/07/README.md) provides another reading of B24. The IDs below refer to that list and to the earlier decisions. References in square brackets resolve to the reading record. The figures introduced here are illustrations. The independent reports retain the historical evidence, alternatives and qualifications. An earlier notebook and a later report sometimes read the same source. Their agreement counts once.
+I compared the six investigations with the [architecture notebook](../../sources/05/README.md), the [production notebook](../../sources/06/README.md), and the [reading list](../../reading-list.md). The [collaboration notebook](../../sources/07/README.md) provides another reading of B24. The IDs below refer to that list and to the earlier decisions. References in square brackets resolve to the reading record. The figures introduced here are illustrations. The independent reports retain the historical evidence, alternatives and qualifications. An earlier notebook and a later report sometimes read the same source. Their agreement counts once.
 
 ## Conflicting claims
 

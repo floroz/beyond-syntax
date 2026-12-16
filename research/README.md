@@ -1,8 +1,10 @@
 # Beyond Syntax research
 
-**[Start with the engineering knowledge base](current/knowledge/README.md)** for worked decisions, alternatives and the evidence that could change the answer. You can also go straight to [when to shard a database](current/knowledge/sharding.md), [why a saved change appears to vanish](current/knowledge/freshness.md), [what a caller can keep](current/knowledge/lifetime.md) or [when an intake form can disappear](current/knowledge/access.md).
+**[Start with the engineering knowledge base](knowledge/README.md)** for worked decisions, alternatives and the evidence that could change the answer. You can also go straight to [when to shard a database](knowledge/sharding.md), [why a saved change appears to vanish](knowledge/freshness.md), [what a caller can keep](knowledge/lifetime.md) or [when an intake form can disappear](knowledge/access.md).
 
-[Find a source](current/knowledge/sources.md) by case, work or author. The [scope and disagreements](current/knowledge/scope.md) explain what carried across fields and what remains uncertain.
+[Find a source](knowledge/sources.md) by case, work or author. The [scope and disagreements](knowledge/scope.md) explain what carried across fields and what remains uncertain.
+
+The [investigations](investigations/README.md) give the full arguments. Follow objections through [critical review](review/README.md) and the [final checks](methodology/synthesis.md), or trace the [research process](methodology/README.md#handoffs) from discovery onward.
 
 ## Beyond Syntax research charter
 
@@ -24,4 +26,4 @@ Trace consequential claims to primary material you actually read. Keep detailed 
 
 Distinguish observations and stated guarantees from derivations, illustrative cases and editorial judgments. Show assumptions and enough working to check an inference. Preserve primary material locally when redistribution is permitted, with attribution, reuse terms, provenance and any changes. Otherwise retain the link, locator and original notes.
 
-Phase leads should use the [current research handoff](current/README.md). Independent researchers receive their assignment directly.
+Phase leads use the [research handoffs](methodology/README.md). Independent researchers receive only their self-contained assignment in a fresh context. Keep the earlier curriculum separate until the designated comparisons.

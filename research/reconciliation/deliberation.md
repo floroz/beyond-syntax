@@ -2,7 +2,7 @@
 
 Phase 2 independent decision record · 15 December 2026
 
-The [map](map.md) is a synthesis of [practice](../discovery/practice.md) and [principles](../discovery/principles.md) under the [charter](../../README.md). The lead and two fresh reviewers used GPT-6.3 Astra at High reasoning effort. Their reading was limited by instruction to the charter, current handoff and discovery directory. Neither received prior work outside those materials. Both returned advice to the lead without editing files. They were independent of each other and shared the same discovery evidence. No new public sources, measurements or rights determinations entered this iteration.
+The [map](map.md) is a synthesis of [practice](../discovery/practice.md) and [principles](../discovery/principles.md) under the [charter](../README.md). The lead and two fresh reviewers used GPT-6.3 Astra at High reasoning effort. Their reading was limited by instruction to the charter, current handoff and discovery directory. Neither received prior work outside those materials. Both returned advice to the lead without editing files. They were independent of each other and shared the same discovery evidence. No new public sources, measurements or rights determinations entered this iteration.
 
 ## Competing accounts
 

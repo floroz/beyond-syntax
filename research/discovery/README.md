@@ -1,6 +1,6 @@
 # Independent discovery · 15 December 2026
 
-The Phase 1 lead used the [charter](../../README.md) and [lead handoff](../README.md). Two GPT-6.3 Astra researchers at High reasoning effort received separate fresh contexts (`fork_turns="none"`) and ran concurrently. The lead used GPT-6.3 Astra at High. Fresh context controls the history supplied to a researcher. It does not impose a separate filesystem sandbox. The restrictions on access were instructions to the researchers.
+The Phase 1 lead used the [charter](../README.md) and [lead handoff](../methodology/README.md). Two GPT-6.3 Astra researchers at High reasoning effort received separate fresh contexts (`fork_turns="none"`) and ran concurrently. The lead used GPT-6.3 Astra at High. Fresh context controls the history supplied to a researcher. It does not impose a separate filesystem sandbox. The restrictions on access were instructions to the researchers.
 
 The assignments below reproduce the messages sent by the lead. Neither assignment included a reading list, suggested answers, prior work, examples of engineering topics or the other assignment. Each researcher chose the scope and sources of their investigation. The attribution in each report identifies the returning researcher. Any checks or preservation work by the lead are separate from the independent returns. Comparison belongs to the next phase.
 

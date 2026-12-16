@@ -2,7 +2,7 @@
 
 Phase 3 · 15 December 2026
 
-The phase lead used GPT-6.3 Astra at High effort. Its starting material consisted of the [charter](../../README.md), [lead handoff](../README.md) and [commission from Phase 2](../reconciliation/README.md). The lead did not consult the retrospective, earlier work or curriculum.
+The phase lead used GPT-6.3 Astra at High effort. Its starting material consisted of the [charter](../README.md), [lead handoff](../methodology/README.md) and [commission from Phase 2](../reconciliation/README.md). The lead did not consult the retrospective, earlier work or curriculum.
 
 ## What each researcher received
 

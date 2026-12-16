@@ -6,7 +6,7 @@ What decision could a practicing engineer defend better after understanding the 
 
 ## For the next lead
 
-Use the [research charter](../../README.md) and [lead handoff](../README.md). Give each specialist a fresh, self-contained brief with the purpose, evidence requirements and the responsibility they will investigate. Keep other specialists' proposals and the coordinator's comparison out of their context. Preserve independent reasoning, excluded possibilities, uncertainty and challenges to the remit before reconciling proposals.
+Use the [research charter](../README.md) and [lead handoff](../methodology/README.md). Give each specialist a fresh, self-contained brief with the purpose, evidence requirements and the responsibility they will investigate. Keep other specialists' proposals and the coordinator's comparison out of their context. Preserve independent reasoning, excluded possibilities, uncertainty and challenges to the remit before reconciling proposals.
 
 The boundaries below express decisions worth protecting. Specialists can start from a concept, a surprising result or a recurring choice. Let them identify the most useful inquiries, including cases that undermine these boundaries. A discipline can support several distinct lines of inquiry, share a decision with another or turn out to need no independent investigation. The order has no significance.
 

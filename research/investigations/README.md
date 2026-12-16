@@ -49,7 +49,7 @@ The [procedure](procedure.md) records the boundary between the independent work 
 
 ## Supporting material
 
-The lead kept these supplements separate from the independent returns. The first two contain executable examples. Rights and scope of access are recorded beside the passages. The [earlier selections](../../sources/README.md#text-available-offline) remain at their original paths.
+The lead kept these supplements separate from the independent returns. The first two contain executable examples. Rights and scope of access are recorded beside the passages. The [earlier selections](../sources/README.md#text-available-offline) remain at their original paths.
 
 | Record | What it preserves |
 |---|---|

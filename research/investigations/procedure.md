@@ -2,7 +2,7 @@
 
 Phase 4 · 15 December 2026
 
-The lead and each investigation worker used GPT-6.3 Astra at High effort. Each worker started in a fresh context without a conversation fork. The brief specified a single file in this directory and the public web. This was an instruction, without filesystem isolation. The lead used the [charter](../../README.md), [handoff](../README.md) and [commission](../exploration/README.md), consulting the linked proposals to disambiguate case names and locate candidates for preservation. No prior findings or other workers’ drafts were supplied to the investigators.
+The lead and each investigation worker used GPT-6.3 Astra at High effort. Each worker started in a fresh context without a conversation fork. The brief specified a single file in this directory and the public web. This was an instruction, without filesystem isolation. The lead used the [charter](../README.md), [handoff](../methodology/README.md) and [commission](../exploration/README.md), consulting the linked proposals to disambiguate case names and locate candidates for preservation. No prior findings or other workers’ drafts were supplied to the investigators.
 
 ## Common brief
 
@@ -38,7 +38,7 @@ Original reading notes are the main preserved record. Short selections were chos
 
 ## Retrospective comparison
 
-The final independent return was committed in `86bba93`. After the appeal supplement in `1cb06d4`, the lead opened the [recovery record](../../orchestration.md) and verified the retained reading list, source library, reviews and curriculum against snapshot `a07354caa075b05d494f0f93e8bcf2cb091e36fe` with a scoped Git diff. These paths were unchanged. The earlier curriculum was consulted for the original 05.08 example and its context. No independent return was revised in light of earlier work.
+The final independent return was committed in `86bba93`. After the appeal supplement in `1cb06d4`, the lead opened the [recovery record](../methodology/recovery.md) and verified the retained reading list, source library, reviews and curriculum against snapshot `a07354caa075b05d494f0f93e8bcf2cb091e36fe` with a scoped Git diff. These paths were unchanged. The earlier curriculum was consulted for the original 05.08 example and its context. No independent return was revised in light of earlier work.
 
 Two fresh GPT-6.2 Sol workers at High effort received assigned investigations, matching notebook and book IDs, the charter, the reading list and permission to check public primary sources. Their briefs asked for what strengthens, changes, challenges or fails to transfer, counterexamples, corrections, unread gaps and explicit source and reuse notes. Each could write only its comparison file. The operations worker reported one inadvertent read-only Git status check during file discovery despite the instruction to leave Git to the lead. It changed no Git state or other files.
 
