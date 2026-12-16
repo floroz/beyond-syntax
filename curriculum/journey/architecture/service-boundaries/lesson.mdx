@@ -1,76 +1,61 @@
 # Process and service boundaries
 
-A designer adds a new logo to an invoice template. The first time the invoicing app tries to draw it in a PDF, the program crashes. Across town, a bookkeeper working on a different account clicks *Save invoice*. The site is down.
+When part of an application keeps breaking, someone will usually suggest running it as a separate service. Before you take on a second deployment, it’s worth asking what you need to be able to do separately. Keep running when the other part crashes? Release a fix while the rest of the application stays on an older version?
 
-“We should turn PDF rendering into a service,” someone suggests in the incident review.
+Those are different engineering decisions. You can try the first without committing to the second.
 
-How much of that change would it take to keep the bookkeeper working?
+Suppose you maintain an invoicing application. A bookkeeper saves an invoice and can immediately start the next one. In the background, a **renderer** takes the saved data, draws the invoice using a template and produces a PDF for the customer.
 
-## Try to save invoice 72
+A new company logo exposes a bug in the renderer. Loading the image crashes the application. Now nobody can save an invoice, even if they use a different template.
 
-Saving an invoice puts the invoice and a request for its PDF in the same database. The request stays there until the PDF is ready. The bookkeeper can keep working while the PDF is still due. There's one copy of the app taking saves and no standby.
+## A process sets the limit of one crash
 
-The bug kills the entire **process**, the running instance of the program that loads the logo. The machine and database stay up. The team could start the same build twice, once for invoices and once for PDFs. It could also change the rules about what gets released together.
+A **process** is a running instance of a program. The operating system gives it memory and keeps track of the work running inside it. If a fatal error ends the process, all that work stops together. Even a background task can take the web server down with it.
 
-| Plan | Running processes | Release policy |
-|---|---|---|
-| A | One handles both jobs | Update everything together |
-| B | One for invoices, one for PDFs | Update both together, restart either after a crash |
-| C | One for invoices, one for PDFs | Update or roll back either on its own |
+Here the team runs one copy of the web server. When it saves an invoice, it also writes a request for a PDF to the same database. Both writes succeed together. The request stays on a list of pending jobs until the PDF is ready. The database runs separately and survives the crash.
 
-Invoice 71 is saved and waiting for its PDF. Rendering it kills the process. Before anyone restarts it, the bookkeeper tries to save invoice 72, which uses a plain template.
+That list gives us a practical way to split the work. Start the same program twice. Tell one process to handle web requests and the other to read jobs from the list and render PDFs. The team can still build and release the two together.
 
-**Pick the smallest change that lets 72 through.** Cross out the process that loads the logo. Follow the bookkeeper's click through what's left. Which requests will be waiting when the renderer comes back?
+Consider two consecutive invoices. The first is safely in the database, and its logo kills the renderer. Before anyone can restart it, the bookkeeper tries to save the second invoice.
 
-<Exercise id="renderer-crash" title="Save an invoice after the renderer crashes" />
+- **One process.** The crash removed the only web server. The second save fails. One PDF is waiting.
+- **Two processes.** The web server is still running. It saves the second invoice and its PDF request. Two PDFs are waiting.
 
-In A you crossed out the only process that can save an invoice. Only 71 is waiting. In B and C the invoicing process can still save 72. Both PDFs are waiting.
+The longer list is good news here. It means the bookkeeper got another invoice through. I’d use two processes for this failure and keep a joint release for now.
 
-The **longer queue** is good news for the bookkeeper. It means a second invoice made it through. I'd start with B for this crash. Someone has to supervise and restart the second process and limit its memory use. I'd set aside the troublesome job after repeated failures so it can't keep crashing every replacement before 72 gets a turn.
+There’s work to do even with that small change. Someone has to arrange for the renderer to restart. If it always takes the oldest job, the same logo could kill every replacement. After repeated failures, set that job aside for investigation so the next invoice can get its PDF.
 
-Now try the incident without the crash. Another connection holds an exclusive lock that blocks both reading the PDF requests and writing invoices. Neither operation can wait. Trace both paths again. Every plan ends at the locked database. The renderer can't fetch 71 and the bookkeeper can't save 72.
+## A shared database can still stop both jobs
 
-If the incident began when PDF workers took all the database connections, I'd limit their share and test invoice saves under load. A separate release still needs a connection. Losing the whole machine could take both processes down too.
+Try a different failure. Another program has taken an exclusive lock on the database. For as long as it holds the lock, the renderer can’t read pending jobs and the web server can’t write invoices. Suppose neither operation can wait.
 
-## A repair is ready. Can it ship today?
+Both operations fail, even with separate processes. Each still needs the same database. If the real incident involved PDF workers using every available database connection, I’d limit their share and test whether the web server can still save under load. If both processes run on the same machine, losing that machine remains a common risk too.
 
-Start fresh with two running processes and an empty queue. A template bug stops every PDF. The fix can read all existing jobs, but invoicing releases are frozen for another **24 hours** with no exceptions. Customers need their PDFs today.
+## A separate release changes when a fix can ship
 
-Ten invoices arrive each hour. After the fix the renderer can finish 30 PDFs an hour. Ignore replacement time.
+A **service** takes responsibility for a job behind an agreed interface. For a PDF service, that interface could be the format of the requests it reads from the database. The capability worth examining here is **independent deployment**. Can we update or roll back the renderer while the web server keeps running its current version?
 
-**Choose B or C and try to deploy the repair.** Count the waiting jobs at hour 24. How many of the next hour's 30 slots can you spend on that backlog while keeping up with new arrivals? When will the queue be empty again? Try the other release policy with the same two processes.
+Keep the two processes. Imagine a template bug now prevents every PDF from being produced. The list starts empty, and a repair that can read every existing job is ready. Customers need their PDFs today, but the team has put a 24-hour freeze on changes to invoicing.
 
-<Exercise id="release-freeze" title="Track the PDF backlog during a release freeze" />
+If every release must replace both processes, the repair has to wait. If the renderer can ship alone, you can install the fix immediately. Even a team that produces a single build can do this if it allows the two processes to run different versions.
 
-Under B the repair has to wait. Under C you can replace the renderer while the original invoicing program keeps running. That's **independent deployment**. Even a team that produces a single build can get it if the two roles may run different versions.
+How much does that day of waiting cost? Suppose ten invoices arrive each hour and the repaired renderer can finish 30 PDFs an hour. Ignore the time it takes to install the fix.
 
-Under C the repaired renderer can keep up from the first hour. Under B the wait adds 24 × 10 = **240 PDFs**. New invoices still use ten of the 30 slots each hour. The remaining 20 clear those extra 240 in **12 hours**, at hour 36. A renderer that can finish only ten an hour never catches up.
+The immediate repair keeps up from the first hour. Waiting a day leaves **240 PDFs** on the list. Once the repair ships, ten of the 30 slots each hour go to new invoices. That leaves 20 for the backlog. Clearing 240 at 20 per hour takes another **12 hours**. The list finally empties 36 hours after the fix was ready.
 
-Suppose the team can get an emergency exception to release both roles at hour zero. **How many hours would C save now?** Would you still pay for tracking live versions and testing which ones can safely run together?
+At a capacity of ten per hour, the renderer would never catch up. And if the team could get an emergency exception to release both processes immediately, the separate release would save no time in this example.
 
-With the exception, either plan can start clearing jobs immediately. I'd look at actual blocked fixes and deadlines. Even one urgent fix a year could justify independent deployment if the freeze really does hold.
+## Saved jobs outlive the code that wrote them
 
-## Optional · Can you undo just half a release?
+I’d pay for independent deployment if a freeze really blocked urgent fixes like this one. The cost is keeping track of which versions can run together, including during a rollback.
 
-An invoice used to have a single logo. Now a customer needs two. The app replaces the stored `logo` field with a list called `logos`. The renderer reads the stored instructions when it starts each job.
+Suppose the web server used to save a single image name in a field called `logo`. To support two logos, a new version saves a list called `logos` instead. It writes one job before the team discovers a problem and rolls the web server back.
 
-An update goes wrong and the team rolls back the invoicing app. Three jobs are still waiting.
+The queue now contains an old job with `logo`, a new job with `logos` and another old-style job written after the rollback. Reverting the web server didn’t rewrite the middle job. The original renderer can’t read it. A renderer that expects only lists can’t read the other two.
 
-| Invoice | App that saved it | Fields the renderer finds |
-|---|---|---|
-| 83 | Original | `logo` |
-| 84 | Updated | `logos` |
-| 85 | Original, after rollback | `logo` |
+I’d first deploy a renderer that understands both formats. Check every running renderer before allowing the web server to write lists. Keep support for single logos while old jobs can still be replayed or a supported rollback can create more. Once the first list is stored, the original renderer is an unsafe rollback target. Even releasing both processes together won’t erase yesterday’s jobs.
 
-**Pick a renderer to run after the rollback.** Cross off the jobs the original reader can handle. Start again with one that expects only lists. What must a safe rollback version understand?
-
-<Exercise id="renderer-rollback" title="Read queued jobs after a rollback" />
-
-Rolling back the renderer too leaves 84 unreadable. A reader that understands only lists strands 83 and 85. Rolling back the writer didn't rewrite a single waiting job.
-
-First release a renderer that accepts both forms. Check that every running renderer has it before letting the app write lists. Keep support for single logos as long as old jobs can run again or a supported rollback can create more. As soon as a list is stored, the original renderer becomes an unsafe rollback target.
-
-Even a joint release has to read yesterday's jobs. If nearly every update needs both roles to move together, I'd consider joining the releases again. Keeping two processes still protects the bookkeeper from that logo crash.
+When someone proposes a new service, ask them to name **one failure they need to contain and one change they need to ship alone**. Trace the first through the running processes and their shared resources. Trace the second through the versions and saved data that must still work together. You may find a good reason to separate both, or a good reason to stop after the process split.
 
 <Editorial>
 
