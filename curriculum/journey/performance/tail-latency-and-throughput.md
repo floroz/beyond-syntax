@@ -12,15 +12,29 @@ By the time the results go live, the standings are final. The broadcast team nee
 
 Each version answers one player at a time, in order. The old version takes 4 ms per player and builds the graphic on a separate machine in 80 ms. The new one takes just 2 ms per player, but spends the first 80 ms building the graphic on the same machine. Nobody gets a rank until it’s done. Ignore other costs.
 
-Your script starts at zero, waits for each reply, then spends 3 ms preparing its next query. It stops sending at 1,000 ms and follows every query to completion. In the new version, the first reply arrives at 82 ms. That explains the gap.
+Which clock tells the story of the tournament?
 
-Now try the schedule from the tournament. One player asks every 5 ms, starting at zero and ending at 995 ms. People keep asking while the graphic builds.
+- **Benchmark.** The script asks at zero, waits for its reply, then spends 3 ms preparing the next query. It stops sending at 1,000 ms and follows every query to completion.
+- **Tournament.** A different player asks every 5 ms from 0 through 995 ms. Each has a personal deadline, 50 ms after asking. A reply exactly on the deadline counts.
 
-**Would you switch to the new version for the tournament?** Count how many requests are waiting in each run just before the graphic finishes. Can the third player in the tournament get an answer within 50 ms?
+**Pick a version to release. You owe 198 players a timely rank.** Before you commit, run the new version on both clocks. How many requests are waiting just before 80 ms? Mark the third player’s deadline and see where their reply lands.
+
+<details>
+<summary>Interactive experience · Race the benchmark against the players</summary>
+
+Show both release choices and their costs. After a provisional pick, run the new version on aligned benchmark and tournament clocks. Step to *Just before 80*, *First reply* and *Next send*. Link script replies to later sends through preparation. Keep tournament arrivals fixed.
+
+Pin player 3 through waiting, service and sorting. Sort each run’s latencies separately, marking the first position covering 99%. Keep the times and positions readable. Compare both releases against the tournament’s rank and graphic deadlines. Let the reader reconsider.
+
+Run these fictional schedules in the browser. Each rank starts when both player and machine are ready. Keep a revisitable event list and reset both clocks together.
+
+</details>
 
 ## At the 80 ms mark
 
-The script has one request waiting. The tournament has **16**, from 0 through 75 ms. One more arrives at 80 ms, just as the first player gets a turn.
+The script has one request waiting. It gets an answer at 82 ms, then spends 3 ms preparing the next query. That accounts for every millisecond of the gap in the log.
+
+The tournament has **16**, from 0 through 75 ms. One more arrives at 80 ms, just as the first player gets a turn.
 
 | Player | Asked at | Answered at | Time from asking to answer |
 |---|---:|---:|---:|
@@ -30,7 +44,7 @@ The script has one request waiting. The tournament has **16**, from 0 through 75
 | 11 | 50 ms | 102 ms | 52 ms |
 | 12 | 55 ms | 104 ms | 49 ms |
 
-The third player spends 74 ms waiting and 2 ms getting a rank. The whole 76 ms is their **latency**. While there’s a queue, answers come 2 ms apart and players arrive 5 ms apart. Each player spends 3 ms less than the one before. The first eleven miss the deadline.
+Player 3 asked at 10 ms and needed a reply by 60. At that point the machine still had another 20 ms of work on the graphic alone. The player spends 74 ms waiting and 2 ms getting a rank. The whole 76 ms is their **latency**. While there’s a queue, answers come 2 ms apart and players arrive 5 ms apart. Each player spends 3 ms less than the one before. The first eleven miss the deadline.
 
 The old version has time to spare between players. Everyone gets a rank in 4 ms.
 
@@ -55,13 +69,20 @@ For a real release, match requests recorded at the edge of the site to starts an
 
 Suppose you can pause work on the graphic halfway through and resume from the same standings at no cost. Run it from 0 to 40 ms and again from 500 to 540 ms. What’s the longest a player waits for a rank?
 
-The first reply takes **42 ms**. Each following player gains 3 ms until the queue clears, well before the second pause. The pattern repeats. All 200 make it and the graphic is ready at 540 ms. I’d try this version if the graphics code can really yield halfway through.
+<details>
+<summary>Interactive experience · Cut the broadcast graphic in two</summary>
+
+On a fresh tournament timeline, offer one uninterrupted block or two 40 ms passes beginning at 0 and 500 ms. Keep total graphic work fixed. Step to the end of each pass and the next empty queue. Trace the oldest waiting player in each group against their own deadline, then compare the longest latency and the graphic’s ready time. Use the same local calculation with free pause and resume. Reset restores the single block.
+
+</details>
+
+The first reply takes **42 ms**, the longest wait in the run. Each following player gains 3 ms until the queue clears, well before the second pause. The pattern repeats. All 200 make it and the graphic is ready at 540 ms. I’d try this version if the graphics code can really yield halfway through.
 
 ## What if the next request needs the previous reply?
 
 A broadcaster walks the standings one page at a time. Each page supplies the key needed to fetch the next. Assume fetching a page costs the server the same as looking up one rank. The broadcaster spends 3 ms processing each reply and wants as many pages as possible in a second, with at least 99% arriving within 50 ms of asking. Nobody else is waiting.
 
-Go back to the uninterrupted graphic. Now the script captures exactly what happens. It starts queries every 7 ms on the old version, from 0 through 994 ms. On the new one it starts at 0, then every 5 ms from 85 through 995 ms. The new version delivers **183 of 184** pages on time, above 99%, against 143 of 143. I’d take the extra pages if the broadcaster can tolerate that first pause.
+Which of the two clocks would you trust now? Go back to the uninterrupted graphic. The key makes each send depend on the previous reply, just as it did in the script. It starts queries every 7 ms on the old version, from 0 through 994 ms. On the new one it starts at 0, then every 5 ms from 85 through 995 ms. The new version delivers **183 of 184** pages on time, above 99%, against 143 of 143. I’d take the extra pages if the broadcaster can tolerate that first pause.
 
 A real site might have both kinds of traffic. Let new visitors arrive on their own schedule. Make each visitor’s next page wait for the key.
 

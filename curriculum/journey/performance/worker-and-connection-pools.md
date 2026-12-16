@@ -2,52 +2,63 @@
 
 You open the greenhouse dashboard to see how cold it got overnight. Three charts start loading. A second later the temperature panel says *Timed out*. You check the machine that draws the charts. Its processor is barely busy.
 
-There’s a button to try again. Before you press it, where’s the first query?
+Before you ask the database to start another copy, **use *Try again* to look up the original job.** What would you need to see to justify a second query?
+
+<details>
+<summary>Interactive experience · Look behind the timed-out panel</summary>
+
+Freeze a fictional refresh at second 1. Put the temperature job ID on the panel and on a separate server timeline. *Try again* looks up that ID in the browser’s saved event list. Open the matching row, mark where the panel stopped waiting and let the reader step to the connection release at second 4. Show the saved result under the same ID. Rewind to the timeout without submitting a second query.
+
+</details>
+
+At second 1 the temperature query still has three seconds to run. The server saves the chart under its original job ID even if you leave. I’d show *Still running* and let the panel fetch the saved chart when it’s ready. A fresh query would compete with two other charts for a scarce resource.
 
 ## What a chart needs
 
-Refreshing the dashboard puts three jobs on a list at the same instant. Temperature comes first, then humidity, then light. The server saves each finished chart under its job ID. The greenhouse controller needs all three by second 5 even if you close the page. Only the temperature panel gives up at second 1. Its job keeps running.
+Rewind to the refresh. Temperature, humidity and light arrive together, in that order. The greenhouse controller needs all three saved by second 5. The panel’s timeout changes nothing about that promise.
 
-Two **workers** take jobs from the list. Each worker handles one chart until it’s saved. Together they form a **worker pool**. Most of the time the worker is waiting for the database to read the sensor history.
+Two **workers** take jobs from the list. Each holds one chart until it’s saved, even while the database does all the work. Together they form a **worker pool**.
 
-There’s a second limit. The database offers three connections for queries to share, a **connection pool**. An overnight summary has its own worker and is using one connection until second 4. It’s due at second 6.
+The dashboard and the overnight summary share a **connection pool** of three reusable database connections. An overnight summary has its own worker and holds one connection until second 4. It’s due at second 6.
 
-Each chart needs one connection for exactly four seconds, including cleanup. Workers ask for connections in chart order and keep their jobs while they wait. The database can run all connected queries together at that speed. Saving the chart and returning the worker take no extra time. Both chart workers are free at second 0.
+Both chart workers start free. They ask for connections in chart order and keep their jobs while waiting. Each chart needs a connection for four seconds including cleanup. Saving a chart and releasing its worker take no extra time. Assume the database can run even four connected queries together at that speed.
 
-**You can afford to borrow one worker or enable a fourth connection. Would either get the light chart saved by second 5?** The database could handle the extra connection at full speed.
+**Borrow one worker or enable a fourth connection. When will the controller have the light chart?** Draw one line for each chart. Mark when a worker takes it and when the query can begin. Which mark does your purchase move?
 
-## Follow the light chart
+<details>
+<summary>Interactive experience · Follow light from the waiting list to the database</summary>
 
-With the original setup, temperature and humidity take both workers and the two free connections. Light spends four seconds on the list. At second 4 all three database queries finish. Light runs from 4 to 8.
+Start at refresh with the three charts in order, two empty worker places and the summary occupying one of three connections. Put a deadline at second 5. Place the original run above the reader’s choice on the same clock. Step through *Pickup*, *First releases* and *Last save*. On each chart row, draw a bracket from pickup to save with a second bracket inside it for the connection hold. Show empty places as well as waiting jobs.
 
-Enable the extra connection. For four seconds it sits idle. Who would use it? Both workers have a chart.
+Selecting light links its list entry to both brackets. Show its pickup, query start and save times in both runs. Count occupied chart worker time inside seconds 0–4, including any gap between the brackets. Let the reader swap purchases, then move the complete summary before refresh and compare again.
 
-Borrow the worker instead. The list is empty almost immediately. The new worker has picked up the light chart and is now waiting for a connection. Light still finishes at **8**.
+Replay these invented, fixed durations locally in the browser, releasing resources before assigning waiting work at each instant. Each change starts with a fresh list. Keep a table of times for each step, with controls to go back or reset.
 
-You could see the list empty and close the incident while the greenhouse controller was still missing its chart.
+</details>
+
+## The list is empty. Where’s light?
+
+With two workers the first four seconds belong to temperature and humidity. Light waits on the list. Give the database an extra connection and it sits idle for those four seconds. Nobody is free to ask for it.
+
+Borrow a worker instead and the list empties at zero. Follow that worker to its connection request. Temperature, humidity and the summary have taken all three. Light waits there until second 4, then runs to **8**. Under every arrangement the controller still lacks a chart at second 5.
+
+| While the summary runs | Light picked up | Connection held for light | Chart worker time in seconds 0–4 |
+|---|---:|---:|---:|
+| Original | 4 s | 4–8 s | 8 worker-seconds |
+| Extra connection | 4 s | 4–8 s | 8 worker-seconds |
+| Extra worker | 0 s | 4–8 s | 12 worker-seconds |
+
+Two workers held for four seconds cost **eight worker-seconds**. The third spends four more seconds waiting, even if the processor is idle. Divide the total by the four seconds observed and you get two workers occupied on average, or three. For a job that crosses the edge of the window, count only the part inside it.
+
+In a trace, link arrival, pickup, connection request, acquisition, query completion and both releases by job ID. Here the empty list reflects a faster pickup. The gap between requesting and getting the connection tells you where the wait went.
 
 ## Tonight the summary finishes early
 
-Suppose the last sensor reading comes in early enough to finish the complete summary before you open the dashboard. Which offer would you take now?
+The final sensor reading arrives early enough to finish the complete summary before refresh. Try each purchase again. Who can use the third free connection at zero?
 
-| Summary at refresh | Workers for charts | Free connections | Temperature, humidity, light saved at | On time |
-|---|---:|---:|---|---:|
-| Running | 2 | 2 | 4, 4, 8 s | 2 of 3 |
-| Running | 2 | 3 | 4, 4, 8 s | 2 of 3 |
-| Running | 3 | 2 | 4, 4, 8 s | 2 of 3 |
-| Finished | 2 | 3 | 4, 4, 8 s | 2 of 3 |
-| Finished | 2 | 4 | 4, 4, 8 s | 2 of 3 |
-| Finished | 3 | 3 | 4, 4, 4 s | 3 of 3 |
+With two workers, light still has to wait for one of them until second 4. With three, each chart gets a worker and a connection immediately. All three are saved at **4**. Now I’d borrow the worker.
 
-Now I’d borrow the worker. On a night when the summary has to overlap, we’d need **both** extras to hit the deadline with these queries. Starting the summary early enough to miss the coldest reading would spoil the result.
-
-## What to look for in a trace
-
-For the light chart, record when it arrived, when a worker took it, when that worker asked for a connection and when it got one. Keep going through query completion and the return of both resources. Those timestamps explain how the light chart took eight seconds in two different ways.
-
-Count just the chart workers during the first four seconds, even while the processor is idle. Two workers held for four seconds cost **eight worker-seconds**. Borrowing a third to wait for a connection raises that to twelve. Divide by the four seconds observed and you get two workers occupied on average, or three. For jobs that run beyond the window, count the part of each hold inside it.
-
-And the *Try again* button? At second 1 the temperature query still has three seconds to run. I’d have the button look up the original job ID and show *Still running* or the saved chart. Submitting a fresh query gives the database the same work twice.
+On a night when the summary has to overlap, these queries would need both extras. Starting the summary before the last reading might free a connection in time, but the coldest reading could be the one we left out.
 
 ## Optional · How many alerts are still waiting?
 

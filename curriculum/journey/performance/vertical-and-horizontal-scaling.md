@@ -12,37 +12,58 @@ Trace a reading. One of two application machines checks its signature and works 
 
 Upgrading the writer is **vertical scaling**, or scaling up. Adding application machines is **horizontal scaling**, or scaling out. The new machines would all use the same writer.
 
-Here are two invented test results that could explain the 60 acknowledgments a second. Each rate is how much that stage could handle if it had enough work. We’ve already removed a redundant lookup and allowed for the daily fleet summary in every rate.
-
-| Test | Each application machine | Writer, including the standby |
-|---|---:|---:|
-| A | 60 readings/s | 60 readings/s |
-| B | 30 readings/s | 120 readings/s |
-
-Either quote doubles the capacity of the stage it pays for. The standby can already keep up. Readings are for independent trips, machines share the work evenly and preparation can continue while earlier writes finish.
-
-**In each test, where are the extra 40 readings piling up every second? Which offer would you take to stop the backlog growing?**
-
 ## Two ways to finish 60
 
-In A the two machines together can check 120 signatures a second. They can send all 100 readings on to the writer, where 40 more pile up each second. Four machines could check 240. The writer would still save 60.
+Two test fleets, A and B, report identical rates at the vans. Each sends 100 readings a second and gets 60 acknowledgments back. You can ask for one more count inside the service.
 
-In B the two machines together can check only 60. The other 40 readings a second are waiting for signature checks. A bigger writer would spend even more time waiting for something to save.
+**Count the signature checks completed in a second. Where would you spend the money if you counted 100? What if you counted 60?** Mark where the 40 extra readings wait in each case, before the check or after it. Each quote doubles the capacity of the stage it pays for.
 
-| Maximum sustained acknowledgments per second | Today | Bigger writer | Four application machines |
-|---|---:|---:|---:|
-| A | 60 | **120** | 60 |
-| B | 60 | 60 | **120** |
+<details>
+<summary>Interactive experience · Find forty missing acknowledgments</summary>
 
-I’d shortlist the bigger writer in A and the extra machines in B. To tell which situation you’re in, time the actual signature checks and count completions at both stages. If the application workers spend most of their time trying to get a database connection, a long queue in front of them can be misleading.
+Open on twin fleet reports with matching send and reply counts and the same two quotes. Keep the stage capacities covered. Let the reader open the signature counter, then step through a second of steady traffic. Follow each group of readings from the vans through checking, writing and the standby copy. Match outstanding trips in the service to the same IDs still held on the vans. Erase a local reading only after both copies are durable.
+
+Reveal the tested rates below and apply one quote per fleet. Compare successive seconds of backlog growth against the original reports. Keep input fixed at 100/s and display the maximum rate separately from actual replies. Each quote starts a fresh run, without erasing any backlog in the original history.
+
+Use a local browser calculation with the fictional rates below. Pass the smaller of available work and stage capacity through each stage per second, ignoring startup delay. Keep a readable record of arrivals, checks, replies and changes in both queues. Reset to the unopened reports.
+
+</details>
+
+In A all 100 readings reach the writer each second. Only 60 come out. The other 40 join the queue for writes. In B just 60 reach the writer and it saves every one. The queue grows before the signature checks.
+
+For every 40 trips added to a queue, the vans retain those same 40 readings. Counting those copies again would double the apparent backlog.
+
+Here’s what the separate capacity tests found. Each rate assumes enough work to keep that stage busy. We’ve removed a redundant lookup and allowed for the daily fleet summary. Trips are independent, work divides evenly and preparation overlaps earlier writes. The standby can keep up.
+
+| Test | Each application machine | Writer, including standby | Fleet ceiling with bigger writer | Fleet ceiling with four application machines |
+|---|---:|---:|---:|---:|
+| A | 60/s | 60/s | **120/s** | 60/s |
+| B | 30/s | 120/s | 60/s | **120/s** |
+
+In A, doubling the two machines’ combined checking rate from 120 to 240 leaves a writer that can still save only 60. I’d upgrade the writer. In B a bigger writer would spend even more time waiting for something to save. I’d add application machines.
+
+Either winning offer can sustain 120/s. Only 100/s arrive. Start empty and no backlog builds. With 2,400 trips already waiting, even an extra 20 completions each second would take two minutes to catch up.
+
+In a real fleet I’d time the actual checks too. If workers spend most of their time trying to get a database connection, work can pile up in front of them even when checking signatures is cheap.
 
 ## Read the small print on the second quote
 
-The database allows 24 application connections after reserving enough for the summary and maintenance. Each application machine keeps a pool of up to eight connections ready for reuse. Today that’s at most 16. With four machines it’s **32**.
+The database allows 24 application connections after reserving enough for the summary and maintenance. Each application machine keeps a pool of up to eight connections ready for reuse. Today that’s at most 16. Prepared readings wait outside the pool until the writer can take them. Each then holds a connection until both copies are safe.
 
-Cap each machine at six and all four fit. That leaves nothing for a fifth machine starting up during a rolling update. It can also leave a busy machine waiting while its neighbours have spare connections. Sharing one pool across machines could help with uneven traffic at the price of another service to operate.
+**Set a connection limit for each of B’s four machines. Can a fifth join during deployment?** The quotes assume each connection stays busy for 50 ms per reading. Try 300 ms. How many seconds of connection time do 100 readings need now?
 
-Can six connections per machine carry the traffic in B? To keep up, each of the four machines must handle 25 readings a second. Prepared readings wait outside the pool until the writer can take them. Each then holds a connection until both copies are safe. At 50 ms per reading, the 25 readings need 1,250 milliseconds of connection time every second. One connection alone can supply only 1,000.
+<details>
+<summary>Interactive experience · Divide 24 connections among the machines</summary>
+
+Lay four pools beside a strip of 24 places. Begin at eight per pool. Set a common cap from one to eight and add or remove a fifth machine during rollout. Label the maximum claims separately from connections actually in use. Show claims beyond the strip as possible contention.
+
+For the four steady machines, switch the hold among 50, 200 and 300 ms. Stack each machine’s 25 holds into one second of available time per connection. Compare demand with each pool’s cap. Show the fleet’s rate limit if it could share all 24 perfectly, still bounded by the other stages. Calculate from these durations locally, with labelled totals for each setting. Reset to four pools of eight at 50 ms.
+
+</details>
+
+Four pools of eight could claim **32** places. Six each fits exactly until the fifth machine joins and the possible claims rise to 30. A fixed cap can also leave a busy machine waiting while its neighbours have spare connections. Sharing one pool across machines could help at the price of another service to operate.
+
+To keep up, each of the four machines must handle 25 readings a second. At 50 ms each, that’s 1,250 milliseconds of connection time every second. One connection alone can supply only 1,000.
 
 | Time holding a connection | Average connections needed per machine at 25/s |
 |---|---:|
@@ -50,7 +71,7 @@ Can six connections per machine carry the traffic in B? To keep up, each of the 
 | 200 ms | 25 × 0.20 = 5 |
 | 300 ms | 25 × 0.30 = 7.5 |
 
-The quotes assume 50 ms. At 300 ms, even sharing all 24 connections perfectly would cap the fleet at **24 ÷ 0.30 = 80 readings a second**. I’d reopen both quotes and find out what’s keeping those connections busy.
+At 300 ms the fleet needs 30 connection-seconds every second. Even sharing all 24 perfectly caps the fleet at **24 ÷ 0.30 = 80 readings a second**. I’d reopen both quotes and find out what’s keeping those connections busy.
 
 Before spending real money, replay the fleet’s actual sends, count refusals and verify the daily summary. Send the same trip twice and check the van gets credit once. In a failure drill, take the writer offline and check that every acknowledged trip survives. The rates above assume correct writes and no failures. Price any standby upgrade and measure disruption during the change too.
 
@@ -62,11 +83,20 @@ Take A with the bigger writer. Alternate between the two application machines. E
 
 **How many vans in the first batch hear back in time?**
 
+<details>
+<summary>Interactive experience · Line up twenty vans at the same instant</summary>
+
+Start an independent local replay of upgraded A with two pools of eight and 50 ms holds. Switch between even sends and batches. Align the first twenty readings by send time, with marks for signature completion, write start, reply and each van’s 100 ms deadline. Step between adjacent replies to find the last one on time. Keep fractional times exact in ticks of 1/1,200 second.
+
+Extend the run through the last reply, recording the number still waiting at ten seconds separately from the timely count. Leave a table of times for the selected batch. Reset to an empty system before changing the arrival pattern.
+
+</details>
+
 The first write starts at 16⅔ ms and finishes at 66⅔ ms. Replies follow every 8⅓ ms. The fifth lands exactly at 100 ms. The sixth is late.
 
 The twentieth write starts at 175 ms. The writer could start again at 183⅓ ms. The next batch’s first signature is ready at 216⅔ ms, so it gets straight in, even though the previous batch’s last reply is still due at 225 ms. Five timely replies in each of fifty batches gives **250**.
 
-For B with four machines, checking a signature takes 33⅓ ms. The first reply arrives at 83⅓ ms, leaving time for just two more. For every row below, deal readings to the machines in turn. A machine rated at 30 per second takes 1/30 of a second per check. A writer rated at 120 per second can start a write every 1/120 of a second. Apply the same rule to the other rates and keep the connection caps above.
+For B with four machines, checking a signature takes 33⅓ ms. The first reply arrives at 83⅓ ms, leaving time for just two more. For every row below, deal readings to the machines in turn. A machine rated at 30 per second takes 1/30 of a second per check. A writer rated at 120 per second can start a write every 1/120 of a second. Apply the same rule to the other rates. Allow eight connections per machine with two machines and six each with four.
 
 | Test and purchase | Timely out of 1,000, evenly spaced | Timely out of 1,000, batched | Still pending at 10 s, even / batched |
 |---|---:|---:|---:|
