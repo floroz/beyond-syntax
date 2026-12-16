@@ -1,0 +1,112 @@
+.rr-checkout {
+  max-width: 490px;
+  margin: auto;
+  padding: 20px 5% 22px;
+}
+.rr-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 144px) minmax(52px, 1fr) minmax(0, 144px);
+  align-items: center;
+  text-align: center;
+}
+.rr-pair strong {
+  display: block;
+  margin-top: 6px;
+}
+.rr-code-route {
+  position: relative;
+  border-top: 2px dashed #9295c3;
+  margin-top: -24px;
+}
+.rr-code-route span {
+  position: absolute;
+  top: -1px;
+  white-space: nowrap;
+  left: 50%;
+  translate: -50% -50%;
+  border: 1.5px solid #363758;
+  border-radius: 4px;
+  background: #ffdf87;
+  font: 500 14px/1.6 var(--mono);
+  padding: 0 6px;
+}
+.rr-code-route [data-moving='true'] {
+  animation: rr-cross 1s ease-in-out;
+}
+.rr-code-route[data-return='true'] span {
+  --start: 100%;
+  --end: 0%;
+  background: #beeedc;
+}
+@keyframes rr-cross {
+  0% {
+    left: var(--start, 0%);
+  }
+  90% {
+    left: var(--end, 100%);
+    opacity: 1;
+  }
+  95% {
+    left: var(--end, 100%);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.rr-elapsed {
+  position: relative;
+  margin: 24px 4px 26px;
+  height: 9px;
+  background: #d9dbef;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.rr-elapsed i {
+  position: absolute;
+  left: 33.333%;
+  top: -6px;
+  height: 21px;
+  border-left: 2px solid #793c22;
+}
+.rr-elapsed span,
+.rr-elapsed strong {
+  position: absolute;
+  top: 15px;
+}
+.rr-elapsed strong {
+  left: 33.333%;
+  translate: -50%;
+  color: #863717;
+}
+.rr-elapsed span:last-child {
+  right: 0;
+}
+.rr-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: #565bd6;
+  animation: rr-elapse 1s ease-in-out;
+}
+.rr-fill[data-step='2'] {
+  --from: 2.667%;
+}
+.rr-fill[data-step='3'] {
+  --from: 33.333%;
+  background: linear-gradient(to right, #565bd6 33.333%, #bc5732 33.333%);
+  animation-name: rr-overrun;
+}
+@keyframes rr-elapse {
+  from {
+    width: var(--from, 0%);
+  }
+}
+
+@keyframes rr-overrun {
+  from {
+    clip-path: inset(0 66.667% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}

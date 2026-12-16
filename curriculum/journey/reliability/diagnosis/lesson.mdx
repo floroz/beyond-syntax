@@ -20,6 +20,8 @@ Here the app starts two lookups together. It can send a cached page immediately 
 | 22 ms | Finish sending *Open · 66* to the hiker. |
 | 29 ms | Database returns *Closed · 67*. |
 
+<Illustration id="trail-reply" />
+
 The database answer arrived seven milliseconds after the server finished sending the page. Only the cache could have supplied the reply. A trace that simply listed both successful lookups would leave you guessing which answer the app used.
 
 I’d temporarily bypass this cache for trail status and take a fresh read from the database where the ranger saves edits. Check that it can handle the extra traffic. Keep the entrance check in place. A trail can close between a fresh lookup and a hiker reaching the gate.
@@ -64,6 +66,8 @@ const stored = store(66)
 ```
 
 P3 gets `false`. The cache stays empty, so the next visitor needs a fresh lookup. The comparison and write must happen together. If P3 checks a minimum of 66, pauses while the cache processes 67 and then writes 66 anyway, you’ve recreated the bug.
+
+<Exercise id="ridge-cache" title="Move the removal through the cache’s history" />
 
 Try the same rule with the late removal. The minimum is still 66 when P3 writes, so the cache accepts the page. A minimum of 67 also allows a late 67 to overwrite a newer 68. To prevent that, raise the minimum on newer writes too. I’d keep the direct read wherever even a short delay in learning about a closure is unacceptable.
 

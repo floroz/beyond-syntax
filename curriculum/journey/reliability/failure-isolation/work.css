@@ -1,0 +1,38 @@
+.rr-job {
+  width: 100%;
+  max-width: 66px;
+  margin: auto;
+}
+.rr-rack {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(4px, 2cqi, 14px);
+  margin: auto;
+  max-width: 460px;
+  text-align: center;
+}
+.rr-worker {
+  border: 1.5px solid #47496e;
+  border-radius: 7px;
+  background: #fffefa;
+  font-size: clamp(12.5px, 4.7cqi, 14px);
+  box-shadow: 0 3px #a5a9e3;
+}
+.rr-worker strong {
+  display: block;
+  font-size: 14px;
+  padding: 3px 0;
+  background: #d8dbfc;
+  border-bottom: 1px solid #8185bc;
+  border-radius: 6px 6px 0 0;
+}
+.rr-worker > div {
+  height: 52px;
+  display: grid;
+  align-items: center;
+  padding: 0 3px;
+}
+.rr-worker > span {
+  display: block;
+  margin-bottom: 5px;
+}

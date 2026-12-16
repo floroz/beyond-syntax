@@ -1,0 +1,61 @@
+.rr-receipts {
+  background: #f3f4fd;
+  padding: 16px;
+  border-radius: 9px;
+  text-align: center;
+}
+.rr-receipts strong {
+  color: #30379f;
+}
+.rr-receipts .lucide-check {
+  color: #235f4e;
+  margin-right: 4px;
+}
+.rr-stubs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 14px auto 0;
+  max-width: 430px;
+}
+.rr-stubs span {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  border: 1px solid #c78667;
+  color: #8b3314;
+  border-bottom: 3px dotted;
+  font-weight: 600;
+  background: #fff4ea;
+  padding: 10px 0 6px;
+  font-size: 14px;
+}
+.rr-stubs [data-out='true'] {
+  background: transparent;
+  color: #585972;
+  border: 1px dashed;
+}
+.rr-stubs [data-good='false'] {
+  background: #fffefa;
+  color: #383c98;
+  border-color: currentColor;
+}
+.rr-stubs [data-good='true'] {
+  background: #d3f3e7;
+  color: #185643;
+  border-color: currentColor;
+}
+@container (max-width:330px) {
+  .rr-stubs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .rr-stubs span {
+    display: flex;
+    gap: 4px;
+    justify-content: center;
+    align-items: center;
+  }
+  .rr-receipts {
+    padding: 10px;
+  }
+}

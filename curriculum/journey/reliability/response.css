@@ -1,0 +1,88 @@
+/* Playback pauses CSS animations, and manual steps reveal their settled states. */
+.rr-art {
+  display: block;
+  width: 100%;
+  fill: #fffefa;
+  stroke: #2a2b54;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+.rr-art text {
+  text-anchor: middle;
+  font:
+    650 15px DM,
+    sans-serif;
+  fill: #20224a;
+  stroke: none;
+}
+.rr-arrival {
+  animation: rr-arrive 240ms 900ms ease-out backwards;
+}
+.rr-before {
+  opacity: 0;
+  animation: rr-before 900ms step-end;
+}
+@keyframes rr-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+@keyframes rr-before {
+  from {
+    opacity: 1;
+  }
+}
+.rr-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  line-height: 1.35;
+}
+.journey-exercise .rr-check input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.rr-consequence strong {
+  display: block;
+  margin-bottom: 4px;
+}
+.rr-lab {
+  container-type: inline-size;
+  display: grid;
+  gap: 14px;
+}
+.rr-lab .exercise-controls {
+  gap: 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rr-change {
+    animation: rr-settle 320ms ease-out;
+  }
+}
+@keyframes rr-settle {
+  from {
+    opacity: 0.45;
+    transform: translateY(-5px);
+  }
+}
+
+@container (max-width:380px) {
+  .rr-lab .exercise-controls {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .rr-lab .exercise-controls button:not(.button) {
+    font-size: 13px;
+    padding: 6px 3px;
+    align-self: stretch;
+    line-height: 1.35;
+    overflow-wrap: normal;
+  }
+}

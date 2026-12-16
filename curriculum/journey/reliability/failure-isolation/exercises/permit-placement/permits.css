@@ -1,0 +1,45 @@
+.rr-permit-count {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-weight: 600;
+}
+.rr-permit-count input {
+  flex: 1 1 106px;
+  height: 36px;
+  margin: 0;
+}
+.rr-places-lab {
+  text-align: center;
+  background: #f3f4fd;
+  padding: 14px clamp(6px, 3cqi, 18px);
+  border-radius: 10px;
+}
+.rr-places-lab .rr-rack {
+  margin-block: 12px 18px;
+}
+.rr-displaced {
+  display: grid;
+  gap: 4px;
+  max-width: 460px;
+  margin: auto;
+}
+.rr-displaced > div {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  min-height: 40px;
+  font-size: 14px;
+  text-align: left;
+  border-top: 1px solid #c8c9dd;
+}
+.rr-displaced span {
+  min-width: 35%;
+  color: #565878;
+}
+.rr-displaced .rr-job {
+  margin: 0;
+  width: 18%;
+  max-width: 44px;
+}

@@ -1,0 +1,3 @@
+Reconstruct the hiker's trace on one app clock after the event table. Draw a folder cache holding Open 66, the park database holding Closed 67, two separate reply positions in the app and an outgoing Ridge Trail page with a landscape. Keep the sources in place. Animate two questions out together at 2 ms, 66 back at 4 ms, the reply going out by 22 ms and 67 back at 29 ms. Only populate an answer on arrival. The outgoing page is the server’s sent copy, with no claimed phone arrival time.
+
+Use Sequence starting at 0 ms. Keep the outgoing answer and timestamp unchanged when 67 arrives. Narrate every state for assistive technology and manual stepping, keep routes distinct on a phone and allow motion-free playback and replay.

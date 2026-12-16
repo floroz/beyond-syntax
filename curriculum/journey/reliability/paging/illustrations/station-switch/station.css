@@ -1,0 +1,57 @@
+.rr-station {
+  max-width: 490px;
+  margin: auto;
+  padding: 16px 3%;
+}
+.rr-station .rr-art text {
+  font-size: 17px;
+}
+.rr-places {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 6% 14px;
+}
+.rr-trip {
+  opacity: 0;
+  offset-rotate: 0deg;
+  animation: rr-dispatch 1s ease-in-out;
+}
+@keyframes rr-dispatch {
+  0% {
+    opacity: 0;
+    offset-distance: 0%;
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    offset-distance: 100%;
+  }
+}
+.rr-offers {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3px;
+  text-align: center;
+  font-size: clamp(12px, 4cqi, 14px);
+}
+.rr-offers span {
+  border-top: 2px solid #aaadc1;
+  padding-top: 5px;
+  min-height: 3.7em;
+  color: #515367;
+}
+.rr-offers b {
+  display: block;
+  font-weight: 650;
+}
+.rr-offers [data-state='lost'] {
+  color: #8d3c1f;
+  border-color: #c06443;
+}
+.rr-offers [data-state='saved'] {
+  color: #185a43;
+  border-color: #2b8a6c;
+}

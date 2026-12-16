@@ -1,0 +1,3 @@
+The reader knows that 200 independent first taps include 196 verified timely decisions. Let them audit the four exceptions in an illustrated tally. Keep two late receipts fixed. Two independent keyboard-accessible switches count the unknown as a hypothetical success and exclude the refused request. Keep the omitted receipt visible as an omission. Use words and symbols for each state.
+
+Start with 196/200. Show a live fraction and percentage with up to three decimals, required whole successes and the reason for the verdict. Both denominators require 198. The optimistic 197/199 still misses despite rounding to 99% at lower precision. Avoid claiming the unknown actually succeeded or failed. Reflow the receipts on phones and omit movement under reduced motion.

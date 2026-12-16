@@ -12,6 +12,8 @@ All four workers start purchases. A minute later both lists are late. Another mi
 
 A **circuit breaker** watches for failures and stops sending new work to a dependency that looks unhealthy. Suppose ours opens on the first timeout. It can spare the next buyers a two-minute wait. Every worker was already occupied before it had a failure to act on.
 
+<Illustration id="drive-rush" />
+
 ## Limit payments before they claim workers
 
 A **concurrency limit** caps how many payments can occupy workers at once. Give the dispatcher two payment permits shared across the four workers. Each purchase must claim a permit immediately or get a definite refusal before dispatch.
@@ -42,6 +44,8 @@ The first two buyers each hold a permit when P3 arrives. P3 gets `"not started"`
 For an admitted purchase, `await` keeps the permit until the payment call finishes or times out. Here `charge` releases its worker before reporting either outcome. The `finally` block then returns the permit. A timer that stops only the caller’s wait could leave the worker stuck and free a permit for yet another charge. Even after the local worker is free, the provider may still be processing the payment.
 
 **What if you move the limit inside the worker and wait for a permit there?** Count the calls the provider receives, then count the workers left for files.
+
+<Exercise id="permit-placement" title="Who holds a worker when permits run out?" />
 
 The provider still sees only two calls. But P3 and P4 now hold workers while they wait. Both lists miss the deadline again. An immediate refusal inside a worker would release it promptly. The danger is holding a scarce resource while waiting for another.
 

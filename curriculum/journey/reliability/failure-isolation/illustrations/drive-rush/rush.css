@@ -1,0 +1,77 @@
+.rr-rush {
+  padding: 18px 4%;
+  text-align: center;
+  max-width: 520px;
+  margin: auto;
+}
+.rr-column {
+  position: relative;
+}
+.rr-incoming {
+  display: grid;
+  place-items: center;
+  height: 65px;
+}
+.rr-incoming > div {
+  width: 95%;
+  z-index: 1;
+}
+.rr-incoming:has(> div:empty, .rr-to-worker) {
+  background: linear-gradient(#9497c1, #9497c1) center/2px 70% no-repeat;
+}
+.rr-column > .rr-before {
+  position: absolute;
+  width: 100%;
+  bottom: 0;
+}
+.rr-rush .rr-change {
+  animation: none;
+}
+.rr-to-worker {
+  opacity: 0;
+  animation: rr-job-travel 1s ease-in-out;
+}
+.rr-from-worker {
+  animation: rr-release 1s ease-in-out;
+}
+@keyframes rr-job-travel {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(84px);
+  }
+}
+.rr-files {
+  margin: 19px auto 0;
+  padding: 8px;
+  background: #fffefa;
+  color: #2a2b54;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed #8386ba;
+  border-radius: 8px;
+}
+.rr-files .rr-job {
+  width: 21%;
+  margin: 0;
+  max-width: 50px;
+}
+.rr-files[data-late='true'] {
+  border: 1px solid #c37e5e;
+  background: #ffebdb;
+  color: #91330e;
+}
+
+@keyframes rr-release {
+  from {
+    transform: translateY(84px);
+  }
+}

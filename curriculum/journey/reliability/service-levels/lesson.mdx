@@ -21,6 +21,8 @@ const display = {
 
 The report matches C17 to the original basket and the promotion rules at the time. SAVE10 takes €10 off this basket. The amount is right, but 3,000 ms exceeds 1,000 ms, so C17 is a miss. Keep the 80 ms measurement too. It lets you investigate where the rest of the wait went.
 
+<Illustration id="checkout-clocks" />
+
 If the shopper taps three more times while waiting, keep C17 and its original start time. Count the extra attempts when you measure server load. Giving each retry a fresh second would make a long wait look short. Changing the basket or the code starts a new pricing question with its own ID.
 
 ## Count everyone who asked
@@ -38,6 +40,8 @@ For a checkout rehearsal, a separate device log confirms 200 distinct requests f
 | Display record missing | 1 |
 
 **Could the missing result change the verdict?** Try giving that shopper the best possible result. Then see what happens if you use only requests the server accepted.
+
+<Exercise id="discount-ledger" title="Can the report reach 99%?" />
 
 We can verify 177 + 19 = 196 successes. With one unknown, the actual score lies between **196/200 and 197/200**, or 98% to 98.5%. We needed 198. The two late answers used up the entire allowance for misses. The full queue cost us one more.
 

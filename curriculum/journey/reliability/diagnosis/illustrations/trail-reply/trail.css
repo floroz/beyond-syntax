@@ -1,0 +1,27 @@
+.rr-trail {
+  max-width: 475px;
+  margin: auto;
+  padding: 16px 1%;
+}
+.rr-trail .rr-art text {
+  font-size: 16px;
+}
+.rr-trail-packet {
+  opacity: 0;
+  offset-rotate: 0deg;
+  animation: rr-trail-deliver 1s ease-in-out;
+}
+@keyframes rr-trail-deliver {
+  0% {
+    opacity: 0;
+    offset-distance: 0%;
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    offset-distance: 100%;
+  }
+}

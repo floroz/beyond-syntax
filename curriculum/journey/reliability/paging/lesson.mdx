@@ -12,6 +12,8 @@ In this rehearsal, phones report expired offers immediately. The alert checks th
 
 Take a six-minute stall. One offer expires every minute. A page at the end of minute 1 leaves the engineer switching routes throughout minute 2. The first two offers are lost. **Four can still be saved**, in minutes 3 through 6.
 
+<Illustration id="station-switch" />
+
 Here’s the calculation in TypeScript. Each number in the list counts offers that would expire in that minute if nobody intervened.
 
 ```ts
@@ -41,6 +43,8 @@ The table counts expired offers on four separate shifts without intervention. Di
 | D · Quiet station | 1 | 0 | 1 | 0 | 1 | 0 |
 
 **Try paging on the first expiry. Then require two consecutive minutes with expiries.** Allow one page per shift. Which drivers benefit from the extra interruptions?
+
+<Exercise id="dispatch-replay" title="Replay all four shifts under one paging rule" />
 
 The first expiry wakes someone on B, C and D. On B both offers have already expired and the problem clears by itself. On C the switch saves four. On D it saves the offers in minutes 3 and 5. That’s **three pages for six offers**.
 

@@ -1,0 +1,3 @@
+After the six-minute worked example, show the dispatch station and taxi, the usual and spare offer paths and a driver's phone. Keep a little six-place history underneath, one slot per minute. Give an offer the number of its minute. Animate the numbered offer along the route in use and record the result on arrival. Assume one expiry per minute without intervention and a perfect spare.
+
+Use Sequence with a starting view, offers 1 and 2 expired, offer 3 saved and offers 4–6 saved in succession. Make the page at the end of minute one and the full switching minute explicit in the captions. Never rescue the offer that triggered the page. Keep labels readable on a phone. Reduced-motion steps and spoken captions should preserve the two lost, four saved result.
