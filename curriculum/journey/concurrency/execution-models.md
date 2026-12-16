@@ -1,39 +1,60 @@
-# Event loops, threads and processes · Can the desk answer while a request waits?
+# Event loops, threads and processes
 
-A handler puts a temporary hold on room R, then reads a floor plan over a network connection. A moment later the desk asks whether R is held. The status handler needs a little computation to prepare its answer. The desk wants the current answer before the sender supplies the plan.
+You save a stylesheet. The little build monitor in your browser goes blank. When the page finally reloads, the monitor springs back to life.
 
-For now the hold lives in one process, an instance of the running program with its own memory. No other store tracks it. The hold lasts through this exercise and disappears on restart. Only a separate approval can confirm a booking.
+Your development server rebuilds the site and answers the browser's requests for progress reports. The build is waiting for a font to download. Why should that keep the server from answering a question about the build?
 
-## Choose where the second handler runs
+## Fit the report into the wait
 
-A **thread** executes a sequence of instructions. Threads in the same process can use the same list. An **event loop** here runs one handler at a time on a thread. When a handler gives up its turn to wait for input, the loop can run another ready handler. A blocking call keeps the thread occupied until it returns.
+Both jobs run on one **thread**, which can execute one sequence of instructions at a time. An **event loop** on that thread picks a job that's ready to run and gives it a turn. A job keeps its turn until it finishes or hands control back.
 
-Pick a route for the desk query. Keep both handlers on one loop, add a second thread with access to the list, or send the query to a second process started with an empty list. You can change how the first handler reads. Predict **when the query can start and what it will say**. Then replace the read with an equally long calculation that never gives the loop a turn.
+Try this invented schedule. Ignore the time it takes to switch jobs.
 
-## What changed in a test?
+- At 0 ms the build records “Build 37 started” in memory and asks for the font. The sender will supply the font at 120 ms.
+- At 12 ms the browser asks for the report. The server needs 40 ms of computation to prepare it. We want the report ready **before the sender supplies the font**.
 
-In a controlled CPython 3.9.6 test, the first handler set a hold marker, then waited for one byte sent around 120 ms or did 120 ms of CPU work. The second was dispatched about 12 ms after the start and needed 40 ms of CPU work. Both handlers were ready before timing began. The controller timed the messages it received, so the numbers include delivery delays.
+One download library waits inside the call until the font arrives. The other arranges for the loop to resume the build when the font arrives and gives up its turn immediately.
 
-| Arrangement | What happened to the desk query? | Room R |
-|---|---|---|
-| One loop, blocking read | Started around 121 ms | Held |
-| One loop, suspended read | Finished around 53 ms, during the wait | Held |
-| One loop, uninterrupted calculation | Started around 122 ms | Held |
-| Two threads sharing the list | Finished first with either kind of read and with the calculation | Held |
-| Two separate processes with private lists | Could finish early, even during the calculation | Free |
+**When can the server start the report with each library? When can it finish?**
 
-I'd use a read that gives the loop a turn while it waits for input. Both requests are then in progress at once. That's **concurrency**. If the library offers only a blocking read, a worker thread can handle it while the loop serves the desk.
+The first call **blocks** the thread. Even if the computer has almost nothing to do, the loop can't pick up the report until at least 120 ms. That puts the earliest finish at 160 ms.
 
-**Which finish line counts?** In a second run the query needed 140 ms of CPU work on that same loop. The sender supplied the byte around 125 ms. The query finished around 152 ms, just ahead of the first handler. It missed the desk's target and kept the loop from resuming the read. Even an immediate start would leave too little time for that much work on one thread.
+With the second library the build suspends. The report can run from 12 to 52 ms. The two jobs are in progress together, a property called **concurrency**. One thread is enough here. I'd use this library.
 
-**Parallelism** means actually executing work at the same time. In this CPython build the global interpreter lock let only one thread at a time execute Python bytecode. The two calculations took turns and together took about 162 ms. Native code can release that lock. The separate processes did 160 ms of CPU work in about 122 ms of elapsed time, so some work had to overlap. The desk process also consulted its own empty list.
+## “No builds yet”
 
-## Now the floor plan needs rendering
+Suppose you're stuck with the blocking library. Try handling reports on a second thread, then in a second copy of the server. Start both workers before the test with an empty build history. Only the builder records 37.
 
-The desk adds an expensive image conversion. What could you send to a worker process without giving it authority over holds?
+A running copy of the program is a **process**. Threads in one process can consult the same build history. In this setup each new process gets private memory and no updates from the others.
 
-Send the plan bytes and rendering options. Return the image with a request identifier. Keep the live decision with the process that owns the list. If the image must include availability, a copy can already be stale when rendering ends. Label the snapshot or consult the owner again before acting. For tiny plans, measure the copying and scheduling cost before adding a worker.
+**Which arrangement can deliver 37 while the builder waits?** A second thread in the builder's process can read the shared entry. A second process can answer just as promptly with “No builds yet.” I'd keep the history and the browser requests together and send the blocking download to a worker thread.
 
-*Evidence.* The desk and rendering exercise are fictional. [Execution measurements](../../../research/extensions/concurrency.md#execution-models) describe the controlled workload. The times and thread behavior apply to that setup.
+## What if the font is already here?
 
-[Concurrency and Execution](README.md) · [Month · day 3](../month.md#week-1--what-did-the-caller-get) · [Next · Day 4 · two handlers see a free room →](atomic-check-and-claim.md)
+Now the build spends 120 ms compressing the font without giving up its turn. The loop is stuck again. Declaring the build function asynchronous won't create a pause in that calculation.
+
+A CPython 3.9.6 experiment stood in for the server with a one-byte socket read, arithmetic and a marker in memory. A controller sent the second job about 12 ms in and timed the messages it received. These observations include delivery delays.
+
+| Where the jobs ran | First job | Second job started | Second job finished | Saw the marker? |
+|---|---|---:|---:|---|
+| One loop | Blocking read | 121 ms | 161 ms | Yes |
+| One loop | Suspended read | 13 ms | 53 ms | Yes |
+| One loop | Calculation | 122 ms | 163 ms | Yes |
+| Two threads | Calculation | 25 ms | 107 ms | Yes |
+| Two processes | Calculation | 13 ms | 54 ms | No |
+
+With either kind of read, both the second thread and the second process finished before the sender supplied the byte. Only the thread saw the marker.
+
+For heavy compression I'd try a worker process if there's a spare core. Send it the build number, font bytes and options. When the result comes back, the server can check whether that build is still current. For a small font, copying the data and scheduling the work could cost more than compression. Measure the actual compressor too. Some native libraries can run on separate threads at the same time even in this Python version.
+
+## Optional · Two ways to misread a stopwatch
+
+**The second job finished first. Did it meet the deadline?** In a longer run on one loop, the controller sent the report job at about 11 ms and supplied the byte around 125 ms. The report needed 140 ms of computation. It finished at 152 ms, just ahead of the read. It had only about 114 ms to meet the deadline. The report itself kept the loop from resuming the read.
+
+**The two threads made progress. Did they compute in parallel?** Parallelism means executing at the same time. This interpreter's global interpreter lock let only one thread at a time execute Python bytecode. The two calculations took about 162 ms together. The separate processes used at least 120 + 40 = 160 ms of CPU time in about 122 ms of elapsed time. At least about 38 ms of CPU work had to overlap, though the clocks can't tell us which instructions overlapped.
+
+---
+
+*Sources.* The build monitor is fictional. [Execution measurements](../../../research/extensions/concurrency.md#execution-models) and [repeat runs](../../../research/extensions/review/concurrency.md#checks) used ready workers on one machine. They exclude startup and large transfers and give no production timing guarantee.
+
+[Concurrency and Execution](README.md) · [Route map](../month.md#week-1--choosing-boundaries-and-sharing-resources) · [Full sequence and short route · Atomicity and locks →](atomic-check-and-claim.md)

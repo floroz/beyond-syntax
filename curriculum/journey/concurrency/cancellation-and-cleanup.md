@@ -1,37 +1,62 @@
-# Cancellation and cleanup · Can the next import have this buffer?
+# Cancellation and cleanup
 
-The desk imports a stream of six-byte records. The first two are `R1EAST` and `R2WEST`. A clerk wants a progress update within 50 ms. If it says “still reading,” the import must continue in order. There is no rewind.
+You press *Record* in a music app. After 50 ms without a sound sample, the app should show *Waiting for audio*. Leave it recording. The opening notes of the session matter, and there's no way to rewind a live microphone.
 
-A buffer pool lends the importer an array. Returning it allows the pool to lend the same bytes to someone else immediately. A read can fill fewer than six bytes. Every successful read advances the stream by the number it reports.
+The recorder rents an array from a pool to hold the incoming sound. A developer suggests giving it back when the timer fires. Why tie up memory for a microphone that's still silent?
 
-## Review this cleanup
+## Try it with two microphones
 
-The handler starts a read into the rental and waits up to 50 ms. When the wait expires, it requests cancellation, reports “still reading” and returns the array in a cleanup block. Another import rents the array at 51 ms. At 54 ms the original read succeeds with three bytes.
+In this invented example, a read puts bytes directly into the rented array. It may deliver fewer bytes than requested. Once the pool gets an array back it can lend it out immediately.
 
-**Which action would you move, and who will do it?** The read can finish before the cancellation request reaches it. Assume its own final result, including failure or completed cancellation, guarantees it has stopped using the array.
+| Time | What happens |
+|---|---|
+| 0 ms | The recorder starts a read for the left and right channels of a piano microphone. |
+| 50 ms | The wait expires. The app asks the read to cancel, shows *Waiting for audio* and returns the array. |
+| 51 ms | A drum microphone gets the same array and fills it with six bytes. |
+| 54 ms | The piano read beats the cancellation request and successfully writes three bytes at the start of the array. |
+| 55 ms | The mixer takes the six bytes that were meant to be drums. |
 
-## Two things have to finish
+Each stereo **frame** holds one instant of sound. The first three bytes belong to the left channel and the next three to the right.
 
-At 51 ms the new renter can write a header. At 54 ms the first read can replace it with `R1E`. Nobody needs to write at exactly the same instant. The elapsed wait freed the clerk to do other work. Requesting cancellation asked the reader to stop. Only the read's own completion ends its permission to write here.
+**Which instrument supplied each channel of that frame? Which line of the schedule would you change to keep them separate?**
 
-Even a perfectly timed return can lose a record. If the importer throws away the three bytes and starts a fresh six-byte record, the next six spell `ASTR2W`. The stream moved even though the clerk saw no result.
+Piano in the left ear, drums in the right. The writes happened three milliseconds apart.
 
-For a few busy streams, give each stream one continuing reader with a private scratch array. Start it before the clerk waits. The clerk can stop waiting without canceling the import or closing its stream.
+At 50 ms the app can stop waiting. It can also *ask* the read to stop. In this example the read promises to stop using the array only when it reports its own final result, whether success, failure or completed cancellation. Keep the array until then, and through any remaining use of the bytes it produced.
 
-The reader records the three valid bytes and asks for three more **starting at position 3** (counting from zero). If only `A` arrives, it now has `R1EA` and asks for two bytes at position 4. Repeat until the reader can hand off an independent copy of `R1EAST`. Only then may it overwrite that space. The next record starts at `R2`. End of input halfway through a record means truncation. If failure or cancellation leaves the position unknown, stop and flag the import for recovery.
+## Give the piano its own array
 
-## What would change the design?
+That fixes the mix-up between instruments. There's still a way to scramble the piano.
 
-Thousands of idle streams each keeping six bytes may still be cheap. For 10,000 streams, six bytes each total 60,000 bytes before overhead. With a 64 KiB scratch array apiece that's 625 MiB. If measured retention warrants pooling, rent only while assembling a record. Give the continuing reader responsibility for returning each rental once after all uses end.
+Label the first twelve bytes from the piano with letters so we can follow them through two frames. Each successful read advances the microphone stream by the number of bytes it returns.
 
-With either design, bound the number of open streams and admit only as many reads as you can keep through cleanup. Observe late failures. A stalled read occupies its place even after every clerk has left.
+| Frame | Left | Right |
+|---|---|---|
+| First | `ABC` | `DEF` |
+| Second | `GHI` | `JKL` |
 
-If the caller can wait through cleanup, the original handler can keep responsibility and wait for the real result. That simplifies ownership but gives up the fixed response bound when a read stalls.
+The read at 54 ms returned `ABC`. **If the app discards that late result and takes the next six bytes as a new frame, what plays on the left and right?**
 
-**Try a different cut.** The timer fires with four bytes already saved and a read for two more in flight. One byte arrives successfully afterward. What happens next?
+`DEF` plays on the left. `GHI` plays on the right. The first frame's right channel and the second frame's left channel have become a perfectly plausible six-byte result.
 
-Keep `R1EAS`, request one byte and require `T` to complete the expected first record in this test. Then check the entire second record. A test that checks only for a timely status update could miss both corruption and lost input.
+For a handful of busy microphones, I'd give each one its own reader with a private array. Start it before the app begins its 50 ms wait. When the timer fires, update the display and leave the reader alone.
 
-*Evidence.* The schedule is fictional. The [lifetime review](../../../research/review/interfaces.md#lifetime) checks the distinction between safe reuse and stream position. [Cleanup alternatives](../../../research/investigations/lifetime.md#alternatives-under-the-same-obligation) explain which guarantees an actual adapter must provide. No shutdown time is assumed.
+The reader saves the count alongside the bytes. With `ABC` in positions 0–2, it asks for up to three more bytes starting at position 3. If only `D` arrives, it asks for two at position 4. Once it has `ABCDEF`, it hands an independent copy to the mixer. Now it can reuse the array for `GHIJKL`.
 
-[Concurrency and Execution](README.md) · [Month · day 5](../month.md#week-1--what-did-the-caller-get) · [Next · Day 6 · two processes try to reserve one room →](../data/records-and-room-conflicts.md)
+Run the timer again with `ABCD` already saved and a read for two more in progress. Let just `E` arrive late. The next request should ask for **one** byte at position 5. Check both complete frames at the mixer.
+
+If the stream ends partway through a frame, report a truncated recording. If a failure or cancellation leaves the number of consumed bytes unknown, stop and flag the gap. The next six bytes alone can't tell you where a frame begins.
+
+## When is a pool worth it?
+
+Imagine hosting 10,000 mostly idle audio streams. A six-byte array per stream costs 60,000 bytes before overhead. With a 64 KiB read buffer per stream, that's **625 MiB**. If few streams are reading at once and measurements show those idle buffers matter, rent one only while assembling a frame. The continuing reader returns each rental exactly once after all uses end.
+
+Limit open streams and outstanding reads to what you can keep until cleanup finishes. Someone still has to observe late failures. A stalled read occupies its place even after the display closes.
+
+If the display can wait, the code that starts the read can wait for its final result and do the cleanup itself. That's simpler, though a stalled read can then delay the response past 50 ms.
+
+---
+
+*Sources.* The recording and timing are fictional. [The .NET memory and pool contracts](../../../research/investigations/lifetime.md#two-histories-consistent-with-the-timeout) explain when reuse is safe. [Tests of split six-byte records](../../../research/extensions/review/concurrency.md#checks) checked byte order without running an audio driver. [The lifetime review](../../../research/review/interfaces.md#lifetime) explains why cancellation and shutdown times depend on the actual reader.
+
+[Concurrency and Execution](README.md) · [Route map](../month.md#week-1--choosing-boundaries-and-sharing-resources) · [Full sequence and short route · Tables, keys and constraints →](../data/records-and-room-conflicts.md)

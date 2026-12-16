@@ -1,38 +1,53 @@
-# Contention and deadlock · Will either transfer finish?
+# Contention and deadlock
 
-A clerk moves a temporary morning hold from room A to B. Another clerk moves an afternoon hold from B to A. Both destinations are free at the requested times. A failed transfer must leave the original hold intact. A third clerk must be able to move a hold between C and D while A and B are busy.
+Two arcade kiosks have been showing *Moving credit…* for a full minute. One is moving a credit from game card 14 to card 27. The other is moving a credit the opposite way. Across the arcade, a transfer from card 42 to card 63 just went through.
 
-Every transfer takes two exclusive room locks in a single process. It keeps both until the change is complete. A waiting transfer keeps any lock it already holds. There are no automatic timeouts. All three clerks use the same lock objects for the same rooms.
+Do you give the kiosks another minute?
 
-## Read the two incident notes
+## Recreate the freeze
 
-In each case nobody has completed an A/B transfer in the last second. The C/D move finished. A test pause in the morning transfer is about to end.
+In this fictional arcade, each card starts with ten credits. The program keeps a **lock** for each card. Only the transfer holding that lock can change the balance. A transfer takes both cards' locks, subtracts a credit from the source, adds it to the destination and releases both locks. While waiting it keeps any lock it already has. There's no automatic timeout.
 
-| Case | Morning transfer | Afternoon transfer |
+Run two tests. Pause the first transfer at the indicated line and let the other run as far as it can.
+
+| Test | Moving 14 → 27 | Moving 27 → 14 |
 |---|---|---|
-| Monday | Owns A and B. Paused before moving. | Waits for B. Owns nothing. |
-| Tuesday | Owns A. Paused before asking for B. | Owns B. Waits for A. |
+| Pause just before the debit | Holds 14 and 27 | Waiting for 27, holds nothing |
+| Pause just before asking for the second lock | Holds 14 | Holds 27, waiting for 14 |
 
-**Which day would you intervene?** Draw an arrow from each blocked transfer to the transfer that can release what it needs. Add the morning transfer's next action when the pause ends. Decide whether a single lock for the entire desk is worth its cost.
+**Release the pause in each test. Which credit moves first?** For each waiting transfer, draw an arrow to whoever can release the lock it needs.
 
-## Follow whoever can release the lock
+In the first test the only arrow points to the transfer from 14. It already has everything it needs. It can move the credit and release both locks. Then the transfer from 27 can run. Both balances end up back at ten. That's **contention**. One slow transfer makes another wait.
 
-On Monday the afternoon transfer points to the morning one. The morning transfer has everything it needs. Once it resumes it can finish and release both rooms. This is **contention**. The second clerk pays for the first clerk's delay.
+In the second test, the transfer from 14 resumes and asks for 27. Add the return arrow.
 
-On Tuesday the afternoon transfer already points to the morning one. When the morning transfer asks for B, draw the reverse arrow. Neither can reach its release step. That's a **deadlock**. Another minute of waiting cannot break it. Elapsed time alone could never have distinguished the two cases.
+```text
+14 → 27 needs the second transfer to release card 27
+27 → 14 needs the first transfer to release card 14
+```
 
-On Tuesday, suppose a blocked move accepts cancellation and releases its locks during cleanup. Cancel the afternoon move before it changes anything. Once it releases B, the morning move can finish. The afternoon clerk still needs a decision.
+Neither transfer can get to the line that releases its lock. This is a **deadlock**. Another minute won't help. To tell the two cases apart in the arcade, record which transfer holds each lock as well as which lock each transfer wants.
 
-**What if the organizer released the afternoon hold during recovery?** The destination is still free. A retry that checks only A could recreate a canceled hold there. Under both locks, check that B still has the expected hold and that A can take it. In this case refuse the move. If a move can fail after removing its source, restore the original state before releasing the locks. A timer alone cannot do that work.
+## Get the kiosks moving
 
-## Repair the next shift
+Suppose you can cancel the transfer from 27 while it's waiting. Its cleanup releases 27 and neither transfer has touched a balance yet. The transfer from 14 can finish. Card 14 now has **nine** credits and card 27 has **eleven**. One customer is still waiting for a transfer.
 
-Give every room a permanent order. Have every transfer take the lower room first, regardless of direction. Both now ask for A first. The loser waits empty-handed. The winner can get B and finish. More generally, following a chain of waits would require successively higher room numbers, so it cannot lead back to the first number. This reasoning covers only locks that follow the rule.
+Before retrying, imagine the arcade has replaced card 27 and assigned its number to a different customer. Crediting 14 would still work. Whose credit would pay for it?
 
-A single shared lock for all hold changes also removes the cycle. I'd use it for an infrequent, short operation if waiting across rooms is acceptable. Here C/D needs to keep moving, so I'd use the common room order.
+With both locks held, check that the source still belongs to the expected account, has a credit to spend and can send it to the intended destination. Reject the retry if the card has changed hands. If cancellation can happen *after* a debit, the program also needs a way to finish the matching credit or restore the original balances before releasing either lock.
 
-**Test the maintenance path.** A bulk editor takes C, then A. The regular mover needs A and C. Can they hang? Let the mover take A first and the editor take C first. Each now needs the other's room. Have the editor collect the affected rooms up front, remove duplicates and acquire them in order too.
+## Which lock comes first?
 
-*Evidence.* These shifts adapt [controlled account transfers](../../../research/extensions/concurrency.md#transfer-waits) where canceling one waiter before any debit let its rival finish. The [watchdog review](../../../research/review/observation.md#checks--keep-the-two-separate-repairs) shows why a blocked stack without the lock owner leaves a diagnosis open.
+The arcade wants transfers on unrelated cards to keep moving. I'd have every transfer take the lower card number first. Even the transfer **from 27** takes 14 first. It still debits 27.
 
-[Concurrency and Execution](README.md) · [Next, two badges carry the same label →](borrowed-memory.md)
+The loser waits for 14 with empty hands. The winner can take 27 and finish. The same rule works for longer chains. Each successive lock in a chain of waits would have to be larger than the previous one. You can't follow increasing numbers back to the start.
+
+For a small arcade where transfers are rare and short, one lock for all transfers could be simpler. Here a pause before debiting 14 would stall the transfer from 42 to 63 too.
+
+**Try the nightly correction job.** It takes 42 before 14. Can an ordinary transfer still get stuck? Let a transfer from 14 to 42 take 14 while the job takes 42. Each can now wait for the other. The job needs to collect the affected card numbers, remove duplicates and take the locks in the same order too. That rule covers only the locks that follow it. It puts no upper bound on a slow operation.
+
+---
+
+*Sources.* The kiosks and card replacement are invented. [Controlled account transfers](../../../research/extensions/concurrency.md#transfer-waits) reproduced the waits and canceled one transfer before either debit. A [real watchdog investigation](../../../research/review/observation.md#checks--keep-the-two-separate-repairs) shows why the identity of the lock holder matters when diagnosing a possible cycle.
+
+[Concurrency and Execution](README.md) · [Full sequence · Borrowed memory and retention →](borrowed-memory.md)
