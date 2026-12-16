@@ -1,48 +1,77 @@
-# Transactions and isolation · How did one instructor get two classes?
+# Transactions and isolation
 
-The desk now sells taught sessions. Rooms A and B share one instructor. Every taught session needs that instructor from the start until the end, releasing them exactly at the end. A room constraint already prevents two live bookings of the same room. Keep it in every design.
+Two teams test their phones on different workbenches. To measure battery life, each bench needs a cable to the lab's only power meter. You can plug in one phone at a time.
 
-A mobile request wants A from 14:00 to 15:00. An import wants B from 14:30 to 15:30. Each transaction reads the instructor's schedule, checks the room, writes the allocation and marks the request approved. An aborted transaction leaves neither change. Only send a confirmation after commit. A receipt promises a decision and holds no resources.
+You're about to run a second copy of the lab scheduler so a slow batch of tests won't keep everyone else waiting. Both copies will use the same database.
 
-## Be the database
+In this invented lab, a green light means the test has a bench **and** the meter for the entire run. A submitted test can wait in a queue without tying up either. Will the two copies agree on who gets the cable?
 
-Both transactions read the same empty schedule. The mobile transaction commits first. The import writes a different allocation and a different request. Under snapshot isolation, each transaction reads from a fixed view and these two have no competing writes to the same row. Which step, if any, forces the import to stop?
+## Run the two checks yourself
 
-Before reading on, choose a repair. You can change the stored claims, make one caller wait, or allow the database to cancel work that must be tried again. Specify what the import will read if the mobile transaction **rolls back** instead.
+The database already prevents overlapping runs on the same bench. To approve a test, the scheduler also looks up every run that needs the meter during the proposed time. If the meter is free, the scheduler adds the run and marks the submission approved.
 
-## What went through
+Those last two changes belong together. A **transaction** groups the work so a commit makes both changes final and a rollback undoes both. A green light goes out only after commit.
 
-Both can commit. Each transaction made all its changes together, including the approval. From 14:30 to 15:00 the instructor owes two classes. This is **write skew**. A decision about a set of rows became false when another transaction changed the set.
+Here's what the scheduler does when two copies run at once. Each reads a fixed view of the database from its first check. If both try to change the same existing row, one has to give way. There is no separate database rule for the meter yet.
 
-Separate the four questions behind ACID.
+| Step | Bench beside the door | Bench by the sink |
+|---|---|---|
+| 1 | Checks 14:00–15:00. Meter free. | |
+| 2 | | Checks 14:30–15:30. Meter free. |
+| 3 | Adds run 81 and approves submission 81. Commits. | |
+| 4 | | Adds run 92 and approves submission 92. Tries to commit. |
 
-- **Atomicity.** Can an approval survive without its allocation? In this transaction they succeed or fail together.
-- **Consistency.** Which rules must hold after a valid change? Room exclusion covers one. The instructor rule still needs an implementation.
-- **Isolation.** Can the combined decisions have happened one at a time? Here the second decision in either order would have found the instructor busy.
-- **Durability.** If the desk has already sent a confirmation, what survives a crash? Neither the overlap calculation nor the order of these transactions settles that.
+**Which row would force the second copy to stop?** Then try the checks one at a time, letting the first finish before the second starts.
 
-## Three ways to change the ending
+The two copies wrote different runs and different approvals. Under the rules above, both can commit. For half an hour someone will be standing at a bench holding a loose cable.
 
-For the original pair, test each repair against the same outcomes. If mobile commits first, the import must lose the contested time. If mobile rolls back and no one else intervenes, B and its instructor are free. The import should eventually succeed, possibly after a retry.
+Run them one at a time, in either order, and the second check sees a busy meter. The fixed views gave each copy a sound reason to approve its own test. Together the approvals break the rule. This is **write skew** under **snapshot isolation**.
 
-**Make the competing claim explicit.** For one named instructor, give each taught allocation a mandatory instructor and enforce the same overlap exclusion on instructor and span as on room and span. This is my first choice here. Every approval now makes a claim the store can compare directly, including imports. A pending rival can hold up the insert. If it rolls back the second can succeed. If it commits, the importer needs another time. Budget for another maintained index.
+## A repair you can test
 
-**Take turns.** A second option is to lock the instructor’s permanent record before checking the schedule. It also works when two interchangeable instructors cover three rooms and staff are assigned later. An overlap with one class is legal. A second exclusion on the whole pool would refuse too much. In that case have every writer lock one permanent row representing the staffing pool. In PostgreSQL at Read Committed, issue a **new statement after getting the lock** to read the schedule. Compute whether the proposed session fits, write, then commit before releasing the lock. Include imports and capacity changes. A rollback leaves the waiting caller a free place. Locking only the sessions found by the initial query would lock nothing on an empty day. Even a lock on the right row can leave an earlier fixed snapshot stale.
+I'd put the meter ID on every run that needs one. Have the database reject overlapping spans for the same meter, just as it does for the same bench. That adds an index to maintain, a lookup structure that helps the database find competing runs. It also covers runs added by a bulk import.
 
-**Repeat the decision.** Run every participating check and change in a serializable transaction. Successful results must fit some one-at-a-time order. If the database rejects an attempt because it cannot preserve such an order, repeat from the reads. Repeating just the insert carries forward the old conclusion. A fresh attempt can find a real conflict. If the retry budget expires and all attempts definitely aborted, leave the request pending for review. If the connection failed during commit, first look up the outcome by request ID at the authority. A missing reply proves neither failure nor success.
+Try both endings. If run 81 is still undecided, 92 may wait. Commit 81 and 92 needs another time. Roll back 81 instead and, with no other changes, 92 should get the meter. A scheduler that gives up forever at the first hint of competition fails that second test.
 
-The pool queue also delays next week's classes behind today's slow import. I'd try serializable transactions when that wait matters and compare retries against queue time under the same burst. Track the oldest unfinished request as well as completed decisions. Repeatedly canceling one caller can make the others look fast.
+## Two more ways to protect the meter
 
-## Check the calculation before trusting the transaction
+Suppose you can't add the overlap rule for the meter. Keep the bench rule and try the same two endings with each of these alternatives.
 
-With two instructors, A runs 09:00–09:30 and B runs 09:30–10:00. Can C run 09:00–10:00? Now extend A by one minute.
+**Make the schedulers take turns.** Keep a permanent database row for the meter. Before checking availability, each scheduler takes an exclusive lock on that row. Everyone else who needs the lock waits until the holder commits or rolls back. Imports and changes to capacity must follow the same rule. Locking only the runs you found would lock nothing on an empty Friday.
 
-C fits the original schedule. Only one existing class runs at any instant. Count the classes active at 09:00, then process changes strictly after 09:00 and before 10:00, with ends before starts at a tie. Counting the 09:00 start again would invent a third class. After the edit, two are active from 09:30 to 09:31. Adding C needs three. Even perfect isolation will preserve a wrong answer if you count all classes touching the hour instead of peak demand.
+In PostgreSQL at the Read Committed isolation level, issue a **new query after acquiring the lock** to check the runs. If 81 committed, 92 sees it and must find another time. If 81 rolled back, 92 sees a free meter. A fixed view of the data, or snapshot, taken before the wait can still hide a committed run after the lock is yours. The queue is simple, though a long Friday import can delay a check for next Tuesday.
 
-## What if the machine stops?
+**Let the database reject an unsafe order.** Use serializable transactions for every participating check and change. Successful decisions must have an explanation in which they ran one at a time. If the database cancels an attempt to preserve that guarantee, repeat the whole decision, starting with the reads. Retrying just the write would reuse the old answer. If 81 committed first, a fresh check for 92 finds it busy. If 81 rolled back, 92 can go ahead.
 
-Specify a crash that leaves the database's durable storage intact. Freeze cancellations and edits for this test. Keep an independent list of confirmations received by callers. Crash after acknowledgement, recover the database and check each listed ID for its approval and allocation before accepting new work. Also look for half-written pairs. A committed pair whose reply never arrived is a different case. This test says nothing about losing the storage itself.
+## The lab buys a second meter
 
-*Evidence.* The sessions, the named-instructor adaptation and the crash exercise are constructed. [Transaction alternatives](../../../research/investigations/conflicts.md#when-two-different-rooms-must-compete) and the [review of the waiting reader](../../../research/review/effects.md#conflicting-claims) explain the assumptions. No timing winner is assumed.
+The meters are interchangeable. Technicians now want to pick one up when a run starts, leaving the choice open until then. Three benches share the pair.
 
-[Data Systems](README.md) · [Month · day 7](../month.md#week-2--keep-one-database-honest) · [Next · Day 8 · count the approved bookings →](joins-and-counts.md)
+One meter is in use from 09:00 to 09:30 and one from 09:30 to 10:00. A run releases its meter the instant it ends. **Can another test run from 09:00 to 10:00? What if the first test ends at 09:31?**
+
+Originally, yes. One existing test runs at any instant, leaving a meter free for the full hour. After the edit, all three would need power measurements during one minute.
+
+Count the tests already running at 09:00, including ones that start then. From there, process changes strictly after 09:00 and before 10:00. At a tie, process endings first. Counting the 09:00 start twice would turn away a test that fits.
+
+Forbidding any overlap across the pair would waste the second meter. Lock one permanent row for the pair and check peak demand afresh, or run the entire calculation and change in a serializable transaction. Keep protecting each bench in both designs.
+
+I'd try the lock first for a quiet lab. If unrelated tests wait too long, compare the cost of retries under the same burst. Track the oldest unfinished submission. Fast approvals can hide one test that keeps losing. If repeated attempts definitely rolled back and time runs out, leave it pending for review. If the connection died during commit, first look up the outcome by submission ID in the database that accepted it.
+
+## Optional · What would a crash tell you?
+
+Database manuals often group four questions under **ACID**.
+
+| Property | Question for the lab |
+|---|---|
+| Atomicity | Can an approval survive without its run? |
+| Consistency | Which rules must every completed change preserve, including meter capacity? |
+| Isolation | Which effects of other transactions can a scheduler see while deciding? |
+| Durability | Which completed approvals survive the failures we expect? |
+
+To test the last one, keep an independent list of green lights received. Suspend edits and cancellations. Stop the database abruptly after it acknowledges commits, leaving its durable storage intact. On recovery, before admitting new work, look for both parts of every acknowledged approval and for any half-written pairs. A complete run whose reply never arrived is a separate outcome. Losing the storage itself would need a different test.
+
+---
+
+*Sources.* The lab and crash exercise are hypothetical. [Competing transactions](../../../research/investigations/conflicts.md#when-two-different-rooms-must-compete) and [the waiting reader and capacity calculation](../../../research/review/effects.md#conflicting-claims) examine the same decisions with shared staff. The comparison gives no measured winner for waiting versus retrying.
+
+[Data Systems](README.md) · [Route map](../month.md#week-2--storing-and-querying-data) · [Full sequence and short route · Joins, grouping and counts →](joins-and-counts.md)

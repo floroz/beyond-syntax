@@ -1,75 +1,89 @@
-# Indexes and query plans · Why did the big report get slower?
+# Indexes and query plans
 
-The front desk wants a count of bookings and the sum of their fees. One caller asks about room 7 over ten hours. Finance asks about rooms 1 through 90 for the whole season. Both reports select by **start time**. An earlier booking running into the window stays out.
+You have a lemon to use up. At the back of a cookbook, under *lemon*, you find six page numbers. You turn to each recipe to see how long it takes.
 
-A synthetic schedule has 100 rooms and 1,000 hourly starts per room. Every booking lasts 30 minutes. Rows were inserted one hour at a time in room order. The fee is in the booking row. The desk proposes an index ordered first by room, then by start.
+Now imagine doing that for *salt*. Almost every recipe uses it. You could save yourself a lot of flipping by reading the cooking times straight through the book.
 
-## Choose a plan for each caller
+One small change might win you back to the index. What if it listed the cooking time beside every page number? And what would the editor have to remember whenever a recipe changed?
 
-Imagine two paper files. The ledger contains each booking and its fee in insertion order. The index lists room, start and a pointer back to the ledger. Would you walk the ledger once or look up each matching fee through the index? Estimate how many ledger entries each caller needs. Decide what would convince you to keep the extra file when every reschedule has to maintain it.
+A database **index** works much like the list at the back. It stores values in a useful order along with a way to find the original rows. The database chooses how to get your answer. Its set of instructions is the **query plan**. Here's a lab where you can compare that choice with the alternative.
 
-Read the request from the table or use the SQL below. Both callers want the booking count and total fees.
+## The lab · Two questions about the same table
 
-| Caller | Rooms included | First start included | Stop before |
+This is a measured SQLite experiment on a synthetic schedule. The table, called `booking`, contains 100,000 rows. Each row has a room number, a start and end in minutes, and a fee. There are 100 rooms. Every room has 1,000 half-hour bookings, one starting each hour from minute zero. The rows went in one hour at a time, in room order. Fees cycle from 100 through 106 in that order.
+
+Both queries count bookings and add up fees. Include a row only if it **starts** in the window. An earlier start stays out even if some of the booking falls inside.
+
+| Query | Rooms | First minute included | Stop before |
 |---|---|---:|---:|
-| Desk | 7 | 30,000 | 30,600 |
-| Finance | 1 through 90 | 0 | 60,000 |
+| Narrow | 7 | 30,000 | 30,600 |
+| Broad | 1 through 90 | 0 | 60,000 |
 
-The desk’s original code adds zero to each filtered column. Assume integer values throughout.
+Here's the narrow query. `WHERE` picks the rows. `COUNT(*)` counts them and `SUM(fee)` adds their fees.
 
 ```sql
-SELECT count(*), sum(fee)
+SELECT COUNT(*), SUM(fee)
 FROM booking
-WHERE room + 0 = 7
-  AND start_min + 0 >= 30000 AND start_min + 0 < 30600;
+WHERE room = 7
+  AND start_min >= 30000 AND start_min < 30600
 ```
 
-For finance, replace the room comparison with `room + 0 BETWEEN 1 AND 90` and use the start window `[0, 60000)`. Try two changes separately. Remove the additions. Then give the rewritten query an index created with `CREATE INDEX by_room_start ON booking(room, start_min)`.
+For the broad query use `room BETWEEN 1 AND 90`, including both ends, and change the time limits to 0 and 60,000.
 
-## Fix the answers before reading the clock
+**How many fees must each query collect?** For each, choose between reading the table straight through, called a scan, and searching an index ordered by room and then start time. The index has no fees. Every match requires a trip back to the table.
 
-Room 7 contributes ten starts, from 30000 through 30540. Finance needs 90 × 1,000 = 90,000 rows. Using fees that repeat from 100 through 106 in insertion order, the expected sums are 1,028 and 9,270,001. Check both numbers for each caller after each change. If a query silently loses the final hour, its timing is useless. Even matching totals can hide a substitution. For the desk, compare the ten start times as well.
+Room 7 contributes ten starts, from 30,000 through 30,540 in steps of 60. The broad query takes 90 × 1,000 = 90,000 rows. The fee sequence gives sums of **1,028** and **9,270,001** respectively. Check those pairs after every change. Even matching sums can hide a swapped row, so for the narrow query I'd check the ten starts too.
 
-## Read the plan against the work
+## Give the planner a choice
 
-These measurements come from a warm, in-memory SQLite experiment on the synthetic schedule. All six timed cases used the same database with the index installed. The plain-column scans were forced with `NOT INDEXED`. Each median uses 12 timed runs after a warm-up. The work counters came from separate runs. A scan walks the table. An index search follows the ordered keys, then visits the table for each fee. An estimate is the planner's prediction of rows produced by the loop. Visits count entries examined, including those later filtered out.
+The experiment also tried a deliberately awkward version of each query. It added zero to every filtered column, writing `room + 0 = 7` and `start_min + 0 >= 30000`, for example. All the values and comparisons here are integers, so the answers stay the same.
 
-| Caller and change | Access path | Estimated rows | Entries visited | Page cache hits | Median ms |
+Without the index both forms scanned the table. With the index installed, SQLite still scanned for the additions. For the plain columns it chose the index for **both queries**. To see how well it chose, the experiment also forced a scan of the plain columns with `NOT INDEXED`.
+
+Read the visits column first. It counts entries examined, including any later discarded. The estimate predicts how many rows that part of the plan will produce before the final count and sum.
+
+| Query | Plan | Estimated rows | Entries visited | Page cache hits | Median ms |
 |---|---|---:|---:|---:|---:|
-| Desk, additions | Scan | 81.9K | 100,000 | 466 | 2.107 |
-| Desk, plain columns | Forced scan | 24.5K | 100,000 | 466 | 1.866 |
-| Desk, plain columns | Index search | 15 | 10 | 25 | 0.0175 |
-| Finance, additions | Scan | 81.9K | 100,000 | 466 | 6.480 |
-| Finance, plain columns | Forced scan | 81.9K | 100,000 | 466 | 5.431 |
-| Finance, plain columns | Index search | 1,408 | 90,000 | 180,294 | 19.455 |
+| Narrow, additions | Scan | 81.9K | 100,000 | 466 | 2.107 |
+| Narrow, plain | Forced scan | 24.5K | 100,000 | 466 | 1.866 |
+| Narrow, plain | Index search | 15 | 10 | 25 | 0.0175 |
+| Broad, additions | Scan | 81.9K | 100,000 | 466 | 6.480 |
+| Broad, plain | Forced scan | 81.9K | 100,000 | 466 | 5.431 |
+| Broad, plain | Index search | 1,408 | 90,000 | 180,294 | 19.455 |
 
-Removing arithmetic leaves both scans visiting the whole ledger. For each query form, the scan counters matched those measured before installing the index. Keeping the additions still led the planner to scan. Removing them let it choose the index. For room 7 the engine can seek to the lower bound within one room and stop at the upper bound. Only ten fees need fetching.
+All six timings came from the same indexed, in-memory database. Each median covers 12 runs after warming up. The work counters came from separate runs. Each scan's counters matched its counterpart before the index was installed.
 
-For finance, the first key already spans most rooms. The estimate of 1,408 falls far short of the 90,000 matches. Following the pointers revisits ledger pages in room order while the ledger itself is arranged by hour. A page cache hit counts a reference, so the same page can contribute many hits. These numbers measure neither physical disk reads nor a production latency guarantee.
+Removing the arithmetic helped even when SQLite still read the entire table. For the narrow search, SQLite could jump straight to room 7 at minute 30,000 and stop before 30,600. Ten visits, ten fees.
 
-Try replacing `room = 7` with `room BETWEEN 7 AND 7`. Would the engine do the same work for the same ten answers? In this run the search used only the room bounds and visited all 1,000 entries for that room. Both the shape of the condition and the fraction selected changed between the desk and finance queries. These two examples cannot give you a universal cutoff for switching plans.
+Look at the broad search. SQLite expected 1,408 rows and got 90,000. It went through the index in room order, fetching fees from a table arranged by hour. A **page** is a block of database contents. Each time SQLite finds a requested page already in its cache, that's a hit. Returning to the same page a hundred times can add a hundred hits. Those repeated lookups help explain why a scan could win. The counters can't tell us which part took the most time or how often a physical disk was read.
 
-## Send the bill to the writers
+## Who pays for the index?
 
-The table occupied 465 pages. The extra index occupied 325 pages of 4,096 bytes each, about 1.27 MiB. Moving 1,000 consecutive bookings one minute later changed five table pages plus 105 index pages. Without the index only the five table pages changed. Changing only those fees touched five table pages either way. The index contains the start time and omits the fee. Changed pages alone do not tell you how many bytes reached disk.
+The table occupied 465 pages. The extra index took 325 more at 4,096 bytes each, about 1.27 MiB. In separate tests, shifting 1,000 consecutive bookings one minute later changed five table pages plus 105 index pages. Without the index only the five table pages changed.
 
-For frequent short desk lookups I’d test this index alongside a finance scan. If you’re following the month, write down the plan you'd choose for each caller and the edit that gets more expensive. That's the decision for today.
+Changing just the fees touched five table pages either way. The index has no fees to update. These counts compare page contents before and after the edit. The amount written to disk can differ.
 
-## Optional · Can the index win the big report too?
+For frequent short lookups I'd try the room-and-start index alongside a scan for the broad report. If rescheduling dominates and reads already finish on time, I'd test leaving the extra index out.
 
-What if the index also carried the fee? Predict what changes in the lookup and in the fee-only edit.
+## Optional · Put the cooking time in the index
 
-A **covering index** contains every value this query needs. In a separate trial, finance still counted 90,000 starts and summed 9,270,001 in fees. This time the search read the fees directly from the index. Compare each warm search with a scan of the same database.
+Suppose the report runs all day and fees rarely change. Add the fee after room and start. Now the index **covers** the query, meaning it contains every value needed to answer it. Predict what happens to the broad search and to a fee correction.
 
-| Index | Finance search | Finance scan | Index pages changed by 1,000 fee edits |
+A separate warm trial compared each index with a scan of its own database. Both returned 90,000 and 9,270,001.
+
+| Index | Broad search | Matched scan | Index pages changed by 1,000 fee edits |
 |---|---:|---:|---:|
 | Room, start | 20.16 ms | 5.60 ms | 0 |
 | Room, start, fee | 4.58 ms | 5.57 ms | 104 |
 
-The wider index beat its scan and occupied 49 extra pages. In a separate file-backed trial including commit, the median fee batch took 1.83 ms with the wider index versus 0.68 ms with the narrower one. These are different experiments. Adding the times together would give a misleading service budget.
+Reading fees directly from the index reversed the result. The wider index occupied 49 extra pages. In another trial, using files and timing through commit, the median fee batch took 1.83 ms with the wider index versus 0.68 ms with the narrower one. Adding those write times to the in-memory read times would mix experiments. Try the real combination of reports and edits, including concurrent work, before promising a deadline.
 
-If reports dominate and fees rarely change, I’d test the covering index first. If fees change frequently, try the narrower index with a finance scan. If reschedules dominate and reads already meet their deadlines, test dropping the extra index. Replay the real mix and check confirmation deadlines in each case.
+## Optional · Same ten bookings, a hundred times the visits
 
-*Evidence.* The [query-plan experiment](../../../research/extensions/data.md#query-plans) records the data generator, counter definitions and limitations. The [Buttondown account](../../../research/investigations/placement.md#hold-the-promise-fixed) describes several changes together, so its reported improvement cannot isolate the effect of this index.
+Replace `room = 7` with `room BETWEEN 7 AND 7`. The latter includes both endpoints. In this run the search used only the room bounds and visited all 1,000 entries for room 7 to find the same ten starts. The original narrow and broad queries differ in both the shape of the condition and the fraction of the table selected. You can't infer a universal percentage at which to switch to a scan.
 
-[Data Systems](README.md) · [Full sequence · decide which answers can be reused →](snapshots-and-cache-fills.md) · [Month · day 9](../month.md#week-2--keep-one-database-honest) · [Day 10 →](../performance/tail-latency-and-throughput.md)
+---
+
+*Sources.* The cookbook is an analogy. The [SQLite lab](../../../research/extensions/data.md#query-plans) records the data generator, plans, counters and timings. [Buttondown's production account](../../../research/investigations/placement.md#hold-the-promise-fixed) describes several changes together, so its improvement can't be attributed to an index alone.
+
+[Data Systems](README.md) · [Route map](../month.md#week-2--storing-and-querying-data) · [Full sequence and short route · Snapshots and cache invalidation →](snapshots-and-cache-fills.md)

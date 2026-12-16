@@ -1,41 +1,64 @@
-# Snapshots and cache invalidation · Why did my confirmation disappear?
+# Snapshots and cache invalidation
 
-At 09:00 the desk gives Uma a receipt. Her request is pending at revision 41. The desk owes a decision and holds no room. At 09:02 she receives confirmation at revision 42. She opens the booking again and sees **Pending**.
+At 09:00 a yellow raincoat costs £80. At 09:02 you cut the price to £60. The shop's admin tool says *Saved*. You open the product page from the tool.
 
-There is one ordered history for this booking. No cancellation has happened. The database that accepts changes is called the primary. A standby copies its changes. A cache holds answers from earlier reads. Uma must see at least the revision she was promised. The manager's daily report may be a minute old, provided its totals describe a single point in time.
+**Yellow raincoat · £80**
 
-## Pick the first piece of evidence
+By the time a colleague looks, the price is £60 everywhere. You want to catch the next failure. What should the service record?
 
-You can route reads to the primary, clear the cache, or wait for the standby. Which would you try? First write down one observation at the failed read that would make your remedy irrelevant. Tomorrow's check shows all three paths returning 42.
+## Start with the price that came back
 
-## Reconstruct the minute
+This shop is fictional. It numbers every change to a product in order. The £80 price was revision 41. Your edit became revision 42. Anyone opening the page from your saved edit should see at least 42. A later correction is fine.
 
-These are three separate histories that produce the same screen. See how far your remedy gets in each.
+The shop keeps frequently requested prices in a **cache**, a place to reuse answers without looking them up again. On a miss, the service fetches the price from a database, then saves the reply in the cache. After a price change it sends a message to clear the old entry. That's **invalidation**.
 
-**A reader kept its place.** In PostgreSQL 18, a transaction using Repeatable Read first queried revision 41 on the primary. That read established a snapshot, the set of committed changes visible for its later ordinary queries. Uma's confirmation committed elsewhere on the same primary. The original transaction queried again and still saw 41. Record when the snapshot was taken. Compare a new transaction on the same primary with the old one, bypassing caches. Merely beginning a transaction before the save doesn't establish that it read the older snapshot.
+An engineer suggests waiting for the cache to confirm it has cleared the entry before showing *Saved*. **Will that guarantee the sale price on your next visit?** Try the new rule against these events. The cache starts empty. There's no further edit.
 
-**A copy was behind.** The standby had written the change log to disk. It had yet to apply the change to the data visible to queries. Record which standby served the request and how far it had applied the log when the snapshot was taken. Compare that point with the confirmation's commit position on the same history. After it catches up, take a fresh snapshot there. Waiting for a different standby won't change this one.
+| Time | What happens |
+|---|---|
+| 09:01:58 | A shopper misses the cache. The database reads £80 at revision 41. |
+| 09:01:59 | The reply stalls on its way back to the service. |
+| 09:02:00 | The database commits £60 at revision 42. The cache confirms it has cleared the entry. You see *Saved*. |
+| 09:02:01 | The shopper's reply arrives. The service saves it in the empty cache. |
 
-**An old reply arrived last.** An earlier cache miss started a lookup and got 41. The reply stalled. Revision 42 committed and its invalidation cleared the entry. Then the old reply arrived and filled the empty slot with 41. A fresh direct read and a cache hit now disagree. Record the order of lookup, invalidation and publication. Reproduce the delay by holding the old reply until after invalidation.
+Compare two visits at 09:02:02. One uses the cache. The other goes straight to the database for a fresh read.
 
-## Try to repair the third history
+The cache serves £80 while the database returns £60. At the instant the message arrived there was nothing to clear. The cache forgot it had ever heard about 42. For this failure you'd want the returned revision, whether the page used a cached answer and the order of the original lookup, invalidation and insertion.
 
-A colleague proposes checking the current revision just before putting the reply in the cache. Where would you pause the writer of 41 to defeat this?
+## A check with a gap in it
 
-Pause it **after** it checks that 41 is current. Commit 42 and process its invalidation. Resume the writer. It still publishes 41. Even clearing an already empty entry loses the fact that 42 was seen.
+A colleague proposes asking the database whether 41 is still current just before putting it in the cache. Try pausing that code for one second. Where would you pause it to get the same wrong answer?
 
-For this cache, raise the booking’s minimum revision to 42 and discard any older entry together. A delayed invalidation for 41 must never lower that minimum. Test incoming replies against both the minimum and any newer cached value, then publish in the same indivisible operation. A late 41 now fails even in an empty slot. Keep the minimum through eviction for as long as old replies can arrive. That costs memory and coordination. It still leaves the interval before the invalidation arrives.
+Pause it **after** it gets a yes. Save 42 and clear the entry. Resume the code and it still puts 41 back.
 
-For Uma, carry 42 forward from the confirmation and check every answer against it. If the answer is older or lacks a revision, use a fresh authoritative read or wait for a suitable copy within the request budget. If neither works, report that the state couldn't be verified. For a low-volume desk I'd start with a fresh primary read after confirmation and avoid maintaining this cache until its benefit is clear.
+Instead, when the message for 42 arrives, have the cache remember 42 as the lowest acceptable revision and remove anything older in one operation. A late message for 41 must leave that minimum alone. Every incoming reply must equal or beat both the remembered minimum and the current entry. Make that comparison and insertion indivisible so an invalidation can't slip between them.
 
-## Give the report a different test
+Even when the cache makes room by evicting the raincoat, it needs to keep the minimum until every older reply is harmless. If a reply could arrive arbitrarily late, that can mean keeping the minimum indefinitely. And there's still a gap between the price change and the arrival of its message.
 
-The manager reads the count for A, then the count for B. In between, the desk moves its only booking from A to B in one commit. Can both reads be current and still add up to two?
+For a handful of editors I'd bypass the cache after a save and read a fresh price from the database that accepted it. If that becomes expensive, carry 42 from the save outside the disposable cache. Check the revision on every route back to the editor. If a reply is older or unversioned, wait for a suitable copy or try a fresh authoritative read within the page's time budget. If neither works, tell the editor the updated price couldn't be verified.
 
-Yes. The A query counted the booking before the move and the B query counted it after. One query over both rooms or both reads on the same fixed snapshot will count it once. A standby can serve the report if that snapshot is within the allowed minute. Suppose the snapshot includes changes only through 09:01:20. A report computed at 09:02:00 meets the limit then. Served from cache at 09:02:25, it is 65 seconds behind and fails. A new cache entry alone cannot prove freshness.
+## What if the page missed the cache?
 
-Now suppose the door attendant must honor a cancellation that committed before entry was checked. Is Uma's minimum of 42 enough? Revision 43 might already have canceled the booking. A read of 42 passes her test and opens the door incorrectly. Check current authority for that decision, accepting the wait or withholding entry if the check cannot complete.
+The same £80 can come straight from a database. Capture **which database answered and when it took its view of the data**. These two alternatives call for different fixes.
 
-*Evidence.* These are fictional alternatives, adapted from the [reviewed histories and cache counterexample](../../../research/review/placement.md#0508--three-histories-and-a-failed-remedy). No production incident is attributed to any of them.
+**An older view on the main database.** A sequence of queries can share a **snapshot**, the set of committed changes visible to them. Suppose a PostgreSQL transaction using Repeatable Read queried the price at 09:01. That query established its snapshot. A different transaction published the sale at 09:02. The first transaction can still read £80 on the very machine that accepted £60. Compare it with a new transaction there, bypassing caches for both. Knowing only when the old transaction began leaves open when it first took its snapshot.
 
-[Data Systems](README.md) · [Full sequence · decide where writes belong →](partition-keys-and-sharding.md) · [Month · day 12](../month.md#week-3--work-leaves-the-process) · [Day 13 →](../distributed/replication-and-read-consistency.md)
+**A second database catching up.** The shop can send reads to a standby, a copy of the main database. It may have the change on disk and still be busy applying earlier changes. Capture how far that particular standby had applied the database's log when the query took its snapshot. Compare it with the position of the price change in the same log history. Once the copy has applied the change, take a fresh snapshot there.
+
+A successful reproduction shows how the old price *could* have appeared. If nobody recorded the original read, seeing £60 everywhere later won't tell you which path failed.
+
+## When keeping an older view helps
+
+The merchandising report counts products by price band. In a one-product test it counts items over £70 just before the cut and items at or below £70 just after. **How many raincoats appear in the total if both queries use the latest price?**
+
+Two. The coat qualified once at £80 and once at £60. One query over both bands, or two queries sharing one fixed snapshot, counts it once.
+
+The report may trail by a minute. A snapshot current through 09:01:20 is 40 seconds old when the report finishes at 09:02:00. Served from cache at 09:02:25, that same report is **65 seconds** behind. Measure its age from the data it includes.
+
+And if checkout must honor every price change completed before the price check begins, your minimum of 42 is too weak. Someone could already have cut the price again at 43. Use the current authoritative price for that check, even if it means waiting or pausing checkout.
+
+---
+
+*Sources.* The shop and timings are invented. [PostgreSQL snapshots and standby reads, and Meta's cache example](../../../research/investigations/comparison/replica.md#evidence-checked-after-the-independent-returns) support the mechanisms. The [delayed reply and proposed repair](../../../research/review/placement.md#0508--three-histories-and-a-failed-remedy) are worked examples.
+
+[Data Systems](README.md) · [Full sequence · Partition keys and sharding →](partition-keys-and-sharding.md) · [Route map](../month.md#week-2--storing-and-querying-data) · [Short route · Tail latency and throughput →](../performance/tail-latency-and-throughput.md)

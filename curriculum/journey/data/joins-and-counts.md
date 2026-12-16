@@ -1,83 +1,99 @@
-# Joins and counts · Did we really sell three hours in two?
+# Joins, grouping and counts
 
-The desk needs one line per room for a drop-in event from 10:00 to noon. Show active bookings, booked minutes and guest registrations. Include empty rooms. A guest may register for two events. A booking with no guests still occupies its room. These sessions need no instructor.
+A record label adds songwriting credits to its catalog. The first release you check is a seven-inch single with two three-minute tracks. The catalog says the single lasts nine minutes.
 
-For this first report every booking is entirely inside the window. Times below are minutes since midnight, so 600 is 10:00. Rooms A, B and C are all open.
+You play it. Six minutes.
 
-| Booking | Room | Span | Status | Registered guests |
-|---|---|---|---|---|
-| r1 | A | [600, 660) | active | g1, g2 |
-| r2 | A | [660, 720) | active | none |
-| r3 | B | [630, 690) | active | g1 |
-| r4 | C | [600, 660) | cancelled | none |
+In this fictional catalog, the label keeps three lists. One names every release, including ones still in preparation. Another lists tracks, each with a unique ID. The third gives each songwriter one credit per track they helped write. Here's what you find when you read the lists side by side.
 
-## Close the books by hand
+| Release | Track ID | Title | Seconds | Published? | Songwriters credited |
+|---|---|---|---:|---|---|
+| Ink | 31 | Blue Room | 180 | Yes | Lei, Kit |
+| Ink | 32 | Sketch | 180 | Yes | None yet |
+| Tin | 47 | Drifter | 240 | Yes | Lei |
+| Fog | 53 | Low Sun | 150 | No | None yet |
 
-Write all three report lines from the desk's ledger. Keep those numbers aside. Now choose your starting table and decide what one row will represent when you sum the minutes.
+The catalog needs one line per release showing the number of published tracks, their combined running time and the number of writing credits. Keep Fog in the catalog even if there's nothing to play. **Write the three lines you'd expect, including all three numbers for each release.** Keep them handy to check the fixes.
 
-A **join** pairs a row with every matching row on the other side. A **left join** also keeps an unmatched left row once with missing values on the right. A colleague proposes left joining rooms to active reservations and then to registrations. They plan to count reservation IDs, sum lengths and count guest IDs. Would you ship it?
+## How long is a row?
 
-## Inspect the rows before the sum
+A **join** pairs records from two lists. Here each published track pairs with every credit that has its track ID. A **left join** also keeps a track with no matching credit, leaving a blank on the right. For Ink that produces these rows.
 
-Follow just A. How many times does the first booking appear?
+| Track ID | Seconds | Writer |
+|---|---:|---|
+| 31 | 180 | Lei |
+| 31 | 180 | Kit |
+| 32 | 180 | — |
 
-| Room | Booking | Length | Guest |
-|---|---|---:|---|
-| A | r1 | 60 | g1 |
-| A | r1 | 60 | g2 |
-| A | r2 | 60 | — |
+There's the extra three minutes. The first track's length traveled with each credit. Counting track IDs would also give three tracks.
 
-Counting present booking IDs gives three and adding the lengths gives 180. The registration count of two is correct. The desk's ledger has two bookings occupying 120 minutes. Counting distinct booking IDs fixes one column. Summing distinct lengths gives **60** because both bookings happen to last an hour.
+A colleague tries two fixes.
 
-An inner join to guests drops r2. It happens to leave two rows totaling 120 minutes in A, both copies of r1. Add a third guest to r1 and the inner join now reports 180 minutes. A plausible total can come from the wrong bookings.
+1. Drop rows with no writer. Count the remaining track IDs and add up the seconds.
+2. Keep every row. Count each different track ID once and add each different **duration** once.
 
-## Give each booking one place in the sum
+**Which change gives the right track count and running time for Ink? What happens if a third writer gets a credit on Blue Room?**
 
-First reduce registrations to one count per reservation. A registration is one unique booking–guest pair. Room and reservation IDs are unique in their own tables. Here is the input to the final sums after grouping the guest list and matching it back to the bookings. A dash means no match.
+The first fix gives two tracks and 360 seconds. Look at the IDs. Both are 31. This kind of match, an **inner join**, lost Sketch entirely. Add a third writer and the single grows back to nine minutes.
 
-| Room | Booking | Minutes | Guest count |
+The second gives two tracks and only 180 seconds. Both recordings happen to last exactly three minutes. Removing duplicate numbers throws away a genuine contribution.
+
+## Count the credits while you still know the track
+
+For a printed list of writers, you want a row for each credit. For the catalog, you want each track to bring its duration to the sum exactly once. **Group** the credits first, putting all credits with the same track ID together and counting them. Now 31 brings a single number, 2.
+
+Start with every release. Match its published tracks, then attach those grouped counts. Here are all the rows before the final addition.
+
+| Release | Track ID | Seconds | Credit count |
 |---|---|---:|---:|
-| A | r1 | 60 | 2 |
-| A | r2 | 60 | — |
-| B | r3 | 60 | 1 |
-| C | — | — | — |
+| Ink | 31 | 180 | 2 |
+| Ink | 32 | 180 | — |
+| Tin | 47 | 240 | 1 |
+| Fog | — | — | — |
 
-The SQL below uses only the original ledger. `WITH guests` names the grouped list. The last `GROUP BY` collects the rows above by room. Before using a full booking history, also restrict the dates and clip the minutes as in the [windowed query](../../../research/extensions/data.md#occupancy-totals).
+Each dash is a missing value, called `NULL` in SQL. Fog has one row here because we kept every release. It has zero published track IDs. That difference matters when you count.
+
+| Release | Published tracks | Seconds | Credits |
+|---|---:|---:|---:|
+| Fog | 0 | 0 | 0 |
+| Ink | 2 | 360 | 2 |
+| Tin | 1 | 240 | 1 |
+
+Check that each expected release appears exactly once, then compare every column. If the label asks how many **people** to invite to a launch, adding the credits gives three. Only two people wrote the tracks. Count distinct writer IDs across the whole selection while you still have them. Two people can share a name.
+
+## Optional · Read the query in pieces
+
+SQL lets you give the grouped list a temporary name with `WITH`. Read the first four lines as “make a list called `credit_counts` with one count per track.” The rest describes the two matches above. A dot tells you which table a value comes from. The final `GROUP BY` puts all the rows for one release together for the sums.
 
 ```sql
-WITH guests AS (
-  SELECT reservation_id, COUNT(*) AS n
-  FROM registration
-  GROUP BY reservation_id
+WITH credit_counts AS (
+  SELECT track_id, COUNT(*) AS n
+  FROM credit GROUP BY track_id
 )
-SELECT room.id,
-       COUNT(r.id) AS bookings,
-       COALESCE(SUM(r.end_min - r.start_min), 0) AS minutes,
-       COALESCE(SUM(guests.n), 0) AS registrations
-FROM room
-LEFT JOIN reservation AS r
-  ON r.room_id = room.id AND r.status = 'active'
-LEFT JOIN guests ON guests.reservation_id = r.id
-GROUP BY room.id
-ORDER BY room.id;
+SELECT album.id,
+       COUNT(track.id) AS tracks,
+       COALESCE(SUM(track.seconds), 0) AS seconds,
+       COALESCE(SUM(credit_counts.n), 0) AS credits
+FROM album
+LEFT JOIN track
+  ON track.album_id = album.id AND track.published = 1
+LEFT JOIN credit_counts ON credit_counts.track_id = track.id
+GROUP BY album.id
+ORDER BY album.id
 ```
 
-The first join retains C even though its only candidate is canceled. Moving the status condition into a final `WHERE` would discard C. Its row has no booking ID, so `COUNT(r.id)` gives zero where `COUNT(*)` would give one. A sum without any present values returns null. `COALESCE` supplies the requested zero.
+The release IDs in `album.id` are Ink, Tin and Fog. The catalog uses 1 for published. Putting that condition in the match lets Fog survive. Moving it to a final `WHERE` filter removes Fog. `COUNT(track.id)` skips missing IDs, while `COUNT(*)` would count Fog's placeholder. When a sum has no values, `COALESCE` supplies zero.
 
-| Room | Bookings | Minutes | Registrations |
-|---|---:|---:|---:|
-| A | 2 | 120 | 2 |
-| B | 1 | 60 | 1 |
-| C | 0 | 0 | 0 |
+Require valid IDs and a unique track–writer pair for each credit. Grouping would happily count a duplicate entry twice. And grouping the entire credit list takes work. If the page only displays one release, try counting credits just for its tracks. If the page drops credits, remove that match altogether.
 
-Compare every room and column with your ledger, including the number of times each room appears. For a sign-in roster the repeated r1 rows are exactly what you need. Grouping would erase the guests’ identities. Grouping all registrations also takes work. If the desk drops the guest column, remove that join entirely. If it asks only about a small selection of bookings, try counting registrations for that selection and compare results and work.
+## Optional · The label wants a sampler
 
-## Change the question
+Ink plays its two tracks back to back with no gap. A preview starts 135 seconds into the single and stops at 195. How much of each recording can the label include in the preview?
 
-The fire marshal asks for unique registered people across the event. Can you add the last column? Then the desk asks how many minutes of A were occupied from 10:15 to 11:15.
+The first contributes 45 seconds and the second 15. For each track that starts before 195 and ends after 135, take the earlier of its end and 195, then subtract the later of its start and 135. A track starting exactly at 195 contributes nothing. If the tracks crossfade, the sum of their contributions can exceed the length of the preview.
 
-There are three registrations and two people. Deduplicate guest IDs across the selected bookings, since g1 appears in two rooms. For the shorter window, count only the intersection of each active span with `[615, 675)`. Booking r1 contributes 45 and r2 contributes 15. Counting whole bookings would double the hour. Keep this new expected answer separate from the original report.
+---
 
-*Evidence.* This fictional ledger comes from a [worked SQL comparison](../../../research/extensions/data.md#occupancy-totals). The [result-check examples](../../../research/knowledge/evidence.md#what-a-passing-comparison-missed) motivate comparing missing and repeated rows as well as totals.
+*Sources.* The catalog and timings are invented. The [worked SQLite comparison](../../../research/extensions/data.md#occupancy-totals) tests the joins and time boundaries on a different set of records. [Checks for missing and repeated rows](../../../research/knowledge/evidence.md#what-a-passing-comparison-missed) explain how an apparently correct total can hide mistakes.
 
-[Data Systems](README.md) · [Month · day 8](../month.md#week-2--keep-one-database-honest) · [Next · Day 9 · compare the cost of the same answer →](indexes-and-query-plans.md)
+[Data Systems](README.md) · [Route map](../month.md#week-2--storing-and-querying-data) · [Full sequence and short route · Indexes and query plans →](indexes-and-query-plans.md)

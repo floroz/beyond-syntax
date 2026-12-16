@@ -1,47 +1,82 @@
-# Keys and constraints · Which two bookings must collide?
+# Tables, keys and constraints
 
-Mira has a confirmation for room A from 10:00 to 11:00. She wants to move to B. The support agent knows her reservation number, R17. A colleague is correcting the end time of R18, tomorrow's booking in A. An import is about to approve R19, today in A from 10:45 to 11:15.
+The screen above the bread counter says *Two loaves for £3*. The baker wants to move that offer to the window screen. You've got a small admin tool, a database and a question. Which thing should the *Move* button change?
 
-You own the storage design. A receipt means the desk owes a decision. It holds no room. A confirmation grants exclusive use for the booked time. Everyone writes to the same database, including the import. Rooms have permanent identifiers. Times are instants on a common clock, with no changeover time. A booking occupies its start and releases its end, written `[start, end)`.
+Here's the whole list of approved promotions for Monday in this invented shop. The database keeps it in a **table** called `promotion`. Each horizontal **row** describes one showing of an offer. Each **column** records the same kind of fact for every showing.
 
-## Make two decisions
+| id | offer | screen | starts | ends |
+|---|---|---|---|---|
+| 17 | Two loaves for £3 | Bread | 10:00 | 11:00 |
+| 18 | Half-price rolls | Bread | 12:00 | 13:00 |
+| 24 | Two loaves for £3 | Window | 16:00 | 17:00 |
 
-Would you store one editable schedule per room, or give each reservation its own record? Sketch the writes for Mira's move and the colleague's edit. For the first sketch, assume a save replaces the entire stored list unconditionally, with no version or conflict check.
+A **query** is a question you ask the database. Here's one in SQL, a language for working with tables. What will come back?
 
-Now freeze the move. With R17 still in A, decide which rule the database should enforce at approval. Would you make reservation numbers unique, make room and start unique together, or check something else? Test your answer against R19 and against a fourth request starting in A at exactly 11:00.
+```sql
+SELECT id, offer
+FROM promotion
+WHERE screen = 'Bread'
+```
 
-## Follow the writes
+Read it from the middle. Start with `promotion`. Keep the rows where the screen is Bread. Return just the ID and offer from each. You get two results, 17 with *Two loaves for £3* and 18 with *Half-price rolls*.
 
-With a list per room, opening A gives you its whole schedule in one read. Both agents can start with the same list. Mira's agent removes R17, the colleague changes R18 in the old copy, and the colleague saves last. R17 is back in A. If the move already added it to B, she's now booked twice.
+Try finding the showing to move by its offer text. You'd get 24 as well as 17. That's why the button sends `17`. The **primary key** is the column, or combination of columns, that uniquely identifies each row. Here the database requires an ID on every row and refuses a repeat. We keep that ID even when a showing moves.
 
-You can make the list safe. Check the proposed schedules for collisions. In one transaction, replace both lists only if their versions still match and advance both versions. If either check fails, discard the proposed replacements and reload the current schedules. Now the second agent must reread and reapply an unrelated edit. Finding R17 by number also requires searching lists or keeping a separate lookup. For a small timetable published as one unit, replacing a version may be exactly the desired operation.
+## What should the database refuse?
 
-For this desk I'd keep a request record with its history and a separate set of live allocations. Each allocation has a unique reservation number referring to its request, a room and a span. Moving R17 changes its room. Editing R18 touches a different record. Canceling R17 removes its allocation and records the cancellation together. A move into an occupied room must fail with the original allocation intact.
+Leave 17 on Bread for now. Another promotion arrives for approval. The screen fills with a single offer at a time and can switch instantly. A submission can wait for review without taking the screen.
 
-That representation makes edits convenient. It also lets two distinct records claim the same room. R17 and R19 have different numbers **and** different starts. Both uniqueness tests pass.
+**Which of these could you approve?** Try each separately against Monday's table. Would requiring a unique combination of screen and start time make the same decisions you did?
 
-## Draw the boundary
+| New ID | Screen | Starts | Ends |
+|---|---|---|---|
+| 25 | Bread | 10:45 | 11:15 |
+| 26 | Bread | 11:00 | 11:15 |
+| 27 | Window | 10:15 | 10:30 |
+| 28 | Bread | 10:15 | 10:30 |
 
-Two spans are disjoint if one ends at or before the other's start. Reverse both ways of being disjoint and you have the conflict test.
+All four have fresh IDs and fresh screen–start pairs. Yet 25 takes the last 15 minutes of the bread offer and 28 sits entirely inside it. Only 26 and 27 fit. A rule allowing just one promotion per screen per day would reject both of those too.
+
+Here's a way to get the boundary right. Two showings on the same screen can coexist if either finishes by the time the other starts. When **neither** finishes in time, you have a collision.
 
 ```text
-same room
+same screen
 and existing.start < proposed.end
 and proposed.start < existing.end
 ```
 
-When editing, compare the proposed span with every *other* live allocation. Otherwise even shortening R17 to 10:45 would conflict with its old self.
+For 26 the last comparison asks whether 11:00 is *before* 11:00. It isn't. If the screen needs 15 minutes to reset after each showing, include that time in every occupied span. Now 26 fails and the earliest next start is 11:15.
 
-For R19 at 10:45 both comparisons hold. At 11:00 the last one fails. With R17 still in A, the desk must decline R19 for that time or offer an alternative. A receipt leaves that decision outstanding. The 11:00 request fits. Now rewind and leave out the 11:00 request. If the move to B commits before R19 is decided, R19 can get A.
+## What happens when two people save?
 
-Two callers can both read an empty schedule before either writes. In PostgreSQL, a range exclusion constraint on the live set can enforce the test during the write. With the appropriate operator support, its core is `EXCLUDE USING gist (room WITH =, during WITH &&)`. The two operators mean equal rooms and overlapping spans. Require a room and finite, nonempty, half-open spans with start before end. Apply the same check when moving a booking or restoring a cancellation. A contender may wait for a rival to commit or roll back. Pay for maintaining the constraint's index on changes. Issue confirmations only after commit.
+Imagine keeping an editable list inside each screen's record instead. That's convenient when a shop loads or publishes the whole list in one go.
 
-## Try to break it
+You and a colleague both open Bread. You move 17 to Window and save both lists. Your colleague extends 18 by ten minutes and saves the entire Bread list they opened earlier. **Where will 17 appear if each save simply replaces the stored list?**
 
-A team proposes a cheaper rule allowing only one booking per room per day. Try 10:15–10:30, 11:00–12:00 and 10:15–10:30 in B against the original R17. Which errors would a test suite counting only double bookings miss?
+On both screens. Your colleague's copy still contained 17.
 
-The first belongs inside R17 and must fail in A. The second fits exactly after it and the third uses another room. The day rule loses the second sale. If the key uses only the start date, it also admits an overnight booking and a conflicting start just after midnight. Keep a test for a compatible request that must succeed. If the desk now promises a 15-minute cleanup, extend the occupied span through cleanup and repeat the boundary check. The next valid start becomes 11:15.
+To keep the lists, give each a version number. Check the proposed schedules for collisions, then replace both lists together only if both versions still match. Advance the versions on every successful edit. A failed check means reloading and reapplying the edit, even for an unrelated change to 18. Looking up 17 alone also takes a search across lists unless you maintain a directory.
 
-*Evidence.* This desk and its edits are fictional. [Stripe's account](../../../research/investigations/migration.md#stripe-moving-active-subscriptions-out-of-customer-records) describes a real cost of rewriting an enclosing record. The [schedule comparison](../../../research/extensions/data.md#schedule-ownership) follows the same edits under both designs. The [room rule and PostgreSQL assumptions](../../../research/investigations/conflicts.md#firm-reservations-at-one-authoritative-database) and [independent check of both error types](../../../research/review/effects.md#conflicting-claims) support the tests above.
+I'd keep one row per showing here. Moving 17 changes its screen. Editing 18 touches a separate row. Keep submissions and their history separately, with each approved row referring to its submission. A cancellation removes that row and records the decision together. If a move fails, the original showing stays put.
 
-[Data Systems](README.md) · [Month · day 6](../month.md#week-2--keep-one-database-honest) · [Next · Day 7 · two rooms share an instructor →](transactions-and-isolation.md)
+Separate rows still leave a race. Two people can both check an empty screen before either saves. Give the database a **constraint**, a rule it enforces on changes, so even an automatic import has to pass the overlap test. Only tell the shop a showing is approved once the database has committed the change, making it final.
+
+## Optional · Putting the rule into PostgreSQL
+
+Use a permanent screen ID and store full dates and times on a common clock. A start date alone can hide a collision between a late-night promotion and one starting just after midnight. Require a real screen and two finite endpoints with the start strictly before the end. Include the start and release the end, written `[start, end)`.
+
+On a table containing only approved showings, the core of a PostgreSQL exclusion constraint can look like this with the appropriate operator support.
+
+```sql
+EXCLUDE USING gist (screen_id WITH =, during WITH &&)
+```
+
+Here `during` holds the time span. The database rejects two rows when their screens are equal and their spans overlap. It maintains an extra lookup structure to check this rule. A competing save may have to wait for the other to finish or be undone.
+
+When checking an edit yourself, compare with every *other* approved showing. Otherwise shortening 17 would collide with its old self. Test moving 17 to Window at 16:00, where 24 should block it. Then cancel 24, retry the move and try to reinstate 24. That last change should fail too.
+
+---
+
+*Sources.* The bakery is fictional. The PostgreSQL rule is a design sketch. [Schedule designs and PostgreSQL assumptions](../../../research/extensions/data.md#schedule-ownership) and [boundary checks](../../../research/review/effects.md#conflicting-claims) use a different calendar example. [Stripe's experience](../../../research/investigations/migration.md#stripe-moving-active-subscriptions-out-of-customer-records) illustrates the cost of rewriting a larger record for a small edit.
+
+[Data Systems](README.md) · [Route map](../month.md#week-2--storing-and-querying-data) · [Full sequence and short route · Transactions and isolation →](transactions-and-isolation.md)
