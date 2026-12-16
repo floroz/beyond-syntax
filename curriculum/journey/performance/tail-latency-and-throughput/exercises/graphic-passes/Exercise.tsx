@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { ArrowRight, Radio, RotateCcw } from 'lucide-react'
 import { Axis, segment, Trace } from '../Race'
 import { checkpoint, simulate } from '../schedule'
+import { Comparison } from '../Comparison'
+import Live from './Live'
 
 const plans = ['new', 50, 500] as const
 type Choice = (typeof plans)[number]
@@ -26,7 +28,7 @@ function Broadcast({ progress }: { progress: number }) {
   )
 }
 
-export default function Exercise() {
+function Original() {
   const [plan, setPlan] = useState<Choice>('new')
   const [phase, setPhase] = useState<'ready' | 'paused' | 'done'>('ready')
   const [seen, setSeen] = useState<Choice[]>([])
@@ -197,4 +199,8 @@ export default function Exercise() {
       )}
     </div>
   )
+}
+
+export default function Exercise() {
+  return <Comparison Original={Original} Live={Live} />
 }

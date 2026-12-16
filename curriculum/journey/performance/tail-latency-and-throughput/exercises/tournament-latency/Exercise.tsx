@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { ArrowRight, FlagTriangleRight, RotateCcw, Server, Terminal } from 'lucide-react'
 import { checkpoint, simulate, type Run } from '../schedule'
 import { Axis, Runner, segment, Trace } from '../Race'
+import { Comparison } from '../Comparison'
+import Live from './Live'
 
 const script = simulate('new', 'benchmark')
 const tournament = simulate('new')
@@ -82,7 +84,7 @@ function Tail({ run }: { run: Run }) {
   )
 }
 
-export default function Exercise() {
+function Original() {
   const [pick, choose] = useState<'Old' | 'New' | null>(null)
   const [step, setStep] = useState(0)
   const [furthest, setFurthest] = useState(0)
@@ -237,4 +239,8 @@ export default function Exercise() {
       </div>
     </div>
   )
+}
+
+export default function Exercise() {
+  return <Comparison Original={Original} Live={Live} />
 }
