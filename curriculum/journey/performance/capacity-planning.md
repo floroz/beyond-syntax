@@ -1,51 +1,80 @@
-# Capacity planning · Can the expansion wait until next month?
+# Capacity planning
 
-The desk's largest event begins selling rooms in three months. The database has spare capacity. Engineers would like another month to measure demand before committing to an expansion. A failed rehearsal could use up the same month.
+Your discussion forum has room to grow. The database handles the evening rush, and you’d like one more month of traffic data before spending four months on an expansion.
 
-The following figures are fictional. The desk has already combined a cheaper report query, a better start time and a larger protected writer. The morning peak now costs **6,400 storage operations per second**. This includes the noon report. A confirmation may require several storage operations.
+In your last rehearsal, you had to start the database move over. If that happens again, can the old database keep serving the forum until the second attempt works?
 
-The normal run passes at 12,000 operations per second. During required maintenance the highest tested passing rate is **9,600**. At that rate the desk still delivers a correct decision within 100 ms of arrival for at least 99% of all requests and finishes the complete report by noon. It preserves the same room constraints, durable acknowledgments and standby protection. Higher tested rates fail. Assume lower rates of the same mix pass too. Treat 9,600 as the planning limit whenever maintenance could coincide with the peak.
+## Put the work on a calendar
 
-## Put a date on the decision
+For this invented forum, the four months already include one failed attempt.
 
-The next expansion takes two months to build, one to provision and rehearse, and one to investigate a failed attempt and try again. Those four months must run in sequence. The service must still carry the peak until the second attempt succeeds.
+| Work that has to happen in order | Time |
+|---|---:|
+| Build the changes | 2 months |
+| Set up the new system and rehearse the move | 1 month |
+| Investigate a failure and try again | 1 month |
 
-Sales offers two forecasts, 8% or 12% monthly growth, compounded smoothly. Both include ordinary event sales. Demand per booking and the traffic mix stay fixed. Separately, a restore drill projects that the time needed to bring the desk back will exceed its recovery target in **six months** if nothing changes. Assume the expansion addresses both limits.
+The peak now costs **6,400 storage operations per second**. Opening one thread can cost several operations. This figure includes the moderators’ nightly digest, after moving some of its work earlier and making its busiest query cheaper. We’ve tested those savings together.
 
-**Make the calendar decision.** Can the team wait one month under each forecast? What number would you compare with the four months of work? Pick a point at which you'd need a temporary measure even if the team started today.
+On an ordinary evening the forum passes a test at 12,000 operations per second. During required maintenance the highest passing rate is **9,600**. At that rate at least 99% of requests get the right answer within 100 ms of arrival and the complete digest reaches moderators by midnight. Posts still survive the loss of one database machine. Higher rates tested during maintenance fail.
 
-## Count the months you can actually use
+Maintenance can overlap the rush. Assume lower rates of the same mix pass too. A separate restore drill suggests that in six months the forum will hold so much data that bringing it back from backup will take longer than promised. The expansion addresses both problems.
 
-Each month multiplies the previous month's peak by `1 + growth`. At 8%, month one needs 6,912 operations per second. Month two needs about 7,465. Keep multiplying until demand reaches 9,600. To find the fraction of a month, solve for the exponent.
+**Can you wait a month if the peak grows by 8% each month? What about 12%?** Assume smooth compound growth and a steady mix of reads and posts. Try multiplying today’s peak by 1.08 or 1.12 four times for a start today, five times for a start next month. Which test result should you compare it with?
+
+## The evening that matters
+
+Use **9,600**. Until you can keep maintenance clear of the peak, the forum has to handle both together.
+
+At 8%, next month’s peak is 6,912. A month later it’s about 7,465. Keep multiplying and you get the following peaks in storage operations per second.
+
+| Growth | Month 3 | Month 4 | Month 5 | Reaches 9,600 | Time left after four months of work |
+|---|---:|---:|---:|---:|---:|
+| 8% | 8,062 | 8,707 | 9,404 | 5.27 months | 1.27 months |
+| 12% | 8,992 | 10,071 | 11,279 | 3.58 months | −0.42 months |
+
+The restore limit at six months comes later in both forecasts. At 8% you can wait a month, with about a quarter of a month to spare. At 12% even a start today leaves a gap of roughly **13 days** on a 30-day calendar.
+
+If both forecasts are credible, I’d start now and arrange temporary relief before month 3.58. That ties up engineers earlier than we might need them. Waiting risks having to try the move a second time on a forum that’s already falling behind.
+
+## An author agrees to a live Q&A
+
+The author can make one evening in month 3. Expect a peak **20% above** the ordinary forecast that night, with the same mix of work. The organisers say it barely changes the quarterly average.
+
+Would you commit to the date if it falls on a maintenance night?
+
+At 8% growth the forum needs about `6,400 × 1.08³ × 1.20 = 9,675` operations per second that evening, rounded. At 12% it needs about **10,790**. Both exceed the maintenance limit. Neither leaves time to finish a four-month expansion.
+
+I’d first test moving maintenance. Both peaks fit the ordinary 12,000 run. Check the new maintenance window too, including the deadline for the maintenance itself. If it can’t move, consider staggering invitations before promising an opening time. At 12% the ordinary peak still catches up with the maintenance limit at month 3.58, even if the Q&A goes perfectly.
+
+## Optional · What would buy those thirteen days?
+
+Two engineers each find a way to save 300 operations per second today. One removes a repeated lookup from a fraction of page views. The other can shave a fixed 300 operations per second off a background scan, however large the forum gets. Assume either change can land immediately without delaying the expansion. For both proposals, start from the same month-four forecast before savings, `6,400 × 1.12⁴ ≈ 10,070.52` operations per second.
+
+**Which saving would get you through month 4 at 12% growth, apart from the Q&A?**
+
+- If the saving grows with page views, the new starting point is 6,100. Four months later that’s `6,100 × 1.12⁴ ≈ 9,598`. It fits by about two operations per second.
+- For the fixed saving, subtract 300 after growing the original forecast. That gives `6,400 × 1.12⁴ − 300 ≈ 9,771`. It fails.
+
+Working backwards, the highest starting peak that fits is `9,600 ÷ 1.12⁴ ≈ 6,100.97`, or 6,100 whole operations per second. I’d want a wider margin than that and another run with maintenance and the digest.
+
+## Optional · Finding the fraction of a month
+
+Each month multiplies the peak by the same factor. A logarithm tells you how many times you need to multiply to get from today’s demand to the limit.
 
 ```text
 6,400 × (1 + growth)^months = 9,600
 months = log(9,600 / 6,400) / log(1 + growth)
 ```
 
-The growth forecasts give different amounts of room even though today's traffic occupies exactly two thirds of the maintenance limit.
+Try a much better query. Suppose the forum gets down to 5,000 today, growth holds at 8% and the event is covered. The storage limit moves out to **8.48 months**. How long could you spend deciding now?
 
-| Monthly growth | Month 3 peak | Month 4 peak | Month 5 peak | First limit reached | Time left after four months of work |
-|---|---:|---:|---:|---:|---:|
-| 8% | 8,062 | 8,707 | 9,404 | 5.27 months | 1.27 months |
-| 12% | 8,992 | 10,071 | 11,279 | 3.58 months | −0.42 months |
+The smaller query leaves the amount of data to restore unchanged. Recovery still hits its limit in six months. You have two months before a four-month project has to start. I’d review in one month with a month in hand.
 
-The six-month restore limit falls later in both cases. At 8%, waiting a month leaves about a quarter of a month for further surprises. At 12%, even starting now leaves a gap of about 13 days in a 30-day month. If both forecasts are credible, I'd begin preparation now and arrange temporary relief before month 3.58. That decision spends engineering time early. Waiting risks having no way to retry while the original service can still keep its promises.
+Starting the work can mean testing whether the forum can keep a single writer. A separate copy serving the digest might buy time. Check how current the digest has to be, what it costs to keep the copy updated and how much work returns to the writer if the copy falls behind.
 
-At 12%, the present peak must fit under `9,600 / 1.12^4 ≈ 6,100.97` to carry the four-month plan. That allows at most **6,100 whole operations per second**. A sustained saving of 300 operations per second today barely clears that test if it grows proportionally with demand, takes no time away from the plan and survives a combined replay. If the saving stays fixed at 300 operations per second, month four needs `10,070.52 − 300 ≈ 9,771` and fails. Check which work actually grows before relying on the saving.
+---
 
-## Open the event calendar again
+*Sources.* The [forecast method](../../../research/investigations/placement.md#how-much-time-can-be-spent-deciding) uses different figures. The [growth calculations](../../../research/extensions/review/performance.md#independent-checks-and-resulting-edits) are adapted to the forum. [Figma’s account](../../../research/investigations/placement.md#what-changed-at-figma) describes maintenance pressure and projected storage limits at different stages of growth. The forum’s forecasts and test results are invented.
 
-A sponsor adds an unforecast block of rooms at month 3. For one morning it adds **20%** to that day's peak. The sales team suggests averaging it across the quarter. Does that preserve your decision?
-
-Even the slower forecast now needs about `6,400 × 1.08³ × 1.20 ≈ 9,675` operations per second that morning. At 12% it needs about 10,790. If maintenance must overlap, the planning limit arrives at month 3. A four-month expansion cannot help in time. Test moving maintenance if it can safely wait, or stagger the new block before accepting a fixed opening time. The normal 12,000 run leaves room for either forecast that morning if the workload matches. At 12%, moving that one window still leaves the ordinary maintenance problem at month 3.58. Verify the rescheduled maintenance window too. Delaying a required job indefinitely buys fictitious capacity.
-
-## Decide what to prepare
-
-If measured savings take today's peak down to 5,000 and growth holds at 8%, the storage crossing moves to about 8.48 months. The restore limit now comes first at six months, assuming the same stored data and restore procedure. The team can revisit the plan in one month with a month still in hand. A successful restore rehearsal could change that answer again.
-
-Running short of preparation time justifies starting work. The desk may still be able to keep one writer. A copy serving the report might buy enough time on one writer. Before counting that saving, decide how recent the report must be, measure the load of keeping the copy current and replay what happens when the copy falls behind.
-
-*Evidence.* The [forecast comparison](../../../research/investigations/placement.md#how-much-time-can-be-spent-deciding) uses a separate set of figures. The [Figma account](../../../research/investigations/placement.md#what-changed-at-figma) distinguishes an earlier opportunity to resize from a later forecast involving maintenance and write limits. Neither provides a growth forecast for this venue.
-
-[Performance and Scalability](README.md) · [Next, which work can safely move? →](../distributed/README.md)
+[Performance and Scalability](README.md) · [Full sequence · Partial failure and timeouts →](../distributed/partial-failure-and-timeouts.md)

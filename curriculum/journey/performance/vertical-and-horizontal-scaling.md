@@ -1,64 +1,86 @@
-# Vertical and horizontal scaling · Which purchase gets you to 100 confirmations a second?
+# Vertical and horizontal scaling
 
-You moved the report out of the worst minute and removed a repeated lookup. The next morning still brings 100 eligible requests per second for distinct rooms. The service finishes 60 confirmations per second. With no refusals or departures, each further minute at those rates adds 2,400 unfinished requests.
+Every van in a delivery fleet sends a signed mileage reading at the end of a trip. A van keeps the reading on its local device until your service says it’s safe to erase it.
 
-The desk has two application instances. Each prepares a request, then asks the same database to commit it. The writer checks for overlaps. A confirmation waits until the change has reached durable storage on the writer and a separate standby. That protection stays in every version.
+The devices are running out of space. At peak you get 100 readings a second and acknowledge 60. If the vans keep sending and nothing gets dropped, that’s **2,400 more readings waiting every minute**.
 
-## Spend the same two units twice, on paper
+You have two quotes at the same hourly price. One buys a bigger database machine. The other doubles the number of machines running your application. Which would you order?
 
-You can **scale up** by buying a larger database host that doubles the writer's sustainable rate, or **scale out** by adding two identical application instances. Either costs two extra budget units per hour. The standby is already large enough for both. You can afford only one. The noon report has its own fixed allowance already deducted from the rates below.
+## Where are the readings piling up?
 
-These are two invented workload tests. Each confirmation costs one unit of application work and one database call, with the time per unit varying by test. Assume evenly distributed requests, enough runnable work and independent application capacity. Prepared jobs wait outside the connection pool until the writer can take them. Each then holds a connection for 50 ms through both durable writes. Several writes can be in progress together.
+Trace a reading. One of two application machines checks its signature and works out the distance travelled. Then a single database server, the **writer**, records the trip and credits the distance to the van’s total. A standby machine keeps a second copy. Both must save the change to durable storage before the van can erase it.
 
-| Workload | Each application instance can prepare | Writer can commit, including standby wait |
+Upgrading the writer is **vertical scaling**, or scaling up. Adding application machines is **horizontal scaling**, or scaling out. The new machines would all use the same writer.
+
+Here are two invented test results that could explain the 60 acknowledgments a second. Each rate is how much that stage could handle if it had enough work. We’ve already removed a redundant lookup and allowed for the daily fleet summary in every rate.
+
+| Test | Each application machine | Writer, including the standby |
 |---|---:|---:|
-| A · Costly writes | 60 per second | 60 per second |
-| B · Costly preparation | 30 per second | 120 per second |
+| A · Expensive writes | 60 readings/s | 60 readings/s |
+| B · Expensive signature checks | 30 readings/s | 120 readings/s |
 
-**Choose a purchase for each workload.** Before reading on, locate the waiting customers. If all you had seen was the original 60 completions per second, which additional measurement would have settled the purchase?
+In this model two extra budget units per hour buy either a writer with double its current rate or two more identical application machines. The standby can already keep up. Readings are for independent trips, machines share the work evenly and preparation can continue while earlier writes finish.
 
-## Follow one second of work
+**Pick an offer for each test. Where would you expect to find the extra 40 readings after a second at full speed?**
 
-Each confirmation has to pass through both stages. The application instances can share preparation, so add their rates. A job that finishes preparation still has the entire commit ahead of it. The slower stage sets the ceiling on sustained throughput.
+## Two ways to finish 60
 
-For A, the two applications can already prepare 120 per second. Sending 100 to the writer leaves 40 more waiting every second. Four applications could prepare 240 but the same writer could still commit only 60. The larger writer raises the ceiling to 120.
+In A the two machines together can check 120 signatures a second. They can send all 100 readings on to the writer, where 40 more pile up each second. Four machines could check 240. The writer would still save 60.
 
-For B, the applications can send only 60 to a writer that could accept 120. Doubling the writer's capacity leaves it waiting for work. Four applications can feed it 120.
+In B the two machines together can check only 60. The other 40 readings a second are waiting for signature checks. A bigger writer would spend even more time waiting for something to save.
 
-| Maximum sustained confirmations per second | Today | Larger writer | Four applications |
+| Maximum sustained acknowledgments per second | Today | Bigger writer | Four application machines |
 |---|---:|---:|---:|
-| A | 60 | 120 | 60 |
-| B | 60 | 60 | 120 |
+| A | 60 | **120** | 60 |
+| B | 60 | 60 | **120** |
 
-I'd shortlist the larger writer for A and the extra instances for B. Measure time waiting to begin preparation and time waiting for the writer, plus completions at each stage. A full application queue can also form when its workers are stuck waiting for database connections. Trace those holds before attributing the queue to preparation.
+I’d shortlist the bigger writer in A and the extra machines in B. To tell which situation you’re in, time the actual signature checks and count completions at both stages. If the application workers spend most of their time trying to get a database connection, a long queue in front of them can be misleading.
 
-## Find the hidden bill on the four-instance order
+## Read the small print on the second quote
 
-The writer allows 24 application connections after reserving the report and maintenance allowance. Each application currently allows eight. What happens after the purchase?
+The database allows 24 application connections after reserving enough for the summary and maintenance. Each application machine keeps a pool of up to eight connections ready for reuse. Today that’s at most 16. With four machines it’s **32**.
 
-The fleet's maximum demand rises from 16 to 32. Four pools capped at six each fit the budget exactly. If you start a fifth instance during a rolling update, it has no allowance until another pool shrinks or closes. This gives up some flexibility if most customers land on one instance. A common pool could lend spare places across instances at the cost of another shared dependency.
+Cap each machine at six and all four fit. That leaves nothing for a fifth machine starting up during a rolling update. It can also leave a busy machine waiting while its neighbours have spare connections. Sharing one pool across machines could help with uneven traffic at the price of another service to operate.
 
-Check whether six can do the work. At 25 confirmations per second per instance, a 50 ms hold uses 1.25 connections on average. A 200 ms hold uses five. At 300 ms the same flow needs 7.5. Even perfect pooling cannot sustain 100 per second with 24 places held for 300 ms apiece. The ceiling becomes `24 / 0.3 = 80` per second. I'd reopen the purchase decision and target the hold time or the database limit.
+Can six connections per machine carry the traffic? Each machine now handles 25 readings a second. Prepared readings wait outside the pool until the writer can take them. Each then holds a connection through the two durable writes.
 
-## Would you sign the order for a burst of 20?
+| Time holding a connection | Average connections needed per machine at 25/s |
+|---|---:|
+| 50 ms | 25 × 0.05 = 1.25 |
+| 200 ms | 25 × 0.20 = 5 |
+| 300 ms | 25 × 0.30 = 7.5 |
 
-The desk needs 990 of 1,000 decisions within 100 ms of arrival. Compare ten seconds of evenly spaced customers with twenty arriving together every 200 ms. Both bring 100 per second. Start empty, alternate instances in turn and let the writer start one transaction every `1 / rate` seconds when work is ready. Each instance prepares one job at a time. Follow all requests through completion.
+The quotes assume 50 ms. At 300 ms, even sharing all 24 connections perfectly would cap the fleet at **24 ÷ 0.30 = 80 readings a second**. I’d reopen both quotes and find out what’s keeping those connections busy.
 
-| Purchase | Timely decisions out of 1,000, evenly spaced | Timely decisions out of 1,000, in batches |
-|---|---:|---:|
-| A, larger writer | 1,000 | 250 |
-| A, four instances | 6 | 3 |
-| B, larger writer | 4 | 2 |
-| B, four instances | 1,000 | 150 |
+## Optional · The vans all send on the same clock
 
-Trace the first batch for A with the larger writer. The first job finishes preparation at 16⅔ ms and commits at 66⅔ ms. Another can commit every 8⅓ ms. The fifth finishes exactly at 100 ms. The sixth misses. The last write starts at 175 ms. The writer can start again at 183⅓ ms. When the next batch’s first job is ready at 216⅔ ms, the previous batch’s last reply is still due at 225 ms. The writes overlap. Five timely decisions per batch times 50 batches gives 250. For B with four instances, preparation takes 33⅓ ms, leaving only three timely finishes per batch.
+The devices need 990 of every 1,000 readings acknowledged within 100 ms of the original send. Compare two ten-second runs, starting empty. In one, readings arrive 10 ms apart. In the other, twenty arrive together every 200 ms. Both start at zero and average 100 per second.
 
-I'd approve the shortlisted purchases for the even flow under these assumptions. For the bursts I'd approve neither. Delaying submissions at the desk still spends the customer's 100 ms. Test cheaper preparation or shorter commits against the original arrival clock.
+Take A with the bigger writer. Alternate between the two application machines. Each checks one signature at a time in 16⅔ ms. The writer starts the next ready reading every 8⅓ ms if there’s work and a connection available. Ties go in input order. Each write finishes 50 ms after it starts, so several can overlap. A reply at exactly 100 ms counts.
 
-## Sign off on the result
+**How many vans in the first batch hear back in time?**
 
-A ceiling of 120 doesn't guarantee a waiting customer will hear back in time. Replay the same arrivals and report cutoff under each configuration. Count decisions by the desk's deadline, refused and outstanding requests, and verify that the complete report arrives by noon. Inject two overlapping claims on one room and check that at most one confirms. Check the acknowledged records after a writer failure as well. If the apparent gain came from skipping the standby wait, the comparison has changed the promise.
+The first write starts at 16⅔ ms and finishes at 66⅔ ms. Replies follow every 8⅓ ms. The fifth lands exactly at 100 ms. The sixth is late.
 
-*Evidence.* The [matched capacity model](../../../research/extensions/performance.md#vertical-or-horizontal-growth) uses hypothetical prices and rates. The [Figma account](../../../research/investigations/placement.md#what-changed-at-figma) describes several changes together. It cannot price either purchase for the desk.
+The twentieth write starts at 175 ms. The writer could start again at 183⅓ ms. The next batch’s first signature is ready at 216⅔ ms, so it gets straight in, even though the previous batch’s last reply is still due at 225 ms. Five timely replies in each of fifty batches gives **250**.
 
-[Performance and Scalability](README.md) · [Next, route work across the instances →](load-balancing.md)
+For B with four machines, checking a signature takes 33⅓ ms. The first reply arrives at 83⅓ ms, leaving time for just two more. For every row below, deal readings to the machines in turn. A machine rated at 30 per second takes 1/30 of a second per check. A writer rated at 120 per second can start a write every 1/120 of a second. Apply the same rule to the other rates and keep the connection caps above.
+
+| Test and purchase | Timely out of 1,000, evenly spaced | Timely out of 1,000, batched | Still pending at 10 s, even / batched |
+|---|---:|---:|---:|
+| A, bigger writer | 1,000 | 250 | 6 / 3 |
+| A, four machines | 6 | 3 | 403 / 403 |
+| B, bigger writer | 4 | 2 | 404 / 404 |
+| B, four machines | 1,000 | 150 | 8 / 5 |
+
+Follow even the last reading through its reply. A van that sent at 9.99 seconds can still get a timely reply after the run ends.
+
+For evenly spaced readings both shortlisted offers pass. For the batches I’d sign neither. Test faster checks or shorter writes against the devices’ original clocks. Making vans wait in a queue before starting the timer would hide the delay.
+
+Before spending real money, replay the fleet’s actual sends, count refusals and verify the daily summary. Send the same trip twice and check the van gets credit once. In a failure drill, take the writer offline and check that every acknowledged trip survives. The timing model assumes correct writes and no failures. Price any standby upgrade and measure disruption during the change too.
+
+---
+
+*Sources.* The [equal-cost comparison](../../../research/extensions/performance.md#vertical-or-horizontal-growth) and [deadline simulation](../../../research/extensions/performance.md#test-a-deadline-at-the-same-average-demand) supply the rates and timings adapted here. [Figma’s account](../../../research/investigations/placement.md#what-changed-at-figma) describes several changes together. The prices and doubling of the writer’s rate are assumptions.
+
+[Performance and Scalability](README.md) · [Full sequence · Load balancing →](load-balancing.md)

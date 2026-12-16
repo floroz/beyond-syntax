@@ -1,48 +1,69 @@
-# Backpressure and admission · Who gets the next two places?
+# Backpressure and admission
 
-Ten seconds before noon, the manager requests four sections of the occupancy report. All four must be ready by noon. At second 1, two customers ask for decisions by second 5. Their receipts promise a decision and reserve no room. A missed deadline still leaves the desk responsible for answering.
+A cyclist types two addresses into your route planner. A spinner appears beside each one. You check the service that turns addresses into map coordinates. Its queue has been empty all morning.
 
-In this fictional shift two database operations can run together. Neither can pause. Each report section takes four seconds. Each decision takes one. One coordinator chooses the order for all producers. Dispatch and refusals take no time. Work ending at a given second frees its place before new work starts. A result at its deadline counts. The report sections share a fixed cutoff and require no assembly time.
+You find the two addresses one step earlier, in the planner itself. They’re waiting behind a list of bike repair shops going onto the map.
 
-## Fill in the dispatch book
+## Two places for six jobs
 
-The first two sections start at zero. At second 1 both places are occupied. The database refuses any attempt it can't start immediately. The desk can keep work in its own queue. Make a final attempt at the latest feasible start if the rule allows. Then record any unstarted item for follow-up outside this rush. Keep its original deadline.
+Rewind this invented example to the start of the map update. The address service can work on two jobs at once. It starts a job immediately or refuses it without doing any work. Once started, a job runs to completion. The planner holds anything still waiting and chooses which jobs to send first.
 
-**Choose twice.** Will you have each producer try every second until its latest possible start, or wait for the database to signal a free place? When both places return at second 4, will you send the two oldest items or the two with the earliest deadlines?
+| Work reaching the planner | Arrives | Time per job | Results needed by |
+|---|---:|---:|---:|
+| Four batches of shop addresses | 0 s | 4 s | 10 s |
+| The cyclist’s two addresses | 1 s | 1 s | 5 s |
 
-Write down what you'll send at 4 and what will still be missing at 5. The manager wants to know the age of the oldest waiting section too.
+The map needs all four batches. The cyclist needs both coordinates. Finishing exactly on time counts. At second 0 the planner starts two batches. At second 1, all four remaining jobs are waiting.
 
-## Change one rule at a time
+**At second 4, which two jobs would you send? How long will the last batch have waited by the time it starts?** Assume that you learn of a free place instantly and sending takes no time.
 
-**Admission** controls what enters service. **Backpressure** lets the producer know when to hold back. A producer that waits for a free place can avoid a great many refused calls. Which item it sends next is a separate scheduling decision.
+## A second of patience
 
-With oldest first, the remaining sections run from 4 to 8. Both customers have reached their last possible start at 4. They miss out. Retrying every second doesn't move a single finish earlier.
+Send the oldest jobs first and the last two batches finish at 8. The cyclist’s addresses needed to start by 4. They’ve lost their only chance.
 
-Count those attempts. The first two sections start once each. The next two each try at 0, 1, 2, 3 and 4. Each customer tries at 1, 2, 3 and 4. That's `2 + 10 + 8 = 20` visits to the database for four starts. Waiting for places cuts the visits to four. There are still two unanswered customers.
+Send the jobs with the earliest deadlines first and the coordinates come back at 5. The remaining batches run from 5 to 9. Holding them back for one extra second saves the route and still gets every shop onto the map in time.
 
-Now keep the producer waiting for free places and give the earlier deadlines priority. At 4 the decisions run together. At 5 the last two sections start and finish at 9. The oldest section waited five seconds upstream, one second longer than before. Anyone watching only the database queue would record **zero** wait throughout.
+The longest wait for a batch is now **five seconds**. The address service records zero seconds of queueing under either policy. Start the clock where the planner first got the work.
 
-| Rule | Attempts | Refused attempts | Timely decisions | Timely sections | Complete report |
-|---|---:|---:|---:|---:|---|
-| Retry each second, oldest first | 20 | 16 | 0 of 2 | 4 of 4 | Yes |
-| Wait for places, oldest first | 4 | 0 | 0 of 2 | 4 of 4 | Yes |
-| Retry each second, earliest deadline first | 22 | 16 | 2 of 2 | 4 of 4 | Yes |
-| Wait for places, earliest deadline first | 6 | 0 | 2 of 2 | 4 of 4 | Yes |
+## What if we keep trying?
 
-With retries, switching priority adds two attempts because the two waiting sections try again at 5. The same six jobs finish either way under the earlier-deadline rule. I'd combine that order with waiting for places. The coordinator needs space for four pending jobs at the busiest point and a reliable way to hear about releases. Give each accepted request a durable identity and reconcile it with either a decision or a pending obligation. A refused attempt never went into service in this example. A lost reply after a booking commit would require checking the outcome before repeating the work.
+The rule about what the service lets in is **admission control**. Here it caps the number of jobs running together at two. When the planner waits for the service to signal a free place before sending more work, that feedback is **backpressure**. We can change how often we send without changing who goes first.
 
-**Now delay the signal by one second.** Both places are known free at zero, but the coordinator hears about the release at 4 only at 5. The customers lose their last chance at 4. The remaining sections run from 5 to 9. Here the 22-attempt policy buys two timely decisions if refusals really are cheap. Even one scheduled check at 4 could recover them if the coordinator knows the durations. Measure notification delay before relying on the signal alone.
+Try sending every pending job once a second, starting on arrival. At each second, release completed jobs first, then make attempts in the chosen order. Refusals take no time. Give each job its last chance when starting now would finish exactly on time. If it still can’t start, record the miss and set it aside for follow-up.
 
-## Would a rate limit do?
+With the oldest first, the first two batches each get in on one attempt. The other two each try at 0, 1, 2, 3 and 4. Each of the cyclist’s addresses tries at 1, 2, 3 and 4. That’s **2 + 10 + 8 = 20** calls for four starts.
 
-Imagine admitting one section per second, starting at zero. If each takes one second, one place suffices. Change only the duration to four seconds. At second 2 the third start is allowed by the rate limit but both places are still occupied. A **rate limit** bounds starts over time. A **concurrency limit** bounds simultaneous holds. Neither determines who gets a turn or how old the upstream work can become.
+| Send rule | Who goes first | Calls | Refusals | Longest wait at planner | Timely batches | Timely coordinates |
+|---|---|---:|---:|---:|---:|---:|
+| Every second | Oldest | 20 | 16 | 4 s | 4 of 4 | 0 of 2 |
+| On signal | Oldest | 4 | 0 | 4 s | 4 of 4 | 0 of 2 |
+| Every second | Earliest deadline | 22 | 16 | 5 s | 4 of 4 | 2 of 2 |
+| On signal | Earliest deadline | 6 | 0 | 5 s | 4 of 4 | 2 of 2 |
 
-## The printer needs two seconds
+Where did the extra two calls in the third row come from? The last two batches get refused at 4 and try again at 5.
 
-Return to instantaneous signals. The manager now needs every section by second 8 to print by noon. Would you still promise both customers a decision by 5?
+I’d wait for signals and serve the earlier deadlines first. That puts four pending jobs in the planner at the busiest point. Give that queue a limit. Keep the original arrival time and ID of each accepted job until you can account for its result or tell the caller it missed. If routes keep jumping the queue, the oldest shop batch will tell you when the map is in trouble.
 
-Four sections need sixteen place-seconds. Two places supply exactly sixteen by second 8. Giving the customers two place-seconds would push the last sections to 9, so the desk would flag them for follow-up at 4 under its stopping rule. Even with perfect knowledge no ordering fits. Seek a faster query or independent capacity, or arrange a later print time. If the desk has already accepted both promises, name the affected people and give them a revised time. Repeatedly deferring the same section without tracking its original due time would hide the failure.
+## A slow signal changes the answer
 
-*Evidence.* The [producer comparison](../../../research/extensions/performance.md#admission-and-backpressure) counts attempts under fixed arrivals. The [scheduling example](../../../research/review/capacity.md#one-more-feasible-trade) shows why even starting the first long job can be a consequential choice.
+Now the planner knows both places are free at zero, but subsequent notifications take one second to arrive. At 4 the service is idle. What does the planner know?
 
-[Performance and Scalability](README.md) · [Next, spend a fixed expansion budget →](vertical-and-horizontal-scaling.md)
+It still thinks both places are occupied. At 5 the notices arrive too late for the cyclist. The last two batches run from 5 to 9.
+
+The 22-call policy gets both coordinates in time here. If durations are predictable, a single scheduled check at 4 could do the same for less work. In a real service, measure how long signals take and what a refusal costs. A refusal here guarantees nothing started. If a call simply times out, check what happened before repeating work that could have taken effect.
+
+## Optional · Would a rate limit do?
+
+**Allow one start per second.** With one-second jobs a single place can keep up. With four-second batches starting at 0 and 1, the rule allows a third start at 2 while both places are occupied. A **rate limit** controls starts over time. A **concurrency limit** controls how many jobs can still be running.
+
+## Optional · The map needs to go live two seconds sooner
+
+Move the map deadline to second 8. Could a better order still deliver everything? The four batches need sixteen seconds of work. Two places supply exactly sixteen by second 8. The cyclist needs two more. Whichever pair you start at 4, the other pair misses its last chance.
+
+Before promising that earlier map update, I’d look for a way to shrink the batches or run some elsewhere. If both deadlines are already promised, tell the affected callers what slipped and when to expect a result. Clearing the waiting list won’t get the cyclist a route.
+
+---
+
+*Sources.* The [producer simulation](../../../research/extensions/performance.md#admission-and-backpressure) supplies the schedules adapted here, including the delayed signal. The [AWS and Google accounts](../../../research/extensions/performance.md#reading-notes) describe queue measurements and retries in other settings. They give no estimate of the cost of refusing these calls.
+
+[Performance and Scalability](README.md) · [Full sequence · Vertical and horizontal scaling →](vertical-and-horizontal-scaling.md)

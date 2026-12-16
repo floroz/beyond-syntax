@@ -1,57 +1,72 @@
-# Tail latency and throughput · Where did sixteen customers go?
+# Tail latency and throughput
 
-The desk tries a faster confirmation service. In a one-second test it finishes 184 decisions, up from 143. Its reported 99th percentile falls from four milliseconds to two. The occupancy report still arrives before noon. An engineer wants to ship it for the morning rush.
+The results of a speedrunning tournament go live. Two hundred players each want to know one thing. *Where did I finish?*
 
-The door counter says **200** people came to the desk in that second.
+You tried a new version of the leaderboard before the tournament. In a one-second test, the old version answered 143 queries. The new one answered 184. Even the number your team uses to track slow replies fell from 4 milliseconds to 2.
 
-## Choose a clock
+There’s a curious gap in the test log. The first request went out at 0 ms. The second went out at **85 ms**.
 
-This is an invented replay of the last second before noon. Each request is for a different available room. Both reports use the same snapshot taken just before this rush. One server handles them in arrival order. A decision counts when the desk receives the committed confirmation. The target is at least 99% within 50 ms of arrival at the door. The report must finish by noon.
+## What happened during those 85 milliseconds?
 
-- **Steady** takes 4 ms per confirmation. The report runs separately and finishes 80 ms into the second.
-- **Fast** takes 2 ms per confirmation. Its report monopolizes the server for the first 80 ms, then releases it. Neither design has other costs.
+In this invented tournament, the final standings are fixed. The broadcast team needs a graphic showing the top ten within a second. At least 99% of players should get their correct rank within 50 ms of asking.
 
-The test client sends its first request at time zero. After each reply it spends 3 ms preparing the next. An alternative client sends one request every 5 ms, starting at zero. Both stop issuing work at 1,000 ms and follow their last request through its reply.
+Each version answers one player at a time, in order. The old version takes 4 ms per player and builds the graphic on a separate machine in 80 ms. The new one takes just 2 ms per player, but spends the first 80 ms building the graphic on the same machine. Nobody gets a rank until it’s done. Ignore other costs.
 
-**Choose the client that should decide the release.** Before you calculate an average, write down the due times of the first three requests to Fast under each client. How many people could be waiting when the report finishes?
+Your script starts at zero, waits for each reply, then spends 3 ms preparing its next query. It stops sending at 1,000 ms and follows every query to completion. In the new version, the first reply arrives at 82 ms. That explains the gap.
 
-## Replay the stall
+Now try the schedule from the tournament. One player asks every 5 ms, starting at zero and ending at 995 ms. People keep asking while the graphic builds.
 
-The waiting client sends at 0, 85 and 90 ms. Only one request is outstanding when the report finishes. The first reply takes 82 ms. Every later reply takes 2 ms. Fast sees one request at zero and 183 more from 85 through 995 in steps of five. Steady sees one every seven milliseconds from 0 through 994, or 143 in all.
+**Just before the graphic finishes, how many players are waiting in each run of the new version? Will the third player in the tournament get an answer in 50 ms?**
 
-The door keeps admitting people while the report runs. Sixteen requests are due from 0 through 75 ms, with a seventeenth due at 80. For request number `i`, counting from zero, the server can finish at `82 + 2i` ms while it has a backlog. The customer arrived at `5i`. Each successive customer waits three milliseconds less overall. Once the queue clears, each takes 2 ms.
+## The queue the script never made
 
-| Request number | Due, ms | Reply, ms | Elapsed, ms |
+The script has one request waiting. The tournament has **16**, from 0 through 75 ms. One more arrives at 80 ms, just as the first player gets a turn.
+
+| Player | Asked at | Answered at | Time from asking to answer |
 |---|---:|---:|---:|
-| 0 | 0 | 82 | 82 |
-| 1 | 5 | 84 | 79 |
-| 2 | 10 | 86 | 76 |
-| 10 | 50 | 102 | 52 |
-| 11 | 55 | 104 | 49 |
+| 1 | 0 ms | 82 ms | 82 ms |
+| 2 | 5 ms | 84 ms | 79 ms |
+| 3 | 10 ms | 86 ms | 76 ms |
+| 11 | 50 ms | 102 ms | 52 ms |
+| 12 | 55 ms | 104 ms | 49 ms |
 
-Requests 0 through 10 miss. The waiting test omitted sixteen arrivals overall and let later work arrive after the queue would have formed. Adding sixteen latency samples to its results wouldn't recreate that queue.
+The third player spends 74 ms waiting and 2 ms getting a rank. The whole 76 ms is their **latency**. While there’s a queue, answers come 2 ms apart and players arrive 5 ms apart. Each player spends 3 ms less than the one before. The first eleven miss the deadline.
 
-## Read the two numbers together
+The old version has time to spare between players. Everyone gets a rank in 4 ms.
 
-**Throughput** counts completions per unit of time. For this one-second rush, both servers finish 200 confirmations within the second. To find **p99**, sort the elapsed times from shortest to longest and take position `ceil(0.99 × count)`, numbering positions from one. For 200 results that's position 198, the third slowest. For the waiting client's 184 results it's position 183, the second slowest.
+## How can the slow replies look so good?
 
-| Door replay | Confirmation p99 | Timely decisions per second | Late | Refused | Unfinished at noon | Report by noon |
+Sort all the reply times, shortest first. For the **99th percentile**, or **p99**, take the observation 99% of the way down the list, rounding the position up. That gives us a way to look near the slow end, the **tail**.
+
+After the first 82 ms reply, the script sends every 5 ms from 85 through 995 ms. That gives the new version 183 more queries, each answered in 2 ms. Position 183 of 184 is the second slowest. It’s **2 ms**. In the tournament, position 198 of 200 is the third slowest. We’ve met that player. It’s **76 ms**.
+
+**Throughput** counts how much work finishes per unit of time. Here’s the full second, with every rank checked against the standings.
+
+| Tournament | Ranks returned | p99 | Within 50 ms | Late | Refused | Still waiting at 1 s |
 |---|---:|---:|---:|---:|---:|---:|
-| Steady | 4 ms | 200 | 0 | 0 | 0 | 1 of 1 |
-| Fast | 76 ms | 189 | 11 | 0 | 0 | 1 of 1 |
+| Old | 200 | 4 ms | 200 | 0 | 0 | 0 |
+| New | 200 | 76 ms | 189 | 11 | 0 | 0 |
 
-I'd keep Steady for the rush. It costs two more milliseconds per confirmation but leaves the report off the customers' path. Fast delivers 94.5% on time against a minimum of 198 timely decisions. Check every reply against the allocation ledger before counting it. A design that returns receipts immediately could win a stopwatch test while delivering zero confirmations.
+Both graphics arrive at 80 ms. Both versions return 200 ranks per second. We need 198 on time. I’d keep the old version for this tournament.
 
-## Can Fast keep the report on the same server?
+For a real release, match requests recorded at the edge of the site to starts and replies by ID. The script issued 16 fewer requests overall, and it shifted the times of the ones it did issue. Adding 16 entries to the results afterward can’t tell you how the server would have handled that queue.
 
-Steady needs separate report capacity. If that costs too much, try splitting Fast’s 80 ms of report work into two 40 ms stretches starting at 0 and 500 ms. Assume the report can pause and resume on the same snapshot for free. The first customer in each stretch waits 42 ms through confirmation. The queue drains well before the next stretch. All 200 meet the target and the report finishes at 540 ms. I'd test that option before buying a separate server. A query that must hold the server continuously rules it out.
+## Can we give up the extra machine?
 
-## What if the next request needs the answer?
+Suppose you can pause work on the graphic halfway through and resume from the same standings at no cost. Run it from 0 to 40 ms and again from 500 to 540 ms. What’s the longest a player waits for a rank?
 
-A clerk can prepare the next request only after reading the previous allocation. There is one clerk and no outside queue. Would you keep Steady?
+The first reply takes **42 ms**. Each following player gains 3 ms until the queue clears, well before the second pause. The pattern repeats. All 200 make it and the graphic is ready at 540 ms. I’d try this version if the graphics code can really yield halfway through.
 
-Return to the original uninterrupted report. Here the waiting client models the work. The clock starts when the clerk has a request ready. Fast delivers 183 timely decisions out of 184, above 99%, against Steady's 143 out of 143. Both reports finish. I'd take Fast for that clerk if one late decision is acceptable. For a service with independent visitors and dependent follow-ups, replay the visitors on their own schedule and release each follow-up only after its prerequisite. Match request identifiers across the door, generator and replies. An empty server log cannot distinguish nobody arriving from everybody waiting outside.
+## When the script gets it right
 
-*Evidence.* The [arrival comparison](../../../research/investigations/measurement.md#transfer-test--a-generator-that-waits-for-replies) checks the two arrival mechanisms on a different schedule. The desk timings here are calculated examples.
+A broadcaster walks the standings one page at a time. Each page supplies the key needed to fetch the next. Processing a page takes 3 ms. There’s just one broadcaster and nobody else waiting.
 
-[Performance and Scalability](README.md) · [Month · day 10](../month.md#week-2--keep-one-database-honest) · [Next · Day 11 · locate the wait →](worker-and-connection-pools.md)
+Go back to the uninterrupted graphic. Now the script captures exactly what happens. It starts queries every 7 ms on the old version, from 0 through 994 ms. On the new one it starts at 0, then every 5 ms from 85 through 995 ms. The new version delivers **183 of 184** pages on time, above 99%, against 143 of 143. I’d take the extra pages if the broadcaster can tolerate that first pause.
+
+A real site might have both kinds of traffic. Let new visitors arrive on their own schedule. Make each visitor’s next page wait for the key.
+
+---
+
+*Sources.* The [arrival experiment](../../../research/investigations/measurement.md#transfer-test--a-generator-that-waits-for-replies) uses a different schedule. The [one-second replay and split pause](../../../research/extensions/review/performance.md#independent-checks-and-resulting-edits) supply the calculations adapted here. These are simulated timings.
+
+[Performance and Scalability](README.md) · [Route map](../month.md#week-3--measuring-waits-and-reasoning-across-machines) · [Full sequence and short route · Worker and connection pools →](worker-and-connection-pools.md)

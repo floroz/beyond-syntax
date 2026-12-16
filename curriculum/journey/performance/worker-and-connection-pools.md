@@ -1,46 +1,66 @@
-# Worker pools and connection pools · Why is a quiet machine keeping people waiting?
+# Worker and connection pools
 
-A customer gives up after one second. The processor is barely busy. The worker handling that request stays occupied for another three seconds. Another customer is still waiting for a worker.
+You open the greenhouse dashboard to see how cold it got overnight. Three charts start loading. A second later the temperature panel says *Timed out*. You check the machine that draws the charts. Its processor is barely busy.
 
-A **worker pool** limits how many handlers can run at once. In this example a worker keeps its place while waiting for the database. A **connection pool** limits how many handlers can talk to the database at once. A handler can occupy one place in the first pool while waiting for another in the second.
+There’s a button to try again. Before you press it, where’s the first query?
 
-## Account for the next four seconds
+## What a chart needs
 
-On a fictional shift, three confirmation requests arrive together at second zero. Two workers are free. The noon report has its own worker and holds one of the database's three connections until second 4. That leaves two for confirmations. Each confirmation needs a connection for exactly four seconds, including cleanup. Each worker returns as soon as its connection does. The database can serve all three connections independently. Ignore other costs.
+In this invented dashboard, a refresh puts three jobs on a list at the same instant. Temperature comes first, then humidity, then light. The server saves each finished chart under its job ID. The greenhouse controller needs all three by second 5 even if you close the page. Only the temperature panel gives up at second 1. Its job keeps running.
 
-The first customer's screen times out at second 1. The underlying request keeps running. The desk receives completed decisions through a separate channel. All three decisions are owed, each due at the desk by second 5. The report is due at second 6. The desk must be able to retrieve the first decision by its original identifier.
+Two **workers** take jobs from the list. Each worker handles one chart until it’s saved. Together they form a **worker pool**. Most of the time the worker is waiting for the database to read the sensor history.
 
-**You can borrow one worker or enable one more connection.** Either uses the whole temporary budget. An extra connection permits a fourth simultaneous database operation at the same speed. Predict which request starts earlier and how many decisions the desk receives on time. Then run the same choice with the report already finished before second zero.
+There’s a second limit. The database offers three connections for queries to share, a **connection pool**. An overnight summary has its own worker and is using one connection until second 4. It’s due at second 6.
 
-## Follow request three
+Each chart needs one connection for exactly four seconds, including cleanup. The database can run all connected queries together at that speed. Saving the chart and returning the worker take no extra time. Both chart workers are free at second 0.
 
-With two workers, requests one and two take both workers immediately. Request three waits outside. At second 4 the report and both decisions finish. Request three runs from 4 to 8. Adding a connection leaves it waiting for a worker until 4.
+**You have enough budget to borrow one worker or enable a fourth connection. Which would get the light chart saved by second 5?** The database could handle the extra connection at full speed.
 
-Borrow the worker instead. Request three now has a handler at zero. Both available connections are taken, so that handler waits until 4. The worker queue disappeared. The desk still receives the third decision at 8.
+## Follow the light chart
 
-| Report at second zero | Available workers | Connections free for decisions at zero | Decision times | Timely decisions |
+With the original setup, temperature and humidity take both workers and the two free connections. Light spends four seconds on the list. At second 4 all three database queries finish. Light runs from 4 to 8.
+
+Enable the extra connection. For four seconds it sits idle. Who would use it? Both workers have a chart.
+
+Borrow the worker instead. The list is empty almost immediately. The new worker has picked up the light chart and is now waiting for a connection. Light still finishes at **8**.
+
+You could see the list empty and close the incident while the greenhouse controller was still missing its chart.
+
+## Tonight the summary finishes early
+
+Suppose the last sensor reading comes in early enough to finish the complete summary before you open the dashboard. Which offer would you take now?
+
+| Summary at refresh | Workers for charts | Free connections | Temperature, humidity, light saved at | On time |
 |---|---:|---:|---|---:|
-| Running | 2 | 2 | 4, 4, 8 | 2 of 3 |
-| Running | 3 | 2 | 4, 4, 8 | 2 of 3 |
-| Running | 2 | 3 | 4, 4, 8 | 2 of 3 |
-| Already done | 2 | 3 | 4, 4, 8 | 2 of 3 |
-| Already done | 2 | 4 | 4, 4, 8 | 2 of 3 |
-| Already done | 3 | 3 | 4, 4, 4 | 3 of 3 |
+| Running | 2 | 2 | 4, 4, 8 s | 2 of 3 |
+| Running | 2 | 3 | 4, 4, 8 s | 2 of 3 |
+| Running | 3 | 2 | 4, 4, 8 s | 2 of 3 |
+| Finished | 2 | 3 | 4, 4, 8 s | 2 of 3 |
+| Finished | 2 | 4 | 4, 4, 8 s | 2 of 3 |
+| Finished | 3 | 3 | 4, 4, 4 s | 3 of 3 |
 
-I'd decline either upgrade alone while the report runs. Borrowing **both** resources would work but exceeds the budget. Moving the report earlier would let the extra worker help on its own, provided the earlier report still covers the required bookings. Check its cutoff before moving it.
+Now I’d borrow the worker. On a night when the summary has to overlap, we’d need **both** extras to hit the deadline with these queries. Starting the summary early enough to miss the coldest reading would spoil the result.
 
-## Put a price on a wait
+## What to look for in a trace
 
-During the first four seconds, two workers held throughout use eight worker-seconds. A third handler waiting for a connection raises that to twelve for exactly the same two decisions. Dividing by four gives the average occupancy, two or three workers. Even a worker doing almost no computation can be unavailable for the entire four seconds.
+For the light chart, record when it arrived, when a worker took it, when that worker asked for a connection and when it got one. Keep going through query completion and the return of both resources. Those timestamps explain how the light chart took eight seconds in two different ways.
 
-For each request, record when it became due, took a worker, asked for a connection, acquired it, finished its database operation and returned each resource. Include partially observed holds up to the end of the measurement window. A timeout at second 1 releases the customer's screen. In this schedule it releases neither resource. A fresh submission could turn the original customer’s success into an apparent conflict with their own booking. Retrieve the decision under the original identifier, or keep it pending if it is still running.
+Count the time a worker stays occupied, even while the processor is idle. Two workers held for four seconds cost **eight worker-seconds**. Borrowing a third to wait for a connection raises that to twelve. Divide by the four seconds observed and you get two workers occupied on average, or three. For jobs that run beyond the window, count the part of each hold inside it.
 
-## Try a different wait
+And the *Try again* button? At second 1 the temperature query still has three seconds to run. I’d have the button look up the original job ID and show *Still running* or the saved chart. Submitting a fresh query gives the database the same work twice.
 
-A webhook service has twelve senders. A partner slows from 50 ms to 500 ms per call. Each sender holds one call until the partner finishes. Thirty new deliveries come due per second. How large does the queue get after ten seconds, starting empty?
+## Optional · How many alerts are still waiting?
 
-Even with perfectly packed work, each sender can finish only twenty calls in ten seconds. At least 60 of 300 deliveries remain unfinished, counting calls in flight. At most twelve can be in flight, so at least 48 are still waiting to start. You can't infer the exact queue length without the arrival times and the number still running. Fifteen senders could cover the average at 500 ms each if the partner sustains that concurrency. If it accepts only twelve simultaneous calls, find out whether another sender would merely join its queue.
+The greenhouse also sends readings to a partner by webhook. Twelve senders can each hold one call at a time. Calls slow from 50 ms to 500 ms. Starting empty, 300 deliveries come due over ten seconds. None gets dropped.
 
-*Evidence.* [Slack's 2021 incident](../../../research/investigations/capacity.md#a-decision-with-incomplete-information) documents waiting threads alongside falling CPU use. The [resource accounting](../../../research/investigations/capacity.md#find-what-the-next-admission-spends) explains the calculation. Neither account supplies these desk or partner timings.
+**Can you tell how many haven’t even started at the end of ten seconds?**
 
-[Performance and Scalability](README.md) · [Full sequence · decide which work may start →](backpressure-and-admission.md) · [Month · day 11](../month.md#week-3--work-leaves-the-process) · [Day 12 →](../data/snapshots-and-cache-fills.md)
+Each sender can finish at most twenty calls. That leaves at least 60 unfinished, of which at most twelve can be in flight. **At least 48** are still waiting to start. For an exact count you’d need the arrival times and the calls still running.
+
+At thirty deliveries per second, half a second each, you’d need fifteen senders just to cover the average. Find out how many simultaneous calls the partner can handle. If the partner only serves twelve at a time, three more senders might spend their time waiting at the other end.
+
+---
+
+*Sources.* [Slack’s 2021 outage](../../../research/investigations/capacity.md#a-decision-with-incomplete-information) involved threads waiting for network replies while CPU use fell. The greenhouse is a separate worked example using [time held per resource](../../../research/investigations/capacity.md#find-what-the-next-admission-spends) and [checked pool and webhook calculations](../../../research/extensions/review/performance.md#independent-checks-and-resulting-edits).
+
+[Performance and Scalability](README.md) · [Full sequence · Backpressure and admission →](backpressure-and-admission.md) · [Route map](../month.md#week-3--measuring-waits-and-reasoning-across-machines) · [Short route · Partial failure and timeouts →](../distributed/partial-failure-and-timeouts.md)
