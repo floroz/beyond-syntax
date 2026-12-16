@@ -6,11 +6,11 @@ Start with rows, keys and the rules for changing them. Work out what a query sho
 
 | Lesson | Question |
 |---|---|
-| 1. [Tables, keys and constraints](records-and-room-conflicts/lesson.md) | What does one row represent, and which combinations are valid? |
-| 2. [Transactions and isolation](transactions-and-isolation/lesson.md) | What can concurrent changes do to a rule that spans rows? |
-| 3. [Joins, grouping and counts](joins-and-counts/lesson.md) | When tables meet, how many times should each item count? |
-| 4. [Indexes and query plans](indexes-and-query-plans/lesson.md) | How much work does a query do, and is an index worth maintaining? |
-| 5. [Snapshots and cache invalidation](snapshots-and-cache-fills/lesson.md) | Which version of the data did a read actually see? |
-| 6. [Partition keys and sharding](partition-keys-and-sharding/lesson.md) | How would a split distribute load and affect checks across records? |
+| 1. [Tables, keys and constraints](records-and-room-conflicts/lesson.mdx) | What does one row represent, and which combinations are valid? |
+| 2. [Transactions and isolation](transactions-and-isolation/lesson.mdx) | What can concurrent changes do to a rule that spans rows? |
+| 3. [Joins, grouping and counts](joins-and-counts/lesson.mdx) | When tables meet, how many times should each item count? |
+| 4. [Indexes and query plans](indexes-and-query-plans/lesson.mdx) | How much work does a query do, and is an index worth maintaining? |
+| 5. [Snapshots and cache invalidation](snapshots-and-cache-fills/lesson.mdx) | Which version of the data did a read actually see? |
+| 6. [Partition keys and sharding](partition-keys-and-sharding/lesson.mdx) | How would a split distribute load and affect checks across records? |
 
 [← Concurrency and Execution](../concurrency/README.md) · [Full sequence](../README.md) · [Performance and Scalability →](../performance/README.md)

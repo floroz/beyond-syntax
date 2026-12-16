@@ -1,6 +1,6 @@
 # Beyond Syntax · curriculum
 
-[Browse all 41 lessons](journey/README.md) · [Choose a four-week route](journey/month.md) · [Try the closing incident](journey/reopening/lesson.md)
+[Browse all 41 lessons](journey/README.md) · [Choose a four-week route](journey/month.md) · [Try the closing incident](journey/reopening/lesson.mdx)
 
 A code review gets interesting when two reasonable designs make different promises. A faster reply might leave work unfinished. An extra copy can make reads cheaper while changing what they show. How do you decide which cost to take?
 
