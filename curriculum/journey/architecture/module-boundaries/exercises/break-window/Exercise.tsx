@@ -71,7 +71,7 @@ export default function Exercise() {
       <div className="bw-board">
         <div className="bw-entry">
           <button
-            aria-label="Move 1 minute earlier"
+            aria-label="Move 1 min earlier"
             disabled={start === from}
             onClick={() => setStart(start - 1)}
           >
@@ -81,7 +81,7 @@ export default function Exercise() {
             Proposed<strong>{proposal}</strong>
           </div>
           <button
-            aria-label="Move 1 minute later"
+            aria-label="Move 1 min later"
             disabled={start === until - duration}
             onClick={() => setStart(start + 1)}
           >
