@@ -2,7 +2,7 @@
 
 **[Start with the engineering knowledge base](knowledge/README.md)** for worked decisions, alternatives and the evidence that could change the answer. You can also go straight to [when to shard a database](knowledge/sharding.md), [why a saved change appears to vanish](knowledge/freshness.md), [what a caller can keep](knowledge/lifetime.md) or [when an intake form can disappear](knowledge/access.md).
 
-[Find a source](knowledge/sources.md) by case, work or author. The [scope and disagreements](knowledge/scope.md) explain what carried across fields and what remains uncertain.
+[Find a source](knowledge/sources.md) by case, work or author. The [source library](library/README.md) preserves the earlier notebooks and licensed texts. The [scope and disagreements](knowledge/scope.md) explain what carried across fields and what remains uncertain.
 
 The [investigations](investigations/README.md) give the full arguments. Follow objections through [critical review](review/README.md) and the [final checks](methodology/synthesis.md), or trace the [research process](methodology/README.md#handoffs) from discovery onward.
 

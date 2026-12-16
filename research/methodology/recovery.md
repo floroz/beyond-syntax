@@ -13,7 +13,7 @@ git archive "$snapshot" research curriculum | tar -xf - -C "$destination"
 printf '%s\n' "$destination"
 ```
 
-The snapshot contains 26 research files and nine curriculum files. The original assignments and prompts are in `research/orchestration.md` and `research/editor-brief.md`. The reading list, notebooks, selected texts and curriculum use their original paths and identifiers. The preceding draft’s credits are available at `5e662e9`.
+The snapshot contains 26 research files and nine curriculum files. The original assignments and prompts are in `research/orchestration.md` and `research/editor-brief.md`. The reading list, notebooks, selected texts and curriculum use their original paths and identifiers. The preceding draft’s credits are available at `5e662e9`. The [source library](../library/README.md) keeps the reading records and [review access limits](../library/README.md#provenance-and-access-limits) in this checkout.
 
 ## Curriculum review
 
