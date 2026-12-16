@@ -13,9 +13,10 @@ Follow that promise from a single function to a live incident. Before each worke
 | The immediate problem | The first check | Where the same symptom can lead |
 |---|---|---|
 | Two customers got the last room | [Can one handler suspend between checking and claiming?](concurrency/atomic-check-and-claim.md) | [Which rule reaches the importer too?](data/records-and-room-conflicts.md) |
-| The database is “too slow” | [Read the plan for the actual query](data/indexes-and-query-plans.md) | [Find the resource still occupied](performance/worker-and-connection-pools.md) before [dividing write ownership](distributed/cross-shard-transactions.md). |
+| The database is “too slow” | [Read the plan for the actual query](data/indexes-and-query-plans.md) | [Find the resource still occupied](performance/worker-and-connection-pools.md) and [test a larger writer against more application instances](performance/vertical-and-horizontal-scaling.md). |
+| We might have to shard | [Which claims would the key separate?](data/partition-keys-and-sharding.md) | [How long can one writer last?](performance/capacity-planning.md) If the split still earns its cost, [stall one owner](distributed/cross-shard-transactions.md) and [interrupt the move](reliability/live-migration.md). |
 | My saved change vanished | [Separate a late cache fill from an old snapshot](data/snapshots-and-cache-fills.md) | [Check the answering replica](distributed/replication-and-read-consistency.md) and [reconstruct the failed read](reliability/diagnosis.md). |
-| We lost a reply | [Can the local reader still touch its buffer?](concurrency/cancellation-and-cleanup.md) | [Could a remote charge still settle?](distributed/partial-failure-and-timeouts.md) The evidence needed to resume is different. |
+| The payment timed out | [Could a remote charge still settle?](distributed/partial-failure-and-timeouts.md) | [Decide whether you can retry](distributed/retries-and-idempotency.md) and [match the dispatches to settlements](reliability/reconciliation.md). Compare [a timed-out file read](concurrency/cancellation-and-cleanup.md) where different evidence lets you resume. |
 | A bad release is live | [Check which traffic actually saw it](reliability/staged-deployment.md) | [Test the fallback on state that now exists](reliability/rollback.md) before [reopening the desk](reopening.md). |
 
 ## The service you'll meet
@@ -97,9 +98,9 @@ A release changes the refund rules while bookings are still arriving. Decide whe
 10. [Disaster recovery](reliability/disaster-recovery.md) · How much should we restore?
 11. [Reconciliation](reliability/reconciliation.md) · Which obligations expire first?
 
-## At the end of the month
+## At the end of either route
 
-[The desk opens in eight minutes. Which bookings can you honor?](reopening.md) puts a stale room list, a delayed refund and an attractive rollback in the same incident. Give the desk a specific answer, name what would change it and leave an owner for every unresolved promise.
+[The desk opens in eight minutes. Which bookings can you honor?](reopening.md) puts a stale room list, a delayed refund and an attractive rollback in the same incident. Then one more customer arrives. Can you promise them a room and still open on time?
 
 The cases are original exercises. Where a result comes from a real test or production account, the lesson distinguishes it from the invented situation. These are lesson designs. Their pacing and usefulness for practicing engineers still need learner testing.
 
