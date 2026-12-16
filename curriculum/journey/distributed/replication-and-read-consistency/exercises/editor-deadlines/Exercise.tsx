@@ -10,15 +10,16 @@ function read(route: Route, budget: number, west: number | null) {
   const finish = wait + 10
   const late = finish - budget
   const fresh = route !== 'now'
-  const outcome = !fresh ? 'Leeds · 7' : late > 0 ? 'Unavailable' : 'York · 8'
+  const usable = fresh && late <= 0
+  const outcome = usable ? 'York · 8' : 'Unavailable'
   const reason = !fresh
-    ? 'East returns Leeds before replaying 820. Keep it off the screen.'
+    ? 'East returns Leeds · 7 before replaying 820. The page needs revision 8 or later.'
     : late > 0
       ? `York would arrive ${late} ms late. Report unavailable at ${budget} ms.`
       : late === 0
         ? 'York arrives exactly on time.'
         : `York arrives with ${-late} ms to spare.`
-  return { wait, finish, outcome, reason, usable: fresh && late <= 0 }
+  return { wait, finish, outcome, reason, usable }
 }
 
 export default function Exercise() {
@@ -35,7 +36,9 @@ export default function Exercise() {
   const count = full ? 0 : routes.filter((route) => route === 'primary').length
   return (
     <div className="editor-lab">
-      <div>Both reads arrive at 0 ms. East applies 820 at 35 ms.</div>
+      <div>
+        Allow one query per refresh. Both requests arrive at 0 ms. East applies 820 at 35 ms.
+      </div>
       <label className="editor-swap">
         <input type="checkbox" checked={full} onChange={(e) => setFull(e.target.checked)} />
         Primary full · use West instead
@@ -70,7 +73,7 @@ export default function Exercise() {
           >
             <div className="editor-heading">
               <strong>{deadline} ms request</strong>
-              <b data-usable={usable}>{outcome}</b>
+              <b data-usable={usable}>Page · {outcome}</b>
             </div>
             <div className="exercise-controls">
               {choices.map((choice) => (

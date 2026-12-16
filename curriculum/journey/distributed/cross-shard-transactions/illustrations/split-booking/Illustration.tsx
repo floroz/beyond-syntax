@@ -2,7 +2,7 @@ import './split.css'
 
 function Calendar({ stage }: { stage: boolean }) {
   return (
-    <g transform={`translate(${stage ? 169 : 9} 57)`}>
+    <g transform={`translate(${stage ? 169 : 9} 78)`}>
       <path d="M4 5h140v70H4Z" fill="#c6cae7" stroke="none" />
       <rect width="140" height="70" rx="4" fill="#fffdf8" />
       {stage ? (
@@ -50,7 +50,7 @@ export default function Illustration() {
     <figure className="split-booking">
       <figcaption>One shoot needs two calendars</figcaption>
       <svg
-        viewBox="0 0 320 188"
+        viewBox="0 0 320 209"
         role="img"
         aria-label="Friday from 17:20 to 17:45. Actor 7’s diary on Cedar’s shard is booked for Dock. The stage on Dock’s shard is still free because the second write failed."
       >
@@ -60,6 +60,12 @@ export default function Illustration() {
         <path d="M160 25v10H79v15m81-15h79v15" fill="none" strokeDasharray="4 3" />
         <path d="m73 44 6 6 6-6" fill="none" />
         <path d="M232 36l14 14m-14 0 14-14" stroke="#ab3c1b" strokeWidth="3" />
+        <text x="79" y="67">
+          Write saved
+        </text>
+        <text x="239" y="67" style={{ fill: '#95371c' }}>
+          Write failed
+        </text>
         <Calendar stage={false} />
         <Calendar stage />
       </svg>

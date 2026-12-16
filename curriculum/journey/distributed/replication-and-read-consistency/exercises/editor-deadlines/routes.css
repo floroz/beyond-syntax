@@ -26,7 +26,7 @@
 .editor-west input {
   display: block;
   width: 100%;
-  margin: 0;
+  margin: 6px 0 0;
   height: 38px;
 }
 .editor-key,
@@ -71,6 +71,7 @@
   justify-content: space-between;
 }
 .editor-heading b {
+  text-align: right;
   color: #983b26;
 }
 .editor-heading b[data-usable='true'] {

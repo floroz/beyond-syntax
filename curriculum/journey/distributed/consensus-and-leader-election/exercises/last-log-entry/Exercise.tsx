@@ -36,8 +36,8 @@ export default function Exercise() {
   return (
     <>
       <div>
-        Each trial starts a fresh election in term 9. B hasn’t voted. Change the candidate’s last
-        entry.
+        Try logs from a different station. Each trial starts a fresh election in term 9. B hasn’t
+        voted. Change the candidate’s last entry.
       </div>
       <div className="exercise-controls vote-term" role="group" aria-label="Candidate’s last term">
         <strong>Last term</strong>
