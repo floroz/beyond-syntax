@@ -6,7 +6,7 @@ A **load balancer** chooses an instance for each new request. Round robin sends 
 
 ## Take over the desk at second 4
 
-In this invented rush, second zero is 11:59:40. A gets the report then. One confirmation request arrives every second from 1 through 12 inclusive. Customers need answers within four seconds of arrival. The report must finish by noon, at second 20.
+In this invented rush, second zero is 11:59:40. A gets the report then. One request for a distinct available room arrives every second from 1 through 12 inclusive. Every job runs to completion, even when late. The report uses the same snapshot taken at zero under both rules. Customers need answers within four seconds of arrival. The report must finish by noon, at second 20.
 
 Each instance prepares one job at a time in arrival order. Normally the report takes four seconds to prepare and a confirmation takes one. Today A takes three times as long as usual. B is healthy. Each prepared job joins one shared database queue and frees the instance to prepare the next job. The database serves jobs in order of readiness, one second each. Ties go to the earlier original arrival. Process completions before dispatching new work at the same instant.
 
@@ -34,15 +34,15 @@ I'd use fewest active in the first case if the count is current and cheap to obt
 
 ## Why did the report slip?
 
-With three-second database service, the first customer starts there at 2 and finishes exactly on time at 5. The second database completion is at 8. In these schedules even customer 3, due at 7, would already be late in that place. Check the actual queue order before attributing later misses to either instance.
+With three-second database service, the first customer starts there at 2 and finishes exactly on time at 5. At 4, B still owes customers 1 and 3. A owes the report and customer 2. The tie sends customer 4 to A under **both** rules. The second database completion is at 8. In these schedules even customer 3, due at 7, would already be late in that place. Check the actual queue order before attributing later misses to either instance.
 
-With both slowdowns, the report reaches the database at 12 either way. Round robin gets five customers there ahead of it. They occupy the database from 2 to 17. The report finishes at 20. Fewest active lets B prepare **six** customers ahead of the report. They occupy the database until 20. The report finishes at 23. Moving people through the first queue faster cost the manager the noon deadline and saved no customer deadline.
+With both slowdowns, the report reaches the database at 12 either way. Round robin gets five customers there ahead of it. They occupy the database from 2 to 17. The report finishes at 20. At 6, A still has three jobs and B has two. Fewest active sends customer 6 to B. The customers ahead of the report are now **1, 3, 5, 6, 7 and 9**. They occupy the database until 20. The report finishes at 23. Moving people through the first queue faster cost the manager the noon deadline and saved no customer deadline.
 
 I'd keep round robin in that last case and work on the shared database. Neither routing rule reduces the work it must do. Replay the same jobs and verify each customer receives exactly one correct decision and the same complete report reaches the manager. Dropping expensive work can make an instance look invitingly idle.
 
 ## Switch the starting instance
 
-Suppose B gets the report first and only A is slow. Would you still promise to save five customers by changing routing?
+Restore one-second database service. Suppose B gets the report first and only A is slow. Would you still promise to save five customers by changing routing?
 
 B now starts with four seconds of work. A's first customer needs three. One unfinished request on each instance tells you little about which will become free first. The same replay starting on B gives five timely decisions with round robin and six with fewest active. Before paying to collect counts across the fleet, vary the starting order, service costs and the delay in those counts. A result from one ordering is a reason to run that test.
 

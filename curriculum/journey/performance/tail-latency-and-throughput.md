@@ -6,7 +6,7 @@ The door counter says **200** people came to the desk in that second.
 
 ## Choose a clock
 
-This is an invented replay of the last second before noon. Each request is for an available room. One server handles them in arrival order. A decision counts when the desk receives the committed confirmation. The target is at least 99% within 50 ms of becoming due. The report must finish by noon.
+This is an invented replay of the last second before noon. Each request is for a different available room. Both reports use the same snapshot taken just before this rush. One server handles them in arrival order. A decision counts when the desk receives the committed confirmation. The target is at least 99% within 50 ms of arrival at the door. The report must finish by noon.
 
 - **Steady** takes 4 ms per confirmation. The report runs separately and finishes 80 ms into the second.
 - **Fast** takes 2 ms per confirmation. Its report monopolizes the server for the first 80 ms, then releases it. Neither design has other costs.
@@ -42,12 +42,16 @@ Requests 0 through 10 miss. The waiting test omitted sixteen arrivals overall an
 
 I'd keep Steady for the rush. It costs two more milliseconds per confirmation but leaves the report off the customers' path. Fast delivers 94.5% on time against a minimum of 198 timely decisions. Check every reply against the allocation ledger before counting it. A design that returns receipts immediately could win a stopwatch test while delivering zero confirmations.
 
+## Can Fast keep the report on the same server?
+
+Steady needs separate report capacity. If that costs too much, try splitting Fast’s 80 ms of report work into two 40 ms stretches starting at 0 and 500 ms. Assume the report can pause and resume on the same snapshot for free. The first customer in each stretch waits 42 ms through confirmation. The queue drains well before the next stretch. All 200 meet the target and the report finishes at 540 ms. I'd test that option before buying a separate server. A query that must hold the server continuously rules it out.
+
 ## What if the next request needs the answer?
 
 A clerk can prepare the next request only after reading the previous allocation. There is one clerk and no outside queue. Would you keep Steady?
 
-Here the waiting client models the work. Fast delivers 183 timely decisions out of 184, above 99%, against Steady's 143 out of 143. Both reports finish. I'd take Fast for that clerk if one late decision is acceptable. For a service with independent visitors and dependent follow-ups, replay the visitors on their own schedule and release each follow-up only after its prerequisite. Match request identifiers across the door, generator and replies. An empty server log cannot distinguish nobody arriving from everybody waiting outside.
+Return to the original uninterrupted report. Here the waiting client models the work. The clock starts when the clerk has a request ready. Fast delivers 183 timely decisions out of 184, above 99%, against Steady's 143 out of 143. Both reports finish. I'd take Fast for that clerk if one late decision is acceptable. For a service with independent visitors and dependent follow-ups, replay the visitors on their own schedule and release each follow-up only after its prerequisite. Match request identifiers across the door, generator and replies. An empty server log cannot distinguish nobody arriving from everybody waiting outside.
 
-*Evidence.* The [independent replay](../../../research/review/observation.md#measurement--keep-the-warning-condition-the-rollout) checks the two arrival mechanisms on a different schedule. The desk timings here are calculated examples.
+*Evidence.* The [arrival comparison](../../../research/investigations/measurement.md#transfer-test--a-generator-that-waits-for-replies) checks the two arrival mechanisms on a different schedule. The desk timings here are calculated examples.
 
 [Performance and Scalability](README.md) · [Next, locate the wait →](worker-and-connection-pools.md) · [Month · day 10](../month.md#week-2--keep-one-database-honest)

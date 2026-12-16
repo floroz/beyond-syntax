@@ -2,9 +2,9 @@
 
 At 11:59 the reservation desk needs two things from one database. Customers are waiting for decisions. The manager needs the occupancy report by noon. The report query just got faster in isolation. Can the desk now keep both promises?
 
-A **receipt** means the desk owes a review. A **confirmation** grants exclusive use of a room from the start of the booking up to its end, excluding the end itself. An honest conflict decision can be timely. A quick receipt cannot count as a decision, and no response target excuses a double booking.
+A **receipt** means the desk owes a decision. It gives the customer no claim on the room. A **confirmation** grants exclusive use of a room from the start of the booking up to its end, excluding the end itself. An honest conflict decision can be timely. A quick receipt cannot count as a decision, and no response target excuses a double booking.
 
-These six lessons use fictional shifts with different traffic and deadlines. Carry the meaning of the answers from one shift to the next. Use the numbers given for each shift.
+These six lessons use fictional shifts with different traffic and deadlines. Unless stated otherwise, requests concern distinct available rooms. Each report covers the same agreed snapshot across alternatives, so moving a query cannot change which bookings count. Carry the meaning of the answers from one shift to the next. Use the numbers given for each shift.
 
 | When you need to… | Start here |
 |---|---|

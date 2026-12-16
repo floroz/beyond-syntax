@@ -4,7 +4,7 @@ The desk's largest event begins selling rooms in three months. The database has 
 
 The following figures are fictional. The desk has already combined a cheaper report query, a better start time and a larger protected writer. The morning peak now costs **6,400 storage operations per second**. This includes the noon report. A confirmation may require several storage operations.
 
-The normal run passes at 12,000 operations per second. During required maintenance the highest tested passing rate is **9,600**. At that rate the desk still delivers at least 99% of decisions within its deadline and finishes the complete report by noon. It preserves the same room constraints, durable acknowledgments and standby protection. Higher tested rates fail. Treat 9,600 as the planning limit for this exercise.
+The normal run passes at 12,000 operations per second. During required maintenance the highest tested passing rate is **9,600**. At that rate the desk still delivers a correct decision within 100 ms of arrival for at least 99% of all requests and finishes the complete report by noon. It preserves the same room constraints, durable acknowledgments and standby protection. Higher tested rates fail. Assume lower rates of the same mix pass too. Treat 9,600 as the planning limit whenever maintenance could coincide with the peak.
 
 ## Put a date on the decision
 
@@ -30,15 +30,15 @@ The growth forecasts give different amounts of room even though today's traffic 
 | 8% | 8,062 | 8,707 | 9,404 | 5.27 months | 1.27 months |
 | 12% | 8,992 | 10,071 | 11,279 | 3.58 months | −0.42 months |
 
-The six-month restore limit falls later in both cases. At 8%, waiting a month leaves about a quarter of a month for further surprises. At 12%, even starting now leaves a gap. If both forecasts are credible, I'd begin preparation now and arrange temporary relief before month 3.58. That decision spends engineering time early. Waiting risks having no way to retry while the original service can still keep its promises.
+The six-month restore limit falls later in both cases. At 8%, waiting a month leaves about a quarter of a month for further surprises. At 12%, even starting now leaves a gap of about 13 days in a 30-day month. If both forecasts are credible, I'd begin preparation now and arrange temporary relief before month 3.58. That decision spends engineering time early. Waiting risks having no way to retry while the original service can still keep its promises.
 
-At 12%, the present peak must fit under `9,600 / 1.12^4 ≈ 6,100.97` to carry the four-month plan. That allows at most **6,100 whole operations per second**. A sustained saving of 300 operations per second today barely clears that test if it grows proportionally with demand, takes no time away from the plan and survives a combined replay. I'd want a larger margin before relying on it.
+At 12%, the present peak must fit under `9,600 / 1.12^4 ≈ 6,100.97` to carry the four-month plan. That allows at most **6,100 whole operations per second**. A sustained saving of 300 operations per second today barely clears that test if it grows proportionally with demand, takes no time away from the plan and survives a combined replay. If the saving stays fixed at 300 operations per second, month four needs `10,070.52 − 300 ≈ 9,771` and fails. Check which work actually grows before relying on the saving.
 
 ## Open the event calendar again
 
 A sponsor adds an unforecast block of rooms at month 3. For one morning it adds **20%** to that day's peak. The sales team suggests averaging it across the quarter. Does that preserve your decision?
 
-Even the slower forecast now needs about `8,062 × 1.20 = 9,674` operations per second that morning. If maintenance must overlap, the planning limit arrives at month 3. A four-month expansion cannot help in time. Test moving maintenance if it can safely wait, or stagger the new block before accepting a fixed opening time. At 8% the normal 12,000 run leaves room for that morning if its workload matches. Verify the rescheduled maintenance window too. Delaying a required job indefinitely buys fictitious capacity.
+Even the slower forecast now needs about `6,400 × 1.08³ × 1.20 ≈ 9,675` operations per second that morning. At 12% it needs about 10,790. If maintenance must overlap, the planning limit arrives at month 3. A four-month expansion cannot help in time. Test moving maintenance if it can safely wait, or stagger the new block before accepting a fixed opening time. The normal 12,000 run leaves room for either forecast that morning if the workload matches. At 12%, moving that one window still leaves the ordinary maintenance problem at month 3.58. Verify the rescheduled maintenance window too. Delaying a required job indefinitely buys fictitious capacity.
 
 ## Decide what to prepare
 
@@ -46,6 +46,6 @@ If measured savings take today's peak down to 5,000 and growth holds at 8%, the 
 
 Running short of preparation time justifies starting work. The desk may still be able to keep one writer. A copy serving the report might buy enough time on one writer. Before counting that saving, decide how recent the report must be, measure the load of keeping the copy current and replay what happens when the copy falls behind.
 
-*Evidence.* The [reviewed forecast calculation](../../../research/review/placement.md#independent-recomputation) uses a separate set of figures. The [Figma account](../../../research/investigations/placement.md#what-changed-at-figma) distinguishes an earlier opportunity to resize from a later forecast involving maintenance and write limits. Neither provides a growth forecast for this venue.
+*Evidence.* The [forecast comparison](../../../research/investigations/placement.md#how-much-time-can-be-spent-deciding) uses a separate set of figures. The [Figma account](../../../research/investigations/placement.md#what-changed-at-figma) distinguishes an earlier opportunity to resize from a later forecast involving maintenance and write limits. Neither provides a growth forecast for this venue.
 
 [Performance and Scalability](README.md) · [Next, which work can safely move? →](../distributed/README.md)
