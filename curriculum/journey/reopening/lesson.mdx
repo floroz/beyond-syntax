@@ -25,11 +25,11 @@ The complete log for this order shows two instructions.
 
 A background job is about to retry Ash. While you check what the job will send, pause outgoing print instructions at the gateway every sender must use. Closing the operator’s console would leave the job running. Keep receiving notices and allow status inquiries.
 
-The gateway log shows it blocked a second copy of Ash, the same ID and the same 70 bundles. Park that retry. The first copy was already past the gateway.
+The gateway log shows it blocked a second copy of Ash, the same ID and the same 70 bundles. Park that retry to keep a worker free for the newsroom. The first copy was already past the gateway.
 
-### What would yesterday’s release send?
+### Can the old sender handle a split order?
 
-A teammate has yesterday’s software running against a copy of the current database. Its health checks pass. Try its next decision on the sponsor’s order in isolation. Here’s the old rule in TypeScript. An open order still has work outstanding.
+A teammate has the old software from before split orders running against a copy of the current database. Its health checks pass. Try its next decision on the sponsor’s order in isolation. Here’s the old rule in TypeScript. An open order still has work outstanding. The test passes in today’s order, including the runs the old rule never reads.
 
 ```ts
 type Order = {
@@ -42,13 +42,17 @@ function nextRun(order: Order) {
   return order.bundles
 }
 
-nextRun({
+const order = {
   open: true,
-  bundles: 120
-})
+  bundles: 120,
+  printed: { Pine: 30 },
+  pending: { Ash: 70 }
+}
+
+nextRun(order)
 ```
 
-The result is **120**. Yesterday’s sender gives that quantity a fresh run ID. Even if Ash never prints, completing this run alongside Pine would make 150. The old rule can’t use the partial completion recorded in the database.
+The result is **120**. The old sender gives that quantity a fresh run ID. Even if Ash never prints, completing this run alongside Pine would make 150. The old rule can’t use the partial completion recorded in the database.
 
 Keep the current release with the gateway hold. Restoring last night’s backup from before the correction and both runs would erase the withdrawal and our record of Pine and Ash. The printer would still have any instructions it received.
 
@@ -91,7 +95,9 @@ With **three connections**, take the score. Approve it alongside Harbour and Mar
 
 Order matters. Approve in the second round and River 37 drops off the list at 05:58:40. Its replacement can finish only at **05:59:20**. Even with the other 23 files ready, River misses the launch.
 
-With **two connections**, defer the score. The four remaining builds use all four places across the two rounds. Spending two places on the score would leave room for just two of those builds. Choose Harbour and Market and you launch **22**, including the updated River. Hill and Park have to wait.
+With **two connections**, defer the score. Use all four places across the two rounds for the outstanding builds. All **24** launch with River at revision 37.
+
+Accept the score anyway and you spend two places on River. That leaves room for just two other builds. Choose Harbour and Market and you launch **22**, including the updated River. Hill and Park have to wait.
 
 ## 05:58:40 · Hand over the promises
 
@@ -107,15 +113,17 @@ If you took the score with two connections, change the first instruction. Launch
 
 ## After launch · Reopen for one run
 
-The incoming engineer finds a release that understands split orders. Ash is still unresolved. Two operators each request the last 20 bundles. In a rehearsal, both read 20 available before either saves a run. Both get a fresh ID. If everything prints, that’s **30 + 70 + 20 + 20 = 140**.
+The incoming engineer tests last night’s split-order release on a copy. Ash is still unresolved. Two operators each request the last 20 bundles. In a rehearsal, both read 20 available before either saves a run. Both get a fresh ID. If everything prints, that’s **30 + 70 + 20 + 20 = 140**.
 
 How would you let one request through while stopping the other and the 120 from the old software test?
 
-Make every writer take the same lock on this order. Inside a database transaction, acquire the lock **before** reading the latest runs. Check what’s free, then save the reservation with its ID and quantity. Hold the lock until the transaction commits. Only committed runs can be sent.
+In the corrected sender, every writer takes the same lock on the order. Inside a transaction, acquire that lock, then read the runs in a **fresh view** that includes everything committed while you waited. A snapshot from before the wait could still show 20 free. If you can’t get a current view, abort and retry.
 
-The next operator now reads the first reservation and finds zero available. A repeated Pine notice updates the same run, so it can’t add another 30. Release a reservation only when the printer rules out both past and future printing for that ID.
+Check what’s free, then save the reservation with its ID and quantity. Hold the lock through commit. Only committed runs can be sent.
 
-Test on a copy. Race the two requests again. Edit a delivery note and check that the reservation survives. Try the old sender’s test instruction against a copy of the gateway. A blanket hold stops both the old 120 and the reserved 20. Require an exact match to the authorized order, run ID and quantity so only the reserved instruction can pass.
+The next operator sees the first reservation and finds zero available. Keep one record per order and run ID. A completion notice marks that record printed. Pine’s 30 count once even if the notice comes twice. Only free up a run’s quantity if the printer rules out both past and future printing for that ID.
+
+Start both transactions before either saves a run. Verify that only one reservation commits. Edit a delivery note and check that the reservation survives. Try the old sender’s test instruction against a copy of the gateway. A blanket hold stops both the old 120 and the reserved 20. Require an exact match to the authorized order, run ID and quantity so only the reserved instruction can pass.
 
 Once the duty engineer verifies every sender uses that gateway and there’s capacity for a send, recheck the live order under the lock. If the same 20 are free, reserve them under a new ID and authorize just that run. Keep its reservation through a lost reply. The operator can also request a separate authorization for the exact Ash retry after checking the order still stands and the printer still protects that ID.
 
@@ -123,7 +131,7 @@ With the new 20 reserved, if Ash later proves impossible, only its 70 become ava
 
 The print operator still owes the sponsor a delivery check. Keep each run on the handover until the printer accounts for it and the sponsor receives the agreed quantity.
 
-At your next handover, name one action you’d let through, the evidence that supports it and one action you’d still block. Give the hold an owner and a time to check back. If your evidence is “the service is healthy,” try yesterday’s sender against today’s order.
+At your next handover, name one action you’d let through, the evidence that supports it and one action you’d still block. Give the hold an owner and a time to check back. If your evidence is “the service is healthy,” try the old sender against today’s order.
 
 <Editorial>
 
