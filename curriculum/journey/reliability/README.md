@@ -1,29 +1,21 @@
 # Reliability and Production Engineering
 
-At 08:30 the desk has a line of customers. Your service is answering every request. The clerk says nobody is getting a room. Start with what each caller actually received. By the end of the shift you'll have to tell the clerk which promises still hold after a failed release.
+A page wakes you up. You can see what the machines are doing, but what are people still waiting for? The answer affects how urgently you act, which operations you interrupt and what it takes to declare recovery.
 
-A **receipt** means the desk owes a decision. A **confirmation** grants exclusive use of a room from the start up to, but excluding, the end. Two active confirmations for the same room may meet at 11:00 but must never overlap. Cancellation takes effect at commit. A refund may settle later. Each fictional shift supplies its own traffic, deadlines and failure conditions.
+The first four lessons cover detecting trouble and limiting its reach. The next four deal with changing a running system. The last three ask what survives a failure and how to account for unfinished work.
 
-## Operate a small service
+| Lesson | Question |
+|---|---|
+| 1. [Service levels and monitoring](service-levels.md) | Whose experience does a service target measure? |
+| 2. [Paging and incident response](paging.md) | When would interrupting someone change the outcome? |
+| 3. [Observability and diagnosis](diagnosis.md) | Which observation could distinguish competing explanations? |
+| 4. [Failure isolation and circuit breakers](failure-isolation.md) | How much work can a struggling dependency safely take? |
+| 5. [Staged deployment](staged-deployment.md) | What does a small release tell you about a wider rollout? |
+| 6. [Live migration](live-migration.md) | Can data move safely while it is still changing? |
+| 7. [Cutover](cutover.md) | When is there enough time to switch writers and verify the result? |
+| 8. [Rollback](rollback.md) | Which operations can an earlier release still perform correctly? |
+| 9. [Redundancy and failover](failover.md) | What must a standby prove before it takes over? |
+| 10. [Disaster recovery](disaster-recovery.md) | Which state should a restore recover, and how long will it take? |
+| 11. [Reconciliation](reconciliation.md) | Which obligations remain open when records disagree? |
 
-1. [Service levels and monitoring](service-levels.md) · Count decisions for everyone who asked, including people who never reached a worker.
-2. [Paging and incident response](paging.md) · Decide which interruptions can still save a customer deadline.
-3. [Observability and diagnosis](diagnosis.md) · Trace a vanished cancellation to the answer the clerk actually saw.
-4. [Failure isolation and circuit breakers](failure-isolation.md) · Keep list requests moving through a payment outage and a shaky recovery.
-
-## Change the running service
-
-5. [Staged deployment](staged-deployment.md) · Find out whether a small release exercised the changed work.
-6. [Live migration](live-migration.md) · Calculate when a copy can catch up and find a gap after a restart.
-7. [Cutover](cutover.md) · Allow time to fail the final test and return, even with an old job waiting to wake up.
-8. [Rollback](rollback.md) · Try yesterday's refund code on today's partial payments.
-
-## Recover the service and its promises
-
-9. [Failover and redundancy](failover.md) · Decide when a surviving copy can take new bookings.
-10. [Disaster recovery](disaster-recovery.md) · Recover a deleted floor plan without reviving an old access grant.
-11. [Reconciliation](reconciliation.md) · Find the passengers at risk and account for a missing payment reply.
-
-**[The desk opens in eight minutes. Which bookings can you honor?](../reopening.md)** Bring the decisions together in one morning incident. Give the clerk an answer now and name the evidence that would change it.
-
-[← Distributed Systems](../distributed/README.md) · [All six disciplines](../README.md) · [Closing incident →](../reopening.md)
+[← Distributed Systems](../distributed/README.md) · [Full sequence](../README.md) · [Closing incident →](../reopening.md)

@@ -1,107 +1,84 @@
-# From one reservation to a service in production
+# Engineering systems, one decision at a time
 
-A customer asks for the last room. Your service replies in 80 milliseconds. The customer buys a train ticket. What, exactly, have you promised?
+**41 independent lessons in six disciplines, plus a [closing incident](reopening.md).** Pick a question that came up at work, follow the [four-week selection](month.md) or read the whole sequence. Each lesson supplies its own problem, assumptions and worked answer.
 
-Follow that promise from a single function to a live incident. Before each worked answer, pick a design and write down one result you expect to see. Then change one fact. **What would make you switch?**
-
-## Pick a way in
-
-- **[Follow the service for four weeks](month.md).** Take twenty selected decisions from the first customer reply to the incident at the desk.
-- **[Browse every lesson](#the-full-sequence).** Start with a question you have today or read each discipline in order. The cases restate the assumptions needed to enter there.
-- **Trace one symptom.** Stop once you have a defensible decision. If it depends on an assumption you can't verify, take the next question with you.
-
-| The immediate problem | The first check | Where the same symptom can lead |
-|---|---|---|
-| Two customers got the last room | [Can one handler suspend between checking and claiming?](concurrency/atomic-check-and-claim.md) | [Which rule reaches the importer too?](data/records-and-room-conflicts.md) |
-| The database is “too slow” | [Read the plan for the actual query](data/indexes-and-query-plans.md) | [Find the resource still occupied](performance/worker-and-connection-pools.md) and [test a larger writer against more application instances](performance/vertical-and-horizontal-scaling.md). |
-| We might have to shard | [Which claims would the key separate?](data/partition-keys-and-sharding.md) | [How long can one writer last?](performance/capacity-planning.md) If the split still earns its cost, [stall one owner](distributed/cross-shard-transactions.md) and [interrupt the move](reliability/live-migration.md). |
-| My saved change vanished | [Separate a late cache fill from an old snapshot](data/snapshots-and-cache-fills.md) | [Check the answering replica](distributed/replication-and-read-consistency.md) and [reconstruct the failed read](reliability/diagnosis.md). |
-| The payment timed out | [Could a remote charge still settle?](distributed/partial-failure-and-timeouts.md) | [Decide whether you can retry](distributed/retries-and-idempotency.md) and [match the dispatches to settlements](reliability/reconciliation.md). Compare [a timed-out file read](concurrency/cancellation-and-cleanup.md) where different evidence lets you resume. |
-| A bad release is live | [Check which traffic actually saw it](reliability/staged-deployment.md) | [Test the fallback on state that now exists](reliability/rollback.md) before [reopening the desk](reopening.md). |
-
-## The service you'll meet
-
-A desk clerk and a self-service client accept requests. A receipt means someone owes the customer a decision. A confirmation reserves a room for an interval, including its start and excluding its end. Two active confirmations for the same room must never overlap. A service target for answering promptly allows some late answers. It gives nobody permission to sell a room twice.
-
-Each case changes a few conditions. Some rooms need an instructor. Some bookings need deposits. An importer may write directly to the same store. Figures belong to the case that states them. Carry the promises and the questions forward, and check the new assumptions before reusing a calculation.
+To get more out of a comparison, predict something you could check. Which handler runs? How many rows come back? When can the last request finish? Then test what happens when one condition changes.
 
 ## The full sequence
 
 ### 1 · [Software Architecture and Design](architecture/README.md)
 
-A preview of an empty calendar becomes a promise when someone commits the room. Keep that decision intact as the callers, dependencies and release boundaries change.
+Start with what a caller can expect. Widen the boundary from a function to a unit you can deploy.
 
-1. [API contracts](architecture/api-contracts.md) · Can the customer buy the train ticket?
-2. [Module boundaries and coupling](architecture/module-boundaries.md) · Who needs to know about the cleaners?
-3. [Shared libraries and compatibility](architecture/library-compatibility.md) · An upgrade changes which error handler runs.
-4. [Asynchronous handoffs](architecture/asynchronous-handoffs.md) · When can the desk reply before sending mail?
-5. [Processes and services](architecture/service-boundaries.md) · Would a separate release contain the crash?
+1. [API contracts](architecture/api-contracts.md) · Which result does a successful response guarantee?
+2. [Module boundaries and coupling](architecture/module-boundaries.md) · Which changes should require callers to edit their code?
+3. [Library compatibility](architecture/library-compatibility.md) · How can an upgrade change behavior without changing a call site?
+4. [Asynchronous handoffs](architecture/asynchronous-handoffs.md) · What has to happen before you can reply and finish work later?
+5. [Process and service boundaries](architecture/service-boundaries.md) · What would a separate process or an independent release buy?
 
 ### 2 · [Concurrency and Execution](concurrency/README.md)
 
-Two callers reach the same operation. Find what can overlap, which state they share and how long each may keep using it.
+Consider two operations in flight at once. Follow the time each gets to run and the state each can reach.
 
-1. [Event loops, threads and processes](concurrency/execution-models.md) · Can a second handler answer while the first waits?
-2. [Atomicity and locks](concurrency/atomic-check-and-claim.md) · One stored hold, two successful replies.
-3. [Contention and deadlock](concurrency/contention-and-deadlock.md) · Will either transfer finish?
-4. [Borrowing and memory retention](concurrency/borrowed-memory.md) · Two badges print the same room.
-5. [Cancellation and cleanup](concurrency/cancellation-and-cleanup.md) · Can the next import have this buffer?
+1. [Event loops, threads and processes](concurrency/execution-models.md) · Where can a second task run, and which state will it see?
+2. [Atomicity and locks](concurrency/atomic-check-and-claim.md) · Which steps must appear indivisible to a competitor?
+3. [Contention and deadlock](concurrency/contention-and-deadlock.md) · Can any of the waiting operations make progress?
+4. [Borrowed memory and retention](concurrency/borrowed-memory.md) · How long will a value stay valid, and what will it keep alive?
+5. [Cancellation and cleanup](concurrency/cancellation-and-cleanup.md) · When can a resource be reused after a timeout?
 
 ### 3 · [Data Systems](data/README.md)
 
-An importer can bypass the first process's lock. Move the decision to a store every writer reaches. Then check what its readers can infer.
+Decide what to store, how to change it safely and what a query should return. Then compare ways to find, reuse and place the data.
 
-1. [Keys and constraints](data/records-and-room-conflicts.md) · Which two claims must collide?
-2. [Transactions and isolation](data/transactions-and-isolation.md) · One instructor, two classrooms.
-3. [Joins and counts](data/joins-and-counts.md) · Did we really sell three hours in two?
-4. [Indexes and query plans](data/indexes-and-query-plans.md) · Why did the big report get slower?
-5. [Snapshots and cache invalidation](data/snapshots-and-cache-fills.md) · Where did the confirmation go?
-6. [Partition keys and skew](data/partition-keys-and-sharding.md) · Will a second writer help?
+1. [Tables, keys and constraints](data/records-and-room-conflicts.md) · What does one row represent, and which combinations are valid?
+2. [Transactions and isolation](data/transactions-and-isolation.md) · What can concurrent changes do to a rule that spans rows?
+3. [Joins, grouping and counts](data/joins-and-counts.md) · When tables meet, how many times should each item count?
+4. [Indexes and query plans](data/indexes-and-query-plans.md) · How much work does a query do, and is an index worth maintaining?
+5. [Snapshots and cache invalidation](data/snapshots-and-cache-fills.md) · Which version of the data did a read actually see?
+6. [Partition keys and sharding](data/partition-keys-and-sharding.md) · How would a split distribute load and affect checks across records?
 
 ### 4 · [Performance and Scalability](performance/README.md)
 
-The report is correct and confirmations are late. Measure demand from when it comes due, then test each proposed fix against both deadlines.
+Measure who waits and what limits completion before choosing how to spend capacity.
 
-1. [Tail latency and throughput](performance/tail-latency-and-throughput.md) · Where did sixteen customers go?
-2. [Worker and connection pools](performance/worker-and-connection-pools.md) · Why is a quiet machine keeping people waiting?
-3. [Backpressure and admission](performance/backpressure-and-admission.md) · Who gets the next two places?
-4. [Scaling up and out](performance/vertical-and-horizontal-scaling.md) · Which purchase raises the limit?
-5. [Load balancing](performance/load-balancing.md) · Can a better route rescue the report?
-6. [Capacity planning](performance/capacity-planning.md) · When must the team start preparing?
+1. [Tail latency and throughput](performance/tail-latency-and-throughput.md) · Which slow requests does a benchmark capture?
+2. [Worker and connection pools](performance/worker-and-connection-pools.md) · Which resource is a queued job waiting for?
+3. [Backpressure and admission](performance/backpressure-and-admission.md) · Who should wait when work arrives faster than it can finish?
+4. [Vertical and horizontal scaling](performance/vertical-and-horizontal-scaling.md) · When would a larger machine help more than additional machines?
+5. [Load balancing](performance/load-balancing.md) · What can a routing policy change about completion times?
+6. [Capacity planning](performance/capacity-planning.md) · How far ahead of demand do you need to act?
 
 ### 5 · [Distributed Systems](distributed/README.md)
 
-A provider can finish after you stop waiting. A replica can answer without the latest change. Decide which evidence is enough to act while another participant is out of sight.
+Reason about incomplete information, from a missing reply to a decision shared by several machines.
 
-1. [Partial failure and timeouts](distributed/partial-failure-and-timeouts.md) · Did the provider take the deposit?
-2. [Retries and idempotency](distributed/retries-and-idempotency.md) · What if the customer withdraws?
-3. [Webhook acknowledgments](distributed/webhook-acknowledgments.md) · When can the sender discard its copy?
-4. [Broker delivery guarantees](distributed/broker-delivery.md) · What survives a consumer crash?
-5. [Replication and read consistency](distributed/replication-and-read-consistency.md) · When can a copy answer?
-6. [Consensus and leader election](distributed/consensus-and-leader-election.md) · Which booking survives the vote?
-7. [Fencing stale writers](distributed/fencing-stale-writers.md) · What if the former leader writes first?
-8. [Cross-shard transactions](distributed/cross-shard-transactions.md) · Which bookings still need one decision?
+1. [Partial failure and timeouts](distributed/partial-failure-and-timeouts.md) · Which remote outcomes fit the caller's observations?
+2. [Retries and idempotency](distributed/retries-and-idempotency.md) · When is another attempt safe and still wanted?
+3. [Webhook acknowledgments](distributed/webhook-acknowledgments.md) · What does a successful response let an event sender forget?
+4. [Broker delivery and consumer offsets](distributed/broker-delivery.md) · Where should a consumer resume after a crash?
+5. [Replication and read consistency](distributed/replication-and-read-consistency.md) · Which reads can a copy serve, and how fresh must it be?
+6. [Consensus and leader election](distributed/consensus-and-leader-election.md) · Which decisions survive a change of leader?
+7. [Fencing stale writers](distributed/fencing-stale-writers.md) · When does a former writer lose the power to act?
+8. [Cross-shard transactions](distributed/cross-shard-transactions.md) · When do independent writers need to decide together?
 
 ### 6 · [Reliability and Production Engineering](reliability/README.md)
 
-A release changes the refund rules while bookings are still arriving. Decide whether to intervene, what can stay open and how to prove a repair worked.
+Decide when to intervene, how to change a live system and what counts as recovery.
 
-1. [Service levels and monitoring](reliability/service-levels.md) · Does a timely receipt count?
-2. [Alerting and incident response](reliability/paging.md) · Would waking someone help?
-3. [Observability and diagnosis](reliability/diagnosis.md) · Why did a cancellation vanish?
-4. [Isolation, circuit breakers and degradation](reliability/failure-isolation.md) · Can the desk outlast a payment stall?
-5. [Staged deployment](reliability/staged-deployment.md) · Did the canary run a refund?
-6. [Live migration](reliability/live-migration.md) · Can the copy catch up?
-7. [Cutover](reliability/cutover.md) · How late can we turn back?
-8. [Rollback](reliability/rollback.md) · How much would yesterday's release refund?
-9. [Redundancy and failover](reliability/failover.md) · Which standby can take bookings?
-10. [Disaster recovery](reliability/disaster-recovery.md) · How much should we restore?
-11. [Reconciliation](reliability/reconciliation.md) · Which obligations expire first?
+1. [Service levels and monitoring](reliability/service-levels.md) · Whose experience does a service target measure?
+2. [Paging and incident response](reliability/paging.md) · When would interrupting someone change the outcome?
+3. [Observability and diagnosis](reliability/diagnosis.md) · Which observation could distinguish competing explanations?
+4. [Failure isolation and circuit breakers](reliability/failure-isolation.md) · How much work can a struggling dependency safely take?
+5. [Staged deployment](reliability/staged-deployment.md) · What does a small release tell you about a wider rollout?
+6. [Live migration](reliability/live-migration.md) · Can data move safely while it is still changing?
+7. [Cutover](reliability/cutover.md) · When is there enough time to switch writers and verify the result?
+8. [Rollback](reliability/rollback.md) · Which operations can an earlier release still perform correctly?
+9. [Redundancy and failover](reliability/failover.md) · What must a standby prove before it takes over?
+10. [Disaster recovery](reliability/disaster-recovery.md) · Which state should a restore recover, and how long will it take?
+11. [Reconciliation](reliability/reconciliation.md) · Which obligations remain open when records disagree?
 
-## At the end of either route
+## Closing incident
 
-[The desk opens in eight minutes. Which bookings can you honor?](reopening.md) puts a stale room list, a delayed refund and an attractive rollback in the same incident. Then one more customer arrives. Can you promise them a room and still open on time?
+[What can resume now, and what still needs an owner?](reopening.md) Make a recovery decision with incomplete information. Revise it as the evidence changes, then compare your handover with a worked response. You can try the incident on its own.
 
-The cases are original exercises. Where a result comes from a real test or production account, the lesson distinguishes it from the invented situation. These are lesson designs. Their pacing and usefulness for practicing engineers still need learner testing.
-
-[Curriculum and earlier edition](../README.md) · [Evidence and remaining questions](../../research/extensions/README.md)
+[Curriculum and earlier edition](../README.md) · [Evidence and reading notes](../../research/knowledge/README.md)
