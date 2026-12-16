@@ -2,51 +2,64 @@
 
 A ranger closes the Ridge Trail after a footbridge washes out. The park app says *Closed · revision 67*. A minute later a hiker opens the trail page and sees *Open · revision 66*. The hiker sends you a screenshot. You refresh the page. It says *Closed*.
 
-The database saved the closure before the hiker opened the page. The trail has one history and nobody reopened it. While you investigate, staff can check the current status directly with the ranger before letting anyone through. A line starts to form.
+The database saved the closure before the hiker opened the page. Nobody reopened the trail. While you investigate, staff can check the current status directly with the ranger before letting anyone through. A line starts to form.
 
 ## One minute until the records expire
 
 The ordinary log says the hiker's request succeeded in 22 ms. A detailed record of the work behind it will expire in a minute. You have time to save that record or run a fresh test against every server.
 
-The app can reuse a saved answer from a **cache**, read from a database copy still catching up, or ask the database that recorded the closure. Even that last database can give an ongoing transaction the same view it saw earlier.
+The app can reuse an earlier answer from a **cache**, read from a database copy still catching up, or ask the database that recorded the closure. Even that last database can give an ongoing operation the same view it saw earlier.
 
-**Which evidence would you keep? What would convince you to bypass the cache, and what would make you leave it alone?**
+**Which evidence would you keep? Give two explanations for the screenshot that a successful refresh couldn't distinguish.**
 
-I'd save the original record. All three routes could give the right answer now. A **trace** connects the work different parts of a service did for one request. Start with the hiker's request identifier and find the step that supplied revision 66. A database query in the trace could have been preparing a newer answer for the next visitor.
+I'd save the original record. Both an old cache entry and a delayed copy could have caught up before you refreshed. A **trace** connects the work different parts of a service did for one request. The hiker's screenshot includes a support code that lets you retrieve the trace.
 
-## Who put *Open* back?
+## Two reads, one reply
 
-The trace shows a database query that read *Closed · 67*. Check its timing. It finished **after** the app sent the hiker *Open · 66*. That query was running in the background to refresh the page. The response itself came from a cache entry that identifies the earlier request that filled it. You find that request's trace and the cache's record of when it processed the instruction to discard the old answer.
+Here's what ran under that code. All times are measured at the app server from the start of the request. The page can use a saved answer while a second lookup prepares a fresh one for the next visitor.
 
-Read the events in order. **What will the cache contain after the third event?**
+| Time | Recorded event |
+|---:|---|
+| 0 ms | Start Ridge Trail page. |
+| 2 ms | Ask the cache and start a database lookup. |
+| 4 ms | Cache returns *Open · 66*. Entry created by request P3. |
+| 22 ms | Finish sending *Open · 66* to the hiker. |
+| 29 ms | Database returns *Closed · 67*. |
 
-1. A visitor's request reads *Open · 66* and starts assembling a trail page.
-2. The ranger saves *Closed · 67*. The cache gets the instruction to discard the old page and empties the entry.
-3. The first request finishes assembling its page and saves it in the empty space.
+A colleague wants to wait for the database copy to catch up. **Which result could have supplied the hiker's page? Does this trace prove the cache ignored an instruction to discard revision 66?**
 
-The cache holds *Open · 66*. The instruction to discard it arrived too early. Waiting for a database copy to catch up won't dislodge that page.
+The database answer came seven milliseconds too late to make the page. Of the two reads, only the cache could have supplied it. I'd bypass this cache for trail status and request a fresh view from the database that takes edits. Watch the extra load. Keep the entrance check in place. A trail can close between a fresh lookup and a hiker reaching the gate.
 
-For now, bypass this cache for trail status and request a fresh view from the database that takes edits. Watch the extra load. Keep the entrance check in place. A trail can close between a fresh lookup and a hiker reaching the gate.
+But we still haven't seen the cache ignore anything. Perhaps the instruction hadn't reached it yet. Or perhaps it arrived, the cache cleared the entry and an older request put it back.
 
-## Make the failure happen on purpose
+## What should you record next time?
 
-Pause a request carrying 66. Process the instruction to discard anything older than 67, then evict the ordinary entry to free space. Let the request resume. Can it put 66 back?
+You have room for one more kind of record. A teammate suggests logging when the ranger's app **sent** the instruction to clear the entry. Could the same send time fit both explanations?
 
-To reject it, the cache needs to remember the minimum revision even after the page is gone, for as long as an older request could still finish. Check the revision and store the page in one indivisible operation. Otherwise the closure can arrive between those two steps. This repair still leaves a gap while the instruction is in transit.
+Imagine sending it at 12:01:00, the moment the ranger saved the closure. Request P3 read *Open* just before that and finished building its page at 12:01:30. The hiker arrived at 12:02:00.
 
-## Optional · Two other screenshots that look identical
+| When the cache processed the instruction | When it stored P3's page | What the hiker saw |
+|---|---|---|
+| 12:02:10 | 12:01:30 | Open |
+| 12:01:05 | 12:01:30 | Open |
 
-In each case the cache was bypassed. Decide what to change before asking for the status again.
+I'd record the order in which the cache itself processes removals and stores replies. Include the trail, revision, request ID and which copy of the cache took the action. That lets you connect the hiker's read to P3 and the ranger's edit without relying on clocks on different machines to agree.
 
-- **A copy answered.** It had saved the closure to disk. When the query chose which records it could see, the copy had applied changes only through 66.
-- **The original database answered.** A long-running transaction had already read revision 66. It keeps that view, called a **snapshot**, for every subsequent read.
+In the first case, investigate delivery of the instruction. In the second, reproduce the order by pausing P3, processing the removal and then releasing P3. Check that the cache remembers to refuse anything older than 67 even when the entry itself is gone. That repair alone leaves the first case open.
 
-For the copy, wait until it has applied 67 before taking a fresh snapshot, or use another current source with enough capacity. For the long-running transaction, end the old read and start a fresh one. Record when the database chose its view. A transaction can begin before the closure and choose its view afterward.
+This is the practical test of **observability** here. Can you tell which of two different repairs to try from the records the system leaves behind?
 
-If the hiker's trace is gone and all you have is a successful refresh, the cause remains unknown. Add the missing records and check that you can follow a deliberately delayed page all the way to a visitor's screen.
+## Optional · A different trace
+
+This time the cache misses. The database supplies *Open · 66* in 18 ms. You can see that the database connection opened before the ranger closed the trail. What else do you need?
+
+- **Which database answered?** A copy could have saved the closure to disk without applying it to the records a query can see. Check how far it had applied changes at the time of the read.
+- **When did the query choose its view?** Even on the original database, several reads can use one fixed view called a **snapshot**. A connection opened before the closure could still take a fresh snapshot afterward. Look for the step that fixed the view.
+
+For a delayed copy, wait for the closure to be applied before taking a fresh snapshot. For an older snapshot on the original, start a fresh read there. If all you have is a successful refresh, the original cause remains unknown. Reproducing a failure shows it's possible.
 
 ---
 
-*Sources.* The trail incident adapts [three constructed histories of a stale read](../../../research/review/placement.md#0508--three-histories-and-a-failed-remedy). The [database behavior and limits of the evidence](../../../research/extensions/review/reliability.md#primary-passages-reopened) explain why each history is possible.
+*Sources.* The trail, traces and times are invented. The [three histories of a stale read](../../../research/review/placement.md#0508--three-histories-and-a-failed-remedy) and [diagnostic checks](../../../research/extensions/review/reliability.md#independent-checks-and-editorial-decisions) are worked examples. The [database behavior and limits of the evidence](../../../research/extensions/review/reliability.md#primary-passages-reopened) explain why each database history is possible.
 
 [Reliability and Production Engineering](README.md) · [Full sequence · Failure isolation and circuit breakers →](failure-isolation.md)
