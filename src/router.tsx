@@ -10,16 +10,12 @@ import { ArrowRight } from 'lucide-react'
 import { App, useReadingSession } from './App'
 import { Home, sampleLesson } from './Home'
 import { Introduction, introductionRoute } from './Introduction'
-import { Recap } from './Pages'
-import { Prototype } from './Prototype'
 import { origin } from './PageHead'
-import { Reader } from './Reader'
 import { SiteLink } from '#ui/SiteLink'
 import { SampleRecap } from './features/replication-example/Example'
 import { Curriculum } from './journey/Curriculum'
 import { JourneyReader } from './journey/JourneyReader'
 import { aliases, lessonRoute } from './journey/routes'
-import { isId } from './model'
 
 function MissingPage() {
   return (
@@ -97,63 +93,8 @@ const curriculumLesson = createRoute({
   },
 })
 
-const discipline = createRoute({
-  getParentRoute: () => root,
-  path: '/discipline/$id',
-  loader: ({ params }) => {
-    const introduction = introductionRoute('/discipline/' + params.id)
-    if (!introduction) throw notFound()
-    return introduction
-  },
-  component: function DisciplinePage() {
-    return <Introduction {...discipline.useLoaderData()} />
-  },
-})
-
-const lesson = createRoute({
-  getParentRoute: () => root,
-  path: '/lesson/$id',
-  loader: ({ params }) => {
-    if (!isId(params.id)) throw notFound()
-    return params.id
-  },
-  component: function LessonPage() {
-    const id = lesson.useLoaderData()
-    const { guidedStep, sample } = useReadingSession()
-    return <Reader id={id} guidedStep={guidedStep} initial={id === '05.08' ? sample : undefined} />
-  },
-})
-
-const recap = createRoute({
-  getParentRoute: () => root,
-  path: '/recap/$id',
-  loader: ({ params }) => {
-    if (params.id !== '01' && params.id !== '05') throw notFound()
-    return params.id
-  },
-  component: function RecapPage() {
-    return <Recap section={recap.useLoaderData()} />
-  },
-})
-
-const prototype = createRoute({
-  getParentRoute: () => root,
-  path: '/prototype',
-  component: function PrototypePage() {
-    const { current, sample, setSample } = useReadingSession()
-    return (
-      <Prototype
-        current={current}
-        sample={sample}
-        onSample={(outcome) => setSample({ outcome })}
-        onDraft={(draft) => setSample({ draft })}
-      />
-    )
-  },
-})
-
-// Match legacy aliases so a client-side navigation can redirect as well as a direct request.
-const legacy = createRoute({
+// Match preview aliases so a client-side navigation can redirect as well as a direct request.
+const fallback = createRoute({
   getParentRoute: () => root,
   path: '$',
   loader: () => {
@@ -166,11 +107,7 @@ const routeTree = root.addChildren([
   curriculum,
   curriculumSection,
   curriculumLesson,
-  discipline,
-  lesson,
-  recap,
-  legacy,
-  ...(import.meta.env.DEV ? [prototype] : []),
+  fallback,
 ])
 
 export function canonicalize(url: URL) {
@@ -178,14 +115,11 @@ export function canonicalize(url: URL) {
   const alias = aliases.get(path)
   if (alias) url.pathname = alias
   const canonicalPath = alias ?? path
-  const obsoleteParam =
-    canonicalPath === '/curriculum' || canonicalPath.startsWith('/curriculum/')
-      ? 'version'
-      : canonicalPath === '/lesson/05.08'
-        ? 'view'
-        : undefined
-  if (obsoleteParam && url.searchParams.has(obsoleteParam)) {
-    url.searchParams.delete(obsoleteParam)
+  if (
+    (canonicalPath === '/curriculum' || canonicalPath.startsWith('/curriculum/')) &&
+    url.searchParams.has('version')
+  ) {
+    url.searchParams.delete('version')
     return true
   }
   return !!alias

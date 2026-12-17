@@ -2,7 +2,7 @@ import { useId } from 'react'
 import { Button } from '#ui/Button'
 import { Alert } from '#ui/Alert'
 import { Clock3, Database as PrimaryIcon, Server } from 'lucide-react'
-import { Computer, Database, Packet } from '../../lessons/Network'
+import { Computer, Database, Packet } from '#ui/Network'
 import { Hatch } from './ProfileStory'
 import { initialRun, lags, read, routes, type Route, type Run } from './model'
 

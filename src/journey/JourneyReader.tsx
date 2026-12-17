@@ -60,10 +60,7 @@ function LoadedEssay({ lesson, group, children }: Props) {
     target?.scrollIntoView()
   }, [lesson])
   return (
-    <article
-      className="replication-essay journey-reader"
-      data-pending-controls={useHydrated() ? undefined : true}
-    >
+    <article className="journey-reader" data-pending-controls={useHydrated() ? undefined : true}>
       <EssayUtilities
         path={curriculumLink(lesson)}
         label={group.title + ' · ' + lesson.title}

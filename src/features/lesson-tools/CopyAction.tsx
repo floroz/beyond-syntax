@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, Copy, Link2 } from 'lucide-react'
+import { Check, Link2 } from 'lucide-react'
 import { Button } from '#ui/Button'
 import { Input } from '#ui/TextField'
 
-export function CopyAction({ text, action }: { text: string; action: 'lesson' | 'draft' }) {
-  const label = action === 'lesson' ? 'Copy lesson link' : 'Copy draft'
+export function CopyAction({ text }: { text: string }) {
   const [state, setState] = useState<'ready' | 'copied' | 'manual'>('ready')
   const ref = useRef<HTMLInputElement>(null)
   useEffect(() => {
@@ -22,7 +21,7 @@ export function CopyAction({ text, action }: { text: string; action: 'lesson' | 
     }
   }
   if (state === 'manual')
-    return action !== 'draft' ? (
+    return (
       <Input
         aria-label="Lesson link"
         readOnly
@@ -30,8 +29,6 @@ export function CopyAction({ text, action }: { text: string; action: 'lesson' | 
         ref={ref}
         onFocus={(e) => e.target.select()}
       />
-    ) : (
-      <span role="status">Select and copy the draft above.</span>
     )
   return (
     <Button onClick={copy} className="copy-action" type="button" aria-live="polite">
@@ -41,8 +38,7 @@ export function CopyAction({ text, action }: { text: string; action: 'lesson' | 
         </>
       ) : (
         <>
-          {action !== 'draft' ? <Link2 /> : <Copy />}
-          {label}
+          <Link2 /> Copy lesson link
         </>
       )}
     </Button>

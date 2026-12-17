@@ -4,12 +4,9 @@ import { RouterProvider } from '@tanstack/react-router'
 import { canonicalize, createAppRouter } from './router'
 import '@fontsource/ibm-plex-mono/latin-500.css'
 import './base.css'
-import './labs.css'
 import './pages.css'
 import './home.css'
-import './recap.css'
-import './guide.css'
-import './replication-essay.css'
+import './essay.css'
 import './journey/reader.css'
 
 // Alias HTML is copied from the canonical page at build time.

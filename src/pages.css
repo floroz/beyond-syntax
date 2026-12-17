@@ -1,25 +1,6 @@
-.discipline,
-.reading-grid,
-.reflection {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6%;
-}
-.crumbs,
-.reader-tools,
-.reader-tools button,
-.lab-caption,
-.lab-caption span,
-.invitation,
-.reflection-actions,
-.lesson-end footer,
-.end-nav,
-.copy-action,
-.chapter-nav {
-  display: flex;
-  align-items: center;
-}
 .discipline {
+  display: grid;
+  gap: 6%;
   padding: 42px 0;
   border-top: 1px solid #cdcdc8;
   grid-template-columns: 1fr 1.65fr;
@@ -39,39 +20,11 @@
   width: 115px;
   margin: 0 0 10px;
 }
-.lesson-list {
-  border-radius: 16px;
-  background: var(--white);
-  border: 1px solid var(--line);
-  padding: 0 26px;
-  box-shadow: 0 3px 0 #20205005;
-}
-.lesson-list > .text-link {
-  padding-block: 20px;
-}
-.lesson-list > .text-link {
-  font-size: 14px;
-  gap: 8px;
-}
 summary::-webkit-details-marker {
   display: none;
 }
 details[open] summary svg {
   transform: rotate(180deg);
-}
-.reader {
-  position: relative;
-}
-.crumbs {
-  position: sticky;
-  top: 0;
-  z-index: 3;
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 550;
-  color: var(--muted);
 }
 .lesson-breadcrumb {
   display: flex;
@@ -85,9 +38,7 @@ details[open] summary svg {
   flex: none;
   white-space: nowrap;
 }
-.lesson-breadcrumb a:hover,
-.crumbs button:hover,
-.lab-caption a:hover {
+.lesson-breadcrumb a:hover {
   color: var(--primary);
 }
 .lesson-breadcrumb svg {
@@ -119,33 +70,6 @@ details[open] summary svg {
     display: block;
   }
 }
-.reader-tools {
-  margin-left: auto;
-  gap: 22px;
-}
-.reader-tools button,
-.copy-action,
-.lab-caption span {
-  gap: 7px;
-}
-.reader-tools svg,
-.lab-caption svg,
-.copy-action svg {
-  width: 16px;
-  height: 16px;
-}
-.reading-grid {
-  grid-template-columns: 1fr 1.08fr;
-  grid-template-rows: auto 1fr;
-  gap: 0 6%;
-  padding: 40px 0 50px;
-}
-.opening h1 {
-  font-size: clamp(44px, 4.23vw, 62px);
-  line-height: 1.02;
-  letter-spacing: -0.043em;
-  margin: 24px 0;
-}
 .prose {
   font-size: 18px;
   line-height: 1.68;
@@ -169,210 +93,15 @@ details[open] summary svg {
   font-size: 30px;
   margin: 33px 0 15px;
 }
-.lab-slot {
-  grid-row: 1/3;
-  grid-column: 2;
-  min-width: 0;
-}
-.sticky-lab {
-  position: sticky;
-  top: 84px;
-}
-.lab-caption {
-  justify-content: space-between;
-  margin: 13px 5px 0;
-  gap: 10px;
-  font-size: 13px;
-  color: var(--muted);
-}
-.lab-caption a {
-  font-weight: 570;
-}
-.invitation {
-  align-items: flex-start;
-  color: #313479;
-  font-weight: 530;
-  font-size: 16px;
-  line-height: 1.55;
-  gap: 12px;
-  margin: 24px 0 0;
-  padding: 16px 18px;
-  border-radius: 10px;
-  background: #ededfc;
-}
-.invitation svg {
-  margin-top: 2px;
-  color: var(--primary);
-}
-.trade {
-  padding-top: 42px;
-  margin-top: 42px;
-  border-top: 1px solid #cfcfcb;
-  scroll-margin-top: 12px;
-}
-.reflection {
-  border: 1px solid #d4d5f2;
-  background: #efeffd;
-  align-items: start;
-  padding: 40px 42px;
-  border-radius: 17px;
-  scroll-margin-top: 26px;
-}
-.reflection h2 {
-  margin: 24px 0 14px;
-}
-.reflection p {
-  font-size: 18px;
-  line-height: 1.6;
-}
-.reflection label {
-  display: block;
-  font-size: 15px;
-  font-weight: 650;
-  margin-bottom: 9px;
-}
-.reflection label span {
-  font-size: 13px;
-  font-weight: 450;
-  color: var(--muted);
-  margin-left: 6px;
-}
-.reflection textarea {
-  background: #ffffffe3;
-}
-.reflection-actions,
-.lesson-end footer {
-  justify-content: space-between;
-  gap: 12px;
-}
-.reflection-actions small {
-  color: var(--muted);
-  font-size: 12px;
-}
-.reflection-actions {
-  margin-top: 8px;
-}
-#reasoning p {
-  border-top: 1px solid #c8c8e8;
-  margin-top: 22px;
-  padding-top: 20px;
-  font-size: 16px;
-}
-.lesson-end {
-  margin: 60px 0 0;
-}
-.lesson-end h2 {
-  font-size: clamp(30px, 3.2vw, 48px);
-  line-height: 1.12;
-  max-width: 930px;
-  margin: 20px 0 35px;
-}
-.lesson-end footer {
-  border-top: 1px solid var(--line);
-  padding: 26px 0;
-}
-.end-nav {
-  gap: 25px;
-}
-.chapter-nav {
-  white-space: nowrap;
-  gap: clamp(14px, 1.8vw, 26px);
-  margin-left: auto;
-  color: var(--muted);
-  font-size: 14px;
-}
-.chapter-nav a {
-  padding: 20px 0 18px;
-  border-bottom: 2px solid transparent;
-}
-.chapter-nav a:hover,
-.chapter-nav a[aria-current] {
-  color: var(--primary);
-}
-.chapter-nav a[aria-current] {
-  border-color: currentColor;
-}
-.reader [id],
-.reader :is(button, input, textarea) {
-  scroll-margin-top: 96px;
-}
-.reader-tools input {
-  max-width: 130px;
-  font-size: 12px;
-  padding: 3px;
-}
-@media (max-width: 1140px) {
-  .chapter-nav {
-    font-size: 13px;
-  }
-}
-@media (max-width: 1200px) {
-  .crumbs {
-    flex-wrap: wrap;
-    row-gap: 0;
-    padding-top: 13px;
-  }
-  .chapter-nav {
-    order: 1;
-    flex-basis: 100%;
-    margin-left: 0;
-    justify-content: space-between;
-  }
-  .chapter-nav a {
-    padding: 12px 0 10px;
-  }
-}
-@media (max-width: 900px) {
-  .reading-grid {
-    padding-top: 30px;
-  }
-}
-@media (max-width: 470px) {
-  .reader-tools input {
-    max-width: 88px;
-  }
-  .reader-tools:has(input) {
-    gap: 4px;
-  }
-}
 @media (max-width: 1050px) {
-  .lesson-list {
-    padding: 0 18px;
-  }
-  .reading-grid {
-    column-gap: 4%;
-  }
   .prose {
     font-size: 17px;
   }
-  .reflection {
-    padding: 30px;
-  }
 }
 @media (max-width: 900px) {
-  .reader {
-    max-width: 680px;
-    margin-inline: auto;
-  }
-  .reading-grid,
-  .discipline,
-  .reflection {
+  .discipline {
     grid-template-columns: 1fr;
     gap: 28px;
-  }
-  .lab-slot {
-    grid-column: 1;
-    grid-row: auto;
-  }
-  .sticky-lab {
-    position: static;
-  }
-  .trade {
-    margin-top: 7px;
-    padding-top: 35px;
-  }
-  .opening h1 {
-    font-size: clamp(42px, 8vw, 60px);
   }
   .discipline .illustration {
     float: right;
@@ -381,50 +110,8 @@ details[open] summary svg {
   .discipline {
     padding: 32px 0;
   }
-  .end-nav {
-    gap: 15px;
-  }
-  .lesson-end footer {
-    align-items: start;
-    gap: 23px;
-    flex-direction: column;
-  }
-}
-@media (max-width: 740px) {
-  .crumbs .lesson-breadcrumb {
-    flex-basis: 100%;
-    margin: 8px 0 4px;
-  }
-  .crumbs .reader-tools {
-    width: 100%;
-    justify-content: space-between;
-  }
-  .reader [id] {
-    scroll-margin-top: 130px;
-  }
 }
 @media (max-width: 620px) {
-  .crumbs {
-    column-gap: 3px;
-    font-size: 13px;
-  }
-  .reader-tools {
-    gap: 14px;
-  }
-  .reader-tools button {
-    gap: 4px;
-    font-size: 12px;
-  }
-  .reader-tools svg {
-    width: 14px;
-  }
-  .reading-grid {
-    padding: 25px 0 36px;
-  }
-  .opening h1 {
-    margin: 18px 0;
-    font-size: clamp(37px, 9vw, 50px);
-  }
   .prose {
     font-size: 17px;
     line-height: 1.6;
@@ -432,53 +119,11 @@ details[open] summary svg {
   .prose p + p {
     margin-top: 17px;
   }
-  .prose h2,
-  .reflection h2 {
+  .prose h2 {
     font-size: 32px;
   }
   .prose h3 {
     font-size: 27px;
-  }
-  .invitation {
-    padding: 15px;
-    font-size: 15px;
-  }
-  .lab-caption {
-    font-size: 12px;
-    margin: 11px 1px 0;
-  }
-  .reflection {
-    padding: 23px 18px;
-  }
-  .reflection label span {
-    display: block;
-    margin-left: 0;
-  }
-  .reflection-actions {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .reflection p {
-    font-size: 16px;
-  }
-  .lesson-end {
-    margin-top: 38px;
-  }
-  .lesson-end h2 {
-    margin: 15px 0 30px;
-  }
-  .end-nav {
-    align-items: flex-start;
-    flex-direction: column-reverse;
-    gap: 22px;
-  }
-  .chapter-nav {
-    gap: 6px;
-    font-size: 12px;
-  }
-  .lesson-list {
-    padding: 0 15px;
   }
   .discipline p {
     font-size: 15px;
@@ -489,51 +134,5 @@ details[open] summary svg {
   }
   .discipline {
     gap: 20px;
-  }
-}
-@media (max-height: 700px) and (min-width: 901px) {
-  .sticky-lab {
-    top: 72px;
-  }
-  .sticky-lab .dotted svg {
-    max-height: 208px;
-  }
-  .sticky-lab .lab-head {
-    padding-block: 8px;
-  }
-  .sticky-lab .lab-pad {
-    padding-block: 15px;
-  }
-}
-@media (min-width: 901px) and (max-height: 790px) {
-  .sticky-lab .dotted svg {
-    max-height: clamp(170px, calc(100vh - 505px), 285px);
-  }
-  .sticky-lab .lab-head {
-    padding-block: 7px;
-  }
-  .sticky-lab .lab-pad {
-    padding-block: 14px;
-  }
-}
-@media (max-height: 630px) {
-  .sticky-lab {
-    position: static;
-  }
-}
-@media (max-height: 470px) {
-  .crumbs {
-    position: static;
-  }
-  .reader [id] {
-    scroll-margin-top: 12px;
-  }
-}
-@media (max-width: 360px) {
-  .reader-tools {
-    gap: 7px;
-  }
-  .chapter-nav {
-    font-size: 11.5px;
   }
 }

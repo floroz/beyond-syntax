@@ -1,17 +1,16 @@
 import { SiteLink } from '#ui/SiteLink'
 import { useLocation } from '@tanstack/react-router'
 import { Button } from '#ui/Button'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ChevronDown, Clock3, List, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { ChevronDown, List, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 
 type Topic<Id extends string> = { id: Id; number: string; title: string }
 type Chapter<Id extends string> = Topic<Id> & { children: readonly Topic<Id>[] }
 type OutlineProps<Id extends string> = {
   chapters: readonly Chapter<Id>[]
-  duration?: ReactNode
 }
 
-export function EssayOutline<Id extends string>({ chapters, duration }: OutlineProps<Id>) {
+export function EssayOutline<Id extends string>({ chapters }: OutlineProps<Id>) {
   const topics = useMemo(
     () => chapters.flatMap<Topic<Id>>((chapter) => [chapter, ...chapter.children]),
     [chapters],
@@ -151,12 +150,6 @@ export function EssayOutline<Id extends string>({ chapters, duration }: OutlineP
       <div id="essay-sections" className={open ? 'expanded' : ''}>
         <div className="outline-title">
           <strong>In this lesson</strong>
-          {duration && (
-            <span title="Estimated time including experiments">
-              <Clock3 />
-              {duration}
-            </span>
-          )}
         </div>
         <ol role="list">
           {chapters.map((chapter) => (

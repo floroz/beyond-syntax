@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { Database, Packet } from './lessons/Network'
+import { Database, Packet } from '#ui/Network'
 
 function ConcurrentTasks({ shade }: { shade: string }) {
   return (
@@ -107,7 +107,7 @@ export function Illustration({ section }: { section: string }) {
         </g>
       ) : section === 'distributed' ? (
         <Replicas shade={shade} />
-      ) : section === '01' || section === 'reliability' ? (
+      ) : section === 'reliability' ? (
         <g>
           <path d="M10 108 90 137 161 107 82 78Z" fill={shade} stroke="none" />
           <path d="m9 96 53-32 31 11 31-19 33 12-2 37-64 26Z" fill="#d2d3ff" />

@@ -3,25 +3,31 @@ import { expect, test } from '@playwright/test'
 const lesson = '/curriculum/distributed/replication-and-read-consistency'
 const oldLesson = '/preview/distributed/replication-and-read-consistency'
 
-test('both indexes lead to one curriculum with every lesson and practice set', async ({ page }) => {
-  for (const bookmark of ['/map#section-05', '/preview#distributed']) {
-    await page.goto(bookmark)
-    const hash = bookmark.slice(bookmark.indexOf('#'))
-    await expect(page).toHaveURL('/curriculum' + hash)
-    await expect(page.locator(hash)).toBeFocused()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Curriculum')
-    await expect(page.locator('main a[href^="/curriculum/"]')).toHaveCount(48)
-    await expect(page.locator('main a[href^="/lesson/"]')).toHaveCount(4)
-    await expect(page.locator('a[href^="/preview"], a[href^="/map"]')).toHaveCount(0)
-    await expect(page.getByRole('main')).not.toContainText(
-      /previews|earlier essays|learning map|in development/i,
-    )
-  }
-  await page.getByRole('link', { name: /Retry amplification/ }).click()
-  await expect(page).toHaveURL('/lesson/05.11')
-  await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link').click()
-  await expect(page).toHaveURL('/curriculum#section-05')
-  await expect(page.locator('#section-05')).toBeFocused()
+test('the curriculum contains only six disciplines and the closing incident', async ({ page }) => {
+  await page.goto('/preview#distributed')
+  await expect(page).toHaveURL('/curriculum#distributed')
+  await expect(page.locator('#distributed')).toBeFocused()
+  const index = page.locator('.curriculum-index')
+  await expect(index.locator('h2')).toHaveCount(7)
+  await expect(index.locator('.curriculum-links a')).toHaveCount(7)
+  await expect(index.locator('.intro-link')).toHaveCount(6)
+  await expect(index.locator('.curriculum-row')).toHaveCount(42)
+  await expect(index.locator('a:not([href^="#"]):not([href^="/curriculum/"])')).toHaveCount(0)
+  await expect(index.locator('section').last()).toHaveId('reopening')
+})
+
+test('an unknown saved path is cleared and cannot appear in Resume', async ({ page }) => {
+  await page.goto('/')
+  const key = 'beyond-syntax.lastLesson'
+  await page.evaluate((key) => localStorage.setItem(key, '/unavailable'), key)
+  await page.reload()
+  await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), key)).toBeNull()
+  await expect(page.getByRole('link', { name: /^Resume / })).toHaveCount(0)
+  await page.goto(lesson)
+  await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), key)).toBe(lesson)
+  await page.evaluate((key) => localStorage.removeItem(key), key)
+  await page.goto('/curriculum')
+  await expect(page.getByRole('link', { name: /^Resume / })).toHaveCount(0)
 })
 
 test('old lesson bookmarks and stored paths resolve to canonical lessons without losing context', async ({

@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test'
 
 const pilot = '/curriculum/performance/'
-test('the map opens a continuous six-lesson path even when every exercise is skipped', async ({
+test('the curriculum opens a continuous six-lesson path even when every exercise is skipped', async ({
   page,
 }) => {
-  await page.goto('/map#performance')
+  await page.goto('/curriculum#performance')
   const group = page.getByRole('region', { name: 'Performance and Scalability' })
   await group.getByRole('link', { name: /Tail latency and throughput/ }).click()
   const nav = page.getByRole('navigation', { name: 'Lesson navigation' })

@@ -17,9 +17,8 @@ test('navigation and history keep one canonical URL and one social preview', asy
   await expect(image).toHaveAttribute('content', origin + '/og/curriculum.png')
   await page.goBack()
   await expect(canonical).toHaveAttribute('href', origin + lesson)
-  await page.goto('/lesson/01.03?view=guided#practice')
-  await expect(page.getByRole('navigation', { name: 'Guided lesson' })).toBeVisible()
-  await expect(canonical).toHaveAttribute('href', origin + '/lesson/01.03')
+  await page.goto('/curriculum/architecture')
+  await expect(canonical).toHaveAttribute('href', origin + '/curriculum/architecture')
   expect(errors).toEqual([])
 })
 
@@ -69,11 +68,12 @@ test.describe('production HTML', () => {
     const urls = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(
       (match) => match[1]!,
     )
-    expect(urls).toEqual(
-      expect.arrayContaining(
-        ['/', '/curriculum', lesson, '/lesson/05.08', '/recap/01'].map((path) => origin + path),
-      ),
+    const index = await request.get('/curriculum')
+    const links = [...(await index.text()).matchAll(/href="(\/curriculum\/[^"]+)"/g)].map(
+      (match) => origin + match[1],
     )
+    expect(links).toHaveLength(48)
+    expect(urls.sort()).toEqual([origin + '/', origin + '/curriculum', ...links].sort())
     const images = new Set<string>()
     for (const url of urls) {
       const { pathname } = new URL(url)
@@ -102,9 +102,8 @@ test('old shared links serve canonical documents without scripts and stay out of
 }) => {
   test.skip(process.env.TEST_PREVIEW !== '1', 'Requires generated HTML')
   const sitemap = await (await request.get('/sitemap.xml')).text()
-  expect(sitemap).not.toMatch(/pages\.dev\/(map|preview)\b/)
+  expect(sitemap).not.toMatch(/pages\.dev\/preview\b/)
   for (const [oldPath, path] of [
-    ['/map', '/curriculum'],
     ['/preview', '/curriculum'],
     ['/preview/architecture', '/curriculum/architecture'],
     ['/preview/distributed/replication-and-read-consistency', lesson],
@@ -114,6 +113,6 @@ test('old shared links serve canonical documents without scripts and stay out of
     const html = await response.text()
     expect(html).toContain('<link rel="canonical" href="' + origin + path + '"')
     expect(html).toContain('<h1')
-    expect(html).not.toMatch(/href="\/(map|preview)\b/)
+    expect(html).not.toMatch(/href="\/preview\b/)
   }
 })

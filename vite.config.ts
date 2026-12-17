@@ -3,7 +3,7 @@ import mdx from '@mdx-js/rollup'
 import react from '@vitejs/plugin-react'
 import remarkGfm from 'remark-gfm'
 import { defineConfig } from 'vite'
-import { journeyIndex, previewCode, readerEdition } from './journey-compiler.ts'
+import { journeyIndex, curriculumCode, readerEdition } from './journey-compiler.ts'
 
 export default defineConfig(({ isPreview }) => ({
   appType: isPreview ? 'mpa' : 'spa',
@@ -24,13 +24,9 @@ export default defineConfig(({ isPreview }) => ({
     },
     {
       ...mdx({
-        include: [
-          '**/curriculum/journey/**/*.mdx',
-          '**/curriculum/landing/*.mdx',
-          '**/src/lessons/introductions/*.mdx',
-        ],
+        include: ['**/curriculum/journey/**/*.mdx', '**/curriculum/landing/*.mdx'],
         remarkPlugins: [remarkGfm, readerEdition],
-        rehypePlugins: [previewCode],
+        rehypePlugins: [curriculumCode],
       }),
       enforce: 'pre',
     },

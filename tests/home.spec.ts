@@ -127,15 +127,17 @@ test('the sample supports narrow keyboard play and continues into the matching l
   await expect(recap).toHaveCount(0)
 })
 
-test('the curriculum can reopen an earlier essay saved on the homepage', async ({ page }) => {
-  await page.goto('/lesson/01.01')
+test('the homepage and curriculum reopen the same lesson', async ({ page }) => {
+  const path = '/curriculum/architecture/api-contracts'
+  await page.goto(path)
+  await expect(page.getByRole('button', { name: 'Next step' }).first()).toBeVisible()
   await page.getByRole('banner').getByRole('link', { name: 'Beyond Syntax' }).click()
-  const resume = page.getByRole('link', { name: 'Resume lesson 1 · Requirements elicitation' })
-  await expect(resume).toHaveAttribute('href', '/lesson/01.01')
+  const resume = page.getByRole('link', { name: 'Resume API contracts' })
+  await expect(resume).toHaveAttribute('href', path)
   await page.getByRole('link', { name: 'Explore the curriculum' }).click()
   await expect(page).toHaveURL('/curriculum')
   await resume.click()
-  await expect(page).toHaveURL('/lesson/01.01')
+  await expect(page).toHaveURL(path)
 })
 
 test('a returning mobile reader can resume the lesson or keep browsing', async ({

@@ -7,10 +7,10 @@ test('every discipline introduces its lessons and keeps direct entry available o
   const index = '/curriculum'
   await page.goto(index)
   const groups = page.locator('.discipline:has(.intro-link)')
-  await expect(groups).toHaveCount(8)
-  await expect(page.locator('.curriculum-index .illustration')).toHaveCount(8)
+  await expect(groups).toHaveCount(6)
+  await expect(page.locator('.curriculum-index .illustration')).toHaveCount(6)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 6; i++) {
     const group = groups.nth(i)
     const title = await group.locator('h2').innerText()
     const entries = await group
@@ -25,7 +25,7 @@ test('every discipline introduces its lessons and keeps direct entry available o
     await expect(illustration).toBeInViewport()
     await expect(illustration).toHaveAttribute('aria-hidden', 'true')
     await expect(page.getByRole('heading', { name: 'Where to start' })).toBeVisible()
-    const list = page.getByRole('navigation', { name: /In this (discipline|practice set)/ })
+    const list = page.getByRole('navigation', { name: 'In this discipline' })
     expect(
       await list
         .getByRole('link')

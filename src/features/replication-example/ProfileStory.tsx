@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import { Sequence } from '../../../curriculum/journey/shared/Sequence'
-import { Computer, Database, Packet } from '../../lessons/Network'
+import { Computer, Database, Packet } from '#ui/Network'
 
 const frames = [
   { label: 'Edit', text: 'You send York to the primary. Both databases still show Leeds.' },

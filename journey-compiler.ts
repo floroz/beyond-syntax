@@ -103,8 +103,8 @@ const languageNames: Record<string, string> = {
   sql: 'SQL',
 }
 
-// The same MDX pipeline compiles published introductions. Only previews get code figures.
-export function previewCode(): ReturnType<typeof rehypeHighlight> {
+// Highlight examples in curriculum introductions and lessons.
+export function curriculumCode(): ReturnType<typeof rehypeHighlight> {
   const highlight = rehypeHighlight({ detect: false, plainText: ['text'] })
   return (tree, file) => {
     if (!file.path.includes('/curriculum/journey/')) return

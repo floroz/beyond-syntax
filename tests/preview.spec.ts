@@ -6,10 +6,10 @@ const pilot = '/curriculum/performance/tail-latency-and-throughput'
 test('the curriculum reopens the last lesson without recording headings or exercises', async ({
   page,
 }, info) => {
-  await page.goto('/map')
+  await page.goto('/curriculum')
   const group = page.getByRole('region', { name: 'Performance and Scalability' })
   await expect(group.locator('.curriculum-row[href^="/curriculum/"]')).toHaveCount(6)
-  if (process.env.CAPTURE) await page.screenshot({ path: info.outputPath('map.png') })
+  if (process.env.CAPTURE) await page.screenshot({ path: info.outputPath('curriculum.png') })
   await expect(
     group.getByText('How can a speed test miss the people who wait longest?'),
   ).toBeVisible()

@@ -20,10 +20,7 @@ export function lessonRoute(path: string) {
 }
 
 // Old bookmarks, shared links and stored lesson paths all use the same aliases.
-export const aliases = new Map([
-  ['/map', '/curriculum'],
-  ['/preview', '/curriculum'],
-])
+export const aliases = new Map([['/preview', '/curriculum']])
 for (const group of journeys) {
   if (group.Introduction) aliases.set('/preview/' + group.slug, curriculumLink(group))
   for (const lesson of group.lessons) aliases.set('/preview/' + lesson.slug, curriculumLink(lesson))

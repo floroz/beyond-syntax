@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { globSync, readFileSync } from 'node:fs'
 
-test('preview examples keep their text, indentation and token colors on a narrow phone', async ({
+test('curriculum examples keep their text, indentation and token colors on a narrow phone', async ({
   page,
 }) => {
   test.setTimeout(60_000)

@@ -1,15 +1,10 @@
-/* Shared single-column essay layout and the original replication illustrations. */
-.replication-essay {
+.journey-reader {
   --measure: 680px;
   --indent: 330px;
 }
 .essay-utilities,
 .essay-utilities div,
-.essay-utilities button,
-.read-actions,
-.lag-setting,
-.write-journey figcaption,
-.read-clock > div {
+.essay-utilities button {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -55,19 +50,8 @@
   color: var(--muted);
 }
 .mobile-outline-toggle,
-.outline-toggle,
-.article-duration {
+.outline-toggle {
   display: none;
-}
-.article-duration {
-  align-items: center;
-  gap: 4px;
-  color: var(--muted);
-  font-size: 13px;
-  margin: -5px 0 20px;
-}
-.article-duration svg {
-  margin-right: 3px;
 }
 @media (min-width: 1071px) {
   .essay-outline .outline-toggle {
@@ -97,7 +81,7 @@
     padding-left: 32px;
   }
   /* With the sidebar closed, the toggle joins the lesson toolbar. */
-  .replication-essay:has(.outline-toggle[aria-expanded='false']) {
+  .journey-reader:has(.outline-toggle[aria-expanded='false']) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
@@ -140,14 +124,8 @@
       grid-column: 1 / -1;
       padding: 36px 0 50px;
     }
-    .article-duration {
-      display: flex;
-    }
     .essay-column :is(button, a) {
       scroll-margin-top: 78px;
-    }
-    .read-example .network {
-      max-height: 360px;
     }
   }
 }
@@ -155,8 +133,7 @@
   padding: 5px;
   margin: -5px;
 }
-.outline-title,
-.outline-title span {
+.outline-title {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -171,16 +148,6 @@
 .outline-title strong {
   font-size: 15px;
   font-weight: 670;
-}
-.outline-title span {
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 550;
-}
-.outline-title svg,
-.article-duration svg {
-  width: 15px;
-  height: 15px;
 }
 .essay-outline ol {
   margin: 0;
@@ -240,7 +207,7 @@
   min-width: 0;
 }
 .essay-column :is(h1, h2, h3),
-.replication-essay .ui-modal h2 {
+.journey-reader .ui-modal h2 {
   font:
     670 24px/1.28 DM,
     Arial,
@@ -287,202 +254,20 @@
   font-weight: 620;
   color: var(--primary);
 }
-.essay-note {
-  margin: 25px 0 0;
-  padding: 3px 0 3px 21px;
-  border-left: 3px solid #9fa0ed;
-  font-size: 16px;
-  line-height: 1.6;
-  color: #4b4d60;
-}
-.essay-note strong {
-  display: block;
-  margin-bottom: 3px;
-}
-.write-journey,
-.read-example {
-  margin: 24px 0 25px;
-  border-radius: 14px;
-  border: 1px solid #d6d7df;
-  box-shadow: 0 2px 2px #1f235305;
-  background: var(--white);
-  overflow: hidden;
-  font-size: 15px;
-  line-height: 1.5;
-}
-.write-journey .dotted {
-  padding: 10px 4%;
-}
-.write-sent {
-  animation: deliver-write 0.6s ease-out;
-}
-@keyframes deliver-write {
-  from {
-    transform: translateX(-230px);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-.replication-essay figcaption {
+.journey-reader figcaption {
   padding: 19px 23px 21px;
 }
-.write-journey figcaption {
-  gap: 22px;
-  justify-content: space-between;
-}
-.write-journey .mono {
-  display: block;
-  color: var(--primary);
-  margin-bottom: 5px;
-}
-.write-journey button {
-  flex-shrink: 0;
-}
-.read-example .dotted {
-  padding: 8px 0;
-}
-.read-example .network {
-  max-height: 276px;
-}
-.read-copy strong {
-  display: block;
-  margin-bottom: 4px;
-  color: #2d319e;
-}
-.read-actions {
-  margin-top: 16px;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.read-actions .compare {
-  margin-left: auto;
-  font-size: 14px;
-}
-.read-actions .alternative {
-  padding: 10px 14px;
-  border-radius: 8px;
-  border: 1px solid #cccddb;
-  color: #2f33b4;
-  font-weight: 600;
-  font-size: 14px;
-}
-.read-actions .alternative:hover {
-  background: var(--tint);
-}
-.lag-setting {
-  justify-content: space-between;
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-  font-size: 14px;
-  font-weight: 600;
-}
-.lag-setting .segmented {
-  display: flex;
-}
-.read-clock {
-  background: #f6f7fc;
-  border-bottom: 1px solid var(--line);
-  padding: 25px 30px 18px;
-  font-size: 14px;
-  font-weight: 560;
-  font-variant-numeric: tabular-nums;
-}
-.read-clock > div {
-  justify-content: space-between;
-}
-.read-clock strong {
-  white-space: nowrap;
-}
-.read-clock .time-track {
-  display: block;
-  height: 11px;
-  border-radius: 4px;
-  background: #e2e4f2;
-  margin: 9px 0 20px;
-  position: relative;
-}
-.time-track span {
-  display: block;
-  background: #8589aa;
-  height: 100%;
-  border-radius: inherit;
-  transition: width 0.38s ease;
-}
-.read-clock .read-track {
-  margin-bottom: 12px;
-}
-.read-track span {
-  background: var(--primary);
-}
-.read-track i {
-  position: absolute;
-  top: -5px;
-  height: 21px;
-  border-left: 2px dashed #141735;
-}
-.read-clock .mono {
-  color: var(--muted);
-  font-size: 12px;
-  position: relative;
-  height: 19px;
-}
-.read-clock .mono span {
-  position: absolute;
-  transform: translateX(-50%);
-}
-.read-clock .mono span:nth-child(1) {
-  left: 0;
-  transform: none;
-}
-.read-clock .mono span:nth-child(2) {
-  left: 25%;
-}
-.read-clock .mono span:nth-child(3) {
-  left: 50%;
-}
-.read-clock .mono span:nth-child(4) {
-  left: 75%;
-}
-.read-clock .mono span:nth-child(5) {
-  right: 0;
-  transform: none;
-}
-.essay-column .reveal {
-  margin-top: 17px;
-  padding: 5px 0;
-}
-.reveal[aria-expanded='true'] svg {
-  transform: rotate(180deg);
-}
-.essay-column #explanation {
-  margin-top: 17px;
-  padding: 20px 24px;
-  font-size: 16.5px;
-  line-height: 1.65;
-  background: #efeffb;
-  border-radius: 10px;
-}
-.essay-column .lesson-end footer {
-  margin-top: 32px;
-  padding: 25px 0 8px;
-}
-.essay-column .lesson-end .button {
-  font-size: 15px;
-  padding: 12px 17px;
-}
-.replication-essay .ui-modal h2 {
+.journey-reader .ui-modal h2 {
   margin-top: 18px;
 }
-.replication-essay .ui-modal label {
+.journey-reader .ui-modal label {
   margin: 13px 0 5px;
 }
-.replication-essay .ui-modal textarea {
+.journey-reader .ui-modal textarea {
   padding: 8px;
   font-size: 15px;
 }
-.replication-essay .ui-modal .actions {
+.journey-reader .ui-modal .actions {
   margin-top: 12px;
 }
 @media (max-width: 1070px) {
@@ -537,9 +322,6 @@
   .essay-outline ol a,
   .essay-outline ol ol a {
     padding-block: 9px;
-  }
-  .article-duration {
-    display: flex;
   }
   .essay-column {
     padding-top: 30px;
@@ -598,47 +380,8 @@
   .essay-column ol {
     padding-left: 20px;
   }
-  .replication-essay figcaption {
+  .journey-reader figcaption {
     padding: 16px;
-  }
-  .write-journey figcaption {
-    flex-direction: column;
-    align-items: start;
-    gap: 14px;
-  }
-  .write-journey .dotted {
-    padding: 8px 0;
-  }
-  .write-journey,
-  .read-example {
-    margin: 20px 0;
-    font-size: 14px;
-  }
-  .read-clock {
-    padding: 18px 16px 12px;
-    font-size: 13px;
-  }
-  .read-clock .mono {
-    font-size: 10px;
-  }
-  .essay-column #explanation {
-    font-size: 16px;
-    padding: 16px;
-  }
-  .read-actions .compare {
-    margin: 0;
-    min-height: 34px;
-  }
-  .read-actions {
-    gap: 9px;
-  }
-  .read-actions .alternative,
-  .read-actions .button {
-    font-size: 13px;
-    padding: 10px 11px;
-  }
-  .essay-column .lesson-end footer {
-    gap: 15px;
   }
 }
 @media (max-width: 380px) {
@@ -657,12 +400,6 @@
   }
   .essay-utilities div {
     gap: 10px;
-  }
-  .read-clock {
-    font-size: 12px;
-  }
-  .write-journey .dotted svg text {
-    font-size: 19px;
   }
 }
 @media (max-width: 1070px) and (max-height: 710px) {

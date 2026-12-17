@@ -1,16 +1,11 @@
 import { useLayoutEffect, useSyncExternalStore } from 'react'
-import { lessonNumber, lessons } from './catalog'
 import { lessonRoute, aliases } from './journey/routes'
-import { isId } from './model'
 
 const key = 'beyond-syntax.lastLesson'
 export type LastLesson = { path: string; label: string }
 
 function resolve(path: string | null): LastLesson | undefined {
   if (!path) return
-  const id = path.slice('/lesson/'.length)
-  if (path.startsWith('/lesson/') && isId(id))
-    return { path, label: `lesson ${lessonNumber(id)} · ${lessons[id].title}` }
   const canonical = aliases.get(path) ?? path
   const route = lessonRoute(canonical)
   if (route) return { path: canonical, label: route.lesson.title }
@@ -32,7 +27,16 @@ function subscribe(refresh: () => void) {
 
 export function useLastLesson() {
   const last = useSyncExternalStore(subscribe, read, () => null)
-  return resolve(last)
+  const lesson = resolve(last)
+  useLayoutEffect(() => {
+    if (!last || lesson) return
+    try {
+      if (localStorage.getItem(key) === last) localStorage.removeItem(key)
+    } catch {
+      // Storage can be disabled between reading and removing a stale bookmark.
+    }
+  }, [last, lesson])
+  return lesson
 }
 
 // Only a mounted reader can replace Resume. Pending or failed routes never get here.

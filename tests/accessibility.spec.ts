@@ -10,29 +10,19 @@ async function scan(page: Page, state: string) {
   )
   expect.soft(problems, state).toEqual([])
 }
-test('accessibility of the entry points, essays, dialogs and credits', async ({ page }) => {
+test('accessibility of the entry points, essays and dialogs', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByText('Explore the curriculum')).toBeVisible()
   await scan(page, 'Landing')
-  await page.goto('/map')
-  await scan(page, 'Map')
-  await page.locator('#practice .curriculum-row').first().click()
-  await scan(page, '01.01')
+  await page.goto('/curriculum')
+  await scan(page, 'Curriculum')
+  await page.locator('#architecture .curriculum-row').first().click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('API contracts')
   await page.getByText('Report a bug').click()
   await scan(page, 'Bug draft')
   await page.keyboard.press('Escape')
   for (const path of [
-    '/lesson/01.03',
-    '/lesson/05.08',
-    '/lesson/05.11',
-    ...['situation', 'decision', 'trade-off', 'practice'].map(
-      (step) => '/lesson/01.01?view=guided#' + step,
-    ),
-    '/discipline/01',
     '/curriculum/performance',
-    '/recap/01',
-    '/recap/05',
-    '/curriculum',
     '/curriculum/performance/tail-latency-and-throughput',
     '/curriculum/performance/capacity-planning',
     '/curriculum/architecture',
@@ -42,26 +32,6 @@ test('accessibility of the entry points, essays, dialogs and credits', async ({ 
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await scan(page, path)
   }
-})
-
-test('accessibility of a result, comparison and interactive timeline', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/lesson/05.08')
-  await page.getByText('Report a bug').click()
-  await scan(page, 'Structured report')
-  await page.keyboard.press('Escape')
-  for (const [i, label] of ['Wait for v42', 'Sleep 100 ms'].entries()) {
-    await page.getByRole('button', { name: label, exact: true }).click()
-    await page.getByText('Next step').click()
-    await page.getByText('Next step').click()
-    if (i === 0) await page.getByRole('button', { name: '360 ms' }).click()
-  }
-  await expect(page.getByText('Compare 2 runs')).toBeVisible()
-  await scan(page, 'Result')
-  await page.getByText('Compare 2 runs').click()
-  await scan(page, 'Outcomes')
-  await page.getByText('Step through').click()
-  await scan(page, 'Interactive timeline')
 })
 
 test('the homepage example is accessible before and after the edit becomes visible', async ({
@@ -82,14 +52,4 @@ test('the homepage example is accessible before and after the edit becomes visib
   await expect(lab.getByRole('status')).toContainText('Visitor sees Leeds in 12 ms')
   await scan(page, 'Changed lag')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
-})
-
-test('the discipline table stays accessible with an expanded takeaway on mobile', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 375, height: 812 })
-  await page.goto('/recap/01')
-  await page.getByRole('button', { name: /Requirements elicitation/ }).click()
-  await expect(page.getByText('Key takeaway').filter({ visible: true })).toHaveCount(1)
-  await scan(page, 'Mobile lesson recap')
 })

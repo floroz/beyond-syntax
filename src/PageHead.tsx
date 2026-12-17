@@ -1,4 +1,3 @@
-import { lessons, published } from './catalog'
 import { journeys } from './journey/catalog'
 import { curriculumLink } from './journey/routes'
 
@@ -50,24 +49,6 @@ for (const group of journeys) {
   }
 }
 
-for (const group of published) {
-  const section = group.id
-  pages.set('/discipline/' + section, {
-    title: 'Introduction to ' + group.title,
-    description: group.summary,
-    section,
-  })
-  pages.set('/recap/' + section, {
-    title: group.title + ' recap and credits',
-    description: group.recap,
-    section,
-  })
-  for (const id of group.lessons) {
-    const { title, question } = lessons[id]
-    pages.set('/lesson/' + id, { title, description: question, section, question })
-  }
-}
-
 export function imagePath(path: string) {
   return '/og' + (path === '/' ? '/home' : path) + '.png'
 }
@@ -75,12 +56,9 @@ export function imagePath(path: string) {
 export function PageHead({ path }: { path: string }) {
   const page = pages.get(path)
   if (!page) {
-    const prototype = import.meta.env.DEV && path === '/prototype'
     return (
       <>
-        <title>
-          {(prototype ? 'Landing page prototypes' : 'Page not found') + ' · Beyond Syntax'}
-        </title>
+        <title>Page not found · Beyond Syntax</title>
         <meta name="robots" content="noindex" />
       </>
     )

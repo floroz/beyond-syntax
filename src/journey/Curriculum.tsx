@@ -1,42 +1,13 @@
 import { SiteLink } from '#ui/SiteLink'
-import { ArrowRight, BookOpen } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { Illustration } from '../Illustrations'
 import { IntroductionLink } from '../IntroductionLink'
-import { lessons, published } from '../catalog'
 import type { LastLesson } from '../lastLesson'
 import { journeys } from './catalog'
-import { curriculumLink } from './routes'
+import { curriculumLink, type Discipline } from './routes'
 
-type Group = {
-  slug: string
-  title: string
-  summary?: string
-  introduction?: string
-  recap?: string
-  entries: { href: string; title: string; question?: string }[]
-}
-
-const disciplines: Group[] = journeys.map((group) => ({
-  ...group,
-  introduction: group.Introduction && curriculumLink(group),
-  entries: group.lessons.map(({ title, question, slug }) => ({
-    title,
-    question,
-    href: curriculumLink({ slug }),
-  })),
-}))
-
-const practice: Group[] = published.map(({ id, title, summary, lessons: ids }) => ({
-  slug: 'section-' + id,
-  title,
-  summary,
-  introduction: '/discipline/' + id,
-  recap: '/recap/' + id,
-  entries: ids.map((id) => ({ ...lessons[id], href: '/lesson/' + id })),
-}))
-
-function CurriculumGroup({ group }: { group: Group }) {
-  const { entries, slug, title, introduction, recap } = group
+function CurriculumGroup({ group }: { group: Discipline }) {
+  const { lessons, slug, title, Introduction } = group
   return (
     <section
       className="discipline curriculum-discipline"
@@ -45,14 +16,14 @@ function CurriculumGroup({ group }: { group: Group }) {
       aria-labelledby={slug + '-title'}
     >
       <div className="curriculum-summary">
-        {introduction && <Illustration section={slug.replace('section-', '')} />}
+        {Introduction && <Illustration section={slug} />}
         <h2 id={slug + '-title'}>{title}</h2>
         {group.summary && <p>{group.summary}</p>}
       </div>
       <div className="lesson-list">
-        {introduction && <IntroductionLink href={introduction} />}
-        {entries.map((lesson, i) => (
-          <SiteLink className="curriculum-row" key={lesson.href} href={lesson.href}>
+        {Introduction && <IntroductionLink href={curriculumLink(group)} />}
+        {lessons.map((lesson, i) => (
+          <SiteLink className="curriculum-row" key={lesson.slug} href={curriculumLink(lesson)}>
             <span className="mono">{String(i + 1).padStart(2, '0')}</span>
             <span>
               {lesson.title}
@@ -61,11 +32,6 @@ function CurriculumGroup({ group }: { group: Group }) {
             <ArrowRight />
           </SiteLink>
         ))}
-        {recap && (
-          <SiteLink className="text-link" href={recap}>
-            <BookOpen /> Recap & credits <ArrowRight />
-          </SiteLink>
-        )}
       </div>
     </section>
   )
@@ -92,29 +58,16 @@ export function Curriculum({ current }: { current?: LastLesson }) {
           </SiteLink>
         )}
         <nav className="curriculum-links" aria-label="Jump to a topic">
-          {disciplines.map((group) => (
+          {journeys.map((group) => (
             <SiteLink key={group.slug} href={'#' + group.slug}>
               {group.title}
             </SiteLink>
           ))}
-          <SiteLink href="#practice">Additional practice</SiteLink>
         </nav>
       </header>
-      {disciplines.map((group) => (
+      {journeys.map((group) => (
         <CurriculumGroup key={group.slug} group={group} />
       ))}
-      <section id="practice" tabIndex={-1} aria-labelledby="practice-title">
-        <header className="curriculum-head">
-          <h2 id="practice-title">Additional practice</h2>
-          <p>
-            Try four more decisions. Compare two runs of an experiment and explain what made the
-            difference.
-          </p>
-        </header>
-        {practice.map((group) => (
-          <CurriculumGroup key={group.slug} group={group} />
-        ))}
-      </section>
     </div>
   )
 }
