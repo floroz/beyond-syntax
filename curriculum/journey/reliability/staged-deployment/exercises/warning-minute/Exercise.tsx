@@ -7,14 +7,14 @@ import './warnings.css'
 const minutes = Array.from({ length: 10 }, (_, i) => i)
 const welsh = [1, 4, 5, 8]
 
-function trial(expand: number, allFail: boolean, last = false) {
-  const alarm = allFail ? 0 : welsh.find((m) => last || m >= expand)!
+function trial(expand: number, allFail: boolean, targetWelsh = false) {
+  const alarm = allFail ? 0 : welsh.find((m) => targetWelsh || m >= expand)!
   const stop = alarm + 2
   const rows = minutes.map((minute) => {
     const count = minute >= stop ? 0 : minute >= expand && expand <= alarm ? 10 : 1
     const affected = allFail
       ? count
-      : (count === 10 || (count === 1 && last)) && welsh.includes(minute)
+      : (count === 10 || (count === 1 && targetWelsh)) && welsh.includes(minute)
         ? 1
         : 0
     return { minute, count, affected }
@@ -45,8 +45,8 @@ function Envelope({
 export default function Exercise() {
   const [expand, setExpand] = useState(3)
   const [allFail, setAllFail] = useState(false)
-  const [last, setLast] = useState(false)
-  const { alarm, stop, rows, total } = trial(expand, allFail, last)
+  const [targetWelsh, setTargetWelsh] = useState(false)
+  const { alarm, stop, rows, total } = trial(expand, allFail, targetWelsh)
   const affected = rows.filter((row) => row.affected).map((row) => row.minute)
   return (
     <div className="rel-lab">
@@ -61,11 +61,15 @@ export default function Exercise() {
       <div>
         <div>One signup per minute before expansion</div>
         <div role="group" aria-label="Canary traffic" className="exercise-controls">
-          <Button variant="outline" aria-pressed={!last} onClick={() => setLast(false)}>
+          <Button
+            variant="outline"
+            aria-pressed={!targetWelsh}
+            onClick={() => setTargetWelsh(false)}
+          >
             First signup
           </Button>
-          <Button variant="outline" aria-pressed={last} onClick={() => setLast(true)}>
-            Tenth signup
+          <Button variant="outline" aria-pressed={targetWelsh} onClick={() => setTargetWelsh(true)}>
+            Prefer Welsh
           </Button>
         </div>
       </div>
@@ -105,7 +109,9 @@ export default function Exercise() {
             <div>
               {minutes.map((person) => {
                 const cy = person === 9 && welsh.includes(minute)
-                const selected = count === 10 || (count === 1 && person === (last ? 9 : 0))
+                const selected =
+                  count === 10 ||
+                  (count === 1 && person === (targetWelsh && welsh.includes(minute) ? 9 : 0))
                 const kind = !selected ? 'old' : affected && (allFail || cy) ? 'fault' : 'new'
                 return <Envelope key={person + kind} kind={kind} welshRequest={cy} />
               })}
@@ -139,8 +145,8 @@ export default function Exercise() {
               '.'}{' '}
           {!allFail &&
             expand > 1 &&
-            (last
-              ? 'The tenth signup tests Welsh in minute 1, freezing expansion. '
+            (targetWelsh
+              ? 'The canary tests Welsh in minute 1, freezing expansion. '
               : 'Only English reached the canary before expansion. ')}
           Alarm at the end of minute {alarm}. After one minute’s delay, all signups use the old
           sender from minute {stop}.

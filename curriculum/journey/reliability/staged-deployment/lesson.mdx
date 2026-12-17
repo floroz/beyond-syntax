@@ -35,19 +35,19 @@ We get “Welcome to Canton” in English. The branch is right and the signup su
 
 ## Change who tries the release
 
-Replay the same faulty release without the private test. Number the minutes from 0. Only the tenth person in minutes 1, 4, 5 and 8 asks for Welsh. Everyone else asks for English. For this comparison, messages arrive immediately and a checker reports any wrong language at the end of that minute.
+Replay the same faulty release without the private test. Each minute the sender gets a batch of ten signups. Some batches include a Welsh request, marked in gold. The first signup in every batch asks for English. Number the minutes from 0. For this comparison, messages arrive immediately and a checker reports any wrong language at the end of that minute.
 
 When the alarm arrives, the team freezes expansion. It takes one more full minute to get everyone back on the old version.
 
 Switch everyone at minute 0 and the first wrong message goes out in minute 1. Everyone in minute 2 still uses the new sender. All ten want English. By minute 3 the old version is back. **One reader got the wrong message.**
 
-Now send just the first signup each minute to the new version and plan to expand at minute 3. **What changes if you give the same one place to the tenth signup instead?** Keep the signups and fault fixed.
+Now send just the first signup each minute to the new version and plan to expand at minute 3. **What changes if you use that one place for a Welsh request whenever the batch has one, taking the first signup otherwise?** Keep the signups and fault fixed.
 
 <Exercise id="warning-minute" title="Which canary exposes the language fault before expansion?" />
 
-With the first signup selected and expansion at minute 3, the old sender handles the Welsh signup in minute 1. The first warning comes at the end of minute 4. The reader in minute 5 gets the wrong message too. The new sender reached fewer people early on, yet **two** readers got the wrong language. Give that one place to the tenth signup and the checker catches the error in minute 1. Expansion freezes. One reader gets the wrong message.
+With the first signup selected and expansion at minute 3, the old sender handles the Welsh signup in minute 1. The first warning comes at the end of minute 4. The reader in minute 5 gets the wrong message too. The new sender reached fewer people early on, yet **two** readers got the wrong language. Give that one place to a Welsh request when available and the checker catches the error in minute 1. Expansion freezes. One reader gets the wrong message.
 
-You can’t count on Welsh speakers arriving tenth. In production I’d deliberately test each affected language in a private inbox before exposing a reader. Then check actual deliveries by language and sender version. If the new version has handled no Welsh messages, keep that part of the rollout small. A deliberate sample can reveal a fault while telling you little about how frequent it is across all signups.
+Targeting a real reader makes them bear the risk of finding the bug. In production I’d deliberately test each affected language in a private inbox before exposing a reader. Then check actual deliveries by language and sender version. If the new version has handled no Welsh messages, keep that part of the rollout small. A deliberate sample can reveal a fault while telling you little about how frequent it is across all signups.
 
 Change the defect so every new signup fails immediately on the new version. Now the first person in minute 0 can warn you. The canary stays small through minute 1, so two people encounter the failure. Switching everyone at once would affect twenty. That’s a strong reason to keep the first stage small even after the language tests pass.
 

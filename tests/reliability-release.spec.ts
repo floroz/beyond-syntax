@@ -29,9 +29,10 @@ test('the first alarm freezes expansion and the next full minute still sends mes
   const slider = lab.getByRole('slider')
   await expect(result).toContainText('Wrong language in minutes 4 and 5')
   await expect(lab.locator('.warning-row [data-kind=fault]')).toHaveCount(2)
-  await lab.getByRole('button', { name: 'Tenth signup' }).press('Enter')
-  await expect(result).toContainText('tenth signup tests Welsh in minute 1')
+  await lab.getByRole('button', { name: 'Prefer Welsh' }).press('Enter')
+  await expect(result).toContainText('canary tests Welsh in minute 1')
   await expect(lab.locator('.warning-row [data-kind=fault]')).toHaveCount(1)
+  await expect(lab.locator('.warning-row svg').first()).toHaveAttribute('data-kind', 'new')
   await expect(lab.locator('.warning-row[data-alarm=true] svg').last()).toHaveAttribute(
     'data-kind',
     'fault',

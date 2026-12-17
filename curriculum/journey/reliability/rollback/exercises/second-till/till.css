@@ -115,3 +115,12 @@
 .till-register .till-display strong {
   color: white;
 }
+
+/* When only S8 precedes a full refund, the €100 marker crosses the new payment. */
+@container (max-width:380px) {
+  .till-rail .till-fresh:nth-child(2) {
+    box-sizing: border-box;
+    justify-items: start;
+    padding-inline-start: 6px;
+  }
+}

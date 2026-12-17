@@ -1,3 +1,6 @@
+.rel-lab:has(.return-ledger) .exercise-controls {
+  align-items: stretch;
+}
 .return-ledger {
   display: grid;
   gap: 8px;
