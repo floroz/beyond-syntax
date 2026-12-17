@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { JobMark } from '../../JobMark'
 import './places.css'
@@ -126,14 +127,14 @@ export default function Exercise() {
               </span>
             </div>
             <div className="bp4-switch">
-              <button aria-pressed={selected} onClick={() => setAddress(true)}>
+              <Button aria-pressed={selected} onClick={() => setAddress(true)}>
                 <JobMark address />
                 Address {address}
-              </button>
-              <button aria-pressed={!selected} onClick={() => setAddress(false)}>
+              </Button>
+              <Button aria-pressed={!selected} onClick={() => setAddress(false)}>
                 <JobMark />
                 Batch {batch}
-              </button>
+              </Button>
             </div>
           </div>
         )

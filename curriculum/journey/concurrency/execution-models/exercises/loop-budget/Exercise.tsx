@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import './loop-budget.css'
 
@@ -82,9 +83,14 @@ export default function Exercise() {
       </div>
       <div className="exercise-controls">
         {[0, 80, 90].map((t) => (
-          <button key={t} aria-pressed={t === busyUntil} onClick={() => setBusyUntil(t)}>
+          <Button
+            variant="outline"
+            key={t}
+            aria-pressed={t === busyUntil}
+            onClick={() => setBusyUntil(t)}
+          >
             {t === 0 ? 'No other job' : `${t} ms`}
-          </button>
+          </Button>
         ))}
       </div>
       <Constraint start={start} busyUntil={busyUntil} />

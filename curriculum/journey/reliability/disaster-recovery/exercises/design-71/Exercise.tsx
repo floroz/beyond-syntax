@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { Drawing } from '../../Drawing'
 import './repair.css'
@@ -20,12 +21,12 @@ export default function Exercise() {
         Laptop saves first
       </label>
       <div className="exercise-controls" role="group" aria-label="Update condition">
-        <button aria-pressed={guard} onClick={() => setGuard(true)}>
+        <Button variant="outline" aria-pressed={guard} onClick={() => setGuard(true)}>
           Check 48 + empty
-        </button>
-        <button aria-pressed={!guard} onClick={() => setGuard(false)}>
+        </Button>
+        <Button variant="outline" aria-pressed={!guard} onClick={() => setGuard(false)}>
           ID only
-        </button>
+        </Button>
       </div>
       <svg
         className="studio-write"

@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { checkpoint, simulate } from '../schedule'
 import './arrivals.css'
@@ -19,9 +20,14 @@ export default function Exercise() {
     <>
       <div className="exercise-controls" role="group" aria-label="What triggers the next request?">
         {(['tournament', 'benchmark'] as const).map((key) => (
-          <button key={key} aria-pressed={key === workload} onClick={() => setWorkload(key)}>
+          <Button
+            variant="outline"
+            key={key}
+            aria-pressed={key === workload}
+            onClick={() => setWorkload(key)}
+          >
             {workloads[key].title}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="arrival-plot">

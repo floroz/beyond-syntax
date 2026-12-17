@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import './shoot.css'
 
@@ -22,12 +23,12 @@ export default function Exercise() {
         diary.
       </div>
       <div className="exercise-controls friday-order" role="group" aria-label="Availability checks">
-        <button aria-pressed={!race} onClick={() => setRace(false)}>
+        <Button variant="outline" aria-pressed={!race} onClick={() => setRace(false)}>
           Cedar books first
-        </button>
-        <button aria-pressed={race} onClick={() => setRace(true)}>
+        </Button>
+        <Button variant="outline" aria-pressed={race} onClick={() => setRace(true)}>
           Both check first
-        </button>
+        </Button>
       </div>
       <div className="friday-calendar">
         <strong>Actor 7’s diary · Cedar shard</strong>

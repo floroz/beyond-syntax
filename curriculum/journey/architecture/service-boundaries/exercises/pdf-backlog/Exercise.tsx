@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { arrivals, backlog, freeze, peak, type Release } from './model'
 import './backlog.css'
@@ -23,12 +24,12 @@ export default function Exercise() {
   return (
     <div className="pdf-study">
       <div role="group" aria-label="What ships together?" className="exercise-controls">
-        <button aria-pressed={joint} onClick={() => setRelease('joint')}>
+        <Button variant="outline" aria-pressed={joint} onClick={() => setRelease('joint')}>
           Release both
-        </button>
-        <button aria-pressed={!joint} onClick={() => setRelease('renderer')}>
+        </Button>
+        <Button variant="outline" aria-pressed={!joint} onClick={() => setRelease('renderer')}>
           Renderer only
-        </button>
+        </Button>
       </div>
       <label className="pdf-rate">
         <span>

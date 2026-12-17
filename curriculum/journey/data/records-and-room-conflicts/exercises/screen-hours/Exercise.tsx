@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import './hours.css'
 
@@ -38,7 +39,8 @@ export default function Exercise() {
       <div className="exercise-controls" role="group" aria-label="Load original request">
         <strong>Request</strong>
         {requests.map((item) => (
-          <button
+          <Button
+            variant="outline"
             key={item.id}
             aria-pressed={id === item.id}
             onClick={() => {
@@ -47,7 +49,7 @@ export default function Exercise() {
             }}
           >
             {item.id}
-          </button>
+          </Button>
         ))}
       </div>
       <label className="screen-reset">

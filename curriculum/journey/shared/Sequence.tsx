@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react'
 import './sequence.css'
@@ -90,7 +91,7 @@ export function Sequence({ title, frames, children }: Props) {
         ))}
       </div>
       <div className="arch-transport" role="group" aria-label="Illustration playback">
-        <button ref={replay} onClick={toggle} disabled={reduced && step === 0}>
+        <Button ref={replay} onClick={toggle} disabled={reduced && step === 0}>
           {last || reduced ? (
             <>
               <RotateCcw /> {reduced ? 'Start over' : 'Replay'}
@@ -104,16 +105,16 @@ export function Sequence({ title, frames, children }: Props) {
               <Play /> Play
             </>
           )}
-        </button>
-        <button aria-label="Previous step" onClick={() => seek(step - 1)} disabled={step === 0}>
+        </Button>
+        <Button aria-label="Previous step" onClick={() => seek(step - 1)} disabled={step === 0}>
           <ChevronLeft />
-        </button>
+        </Button>
         <span>
           {step + 1} of {frames.length}
         </span>
-        <button ref={next} aria-label="Next step" onClick={() => seek(step + 1)} disabled={last}>
+        <Button ref={next} aria-label="Next step" onClick={() => seek(step + 1)} disabled={last}>
           {reduced && 'Next'} <ChevronRight />
-        </button>
+        </Button>
       </div>
     </figure>
   )

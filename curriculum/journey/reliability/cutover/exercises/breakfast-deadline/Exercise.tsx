@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { Dial } from '../../../release'
 import './deadline.css'
@@ -62,9 +63,9 @@ export default function Exercise() {
     <div className="rel-lab">
       <div className="exercise-controls" role="group" aria-label="Private redemption test">
         {[45, 35].map((n) => (
-          <button key={n} aria-pressed={check === n} onClick={() => setCheck(n)}>
+          <Button variant="outline" key={n} aria-pressed={check === n} onClick={() => setCheck(n)}>
             {n}-second test
-          </button>
+          </Button>
         ))}
       </div>
       <Dial label="Test or abandon at" value={start} max={45} format={clock} onChange={setStart} />

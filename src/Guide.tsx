@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useRef, type ReactNode } from 'react'
 import { ArrowRight, ArrowLeft, Play, RotateCcw } from 'lucide-react'
 import { IntroductionLink } from './IntroductionLink'
@@ -51,7 +52,7 @@ function GuidedLab({ id, entry, record }: ReaderProps) {
         <h2>Run a suggested setup or build your own</h2>
         <div className="presets">
           {setups[id].map(([label, choice]) => (
-            <button
+            <Button
               key={label}
               onClick={() => {
                 lab.current?.run(choice)
@@ -61,7 +62,7 @@ function GuidedLab({ id, entry, record }: ReaderProps) {
             >
               <Play />
               {label}
-            </button>
+            </Button>
           ))}
         </div>
       </div>

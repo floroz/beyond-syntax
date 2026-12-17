@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import './backlogs.css'
 
@@ -20,9 +21,14 @@ export default function Exercise() {
       </div>
       <div className="exercise-controls" role="group" aria-label="Fleet to test">
         {['A', 'B'].map((name) => (
-          <button key={name} aria-pressed={fleet === name} onClick={() => setFleet(name)}>
+          <Button
+            variant="outline"
+            key={name}
+            aria-pressed={fleet === name}
+            onClick={() => setFleet(name)}
+          >
             Fleet {name}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="fleet-chart">

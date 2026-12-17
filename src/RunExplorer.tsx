@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Choice, Id } from './model'
@@ -14,14 +15,14 @@ export function RunExplorer({ id, runs }: { id: Id; runs: Choice[] }) {
         <output htmlFor="position">{label(selected)}</output>
       </div>
       <div className="scrubber">
-        <button
-          className="icon-btn"
+        <Button
+          variant="icon"
           aria-label="Previous point"
           disabled={index === 0}
           onClick={() => setIndex(index - 1)}
         >
           <ChevronLeft />
-        </button>
+        </Button>
         <input
           id="position"
           type="range"
@@ -31,14 +32,14 @@ export function RunExplorer({ id, runs }: { id: Id; runs: Choice[] }) {
           aria-valuetext={label(selected)}
           onChange={(event) => setIndex(event.target.valueAsNumber)}
         />
-        <button
-          className="icon-btn"
+        <Button
+          variant="icon"
           aria-label="Next point"
           disabled={index === stops.length - 1}
           onClick={() => setIndex(index + 1)}
         >
           <ChevronRight />
-        </button>
+        </Button>
       </div>
       <ul aria-live="polite" aria-atomic="true">
         {runs.map((run) => {

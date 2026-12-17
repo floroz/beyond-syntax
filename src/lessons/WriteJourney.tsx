@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useId, useState } from 'react'
 import { ArrowRight, RotateCcw } from 'lucide-react'
 import { Database, Packet } from './Network'
@@ -89,10 +90,10 @@ export function WriteJourney() {
           </span>
           {caption}
         </div>
-        <button className="button small" onClick={() => setStep((step + 1) % 3)}>
+        <Button variant="primary" onClick={() => setStep((step + 1) % 3)}>
           {action}
           {step === 2 ? <RotateCcw /> : <ArrowRight />}
-        </button>
+        </Button>
       </figcaption>
     </figure>
   )

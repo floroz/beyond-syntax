@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { ArrowRight, Copy } from 'lucide-react'
 import './boundary.css'
@@ -13,12 +14,12 @@ export default function Exercise() {
         aria-label="When to copy the code"
         className="exercise-controls borrow-controls"
       >
-        <button aria-pressed={onEntry} onClick={() => setOnEntry(true)}>
+        <Button variant="outline" aria-pressed={onEntry} onClick={() => setOnEntry(true)}>
           Copy on entry
-        </button>
-        <button aria-pressed={!onEntry} onClick={() => setOnEntry(false)}>
+        </Button>
+        <Button variant="outline" aria-pressed={!onEntry} onClick={() => setOnEntry(false)}>
           Copy on exit
-        </button>
+        </Button>
       </div>
       <div className="exercise-stage borrow-boundary" data-entry={onEntry} aria-hidden="true">
         <div className="borrow-stop">Both scans finish with the belt stopped</div>

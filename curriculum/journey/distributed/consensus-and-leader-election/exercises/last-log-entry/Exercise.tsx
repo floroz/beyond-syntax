@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import './vote.css'
 
@@ -42,9 +43,9 @@ export default function Exercise() {
       <div className="exercise-controls vote-term" role="group" aria-label="Candidate’s last term">
         <strong>Last term</strong>
         {[6, 7, 8].map((n) => (
-          <button key={n} aria-pressed={term === n} onClick={() => setTerm(n)}>
+          <Button variant="outline" key={n} aria-pressed={term === n} onClick={() => setTerm(n)}>
             {n}
-          </button>
+          </Button>
         ))}
       </div>
       <label className="vote-length">

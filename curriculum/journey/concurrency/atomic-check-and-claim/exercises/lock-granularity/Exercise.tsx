@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { LockKeyhole } from 'lucide-react'
 import { claims, scopes, type Scope } from './claims'
@@ -14,9 +15,14 @@ export default function Exercise() {
     <>
       <div className="exercise-controls upload-choices" role="group" aria-label="Lock scope">
         {scopes.map((option) => (
-          <button key={option} aria-pressed={scope === option} onClick={() => setScope(option)}>
+          <Button
+            variant="outline"
+            key={option}
+            aria-pressed={scope === option}
+            onClick={() => setScope(option)}
+          >
             {option}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="exercise-stage upload-test">
@@ -49,9 +55,14 @@ export default function Exercise() {
         <div className="exercise-controls upload-presets">
           Start at
           {[500, 999, 1000].map((offset) => (
-            <button key={offset} aria-label={`Start at ${offset}`} onClick={() => setStart(offset)}>
+            <Button
+              variant="outline"
+              key={offset}
+              aria-label={`Start at ${offset}`}
+              onClick={() => setStart(offset)}
+            >
               {offset}
-            </button>
+            </Button>
           ))}
         </div>
         <div className="upload-held">

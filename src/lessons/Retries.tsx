@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { RetryScene } from './Scenes'
 import { defaults, retries } from '../model'
 import { Reset, Timeline, Transport, usePlayback, type LabProps } from './Playback'
@@ -114,7 +115,7 @@ export function Retries(props: LabProps) {
               <span>{label}</span>
               <div className="segmented" role="group" aria-label={label}>
                 {[1, 2, 3].map((n) => (
-                  <button
+                  <Button
                     key={n}
                     aria-pressed={p.choice[i] === n}
                     onClick={() => {
@@ -124,16 +125,16 @@ export function Retries(props: LabProps) {
                     }}
                   >
                     {n}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
           ))}
         </div>
         <div className="lab-action">
-          <button className="text-link" onClick={() => p.select([3, 1, 1])}>
+          <Button variant="text" onClick={() => p.select([3, 1, 1])}>
             Retry only at gateway
-          </button>
+          </Button>
           <Transport player={p} label="Trace calls" />
         </div>
       </div>

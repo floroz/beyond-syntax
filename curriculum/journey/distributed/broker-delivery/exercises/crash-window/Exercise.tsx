@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import './crash.css'
 
@@ -33,7 +34,8 @@ export default function Exercise() {
     <div className="crash-lab">
       <div className="exercise-controls" role="group" aria-label="Write plan">
         {(['report', 'offset', 'together'] as const).map((id, i) => (
-          <button
+          <Button
+            variant="outline"
             key={id}
             aria-pressed={plan === id}
             onClick={() => {
@@ -43,16 +45,21 @@ export default function Exercise() {
             }}
           >
             {['Add first', 'Save 42 first', 'Commit both'][i]}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="crash-cut">
         <strong>Crash the worker</strong>
         <div className="exercise-controls" role="group" aria-label="Crash point">
           {cuts.map((label, index) => (
-            <button key={index} aria-pressed={done === index} onClick={() => setDone(index)}>
+            <Button
+              variant="outline"
+              key={index}
+              aria-pressed={done === index}
+              onClick={() => setDone(index)}
+            >
               {label}
-            </button>
+            </Button>
           ))}
         </div>
         <div className="crash-tape" data-combined={combined}>

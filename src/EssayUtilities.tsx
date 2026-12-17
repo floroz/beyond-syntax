@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useEffect, useState, useRef, type ReactNode } from 'react'
 import { Bug, Check, Copy, Link2, Mail } from 'lucide-react'
 import { Modal } from './Modal'
@@ -33,7 +34,7 @@ export function CopyAction({ text, action }: { text: string; action: 'lesson' | 
       <span role="status">Select and copy the draft above.</span>
     )
   return (
-    <button onClick={copy} className="copy-action" type="button" aria-live="polite">
+    <Button onClick={copy} className="copy-action" type="button" aria-live="polite">
       {state === 'copied' ? (
         <>
           <Check /> Copied
@@ -44,7 +45,7 @@ export function CopyAction({ text, action }: { text: string; action: 'lesson' | 
           {label}
         </>
       )}
-    </button>
+    </Button>
   )
 }
 
@@ -57,9 +58,9 @@ export function EssayUtilities({ children, ...context }: ReportContext & { child
         {children}
         <div>
           <CopyAction action="lesson" text={location.origin + context.path} />
-          <button onClick={() => setReport(true)}>
+          <Button onClick={() => setReport(true)}>
             <Bug /> Report a bug
-          </button>
+          </Button>
         </div>
       </div>
       {report && <Report {...context} close={() => setReport(false)} />}

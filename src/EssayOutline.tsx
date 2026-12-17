@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ChevronDown, Clock3, List, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 
@@ -120,7 +121,7 @@ export function EssayOutline<Id extends string>({ chapters, duration }: OutlineP
   }
   return (
     <nav className="essay-outline" ref={nav} aria-label="In this lesson">
-      <button
+      <Button
         className="mobile-outline-toggle"
         aria-expanded={open}
         aria-controls="essay-sections"
@@ -131,8 +132,8 @@ export function EssayOutline<Id extends string>({ chapters, duration }: OutlineP
           {active.number} {active.title}
         </span>
         <ChevronDown />
-      </button>
-      <button
+      </Button>
+      <Button
         className="outline-toggle"
         aria-label={toggleLabel}
         title={toggleLabel}
@@ -147,7 +148,7 @@ export function EssayOutline<Id extends string>({ chapters, duration }: OutlineP
         ) : (
           <PanelLeftClose />
         )}
-      </button>
+      </Button>
       <div id="essay-sections" className={open ? 'expanded' : ''}>
         <div className="outline-title">
           <strong>In this lesson</strong>

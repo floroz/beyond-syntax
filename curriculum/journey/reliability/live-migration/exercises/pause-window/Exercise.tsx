@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { Dial } from '../../../release'
 import './budget.css'
@@ -50,7 +51,9 @@ export default function Exercise() {
         onChange={setSeconds}
       />
       <div className="exercise-controls">
-        <button onClick={() => setSeconds(10)}>Find the last pause that fits</button>
+        <Button variant="outline" onClick={() => setSeconds(10)}>
+          Find the last pause that fits
+        </Button>
       </div>
       <div className="pause-chart">
         <div className="pause-key">

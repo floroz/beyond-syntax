@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { LockKeyhole, LockKeyholeOpen } from 'lucide-react'
 import { ArcadeCard } from '../../ArcadeCard'
@@ -64,7 +65,8 @@ export default function Exercise() {
     <>
       <div className="exercise-controls arcade-rules" role="group" aria-label="Lock rule">
         {rules.map((option) => (
-          <button
+          <Button
+            variant="outline"
             key={option}
             aria-pressed={option === rule}
             onClick={() => {
@@ -73,7 +75,7 @@ export default function Exercise() {
             }}
           >
             {option}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="exercise-stage arcade-kiosks">
@@ -103,9 +105,9 @@ export default function Exercise() {
         </div>
       </div>
       <div className="exercise-controls">
-        <button className="button small" onClick={() => setPhase(next)}>
+        <Button variant="primary" onClick={() => setPhase(next)}>
           {next === 'resumed' ? 'Resume East' : next === 'done' ? 'Finish West' : 'Start over'}
-        </button>
+        </Button>
       </div>
       <div className="exercise-result" role="status">
         {feedback(rule, phase)}

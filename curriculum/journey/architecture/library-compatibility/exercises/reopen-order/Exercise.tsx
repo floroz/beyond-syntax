@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { SelectField } from '#ui/SelectField'
 import { useState } from 'react'
 import { ArrowDownUp, CornerDownRight } from 'lucide-react'
@@ -101,9 +102,9 @@ export default function Exercise() {
       />
       <div className="lc-edit">
         <strong>Requests 2.27.0</strong>
-        <button onClick={() => setFirst(first === 'Requests' ? 'JSON' : 'Requests')}>
+        <Button onClick={() => setFirst(first === 'Requests' ? 'JSON' : 'Requests')}>
           <ArrowDownUp aria-hidden="true" /> Swap handlers
-        </button>
+        </Button>
       </div>
       <div className="lc-handlers">
         {result.handlers.map((name, i) => (

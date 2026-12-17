@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import './assignment.css'
 
@@ -28,19 +29,24 @@ export default function Exercise() {
   return (
     <div className="peak-assignment">
       <div className="exercise-controls" role="group" aria-label="Peak minute">
-        <button aria-pressed={!contract} onClick={() => setContract(false)}>
+        <Button variant="outline" aria-pressed={!contract} onClick={() => setContract(false)}>
           Current peak
-        </button>
-        <button aria-pressed={contract} onClick={() => setContract(true)}>
+        </Button>
+        <Button variant="outline" aria-pressed={contract} onClick={() => setContract(true)}>
           New contract
-        </button>
+        </Button>
       </div>
       <div className="peak-count exercise-controls" role="group" aria-label="Writer count">
         <strong>Writers</strong>
         {[2, 3, 4].map((count) => (
-          <button key={count} aria-pressed={count === writers} onClick={() => resize(count)}>
+          <Button
+            variant="outline"
+            key={count}
+            aria-pressed={count === writers}
+            onClick={() => resize(count)}
+          >
             {count}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="peak-glance" data-over={busiest > capacity}>
@@ -58,7 +64,7 @@ export default function Exercise() {
               {name} · {weights[i]}
             </span>
             {destinations.map((writer) => (
-              <button
+              <Button
                 key={writer}
                 aria-label={`Move ${name} to writer ${writer}`}
                 aria-pressed={assignment[i] === writer}
@@ -67,7 +73,7 @@ export default function Exercise() {
                 }
               >
                 {writer}
-              </button>
+              </Button>
             ))}
           </div>
         ))}

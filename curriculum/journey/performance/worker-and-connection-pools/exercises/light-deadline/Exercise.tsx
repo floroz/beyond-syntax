@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { Database, Sun, UserRound } from 'lucide-react'
 import './light.css'
@@ -27,12 +28,12 @@ export default function Exercise() {
         together. Move the summary earlier only if the final sensor reading arrives sooner.
       </div>
       <div className="gh-choices">
-        <button aria-pressed={worker} onClick={() => setWorker(!worker)}>
+        <Button aria-pressed={worker} onClick={() => setWorker(!worker)}>
           <UserRound /> +1 worker
-        </button>
-        <button aria-pressed={connection} onClick={() => setConnection(!connection)}>
+        </Button>
+        <Button aria-pressed={connection} onClick={() => setConnection(!connection)}>
           <Database /> +1 connection
-        </button>
+        </Button>
       </div>
       <label className="gh-summary">
         <span>

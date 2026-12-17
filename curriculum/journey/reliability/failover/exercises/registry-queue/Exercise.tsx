@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import './queue.css'
 
@@ -29,12 +30,16 @@ export default function Exercise() {
         waits for the other to save each change.
       </p>
       <div className="exercise-controls" role="group" aria-label="Queue order">
-        <button aria-pressed={!retriesFirst} onClick={() => setRetriesFirst(false)}>
+        <Button
+          variant="outline"
+          aria-pressed={!retriesFirst}
+          onClick={() => setRetriesFirst(false)}
+        >
           New first
-        </button>
-        <button aria-pressed={retriesFirst} onClick={() => setRetriesFirst(true)}>
+        </Button>
+        <Button variant="outline" aria-pressed={retriesFirst} onClick={() => setRetriesFirst(true)}>
           Retries first
-        </button>
+        </Button>
       </div>
       <label className="reg-scrub">
         Waiting after minute {minute} of 5

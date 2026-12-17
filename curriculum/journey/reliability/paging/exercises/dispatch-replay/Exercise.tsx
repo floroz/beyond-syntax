@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { BellRing, Wrench, Check, X } from 'lucide-react'
 import '../../../response.css'
@@ -37,9 +38,14 @@ export default function Exercise() {
     <div className="rr-lab">
       <div role="group" aria-label="Page on" className="exercise-controls">
         {triggers.map((rule) => (
-          <button key={rule} aria-pressed={trigger === rule} onClick={() => setTrigger(rule)}>
+          <Button
+            variant="outline"
+            key={rule}
+            aria-pressed={trigger === rule}
+            onClick={() => setTrigger(rule)}
+          >
             {rule}
-          </button>
+          </Button>
         ))}
       </div>
       <label className="rr-delay">

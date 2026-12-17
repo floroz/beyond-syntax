@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import './route.css'
@@ -50,18 +51,23 @@ export default function Exercise() {
     <div className="booking-route">
       <div className="exercise-controls" role="group" aria-label="Report">
         {(['Finance', 'Desk'] as const).map((name) => (
-          <button key={name} aria-pressed={name === report} onClick={() => change(name, plan)}>
+          <Button
+            variant="outline"
+            key={name}
+            aria-pressed={name === report}
+            onClick={() => change(name, plan)}
+          >
             {name}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="exercise-controls" role="group" aria-label="Plan">
-        <button aria-pressed={index} onClick={() => change(report, 'index')}>
+        <Button variant="outline" aria-pressed={index} onClick={() => change(report, 'index')}>
           Index search
-        </button>
-        <button aria-pressed={!index} onClick={() => change(report, 'scan')}>
+        </Button>
+        <Button variant="outline" aria-pressed={!index} onClick={() => change(report, 'scan')}>
           Table scan
-        </button>
+        </Button>
       </div>
       <div className="booking-tape">
         <strong>
@@ -93,13 +99,13 @@ export default function Exercise() {
           })}
         </div>
         <div className="booking-scrub">
-          <button
+          <Button
             aria-label="Previous visit"
             disabled={visit === 1}
             onClick={() => setVisit(visit - 1)}
           >
             <ChevronLeft />
-          </button>
+          </Button>
           <input
             type="range"
             min={1}
@@ -109,15 +115,15 @@ export default function Exercise() {
             aria-valuetext={`${format(visit)} of ${format(length)}, room ${current.room}, booking ${current.id}, ${current.included ? 'fee ' + current.fee : 'skipped'}`}
             onChange={(event) => setVisit(event.currentTarget.valueAsNumber)}
           />
-          <button
+          <Button
             aria-label="Next visit"
             disabled={visit === length}
             onClick={() => setVisit(visit + 1)}
           >
             <ChevronRight />
-          </button>
+          </Button>
         </div>
-        <button className="booking-jump" onClick={() => setVisit(atAnchor ? length : anchor)}>
+        <Button className="booking-jump" onClick={() => setVisit(atAnchor ? length : anchor)}>
           {atAnchor
             ? 'Jump to the last visit'
             : finance
@@ -125,7 +131,7 @@ export default function Exercise() {
                 ? 'Jump to the last entry for room 1'
                 : 'Jump to the first room 90 row'
               : 'Jump to the first match'}
-        </button>
+        </Button>
       </div>
       <div role="status" aria-atomic="true">
         <strong>

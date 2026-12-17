@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import '../../../release.css'
 import './till.css'
@@ -38,12 +39,12 @@ export default function Exercise() {
         payment succeeds.
       </div>
       <div role="group" aria-label="Second till’s rule" className="exercise-controls">
-        <button aria-pressed={!reserved} onClick={() => setReserved(false)}>
+        <Button variant="outline" aria-pressed={!reserved} onClick={() => setReserved(false)}>
           Count only paid refunds
-        </button>
-        <button aria-pressed={reserved} onClick={() => setReserved(true)}>
+        </Button>
+        <Button variant="outline" aria-pressed={reserved} onClick={() => setReserved(true)}>
           Reserve €70 for C9
-        </button>
+        </Button>
       </div>
       <div className="till-register">
         <div className="till-display">

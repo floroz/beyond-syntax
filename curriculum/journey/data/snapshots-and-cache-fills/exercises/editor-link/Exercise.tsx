@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { Raincoat } from '../../Raincoat'
@@ -39,10 +40,10 @@ export default function Exercise() {
         misses or rejects a price, it reads the main database afresh.
       </div>
       <div className="editor-order">
-        <button onClick={() => setArrival(early ? 'late' : 'early')}>
+        <Button onClick={() => setArrival(early ? 'late' : 'early')}>
           <Move aria-hidden="true" />
           {early ? 'Move reply after clear' : 'Move reply before clear'}
-        </button>
+        </Button>
         <div key={arrival} data-moved={arrival !== 'initial'}>
           {early ? [reply, clear] : [clear, reply]}
         </div>

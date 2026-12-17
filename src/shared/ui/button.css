@@ -1,0 +1,26 @@
+.ui-outline-button {
+  max-width: 100%;
+  min-height: 44px;
+  border: 1px solid #888ba1;
+  border-radius: 8px;
+  padding: 9px 14px;
+  color: #303356;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ui-outline-button:enabled:hover {
+  color: var(--primary);
+  border-color: currentColor;
+}
+.ui-outline-button[aria-pressed='true'] {
+  color: var(--primary);
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 1px currentColor;
+  background: var(--tint);
+}
+.ui-outline-button:disabled {
+  color: var(--muted);
+  background: #ededf1;
+  border-color: var(--line);
+  box-shadow: none;
+}

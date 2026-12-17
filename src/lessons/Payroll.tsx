@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { PayrollScene } from './Scenes'
 import { clock, defaults, payroll } from '../model'
 import { Reset, Timeline, Transport, usePlayback, type LabProps } from './Playback'
@@ -142,9 +143,9 @@ export function Payroll(props: LabProps) {
           <span>Import every</span>
           <div className="segmented">
             {[60, 15, 5].map((n) => (
-              <button key={n} aria-pressed={interval === n} onClick={() => p.select([n, approval])}>
+              <Button key={n} aria-pressed={interval === n} onClick={() => p.select([n, approval])}>
                 {n} min
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -152,9 +153,9 @@ export function Payroll(props: LabProps) {
           <span>A approved at</span>
           <div className="segmented">
             {[32, 48].map((n) => (
-              <button key={n} onClick={() => p.select([interval, n])} aria-pressed={approval === n}>
+              <Button key={n} onClick={() => p.select([interval, n])} aria-pressed={approval === n}>
                 {clock(n)}
-              </button>
+              </Button>
             ))}
           </div>
         </div>

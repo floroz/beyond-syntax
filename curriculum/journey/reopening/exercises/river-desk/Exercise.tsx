@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { SelectField } from '#ui/SelectField'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowUp, PencilLine } from 'lucide-react'
@@ -100,19 +101,21 @@ export default function Exercise() {
         <div className="exercise-controls" role="group" aria-label="Database connections">
           <span>Connections</span>
           {([2, 3] as const).map((count) => (
-            <button
+            <Button
+              variant="outline"
               key={count}
               aria-pressed={connections === count}
               onClick={() => setConnections(count)}
             >
               {count}
-            </button>
+            </Button>
           ))}
         </div>
         <div className="exercise-controls" role="group" aria-label="Approve the score">
           <span>Approve score</span>
           {(['Defer', 'Round 1', 'Round 2'] as const).map((choice) => (
-            <button
+            <Button
+              variant="outline"
               key={choice}
               aria-pressed={approval === choice}
               onClick={() => {
@@ -121,7 +124,7 @@ export default function Exercise() {
               }}
             >
               {choice}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -178,7 +181,7 @@ export default function Exercise() {
                       </span>
                     )
                   return index === 2 && job !== 'River 38' && job !== 'Approve score' ? (
-                    <button
+                    <Button
                       className="rd-slot"
                       data-job={job}
                       key={slot}
@@ -187,7 +190,7 @@ export default function Exercise() {
                     >
                       <Sheet task={job} />
                       <ArrowUp aria-hidden="true" />
-                    </button>
+                    </Button>
                   ) : (
                     <div key={slot} className="rd-slot" data-job={job}>
                       <Sheet task={job} />

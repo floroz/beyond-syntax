@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { Hourglass, Check, X, PencilLine } from 'lucide-react'
 import './tickets.css'
@@ -53,7 +54,8 @@ export default function Exercise() {
       </div>
       <div className="exercise-controls lab-protection" role="group" aria-label="Database rule">
         {['Bench only', 'Bench + meter'].map((rule, i) => (
-          <button
+          <Button
+            variant="outline"
             key={rule}
             aria-pressed={meter === !!i}
             onClick={() => {
@@ -62,7 +64,7 @@ export default function Exercise() {
             }}
           >
             {rule}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="lab-docket">
@@ -78,16 +80,30 @@ export default function Exercise() {
         </div>
       </div>
       <div className="exercise-controls lab-decision">
-        <button disabled={decision !== 'open'} onClick={() => setDecision('commit')}>
+        <Button
+          variant="outline"
+          disabled={decision !== 'open'}
+          onClick={() => setDecision('commit')}
+        >
           Commit 81
-        </button>
-        <button disabled={decision !== 'open'} onClick={() => setDecision('rollback')}>
+        </Button>
+        <Button
+          variant="outline"
+          disabled={decision !== 'open'}
+          onClick={() => setDecision('rollback')}
+        >
           Roll back 81
-        </button>
-        <button disabled={waiting || failed || finished} onClick={() => setFinished(true)}>
+        </Button>
+        <Button
+          variant="outline"
+          disabled={waiting || failed || finished}
+          onClick={() => setFinished(true)}
+        >
           Commit 92
-        </button>
-        <button onClick={reset}>Start over</button>
+        </Button>
+        <Button variant="outline" onClick={reset}>
+          Start over
+        </Button>
       </div>
       <div className="exercise-result" role="status" aria-atomic="true">
         {waiting

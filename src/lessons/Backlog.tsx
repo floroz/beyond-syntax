@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { QueueScene } from './Scenes'
 import { backlog, defaults } from '../model'
 import { Reset, Timeline, Transport, usePlayback, type LabProps } from './Playback'
@@ -92,9 +93,9 @@ export function Backlog(props: LabProps) {
           <span>One-time cleanup</span>
           <div className="segmented">
             {[0, 1].map((n) => (
-              <button key={n} onClick={() => p.select([avoided, n])} aria-pressed={clear === n}>
+              <Button key={n} onClick={() => p.select([avoided, n])} aria-pressed={clear === n}>
                 {n ? 'Clear 400' : 'None'}
-              </button>
+              </Button>
             ))}
           </div>
         </div>

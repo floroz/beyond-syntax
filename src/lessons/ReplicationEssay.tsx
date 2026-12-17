@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState, type ReactNode } from 'react'
 import { ChevronDown, Clock3 } from 'lucide-react'
 import { IntroductionLink } from '../IntroductionLink'
@@ -203,15 +204,16 @@ export function ReplicationEssay({
               <strong>Would passing your v42 marker be enough?</strong> Consider what a replica that
               has applied exactly v42 is allowed to return.
             </p>
-            <button
-              className="text-link reveal"
+            <Button
+              variant="text"
+              className="reveal"
               aria-controls="explanation"
               aria-expanded={revealed}
               onClick={() => setRevealed(!revealed)}
             >
               {revealed ? 'Hide explanation' : 'Reveal explanation'}
               <ChevronDown />
-            </button>
+            </Button>
             <div id="explanation" hidden={!revealed}>
               <p>
                 That replica could show approval. It satisfies the marker and still misses the

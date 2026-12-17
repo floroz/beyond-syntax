@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { ArrowLeft, RotateCcw } from 'lucide-react'
 import './handover.css'
@@ -64,22 +65,34 @@ export default function Exercise() {
       </div>
       <div className="exercise-controls bath-actions">
         {(Object.keys(actions) as Action[]).map((action) => (
-          <button
+          <Button
+            variant="outline"
             key={action}
-            aria-disabled={order.includes(action)}
+            focusableWhenDisabled
+            disabled={order.includes(action)}
             onClick={() => {
               if (!order.includes(action)) setOrder([...order, action])
             }}
           >
             {actions[action]}
-          </button>
+          </Button>
         ))}
-        <button aria-disabled={order.length === 0} onClick={() => setOrder(order.slice(0, -1))}>
+        <Button
+          variant="outline"
+          focusableWhenDisabled
+          disabled={order.length === 0}
+          onClick={() => setOrder(order.slice(0, -1))}
+        >
           <ArrowLeft /> Undo
-        </button>
-        <button aria-disabled={order.length === 0} onClick={() => setOrder([])}>
+        </Button>
+        <Button
+          variant="outline"
+          focusableWhenDisabled
+          disabled={order.length === 0}
+          onClick={() => setOrder([])}
+        >
           <RotateCcw /> Start again
-        </button>
+        </Button>
       </div>
       <div className="bath-log" role="status" aria-atomic="true">
         <div className="bath-row">

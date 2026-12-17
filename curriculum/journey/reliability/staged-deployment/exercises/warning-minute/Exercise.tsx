@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { Dial } from '../../../release'
 import './warnings.css'
@@ -44,12 +45,12 @@ export default function Exercise() {
   return (
     <div className="rel-lab">
       <div role="group" aria-label="Fault in the new sender" className="exercise-controls">
-        <button aria-pressed={!allFail} onClick={() => setAllFail(false)}>
+        <Button variant="outline" aria-pressed={!allFail} onClick={() => setAllFail(false)}>
           Wrong language
-        </button>
-        <button aria-pressed={allFail} onClick={() => setAllFail(true)}>
+        </Button>
+        <Button variant="outline" aria-pressed={allFail} onClick={() => setAllFail(true)}>
           New sender always fails
-        </button>
+        </Button>
       </div>
       <Dial
         label="Expand at"

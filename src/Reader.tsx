@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useEffect, useState } from 'react'
 import {
   ArrowRight,
@@ -78,14 +79,14 @@ function Reflection({ id, entry, record }: ClassicProps) {
           onChange={(e) => record({ note: e.target.value })}
         />
         <div className="reflection-actions">
-          <button
-            className="text-link"
+          <Button
+            variant="text"
             aria-expanded={Boolean(entry?.revealed)}
             aria-controls="reasoning"
             onClick={() => record({ revealed: !entry?.revealed })}
           >
             {entry?.revealed ? 'Hide reasoning' : 'Compare reasoning'} <ArrowRight />
-          </button>
+          </Button>
           <small>Cleared when you leave or reload</small>
         </div>
         <div id="reasoning" hidden={!entry?.revealed}>
@@ -243,9 +244,9 @@ function ClassicReader(props: ClassicProps) {
             )}
           </a>
           <CopyAction text={url} action="lesson" />
-          <button onClick={() => setReport(true)}>
+          <Button onClick={() => setReport(true)}>
             <Bug /> Report a bug
-          </button>
+          </Button>
         </div>
       </div>
       {guidedStep ? (

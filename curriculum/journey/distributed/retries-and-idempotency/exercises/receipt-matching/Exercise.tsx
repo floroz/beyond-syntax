@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import './matching.css'
 
@@ -38,14 +39,14 @@ export default function Exercise() {
               ) : (
                 <div role="group" aria-label={labels[i]}>
                   {keys.map((choice) => (
-                    <button
+                    <Button
                       key={choice}
                       aria-pressed={key === choice}
                       style={{ '--wire': colors[keys.indexOf(choice)] } as React.CSSProperties}
                       onClick={() => (i === 1 ? setRetry : setPantry)(choice)}
                     >
                       {choice}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               )}

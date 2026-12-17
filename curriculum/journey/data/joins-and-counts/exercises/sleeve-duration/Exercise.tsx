@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import './sleeve.css'
 
@@ -42,9 +43,14 @@ export default function Exercise() {
     <div className="ink-sleeve">
       <div className="exercise-controls" role="group" aria-label="How to join credits">
         {methods.map((option) => (
-          <button key={option} aria-pressed={option === method} onClick={() => setMethod(option)}>
+          <Button
+            variant="outline"
+            key={option}
+            aria-pressed={option === method}
+            onClick={() => setMethod(option)}
+          >
             {option}
-          </button>
+          </Button>
         ))}
       </div>
       <label>

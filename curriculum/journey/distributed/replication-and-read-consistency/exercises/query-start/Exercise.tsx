@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import './query.css'
 
@@ -9,9 +10,14 @@ export default function Exercise() {
       <div>Start the query when East has applied through…</div>
       <div className="exercise-controls" role="group" aria-label="Replay position at query start">
         {[818, 819, 820].map((entry) => (
-          <button key={entry} onClick={() => setStart(entry)} aria-pressed={entry === start}>
+          <Button
+            variant="outline"
+            key={entry}
+            onClick={() => setStart(entry)}
+            aria-pressed={entry === start}
+          >
             {entry}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="query-history" aria-hidden="true">

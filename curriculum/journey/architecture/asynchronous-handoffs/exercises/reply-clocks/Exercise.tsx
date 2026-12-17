@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { Mail, PanelsTopLeft } from 'lucide-react'
 import './clocks.css'
@@ -33,9 +34,14 @@ export default function Exercise() {
     <div className="reply-clocks">
       <div className="exercise-controls" role="group" aria-label="Worker pickup after commit">
         {delays.map((wait) => (
-          <button key={String(wait)} aria-pressed={delay === wait} onClick={() => setDelay(wait)}>
+          <Button
+            variant="outline"
+            key={String(wait)}
+            aria-pressed={delay === wait}
+            onClick={() => setDelay(wait)}
+          >
             {wait === null ? 'Stopped' : wait === 0 ? 'Immediate' : '400 ms later'}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="reply-comparison" role="status" aria-atomic="true">

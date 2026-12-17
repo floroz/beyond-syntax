@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { GitBranch, FileCode2 } from 'lucide-react'
 import './restart.css'
@@ -30,9 +31,14 @@ export default function Exercise() {
       <strong>What’s in place when you send 200?</strong>
       <div className="exercise-controls" role="group" aria-label="State before 200">
         {options.map(({ name }, i) => (
-          <button key={name} onClick={() => setRecord(i)} aria-pressed={i === record}>
+          <Button
+            variant="outline"
+            key={name}
+            onClick={() => setRecord(i)}
+            aria-pressed={i === record}
+          >
             {name}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="rebuild-failure">Host gets 200 · Server crashes</div>
@@ -42,13 +48,13 @@ export default function Exercise() {
         </b>
         <div role="group" aria-label="Release at restart">
           {[true, false].map((value) => (
-            <button
+            <Button
               key={String(value)}
               aria-pressed={moved === value}
               onClick={() => setMoved(value)}
             >
               {value ? 'Back to A' : 'Still B'}
-            </button>
+            </Button>
           ))}
         </div>
       </div>

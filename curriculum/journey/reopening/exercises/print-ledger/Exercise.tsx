@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { SelectField } from '#ui/SelectField'
 import { useState } from 'react'
 import { ash, estimate, order, pine, proposals, type Evidence, type Proposal } from './ledger'
@@ -47,13 +48,14 @@ export default function Exercise() {
           Bundles under a new ID
           <div className="exercise-controls">
             {proposals.map((quantity) => (
-              <button
+              <Button
+                variant="outline"
                 key={quantity}
                 aria-pressed={proposal === quantity}
                 onClick={() => setProposal(quantity)}
               >
                 {quantity}
-              </button>
+              </Button>
             ))}
           </div>
         </div>

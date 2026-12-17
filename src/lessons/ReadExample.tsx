@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { Play, Pause, StepForward } from 'lucide-react'
 import { Compare } from '../Compare'
 import { readModel, validChoice, type Entry, type Settings } from '../model'
@@ -140,7 +141,7 @@ export function ReadExample({
             <span>Replica lag</span>
             <div className="segmented" role="group" aria-label="Replica lag">
               {[80, 360].map((n, i) => (
-                <button
+                <Button
                   key={n}
                   aria-pressed={i === slow}
                   onClick={() => {
@@ -148,24 +149,24 @@ export function ReadExample({
                   }}
                 >
                   {n} ms
-                </button>
+                </Button>
               ))}
             </div>
           </div>
         )}
         <div className="read-actions">
           {playing && !p.reduced && (
-            <button
-              className="icon-btn"
+            <Button
+              variant="icon"
               aria-label={p.auto ? 'Pause' : 'Play'}
               onClick={() => p.setAuto(!p.auto)}
             >
               {p.auto ? <Pause /> : <Play />}
-            </button>
+            </Button>
           )}
-          <button
+          <Button
             key="run"
-            className="button small"
+            variant="primary"
             onClick={() => {
               if (playing) {
                 p.setAuto(false)
@@ -186,11 +187,11 @@ export function ReadExample({
                 {routes[next]}
               </>
             )}
-          </button>
+          </Button>
           {explore && (
-            <button className="alternative" onClick={() => p.play([next === 2 ? 3 : 2, slow])}>
+            <Button className="alternative" onClick={() => p.play([next === 2 ? 3 : 2, slow])}>
               {routes[next === 2 ? 3 : 2]}
-            </button>
+            </Button>
           )}
           {compareHere && <Compare id="05.08" entry={entry} />}
         </div>

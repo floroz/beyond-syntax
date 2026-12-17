@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { Worker, Work } from '../../Work'
 import './permits.css'
@@ -19,9 +20,14 @@ export default function Exercise() {
     <div className="rr-lab">
       <div className="exercise-controls" role="group" aria-label="When a permit is unavailable">
         {choices.map((label) => (
-          <button key={label} aria-pressed={label === policy} onClick={() => setPolicy(label)}>
+          <Button
+            variant="outline"
+            key={label}
+            aria-pressed={label === policy}
+            onClick={() => setPolicy(label)}
+          >
             {label}
-          </button>
+          </Button>
         ))}
       </div>
       <label className="rr-permit-count">

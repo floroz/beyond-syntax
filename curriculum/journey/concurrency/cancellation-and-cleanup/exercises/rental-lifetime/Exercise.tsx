@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { record } from './model'
 import './rental.css'
@@ -38,12 +39,12 @@ export default function Exercise() {
   return (
     <>
       <div role="group" aria-label="Piano rental" className="exercise-controls rental-policy">
-        <button aria-pressed={!hold} onClick={() => setHold(false)}>
+        <Button variant="outline" aria-pressed={!hold} onClick={() => setHold(false)}>
           Return at 50 ms
-        </button>
-        <button aria-pressed={hold} onClick={() => setHold(true)}>
+        </Button>
+        <Button variant="outline" aria-pressed={hold} onClick={() => setHold(true)}>
           Hold until the read finishes
-        </button>
+        </Button>
         <label>
           <input
             type="checkbox"

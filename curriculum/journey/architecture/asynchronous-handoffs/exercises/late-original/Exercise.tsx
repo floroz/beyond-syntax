@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { expiresAt, forgetAt, receiveOriginal, retryAt } from './model'
 import './original.css'
@@ -30,9 +31,9 @@ function Arrival() {
         <label htmlFor="lo-hour">
           Original arrives at <strong>hour {hour}</strong>
         </label>
-        <button aria-pressed={expiry} onClick={() => setExpiry(!expiry)}>
+        <Button aria-pressed={expiry} onClick={() => setExpiry(!expiry)}>
           Enforce expiry at 24 h<span>{expiry ? 'On' : 'Off'}</span>
-        </button>
+        </Button>
       </div>
       <div className="lo-clock">
         <div className="lo-axis">
@@ -95,14 +96,14 @@ export default function Exercise() {
   const [open, setOpen] = useState(false)
   return (
     <div className="lo-detail">
-      <button
-        className="button small"
+      <Button
+        variant="primary"
         aria-expanded={open}
         aria-controls="lo-example"
         onClick={() => setOpen(!open)}
       >
         {open ? 'Hide retry example' : 'Explore a 24-hour retry window'}
-      </button>
+      </Button>
       <div id="lo-example" hidden={!open}>
         <p>
           Suppose the provider accepts a retry of mail M7 at hour 6, while the original is still on

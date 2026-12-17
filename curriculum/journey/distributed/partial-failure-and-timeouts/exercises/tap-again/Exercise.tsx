@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import './tap.css'
 
@@ -10,9 +11,14 @@ export default function Exercise() {
       <strong>What happened to attempt 91?</strong>
       <div className="exercise-controls" role="group" aria-label="What happened to attempt 91?">
         {[true, false].map((value) => (
-          <button key={String(value)} aria-pressed={late === value} onClick={() => setLate(value)}>
+          <Button
+            variant="outline"
+            key={String(value)}
+            aria-pressed={late === value}
+            onClick={() => setLate(value)}
+          >
             {value ? 'Finishes late' : 'Never arrives'}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="tap-screen">
@@ -20,13 +26,13 @@ export default function Exercise() {
         <span>Timed out · €0 completed</span>
         <div role="group" aria-label="Till action">
           {[false, true].map((value) => (
-            <button
+            <Button
               key={String(value)}
               aria-pressed={retry === value}
               onClick={() => setRetry(value)}
             >
               {value ? 'Try again' : 'Check this attempt'}
-            </button>
+            </Button>
           ))}
         </div>
       </div>

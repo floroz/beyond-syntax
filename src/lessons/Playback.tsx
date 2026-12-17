@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useImperativeHandle, type Ref, useEffect, useEffectEvent, useState, useRef } from 'react'
 import { ArrowRight, Pause, Play, RotateCcw, StepForward } from 'lucide-react'
 import {
@@ -108,17 +109,17 @@ export function Transport({ player: p, label }: { player: Playback; label: strin
   return (
     <div className="transport">
       {p.playing && !p.reduced && (
-        <button
-          className="icon-btn"
+        <Button
+          variant="icon"
           aria-label={p.auto ? 'Pause' : 'Play'}
           onClick={() => p.setAuto(!p.auto)}
         >
           {p.auto ? <Pause /> : <Play />}
-        </button>
+        </Button>
       )}
-      <button
+      <Button
         key="action"
-        className="button small"
+        variant="primary"
         onClick={() => {
           if (p.playing) {
             p.setAuto(false)
@@ -141,7 +142,7 @@ export function Transport({ player: p, label }: { player: Playback; label: strin
             {label}
           </>
         )}
-      </button>
+      </Button>
     </div>
   )
 }
@@ -157,15 +158,15 @@ export function Timeline({ player: p, frames }: { player: Playback; frames: stri
 }
 export function Reset({ reset, disabled }: { reset: () => void; disabled: boolean }) {
   return (
-    <button
-      className="icon-btn"
+    <Button
+      variant="icon"
       title="Reset experiment"
       aria-label="Reset experiment"
       disabled={disabled}
       onClick={reset}
     >
       <RotateCcw size={17} />
-    </button>
+    </Button>
   )
 }
 export function ContinueSample() {

@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import {
   booking,
@@ -84,9 +85,14 @@ export default function Exercise() {
       <div className="exercise-controls" role="group" aria-label="Monthly growth">
         Monthly growth
         {rates.map((value) => (
-          <button key={value} aria-pressed={rate === value} onClick={() => setRate(value)}>
+          <Button
+            variant="outline"
+            key={value}
+            aria-pressed={rate === value}
+            onClick={() => setRate(value)}
+          >
             {value}%
-          </button>
+          </Button>
         ))}
       </div>
       <label className="planning-start">

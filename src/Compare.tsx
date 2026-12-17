@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { ChartNoAxesCombined } from 'lucide-react'
 import {
@@ -60,7 +61,7 @@ export function Compare({ id, entry }: { id: Id; entry?: Entry }) {
   const { headings, row } = comparisons[id]
   return (
     <>
-      <button
+      <Button
         className="compare"
         onClick={(event) => {
           // WebKit can leave focus on a different control after a pointer click.
@@ -72,19 +73,19 @@ export function Compare({ id, entry }: { id: Id; entry?: Entry }) {
       >
         <ChartNoAxesCombined />
         Compare {runs.length} runs
-      </button>
+      </Button>
       {open && (
         <Modal title="Compare runs" close={() => setOpen(false)}>
           <div className="eyebrow">{lessonTitle(id)}</div>
           <h2>Compare runs</h2>
           <p>Your last {runs.length} distinct setups, most recent first.</p>
           <div className="segmented run-mode" role="group" aria-label="Comparison view">
-            <button aria-pressed={!explore} onClick={() => setExplore(false)}>
+            <Button aria-pressed={!explore} onClick={() => setExplore(false)}>
               Outcomes
-            </button>
-            <button aria-pressed={explore} onClick={() => setExplore(true)}>
+            </Button>
+            <Button aria-pressed={explore} onClick={() => setExplore(true)}>
               Step through
-            </button>
+            </Button>
           </div>
           {explore ? (
             <RunExplorer id={id} runs={runs} />

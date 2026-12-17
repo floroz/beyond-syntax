@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { Photograph } from '../Photograph'
 import { compare, owed, saveOrder, type Picture, type SaveTime } from '../gallery'
@@ -46,7 +47,7 @@ function Queue({
       </div>
       <div className="save-film">
         {order.map((job, index) => (
-          <button
+          <Button
             key={job.click}
             aria-label={`${job.click ? 'Preview ' + job.click : 'Sheet'}, saved at ${job.display} s`}
             aria-pressed={selected === job.click}
@@ -63,7 +64,7 @@ function Queue({
           >
             <Photograph id={job.click} />
             <span>{job.click || 'S'}</span>
-          </button>
+          </Button>
         ))}
       </div>
       <div className="save-sheet">
@@ -147,9 +148,14 @@ export default function Exercise() {
       <div className="exercise-controls" role="group" aria-label="Time per save">
         <strong>Each save</strong>
         {([1, 3] as const).map((value) => (
-          <button key={value} aria-pressed={value === seconds} onClick={() => setSeconds(value)}>
+          <Button
+            variant="outline"
+            key={value}
+            aria-pressed={value === seconds}
+            onClick={() => setSeconds(value)}
+          >
             {value} {value === 1 ? 'second' : 'seconds'}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="save-verdict" role="status" aria-label="All pictures" aria-atomic="true">

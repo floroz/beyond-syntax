@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { SelectField } from '#ui/SelectField'
 import { useState } from 'react'
 import { CalendarDays, FolderOpen, PanelsTopLeft, Unplug } from 'lucide-react'
@@ -88,7 +89,8 @@ export default function Exercise() {
       <div role="group" aria-label={label} className="exercise-controls">
         <span>{label}</span>
         {choices.map(([next, name]) => (
-          <button
+          <Button
+            variant="outline"
             key={next}
             aria-pressed={value === next}
             onClick={() => {
@@ -98,7 +100,7 @@ export default function Exercise() {
             }}
           >
             {name}
-          </button>
+          </Button>
         ))}
       </div>
     )
@@ -155,9 +157,9 @@ export default function Exercise() {
         )}
       </div>
       {result.checkAt && (
-        <button className="button small" onClick={() => setChecked(!checked)}>
+        <Button variant="primary" onClick={() => setChecked(!checked)}>
           {checked ? 'Back to timeout' : 'Check July at ' + result.checkAt}
-        </button>
+        </Button>
       )}
       <div className="cd-reason">{result.reason}</div>
     </div>

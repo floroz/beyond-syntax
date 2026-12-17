@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import './routes.css'
 
@@ -77,13 +78,14 @@ export default function Exercise() {
             </div>
             <div className="exercise-controls">
               {choices.map((choice) => (
-                <button
+                <Button
+                  variant="outline"
                   key={choice}
                   aria-pressed={choice === routes[i]}
                   onClick={() => setRoutes(routes.map((route, j) => (j === i ? choice : route)))}
                 >
                   {labels[choice]}
-                </button>
+                </Button>
               ))}
             </div>
             <div className="editor-axis" aria-hidden="true">

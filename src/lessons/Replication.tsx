@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Clock3, Database, Server } from 'lucide-react'
 import { Network } from './Network'
@@ -57,10 +58,10 @@ function CompareReads({ initialLag }: { initialLag: number }) {
           )}
         </p>
       </div>
-      <button className="text-link" onClick={() => setLag(otherLag)}>
+      <Button variant="text" onClick={() => setLag(otherLag)}>
         {lag ? 'Compare again at' : 'What if the replica took'} {readModel(2, otherLag).replay} ms
         {lag ? '' : '?'} <ArrowRight />
-      </button>
+      </Button>
     </div>
   )
 }
@@ -128,14 +129,14 @@ export function Replication(props: LabProps) {
         </div>
         <div className="routes" role="group" aria-label="How to refresh your address">
           {routes.map(({ icon: Icon, label }, i) => (
-            <button
+            <Button
               key={label}
               aria-pressed={Boolean(p.stage) && i === route}
               onClick={() => p.play([i, slow])}
             >
               <Icon />
               {label}
-            </button>
+            </Button>
           ))}
         </div>
         <div

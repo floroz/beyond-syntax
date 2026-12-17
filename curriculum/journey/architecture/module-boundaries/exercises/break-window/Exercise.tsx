@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { GripVertical, Minus, Plus } from 'lucide-react'
 import { SelectField } from '#ui/SelectField'
@@ -76,23 +77,23 @@ export default function Exercise() {
       />
       <div className="bw-board">
         <div className="bw-entry">
-          <button
+          <Button
             aria-label="Move 1 min earlier"
             disabled={start === from}
             onClick={() => setStart(start - 1)}
           >
             <Minus />1 min
-          </button>
+          </Button>
           <div>
             Proposed<strong>{proposal}</strong>
           </div>
-          <button
+          <Button
             aria-label="Move 1 min later"
             disabled={start === until - duration}
             onClick={() => setStart(start + 1)}
           >
             <Plus />1 min
-          </button>
+          </Button>
         </div>
         <div className="bw-track">
           <div className="bw-scale" aria-hidden="true">
