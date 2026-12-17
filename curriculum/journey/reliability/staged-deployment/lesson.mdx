@@ -1,8 +1,10 @@
 # Staged deployment
 
-You’re releasing a new version of the service that sends welcome messages to library readers. In a **staged deployment** you release a change to a small group first, watch what happens and decide whether to expand. That first group is often called a **canary**. What would you need to see before letting the new version handle every signup?
+A release goes out to 10% of traffic. No alarms. Should you expand to everyone? A quiet first stage could mean the change works. It could also mean nobody tried it.
 
-This release changes how the service selects a language. English is the default. Choose Welsh and you should get a Welsh message naming your branch. The canary can warn you about a broken translation only if someone in the group asks for Welsh and you see what they received.
+In a **staged deployment** you expose a change to a limited group, often called a **canary**, before widening the rollout. Choose that group around the failure you want to detect. How many times will the changed path run? When will you see the result? How many more people could encounter the fault before you can stop it?
+
+You’re changing how a library’s welcome service selects a language. English is the default. Choose Welsh and you should get a Welsh message naming your branch. A successful signup alone won’t tell you which language arrived.
 
 ## Which messages tested the change?
 
@@ -31,7 +33,7 @@ The code `"cy"` means Welsh. We expect a Welsh greeting that names Canton. Check
 
 We get “Welcome to Canton” in English. The branch is right and the signup succeeded. Checking the selection rule reveals the fault. The new sender uses English for everyone. I’d stop the release, fix the selection and test both languages through delivery before trying again.
 
-## A smaller rollout can miss the first warning
+## Change who tries the release
 
 Replay the same faulty release without the private test. Number the minutes from 0. Only the tenth person in minutes 1, 4, 5 and 8 asks for Welsh. Everyone else asks for English. For this comparison, messages arrive immediately and a checker reports any wrong language at the end of that minute.
 
@@ -39,11 +41,13 @@ When the alarm arrives, the team freezes expansion. It takes one more full minut
 
 Switch everyone at minute 0 and the first wrong message goes out in minute 1. Everyone in minute 2 still uses the new sender. All ten want English. By minute 3 the old version is back. **One reader got the wrong message.**
 
-Now start with one signup in ten and expand to everyone at the start of minute 3. **Which Welsh readers get the wrong message before the team can stop it?**
+Now send just the first signup each minute to the new version and plan to expand at minute 3. **What changes if you give the same one place to the tenth signup instead?** Keep the signups and fault fixed.
 
-<Exercise id="warning-minute" title="Move the expansion and count affected signups" />
+<Exercise id="warning-minute" title="Which canary exposes the language fault before expansion?" />
 
-For the language fault with expansion at minute 3, the old sender handles the Welsh signup in minute 1. The first warning comes at the end of minute 4. The reader in minute 5 gets the wrong message too. The new sender reached fewer people early on, yet **two** readers got the wrong language. Expanding at minute 6 would catch the defect in minute 8 and affect one reader. These counts depend on the arrival order.
+With the first signup selected and expansion at minute 3, the old sender handles the Welsh signup in minute 1. The first warning comes at the end of minute 4. The reader in minute 5 gets the wrong message too. The new sender reached fewer people early on, yet **two** readers got the wrong language. Give that one place to the tenth signup and the checker catches the error in minute 1. Expansion freezes. One reader gets the wrong message.
+
+You can’t count on Welsh speakers arriving tenth. In production I’d deliberately test each affected language in a private inbox before exposing a reader. Then check actual deliveries by language and sender version. If the new version has handled no Welsh messages, keep that part of the rollout small. A deliberate sample can reveal a fault while telling you little about how frequent it is across all signups.
 
 Change the defect so every new signup fails immediately on the new version. Now the first person in minute 0 can warn you. The canary stays small through minute 1, so two people encounter the failure. Switching everyone at once would affect twenty. That’s a strong reason to keep the first stage small even after the language tests pass.
 

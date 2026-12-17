@@ -1,8 +1,10 @@
 # Cutover
 
-You’re moving a coffee shop’s loyalty program to a new database. Today the tills ask the old database to approve each purchase made with points. During the **cutover**, you take that authority away from the old database and give it to the new one. If both can approve purchases, a customer could spend the same points twice.
+Both databases agree. You’re ready to route traffic to the new one. If the first real purchase succeeds and the next one fails, can you still point everyone back?
 
-You can pause the program for four minutes. How late can you keep testing the new database and still have time to reopen the old one if a check fails?
+A **cutover** transfers responsibility for live work. Draw a line at the last change the old system can accept. Everything through that line must be present on the new side. After the first new change, going back may require moving data in the other direction. Your plan needs a safe way to return and time to use it.
+
+You’re moving a coffee shop’s loyalty program. The tills ask the database to approve purchases made with points. If two copies can approve the same balance independently, one customer can spend it twice. You can pause spending for four minutes. **When should you abandon an attempt?**
 
 ## Budget for a failure on the last step
 
@@ -48,25 +50,27 @@ Block only the old database write. The customer gets a voucher **and** still has
 
 I’d stop both actions before relying on either opening time. A **transaction** groups changes so they take effect together when the database accepts the commit. During rehearsal, leave a transaction open on the old connection and try to commit it after the switch. Every accepted change must be in the final copy. Once you’ve fixed that final point, the old database must refuse the commit. Check scheduled jobs and permissions against actual connections and completed writes. A daytime sample of till traffic could miss this job every time.
 
-## A delayed request can reach the right database twice
+## Restart work against current state
 
-The job could reconnect to the new database and write zero there. I’d revoke that old program’s access and give any legitimate waiting conversions to a worker that checks the current account.
+Suppose you reconnect the old job to the new database. It still remembers 500 points. If the customer has since spent them, the job could issue an unearned voucher. Replace the stale instruction to set the balance to zero with a request to convert 500 points **if they’re still available**.
 
-Suppose the customer has already bought breakfast. Checking for 500 available points stops V8. Now suppose V8 already succeeded and the customer has since earned another 500. **What stops the same conversion from spending those new points?**
+A second check matters too. If V8 succeeded yesterday and the customer earned another 500 today, a balance check alone would let V8 spend them again. Give each conversion a unique ID. In one transaction, lock the account, look up V8, then deduct only if it’s a fresh conversion with enough points. Save the result and voucher instruction together. Purchases take the same lock, so a purchase and a conversion can’t both spend the last 500.
 
-Give each conversion a unique ID and enforce that uniqueness in the database. In one transaction, lock account 17 so anyone else trying to take that lock must wait. Check for a previous V8, then check and deduct the points and record the voucher instruction. A repeat finds the saved result and stops. A separate sender can deliver the instruction using V8 if the issuer guarantees one voucher per ID. Investigate any earlier send that might already have reached the issuer.
+Send the instruction using V8 if the issuer guarantees one voucher per ID across all attempts. Investigate any earlier send that might already have reached it. You might be able to hold just one uncertain account. A job that can still change any balance invalidates both timed plans.
 
-Now race a fresh conversion against breakfast with 500 points available. Both must take the same account lock before checking the balance and hold it through commit. If breakfast wins, the conversion finds zero. If the conversion wins, the till finds zero. Without that coordination, two transactions could each see 500 and approve both benefits.
-
-One uncertain voucher might let you hold just that account and reopen the rest. A job that can still change any balance invalidates both timed plans. Find out where it can act and what it already did before reopening.
-
-## The first real breakfast changes the return plan
+## The first live write changes the return plan
 
 With the job safely stopped, suppose both balances start at 500 and the new database approves breakfast under request B3. It saves a zero balance and the receipt together. A repeat of B3 should get that receipt. A second purchase should be refused.
 
-The old database still has 500 and no receipt. Switching back could buy breakfast twice. Copying back just the zero would prevent a second purchase, but even a repeat of B3 would be refused.
+The till checks the purchase ID for a saved receipt before looking at the balance. Try two requests separately after going back. One repeats B3. The other is a new purchase B4 for 500 points. No other changes occur.
+
+<Exercise id="return-copy" title="What should travel back with the balance?" />
+
+The old database still has 500 and no receipt until you copy those changes back. Switching back could buy breakfast twice. Copying back just the zero would prevent a second purchase, but even a repeat of B3 would be refused.
 
 Mark the **last point where the rehearsed return still works**. Here the first live redemption takes that option away. To promise a quick return after that, rehearse stopping new writes, transferring every later change and receipt back, verifying them and reopening under the waiting load. Until then, plan to handle failures with the new database in charge.
+
+A read-only catalog gives you a different option. If both copies serve the same fixed edition and neither takes orders or edits, switching readers back needs no reverse copy. Add a button that saves favorites locally on the new side and you have a writer again. Decide where those favorites will go before you promise the same return time.
 
 <Editorial>
 

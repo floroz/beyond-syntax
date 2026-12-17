@@ -18,7 +18,7 @@ async function openLesson(page: Page, slug: string, lastFrame: string) {
   await sequence.getByRole('button', { name: 'Start over' }).press('Space')
   await expect(next).toBeFocused()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
-  return page.locator('.journey-exercise')
+  return page.locator('.journey-exercise').first()
 }
 
 test('the first alarm freezes expansion and the next full minute still sends messages', async ({
@@ -29,6 +29,14 @@ test('the first alarm freezes expansion and the next full minute still sends mes
   const slider = lab.getByRole('slider')
   await expect(result).toContainText('Wrong language in minutes 4 and 5')
   await expect(lab.locator('.warning-row [data-kind=fault]')).toHaveCount(2)
+  await lab.getByRole('button', { name: 'Tenth signup' }).press('Enter')
+  await expect(result).toContainText('tenth signup tests Welsh in minute 1')
+  await expect(lab.locator('.warning-row [data-kind=fault]')).toHaveCount(1)
+  await expect(lab.locator('.warning-row[data-alarm=true] svg').last()).toHaveAttribute(
+    'data-kind',
+    'fault',
+  )
+  await lab.getByRole('button', { name: 'First signup' }).press('Enter')
   await slider.press('Home')
   await expect(result).toContainText('Wrong language in minute 1.')
   await lab.getByRole('button', { name: 'New sender always fails' }).press('Space')
@@ -59,6 +67,15 @@ test('only the earlier snapshot fits and its last feasible pause has no margin',
   await expect(result).toContainText('uses all 15 seconds')
   await slider.press('ArrowRight')
   await expect(result).toContainText('Both queues now exceed')
+  await lab.getByRole('button', { name: 'Cap edits at 24/s' }).press('Enter')
+  await lab.getByRole('button', { name: 'Find when both plans fit' }).press('Enter')
+  await expect(result).toContainText('15 seconds with the original start, 11 with the earlier one')
+  await expect(result).toContainText('Refused 120 edits')
+  await slider.press('End')
+  await expect(result).toContainText('5 seconds with the original start, 5 with the earlier one')
+  await expect(result).toContainText('Refused 720 edits')
+  await lab.getByRole('button', { name: 'Accept all 36/s' }).press('Enter')
+  await expect(result).toContainText('29 seconds with the original start')
 })
 
 test('a later cutover can still pass after its fallback deadline', async ({ page }) => {
@@ -76,6 +93,16 @@ test('a later cutover can still pass after its fallback deadline', async ({ page
   await expect(result).toContainText('exactly at 07:54')
   await slider.press('ArrowRight')
   await expect(lab).toContainText('07:54:01 · 1 s late')
+  const back = page.locator('#exercise-return-copy')
+  const outcomes = back.locator('.return-ledger').last().locator('span')
+  await expect(outcomes).toHaveText(['Approve again', 'Approve'])
+  await back.getByRole('button', { name: 'Copy balance', exact: true }).press('Enter')
+  await expect(outcomes).toHaveText(['Refuse', 'Refuse'])
+  await back.getByRole('button', { name: 'Copy balance and receipt' }).press('Space')
+  await expect(outcomes).toHaveText(['Return receipt', 'Refuse'])
+  await back.getByRole('button', { name: 'Route back' }).press('Space')
+  await expect(outcomes).toHaveText(['Approve again', 'Approve'])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
 })
 
 test('a reservation protects against two successful coat refunds until C9 is settled', async ({

@@ -1,0 +1,31 @@
+.return-ledger {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.return-ledger > div {
+  padding: 10px;
+  font-size: 15px;
+  background: #fff3d8;
+  color: #382407;
+  border-top: 3px solid #d3973c;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+.return-ledger > div + div {
+  border-color: #6368ba;
+  color: #242654;
+  background: #eeedfb;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .return-ledger span {
+    animation: return-stamp 0.25s ease-out;
+  }
+  @keyframes return-stamp {
+    from {
+      transform: translateY(-4px);
+      opacity: 0.25;
+    }
+  }
+}

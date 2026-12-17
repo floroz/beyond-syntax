@@ -39,10 +39,19 @@ function Pause({ waiting, earlier }: { waiting: number; earlier: boolean }) {
 
 export default function Exercise() {
   const [seconds, setSeconds] = useState(0)
-  const waiting = 360 + seconds * 6
-  const early = waiting - 120
+  const [limit, setLimit] = useState(false)
+  const waiting = 360 + seconds * (limit ? -6 : 6)
+  const early = Math.max(0, waiting - 120)
   return (
     <div className="rel-lab">
+      <div role="group" aria-label="Rush policy" className="exercise-controls">
+        <Button variant="outline" aria-pressed={!limit} onClick={() => setLimit(false)}>
+          Accept all 36/s
+        </Button>
+        <Button variant="outline" aria-pressed={limit} onClick={() => setLimit(true)}>
+          Cap edits at 24/s
+        </Button>
+      </div>
       <Dial
         label="Pause edits at"
         value={seconds}
@@ -53,7 +62,7 @@ export default function Exercise() {
       />
       <div className="exercise-controls">
         <Button variant="outline" onClick={() => setSeconds(10)}>
-          Find the last pause that fits
+          {limit ? 'Find when both plans fit' : 'Find the last pause that fits'}
         </Button>
       </div>
       <div className="pause-chart">
@@ -74,18 +83,32 @@ export default function Exercise() {
           {waiting / 30 + 5} seconds with the original start, {early / 30 + 5} with the earlier one.
         </strong>
         <div>
-          {seconds === 0
-            ? 'The extra 20 quiet seconds clear 120 changes before the rush.'
-            : 'Waiting ' +
-              seconds +
-              ' seconds into the rush adds ' +
-              seconds * 6 +
-              ' changes to both queues. Every second brings 36 edits and clears 30.'}{' '}
-          {early > 300
-            ? 'Both queues now exceed the 300 changes that fit.'
-            : early === 300
-              ? 'The earlier plan uses all 15 seconds. There’s no room for a slow check.'
-              : 'Only the earlier plan fits. Check that the spare time covers reopening if a check fails.'}
+          {limit ? (
+            <>
+              Refused {seconds * 12} edits. The copier can gain six changes a second until it
+              catches up.{' '}
+              {waiting > 300
+                ? 'Only the earlier plan fits.'
+                : waiting === 300
+                  ? 'The original plan just fits, with no safety margin.'
+                  : 'Both plans fit. Leave room for a slow check.'}
+            </>
+          ) : (
+            <>
+              {seconds === 0
+                ? 'The extra 20 quiet seconds clear 120 changes before the rush.'
+                : 'Waiting ' +
+                  seconds +
+                  ' seconds into the rush adds ' +
+                  seconds * 6 +
+                  ' changes to both queues. Every second brings 36 edits and clears 30.'}{' '}
+              {early > 300
+                ? 'Both queues now exceed the 300 changes that fit.'
+                : early === 300
+                  ? 'The earlier plan uses all 15 seconds. There’s no room for a slow check.'
+                  : 'Only the earlier plan fits. Check that the spare time covers reopening if a check fails.'}
+            </>
+          )}
         </div>
       </Alert>
     </div>

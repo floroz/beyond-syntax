@@ -1,8 +1,10 @@
 # Live migration
 
-You’re moving a music app’s playlists to a bigger database. Copying the library takes most of the night. You can pause editing for just 15 seconds. A **live migration** lets people keep editing while you copy. How will you know when you can finish the move inside that pause?
+A database move takes hours. Customers can tolerate seconds without saving. Can you keep writes open while you copy?
 
-Take one edit you need to protect. A listener moves the last song on *Long Run* to the front. The app confirms the edit and the listener makes no more changes. When playback switches to the new database, that song should still play first.
+A **live migration** copies a starting state while the original system keeps accepting changes, then brings the replacement up to date. You have two jobs. Preserve the effect of every accepted edit, even across a crash. And make the remaining work small enough to finish during the pause. A fast copier can fail the first test. A perfect copier that falls behind can fail the second.
+
+You’re moving a music app’s playlists to a bigger database. Copying takes most of the night. You can pause editing for 15 seconds. A listener moves the last song on *Long Run* to the front. The app confirms the edit and the listener makes no more changes. When playback switches to the new database, that song should still play first.
 
 ## Give the copy a starting point
 
@@ -33,7 +35,9 @@ Now suppose the copier saves that order and crashes before marking edit 42 compl
 
 Moving C, A, B a second time gives **B, C, A**. A listener who made one edit hears B. In this design I’d save the new order, edit ID and result together in one database transaction. Either all survive the crash or none do. On replay, finding the same edit with the same details lets the copier use the saved result and skip the move. A fresh edit with a different ID can legitimately move B.
 
-## How much work fits in 15 seconds?
+## Can the copier catch up?
+
+Each second, add the edits you accepted and subtract the edits you finished checking. The difference is how fast the backlog grows or shrinks. Once you stop writers, you can spend the copier’s whole capacity on that backlog.
 
 At 08:00 the snapshot finishes loading. There are 1,800 changes waiting. The new database can apply **and check** 30 changes a second. Until 08:04, listeners add 24 a second. In the morning rush starting at 08:04, they add 36 a second. Assume these rehearsal rates stay steady within each period.
 
@@ -47,11 +51,13 @@ I’d keep the old database serving and choose a quieter window. Check how long 
 
 Suppose instead the snapshot finishes 20 seconds earlier with the same 1,800 changes waiting. You clear another 120 before the rush. Now 240 remain at 08:04, so the pause takes eight seconds plus five. I’d consider that **13-second** plan if rehearsals show that saving again works under the rush of waiting edits and there’s time to reopen the old side if a check fails.
 
-Move the pause through the first minute of the rush. **How long does the earlier start buy you before the pause runs over?**
+You have another option. At 08:04, start refusing 12 of every 36 edit attempts per second before accepting them. Listeners see *Couldn’t save*. Assume they don’t retry during the drill. **Would waiting ten seconds now help the original plan?**
 
-<Exercise id="pause-window" title="Compare both snapshot times against the 15-second limit" />
+<Exercise id="pause-window" title="Keep accepting every edit or limit writes during catch-up?" />
 
-The earlier plan hits the limit at 08:04:10. Ten more seconds of arrivals add 60 changes to the 240 waiting, using all the available copying time.
+With every edit accepted, ten seconds add 60 changes. Even the earlier plan now needs all 15 seconds. With the cap, the copier gains six a second instead. The original backlog falls from 360 to 300. That just fits, at a cost of **120 refused edits**. A short official pause can hide a much longer period of failed saves.
+
+For these playlists I’d postpone. If the old disk were about to fill, I’d consider a temporary cap with a clear warning and a way to keep unsaved edits on the device. Putting those 120 edits into a server queue and promising success would leave you responsible for transferring them too.
 
 ## Verify the last edit you can trust
 
