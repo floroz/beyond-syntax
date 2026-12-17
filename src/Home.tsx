@@ -1,71 +1,40 @@
-import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArrowRight, Play } from 'lucide-react'
+import { useState } from 'react'
+import { Illustration } from './Illustrations'
 import { journeys } from './journey/catalog'
-import { ExerciseHost } from './journey/Exercise'
 import { previewLink, previewParent } from './journey/Preview'
 import type { LastLesson } from './lastLesson'
+import { Replication } from './lessons/Replication'
+import { readModel, type Entry } from './model'
 
-export const homeTitle = 'Engineering judgment takes practice'
+export const homeTitle = [
+  'Learn the software',
+  'engineering principles',
+  'that matter in the age of AI',
+] as const
 
-const disciplines = journeys.filter(({ slug }) => slug !== 'reopening')
-const lessonCount = disciplines.reduce((count, { lessons }) => count + lessons.length, 0)
-const incident = journeys.find(({ slug }) => slug === 'reopening')?.lessons[0]
-const replicationSlug = 'distributed/replication-and-read-consistency'
-
-function Sample() {
-  return (
-    <section className="landing-sample" id="example" tabIndex={-1} aria-labelledby="example-title">
-      <div className="sample-intro">
-        <p className="eyebrow">Try a lesson · Distributed Systems</p>
-        <h2 id="example-title">You saved York. What will a refresh show?</h2>
-        <p>
-          You change your profile city from Leeds to York. East, a copy of the main database, has
-          your edit on disk as change 820. It still shows Leeds until it applies the edit.
-        </p>
-      </div>
-      <ExerciseHost
-        slug={replicationSlug}
-        id="query-start"
-        title="Choose when to refresh your profile"
-      />
-      <div className="sample-next">
-        <a className="text-link" href={previewLink({ slug: replicationSlug })}>
-          Read the replication lesson <ArrowRight />
-        </a>
-      </div>
-    </section>
-  )
-}
+const disciplines = journeys.filter((group) => group.Introduction)
+const incident = journeys.find((group) => !group.Introduction)?.lessons[0]
+export const sampleLesson = journeys
+  .flatMap((group) => group.lessons)
+  .find((lesson) => lesson.slug === 'distributed/replication-and-read-consistency')!
 
 function Curriculum() {
   return (
-    <section
-      className="landing-curriculum"
-      id="curriculum"
-      tabIndex={-1}
-      aria-labelledby="curriculum-title"
-    >
-      <div className="curriculum-header">
-        <div>
-          <h2 id="curriculum-title">Choose a discipline</h2>
-          <p>
-            {lessonCount} lessons across {disciplines.length} disciplines. Start wherever you have a
-            question.
-          </p>
-        </div>
-        <a className="text-link" href="/preview">
-          View all lessons <ArrowRight />
-        </a>
-      </div>
-      <ul className="discipline-grid" role="list">
+    <section id="curriculum" tabIndex={-1} aria-labelledby="curriculum-title">
+      <h2 id="curriculum-title">What you’ll learn</h2>
+      <ul className="subjects" role="list">
         {disciplines.map((group) => (
           <li key={group.slug}>
             <a href={previewParent(group)}>
-              <span className="discipline-card-top">
-                <span className="mono">{group.lessons.length} lessons</span>
-                <ArrowUpRight aria-hidden="true" />
+              <Illustration section={group.slug} />
+              <div>
+                <h3>{group.title}</h3>
+                <span className="subject-aim">{group.lessons[0]?.question ?? group.summary}</span>
+              </div>
+              <span className="subject-state">
+                {group.lessons.length} lessons <ArrowRight />
               </span>
-              <h3>{group.title}</h3>
-              <p>{group.summary}</p>
             </a>
           </li>
         ))}
@@ -74,7 +43,7 @@ function Curriculum() {
         <a className="landing-incident" href={previewLink(incident)}>
           <span>
             <strong>{incident.title}</strong>
-            <span>{incident.question}</span>
+            <span className="subject-aim">{incident.question}</span>
           </span>
           <ArrowRight />
         </a>
@@ -83,38 +52,113 @@ function Curriculum() {
   )
 }
 
-export function Home({ current }: { current?: LastLesson }) {
+export function SampleRecap({ sample }: { sample: Entry }) {
+  const choice = sample.outcome ?? sample.draft?.choice
+  if (!choice || sample.draft?.stage === 0) return null
+  const [route, slow] = choice
+  const { address, time } = readModel(route, slow)
+  const action = ['asked the replica immediately', 'asked the primary', 'waited for the replica'][
+    route
+  ]
+  return (
+    <aside className="sample-recap" aria-label="Your homepage example">
+      You {action}.{' '}
+      {sample.outcome && (
+        <>
+          Your browser showed <strong>{address}</strong> in {time} ms.{' '}
+        </>
+      )}
+      What happens when you refresh a profile after saving it?
+    </aside>
+  )
+}
+
+type Props = {
+  current?: LastLesson
+  onContinue: (sample?: Entry) => void
+}
+
+export function Home({ current, onContinue }: Props) {
+  const [sample, setSample] = useState<Entry>()
   return (
     <div className="landing">
-      <div className="landing-hero">
-        <header className="landing-intro">
-          <p className="eyebrow">
-            <span className="slashes" /> Interactive essays for engineers
-          </p>
+      <header className="landing-intro">
+        <div>
           <h1>
-            Engineering judgment <em>takes practice.</em>
+            {homeTitle[0]} <span>{homeTitle[1]}</span>{' '}
+            <span className="ink-mark">{homeTitle[2]}.</span>
           </h1>
-          <p className="landing-lede">
-            Make a prediction about how a system will behave. Change one condition, see what happens
-            and work out when you’d make a different call.
+          <p>
+            Through short interactive lessons, you’ll run experiments, see how systems respond to
+            your choices and learn to explain the trade-offs.
           </p>
           <div className="landing-links">
-            <a className="button" href="/preview">
+            {current && (
+              <a className="button resume" href={current.path}>
+                Resume {current.label} <ArrowRight />
+              </a>
+            )}
+            <a className={current ? 'text-link' : 'button'} href="/preview">
               Explore the curriculum <ArrowRight />
             </a>
             <a className="text-link" href="#example">
-              Try an example <ArrowDown />
+              <Play /> Try an example
             </a>
           </div>
-          {current && (
-            <a className="text-link landing-resume" href={current.path}>
-              Resume {current.label} <ArrowRight />
-            </a>
-          )}
-        </header>
-        <Sample />
-      </div>
+        </div>
+        <img src="/handbook.svg" width="480" height="340" alt="" />
+      </header>
       <Curriculum />
+      <section id="example" tabIndex={-1} aria-labelledby="example-title">
+        <h2 id="example-title">How the lessons work</h2>
+        <p>
+          Each lesson explains a principle, then lets you test it. There’s no score. Try as many
+          times as you like.
+        </p>
+        <p>
+          You change your shipping address from <strong>2 Pine St</strong> (version 41) to{' '}
+          <strong>8 Maple St</strong> (version 42). The main database, called the{' '}
+          <strong>primary</strong>, confirms the save. You refresh immediately.
+        </p>
+        <p>
+          A nearby copy, the <strong>replica</strong>, can answer quickly, but it takes another 80
+          milliseconds to apply the change. That delay is <strong>replication lag</strong>.
+        </p>
+        <Replication
+          sample
+          saved={sample?.outcome}
+          draft={sample?.draft}
+          onResult={(outcome) => setSample({ outcome })}
+          onDraft={(draft) => setSample({ draft })}
+          title={sampleLesson.title}
+        >
+          <a
+            className="text-link"
+            href={previewLink(sampleLesson)}
+            onClick={(event) => {
+              if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey)
+                onContinue(sample)
+            }}
+          >
+            Read the replication lesson <ArrowRight />
+          </a>
+        </Replication>
+      </section>
+      <section className="landing-about">
+        <h2>About Beyond Syntax</h2>
+        <p>
+          These lessons are for people who know the basics of programming and want to understand why
+          a particular design works. You can follow the examples without knowing a specific language
+          or framework.
+        </p>
+        <p>
+          The scenarios are illustrative. You can start with a discipline introduction or go
+          straight to a question you’ve faced at work.
+        </p>
+        <a className="text-link" href="/preview">
+          View all lessons <ArrowRight />
+        </a>
+      </section>
     </div>
   )
 }

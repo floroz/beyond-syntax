@@ -1,4 +1,4 @@
-import { Suspense, useLayoutEffect, useMemo, type ComponentProps } from 'react'
+import { Suspense, useLayoutEffect, useMemo, type ComponentProps, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, ChevronRight, Map as MapIcon } from 'lucide-react'
 import { IntroductionLink } from '../IntroductionLink'
 import { EssayOutline } from '../EssayOutline'
@@ -10,6 +10,7 @@ import { previewLink, previewParent, type Discipline } from './Preview'
 type Props = {
   lesson: JourneyLesson
   group: Discipline
+  children?: ReactNode
 }
 
 function readerComponents(lesson: JourneyLesson) {
@@ -41,7 +42,7 @@ function readerComponents(lesson: JourneyLesson) {
   return { Exercise, Illustration, h2: heading('h2'), h3: heading('h3'), table: Table }
 }
 
-function LoadedEssay({ lesson, group }: Props) {
+function LoadedEssay({ lesson, group, children }: Props) {
   const { Essay, chapters } = lesson
   const index = group.lessons.indexOf(lesson)
   const before = group.lessons[index - 1],
@@ -77,6 +78,7 @@ function LoadedEssay({ lesson, group }: Props) {
         <EssayOutline chapters={chapters} />
         <div className="essay-column">
           {group.Introduction && <IntroductionLink title={group.title} href={previewLink(group)} />}
+          {children}
           <div className="mdx-body">
             <Essay components={components} />
           </div>

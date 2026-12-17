@@ -2,7 +2,7 @@ import { StrictMode, useEffect, useLayoutEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ArrowRight, Map as MapIcon } from 'lucide-react'
 import { Introduction, introductionRoute } from './Introduction'
-import { Home, homeTitle } from './Home'
+import { Home, homeTitle, SampleRecap, sampleLesson } from './Home'
 import { useLastLesson } from './lastLesson'
 import { anchors, isId, type Entry } from './model'
 import { lessons, sections } from './catalog'
@@ -65,6 +65,7 @@ function useLocation() {
 
 function App() {
   const [sample, setSample] = useState<Entry>()
+  const [handoff, setHandoff] = useState<Entry>()
   const url = useLocation()
   const path = url.pathname.replace(/\/+$/, '') || '/'
   const [, page, slug = ''] = path.split('/')
@@ -83,6 +84,10 @@ function App() {
   const mapPath = currentCurriculum ? '/preview' : '/map'
   const mapLabel = currentCurriculum ? 'Curriculum' : 'Learning map'
   const current = useLastLesson(lesson || preview ? path : null)
+  const readingSampleLesson = preview?.lesson === sampleLesson
+  useEffect(() => {
+    if (readingSampleLesson) return () => setHandoff(undefined)
+  }, [readingSampleLesson])
   useEffect(() => {
     // The legacy reader takes the prototype sample as its initial state on mount.
     if (prototype) return () => setSample(undefined)
@@ -99,7 +104,7 @@ function App() {
             : page === 'map'
               ? 'Learning map'
               : home
-                ? homeTitle
+                ? homeTitle.join(' ')
                 : prototype
                   ? 'Landing page prototypes'
                   : 'Page missing'
@@ -145,7 +150,7 @@ function App() {
       </header>
       <main className="wrap" id="main" tabIndex={-1}>
         {home ? (
-          <Home current={current} />
+          <Home current={current} onContinue={setHandoff} />
         ) : prototype ? (
           <Prototype
             current={current}
@@ -160,7 +165,9 @@ function App() {
         ) : introduction ? (
           <Introduction key={path} {...introduction} />
         ) : preview ? (
-          <JourneyReader key={preview.lesson.slug} {...preview} />
+          <JourneyReader key={preview.lesson.slug} {...preview}>
+            {readingSampleLesson && handoff && <SampleRecap sample={handoff} />}
+          </JourneyReader>
         ) : lesson ? (
           <Reader
             key={lesson}

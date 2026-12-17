@@ -84,7 +84,7 @@ export function PreviewIndex({ current }: { current?: LastLesson }) {
             Start with a discipline introduction or go straight to a lesson. Make a prediction, then
             change one condition and see if it holds.
           </p>
-          {current?.path.startsWith('/preview/') && (
+          {current && (
             <a className="text-link" href={current.path}>
               Resume {current.label} <ArrowRight />
             </a>

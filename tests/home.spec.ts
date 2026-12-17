@@ -8,7 +8,7 @@ test('the landing links open the current curriculum, six disciplines and closing
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Engineering judgment takes practice.',
+    'Learn the software engineering principles that matter in the age of AI.',
   )
   await expect(page.getByRole('link', { name: /^Resume / })).toHaveCount(0)
 
@@ -32,8 +32,11 @@ test('the landing links open the current curriculum, six disciplines and closing
     '/preview',
   )
 
-  const disciplines = main.getByRole('region', { name: 'Choose a discipline' })
+  const disciplines = main.getByRole('region', { name: 'What you’ll learn' })
   await expect(disciplines.getByRole('listitem')).toHaveCount(6)
+  await expect(disciplines.locator('.illustration')).toHaveCount(6)
+  await expect(page.locator('.landing-intro img')).toHaveAttribute('src', '/handbook.svg')
+  await expect(page.locator('.subjects a').first()).toBeInViewport()
   for (const [slug, title] of [
     ['architecture', 'Software Architecture and Design'],
     ['concurrency', 'Concurrency and Execution'],
@@ -73,25 +76,24 @@ test('the sample supports narrow keyboard play and continues into the matching l
   const entry = page.getByRole('link', { name: 'Try an example' })
   await entry.focus()
   await page.keyboard.press('Enter')
-  const sample = page.getByRole('region', { name: 'You saved York. What will a refresh show?' })
+  const sample = page.getByRole('region', { name: 'How the lessons work' })
   await expect(page).toHaveURL('/#example')
   await expect(sample).toBeFocused()
-
-  const status = sample.getByRole('status')
-  await expect(status).toContainText('Refresh shows Leeds, 7.')
-  for (const [position, city] of [
-    ['818', 'Leeds, 7'],
-    ['819', 'Leeds, 7'],
-    ['820', 'York, 8'],
-  ]) {
-    await page.keyboard.press('Tab')
-    const choice = sample.getByRole('button', { name: position, exact: true })
-    await expect(choice).toBeFocused()
-    await page.keyboard.press('Space')
-    await expect(choice).toHaveAttribute('aria-pressed', 'true')
-    await expect(status).toContainText(`Refresh shows ${city}.`)
-  }
-  await expect(sample.locator('.query-progress')).toHaveCSS('transition-property', 'none')
+  const button = (name: string) => sample.getByRole('button', { name, exact: true })
+  await page.keyboard.press('Tab')
+  await expect(button('Ask the replica now')).toBeFocused()
+  await page.keyboard.press('Space')
+  await expect(sample.getByRole('img')).toHaveAccessibleName(/primary at version 42/)
+  await expect(sample.locator('.route-trace')).toHaveCSS('animation-name', 'none')
+  await button('Next step').press('Enter')
+  await button('Next step').press('Enter')
+  await expect(sample.getByRole('status')).toContainText('2 Pine St · v41 in 12 ms')
+  await button('Wait for the replica').press('Enter')
+  await button('Next step').press('Enter')
+  await button('Next step').press('Enter')
+  await expect(sample.getByText('8 Maple St · v42 in 92 ms')).toBeVisible()
+  await button('What if the replica took 360 ms?').press('Enter')
+  await expect(sample.getByText('The primary is 252 ms faster.')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
   expect(await page.evaluate(() => localStorage.getItem('beyond-syntax.lastLesson'))).toBeNull()
 
@@ -102,6 +104,26 @@ test('the sample supports narrow keyboard play and continues into the matching l
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Replication and read consistency',
   )
+  const recap = page.getByRole('complementary', { name: 'Your homepage example' })
+  await expect(recap).toContainText('You waited for the replica.')
+  await expect(recap).toContainText('8 Maple St in 92 ms')
+  await page.getByRole('banner').getByRole('link', { name: 'Curriculum' }).click()
+  await page.getByRole('link', { name: 'Resume Replication and read consistency' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Replication and read consistency',
+  )
+  await expect(recap).toHaveCount(0)
+})
+
+test('the curriculum can reopen an earlier essay saved on the homepage', async ({ page }) => {
+  await page.goto('/lesson/01.01')
+  await page.getByRole('banner').getByRole('link', { name: 'Beyond Syntax' }).click()
+  const resume = page.getByRole('link', { name: 'Resume lesson 1 · Requirements elicitation' })
+  await expect(resume).toHaveAttribute('href', '/lesson/01.01')
+  await page.getByRole('link', { name: 'Explore the curriculum' }).click()
+  await expect(page).toHaveURL('/preview')
+  await resume.click()
+  await expect(page).toHaveURL('/lesson/01.01')
 })
 
 test('a returning mobile reader can resume the lesson or keep browsing', async ({

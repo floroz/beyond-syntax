@@ -1,5 +1,5 @@
 import { Button } from '#ui/Button'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowRight, Clock3, Database, Server } from 'lucide-react'
 import { Network } from './Network'
 import { ContinueSample, Reset, Transport, usePlayback, type LabProps } from './Playback'
@@ -66,7 +66,7 @@ function CompareReads({ initialLag }: { initialLag: number }) {
   )
 }
 
-export function Replication(props: LabProps) {
+export function Replication(props: LabProps & { title?: string; children?: ReactNode }) {
   const p = usePlayback(props, '05.08')
   const [route, slow] = p.choice
   const { version, address, time, replay, dispatch } = readModel(route, slow)
@@ -116,7 +116,7 @@ export function Replication(props: LabProps) {
           Try a lesson
         </span>
         <span className="lab-divider" />
-        <span className="mono">{lessonTitle('05.08')}</span>
+        <span className="mono">{props.title ?? lessonTitle('05.08')}</span>
         <Reset reset={() => p.select(defaults['05.08'])} disabled={!p.stage} />
       </div>
       <h2>What’s the fastest way to show 8 Maple St after saving?</h2>
@@ -173,8 +173,14 @@ export function Replication(props: LabProps) {
           </div>
         )}
         <div className="sample-link">
-          <ContinueSample />
-          <time dateTime={`PT${lessons['05.08'].minutes}M`}>{lessons['05.08'].minutes} min</time>
+          {props.children ?? (
+            <>
+              <ContinueSample />
+              <time dateTime={`PT${lessons['05.08'].minutes}M`}>
+                {lessons['05.08'].minutes} min
+              </time>
+            </>
+          )}
         </div>
       </div>
     </div>
