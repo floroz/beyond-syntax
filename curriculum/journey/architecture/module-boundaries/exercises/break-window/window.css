@@ -3,7 +3,13 @@
   color: #24264c;
   --bw-hatching: repeating-linear-gradient(130deg, #dadcff 0 4px, #676cce 4px 6px);
 }
-.bw-policy,
+.bw-policy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15rem;
+  align-items: center;
+  gap: 6px 12px;
+  font-weight: 600;
+}
 .bw-entry,
 .bw-lane > div:first-child {
   display: flex;
@@ -11,19 +17,6 @@
   justify-content: space-between;
   gap: 6px;
   font-weight: 600;
-}
-.bw-policy select {
-  min-height: 44px;
-  border-radius: 7px;
-  border: 1px solid #8082af;
-  padding-inline: 9px;
-  background: var(--white);
-  font-size: 15px;
-  color: #3035ab;
-}
-.bw-policy select:focus-visible {
-  outline: 3px solid #8384ff;
-  outline-offset: 3px;
 }
 .bw-board {
   background: #f3f4fd;
@@ -220,7 +213,6 @@
 }
 @container (max-width: 440px) {
   .bw-policy {
-    display: grid;
     grid-template-columns: minmax(0, 1fr);
   }
   .bw-board {

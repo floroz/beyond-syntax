@@ -1,7 +1,14 @@
 import { useState } from 'react'
 import { GripVertical, Minus, Plus } from 'lucide-react'
+import { SelectField } from '../../../../../../src/ui/SelectField'
 import { checkedWindow, clock, compare, duration, from, until, saved, type Design } from './model'
 import './window.css'
+
+const designs = [
+  { value: 'list', label: 'Saved hours only' },
+  { value: 'number', label: 'Hours and the number 15' },
+  { value: 'check', label: 'The checkBreaks result' },
+] as const
 
 function width(minutes: number) {
   return (minutes / (until - from)) * 100 + '%'
@@ -60,14 +67,13 @@ export default function Exercise() {
 
   return (
     <div className="bw-lab">
-      <label className="bw-policy">
-        What the callers share
-        <select value={design} onChange={(event) => setDesign(event.currentTarget.value as Design)}>
-          <option value="list">Saved hours only</option>
-          <option value="number">Hours and the number 15</option>
-          <option value="check">The checkBreaks result</option>
-        </select>
-      </label>
+      <SelectField
+        className="bw-policy"
+        label="What the callers share"
+        options={designs}
+        value={design}
+        onValueChange={setDesign}
+      />
       <div className="bw-board">
         <div className="bw-entry">
           <button

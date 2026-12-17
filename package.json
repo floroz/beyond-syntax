@@ -15,6 +15,7 @@
     "test:preview": "npm run build && TEST_PREVIEW=1 playwright test"
   },
   "dependencies": {
+    "@base-ui/react": "1.9.0",
     "@fontsource-variable/dm-sans": "^5.2.0",
     "@fontsource-variable/newsreader": "^5.2.0",
     "@fontsource/ibm-plex-mono": "^5.2.0",
