@@ -7,6 +7,13 @@ Interactive essays for practicing engineers. Learners make a decision, see what 
 - For new research, start with the [charter](research/README.md). Give independent researchers only their self-contained brief in a fresh context. Keep [curriculum](curriculum/README.md) separate until the designated comparisons.
 - Preserve lesson IDs, separate evidence from editorial judgments and flag unverified claims. Keep presentation decisions out of research drafts.
 
+## Frontend architecture
+
+- Before adding UI to a feature, lesson or exercise, check [the shared components](src/shared/ui). Import them through `#ui/*`. If a component almost fits, extend it with a reusable variant.
+- Add missing reusable controls to `src/shared/ui` using UI SDK where it fits. Only that directory may import or re-export `@ui-sdk/*`. Run `npm run lint` to check the boundary.
+- Keep feature components, logic and styles together in `src/features/<feature>`. Keep bespoke lesson interactions with their exercise until a shared pattern emerges.
+- Preserve the existing typography, colors, spacing and interaction patterns. Reuse the [base styles](src/base.css) and shared component styles.
+
 ## Git history
 
 - Keep each meaningful iteration as a separate commit so the project’s evolution is visible in `git log`.

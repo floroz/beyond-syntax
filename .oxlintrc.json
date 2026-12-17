@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "regex": "^@ui-sdk/",
+            "message": "Use #ui/* or add the missing component in src/shared/ui."
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/shared/ui/**"],
+      "rules": { "no-restricted-imports": "off" }
+    }
+  ]
+}
