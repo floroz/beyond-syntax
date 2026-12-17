@@ -1,7 +1,8 @@
 import { lazy, Suspense } from 'react'
-import { ArrowLeft, ArrowRight, BookOpen, ChevronRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen } from 'lucide-react'
 import { lessonNumber, lessons, published } from './catalog'
 import { EssayUtilities } from './features/lesson-tools/EssayUtilities'
+import { Illustration } from './Illustrations'
 import { journeys } from './journey/catalog'
 import { previewLink, previewParent } from './journey/Preview'
 import './introduction.css'
@@ -13,6 +14,7 @@ const publishedIntros = {
 
 const introductions = [
   ...published.map(({ id, title, lessons: entries }) => ({
+    section: id,
     path: '/discipline/' + id,
     parent: '/map#section-' + id,
     title,
@@ -28,6 +30,7 @@ const introductions = [
     group.Introduction
       ? [
           {
+            section: group.slug,
             path: previewLink(group),
             parent: previewParent(group),
             title: group.title,
@@ -49,6 +52,7 @@ export function introductionRoute(path: string) {
 }
 
 export function Introduction({
+  section,
   path,
   parent,
   title,
@@ -57,6 +61,7 @@ export function Introduction({
 }: (typeof introductions)[number]) {
   const first = entries[0]!
   const label = 'Introduction to ' + title
+  const lastWord = title.lastIndexOf(' ') + 1
   return (
     <article className="discipline-intro">
       <EssayUtilities path={path} title={label} label={label}>
@@ -64,12 +69,20 @@ export function Introduction({
           <ArrowLeft /> {parent.startsWith('/map') ? 'Learning map' : 'Lesson previews'}
         </a>
       </EssayUtilities>
-      <div className="intro-layout">
+      <header className="intro-head">
         <div>
           <div className="eyebrow">
             <span className="slashes" /> Discipline introduction
           </div>
-          <h1>{title}</h1>
+          <h1>
+            {title.slice(0, lastWord)}
+            <span className="ink-mark">{title.slice(lastWord)}</span>
+          </h1>
+        </div>
+        <Illustration section={section} />
+      </header>
+      <div className="intro-layout">
+        <div>
           <Suspense fallback={<p role="status">Loading introduction…</p>}>
             <div className="intro-body prose">
               <Body />
@@ -90,7 +103,7 @@ export function Introduction({
                 <strong>{entry.title}</strong>
                 {entry.question}
               </span>
-              <ChevronRight />
+              <ArrowRight />
             </a>
           ))}
         </nav>

@@ -1,10 +1,6 @@
 .preview-head {
   padding-block: clamp(30px, 3.6vw, 52px) 36px;
 }
-.preview-head h1 {
-  margin-top: 14px;
-  font-size: clamp(1.875rem, 8vw, 2.75rem);
-}
 .preview-head p {
   max-width: 62ch;
   text-wrap: balance;

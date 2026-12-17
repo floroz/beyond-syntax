@@ -28,6 +28,9 @@ test('every discipline introduces its lessons and keeps direct entry available o
       await intro.click()
       await expect(page).toHaveURL(path!)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
+      const illustration = page.locator('.discipline-intro .illustration')
+      await expect(illustration).toBeInViewport()
+      await expect(illustration).toHaveAttribute('aria-hidden', 'true')
       await expect(page.getByRole('heading', { name: 'Where to start' })).toBeVisible()
       const list = page.getByRole('navigation', { name: 'In this discipline' })
       expect(
