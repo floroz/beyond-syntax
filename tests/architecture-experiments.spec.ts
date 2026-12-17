@@ -102,13 +102,17 @@ test('every architecture lesson explains first, supports skipping and has access
   await page.goto('/preview/architecture')
   const entries = page.locator('.intro-lessons a')
   await expect(entries).toHaveCount(5)
-  const routes = await entries.evaluateAll((links) =>
-    links.map((link) => link.getAttribute('href')!),
+  const lessons = await entries.evaluateAll((links) =>
+    links.map((link) => ({
+      path: link.getAttribute('href')!,
+      title: link.querySelector('strong')!.textContent!,
+    })),
   )
-  for (const path of routes) {
+  for (const { path, title } of lessons) {
     await page.locator('a[rel=next]').click()
     await expect(page).toHaveURL(path)
     const body = page.locator('.mdx-body')
+    await expect(body.getByRole('heading', { level: 1 })).toHaveText(title)
     const first = body.locator('.journey-illustration, .journey-exercise').first()
     await expect(first).toHaveClass('journey-illustration')
     await expect(first.getByRole('figure')).toBeVisible()

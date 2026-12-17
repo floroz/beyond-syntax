@@ -15,11 +15,17 @@ test('each concurrency lesson can be read on a phone without operating the exper
   await page.goto(intro)
   const links = page.locator('.intro-lessons a')
   await expect(links).toHaveCount(5)
-  const paths = await links.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('href')!))
-  for (const path of paths) {
+  const lessons = await links.evaluateAll((nodes) =>
+    nodes.map((link) => ({
+      path: link.getAttribute('href')!,
+      title: link.querySelector('strong')!.textContent!,
+    })),
+  )
+  for (const { path, title } of lessons) {
     await page.locator('a[rel=next]').click()
     await expect(page).toHaveURL(path)
     const body = page.locator('.mdx-body')
+    await expect(body.getByRole('heading', { level: 1 })).toHaveText(title)
     const scene = body.locator('.journey-illustration, .journey-exercise').first()
     await expect(scene).toHaveClass('journey-illustration')
     await expect(scene.getByRole('button', { name: 'Start over' })).toBeDisabled()
