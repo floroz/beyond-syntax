@@ -1,10 +1,10 @@
 # Service levels and monitoring
 
-Support says checkout is slow. The engineering dashboard says it’s fast. Before you spend a week speeding up a query, check whether you’re timing the same thing.
+A shopper taps *Apply* on a €50 basket. The checkout server acknowledges the discount code in 80 milliseconds. The dashboard records a fast response. The shopper spends three seconds looking at *€50 · Checking…* before the price drops to €40. Which clock should the team use to investigate the complaint?
 
-A **service level** describes how reliably people get a particular result. To measure it, define one attempt from the user’s point of view, what would count as success, and when the result is due. **Monitoring** collects those observations over time so you can spot a change. Different boundaries can turn the same incident into a healthy-looking report.
+A **service level** describes how reliably people get a particular result. The server measured how quickly it accepted the request. The shopper needed a price they could act on before paying. Both clocks are accurate, but they stop at different events.
 
-A shopper taps *Apply* on a €50 basket. The checkout server takes 80 milliseconds to acknowledge the discount code. At that point the screen still says *€50 · Checking…*. Three seconds after the tap, the price finally drops to €40. The very same request looks fast on the server and slow to the shopper.
+**Monitoring** collects observations over time so the team can spot a change. Before collecting more timings, decide which attempts belong in the count, what would count as success and when each result is due.
 
 ## Time the decision the shopper needs
 
@@ -29,7 +29,7 @@ If the shopper taps three more times while waiting, keep C17 and its original st
 
 ## Count everyone who asked
 
-A **service level indicator (SLI)** is the measurement you report. Ours is the fraction of well-formed discount requests that get a correct, visible decision within one second. An expired code still qualifies. A **service level objective (SLO)** sets the target. For this example the team chose **at least 99% in each half hour**, grouping requests by first tap.
+A **service level indicator (SLI)** is the measurement you report. For this checkout it’s the fraction of well-formed discount requests that get a correct, visible decision within one second. An expired code still qualifies. A **service level objective (SLO)** sets the target. For this example the team chose **at least 99% in each half hour**, grouping requests by first tap.
 
 For a checkout rehearsal, a separate device log confirms 200 distinct requests from 08:00 up to 08:30. Every deadline has passed. The server accepted all but the one request it turned away when its queue filled. It acknowledged every accepted request within one second.
 
@@ -45,23 +45,23 @@ For a checkout rehearsal, a separate device log confirms 200 distinct requests f
 
 <Exercise id="discount-ledger" title="What makes the same checkout look fast?" />
 
-Server acceptance puts **199/200** within the deadline. Exclude the refusal and the dashboard shows 100%. Neither report would tell us that two shoppers saw *Checking…* for three seconds.
+Server acceptance puts **199/200** within the deadline. Excluding the refusal brings the dashboard to 100%. Both reports stop the clock before the shopper sees a price, so neither captures the two three-second waits.
 
-For visible decisions we can verify 177 + 19 = 196 successes. With one unknown, the success rate lies between **196/200 and 197/200**, or 98% to 98.5%. We needed 198. The two late answers used up the entire allowance for misses. The full queue cost us one more.
+The display records establish 177 + 19 = 196 timely decisions. Even if the missing record was a success, that gives **196/200 to 197/200**, or 98% to 98.5%. The target requires 198. The two late answers used up the entire allowance for misses, and the full queue turned away one more shopper.
 
 The server accepted 199 requests. Its best possible rate for timely decisions is 197/199, just under 99%. Filtering to accepted requests hides the shopper who couldn’t get in. Rounding that rate to a whole percentage would hide the miss as well. Compare the counts against the target before rounding.
 
-Keep the unknown visible. The shopper may have left or the app may have failed to send its record. If the first taps can disappear too, even our range depends on finding another way to establish how many people asked.
+Keep the unknown visible. The shopper may have left or the app may have failed to send its record. If the first taps can disappear too, even that range depends on finding another way to establish how many people asked.
 
 ## Choose a window that reveals the harm
 
 Suppose a different team reports weekly. It sees 100 requests a day. Seven miss on Sunday night and seven more the next morning. Every other request succeeds over those two weeks.
 
-Each Monday-to-Sunday report shows 693/700, exactly 99%. A seven-day window ending on that Monday includes both bursts and shows 686/700, or 98%. Only 93% succeeded on each affected day. I’d keep the agreed reporting window and also look at shorter intervals during a sale. Show the counts alongside the percentages. An interval with no requests tells you nothing about checkout speed.
+Each Monday-to-Sunday report shows 693/700, exactly 99%. A seven-day window ending on that Monday includes both bursts and shows 686/700, or 98%. Only 93% succeeded on each affected day. Keeping the agreed reporting window makes results comparable, while shorter intervals reveal what shoppers experienced during the sale. Show the counts alongside the percentages. An interval with no requests tells you nothing about checkout speed.
 
 ## When a receipt is enough
 
-For a rebate that staff review next week, I’d stop the first clock when the shopper sees a reference for a safely recorded claim. A receipt now lets them leave. Waiting for the final decision would flag every normal claim as slow. I’d separately track whether each claim gets a decision by the promised date.
+A shopper submitting a rebate for review next week can leave once a reference confirms the claim is safely recorded. That’s when the first clock should stop. Waiting for the final decision would flag every normal claim as slow. A second clock tracks whether staff decide each claim by the promised date.
 
 For an instant discount, the shopper still needs a price before paying. To pick a real deadline, look at repeat taps, abandoned baskets and later purchases as waits vary. And keep separate checks for rules that must always hold. A shop could meet 99% and still redeem the same single-use code twice. Which failure would you investigate even on a day you met your target?
 

@@ -1,10 +1,10 @@
 # Staged deployment
 
-A release goes out to 10% of traffic. No alarms. Should you expand to everyone? A quiet first stage could mean the change works. It could also mean nobody tried it.
+A library changes how it chooses the language of its welcome messages. The new sender handles 10% of signups. Three minutes later, all 30 readers have received the right message. The team is about to expand the release. Has anyone actually tested whether the new sender can choose Welsh?
 
-In a **staged deployment** you expose a change to a limited group, often called a **canary**, before widening the rollout. Choose that group around the failure you want to detect. How many times will the changed path run? When will you see the result? How many more people could encounter the fault before you can stop it?
+In a **staged deployment**, a limited group, often called a **canary**, encounters a change before the rollout widens. A small group limits the number of people exposed to a mistake. It can also leave the team with very little evidence about a feature that only some readers use.
 
-You’re changing how a library’s welcome service selects a language. English is the default. Choose Welsh and you should get a Welsh message naming your branch. A successful signup alone won’t tell you which language arrived.
+English is the default. A reader who selects Welsh should get a Welsh message naming their branch. To decide whether to expand, follow that choice all the way to a delivered message and check which version sent it.
 
 ## Which messages tested the change?
 
@@ -17,7 +17,7 @@ In this trial ten people sign up each minute. The first goes to the new sender, 
 
 All 30 messages are right. The only reader who asked for Welsh got a message from the old sender. You’ve seen the new sender use the default three times. **You’ve seen it choose Welsh zero times.**
 
-Would another three minutes at the same percentage settle it? That depends on who signs up first each minute. I’d send a test through the new version now. The test helper pins a private signup to the requested sender, checks which version sent the message and returns the text delivered to the test inbox.
+Would another three minutes at the same percentage settle it? That depends on who signs up first each minute. A private test can put a Welsh request through the new sender immediately. The test helper pins a private signup to the requested sender, checks which version sent the message and returns the text delivered to the test inbox.
 
 ```ts
 const message = await testSignup({
@@ -27,11 +27,11 @@ const message = await testSignup({
 })
 ```
 
-The code `"cy"` means Welsh. We expect a Welsh greeting that names Canton. Check what arrives in the test inbox.
+The code `"cy"` means Welsh. The expected result is a Welsh greeting that names Canton. Check what arrives in the test inbox.
 
 <Illustration id="private-welcome" />
 
-We get “Welcome to Canton” in English. The branch is right and the signup succeeded. Checking the selection rule reveals the fault. The new sender uses English for everyone. I’d stop the release, fix the selection and test both languages through delivery before trying again.
+The inbox contains “Welcome to Canton” in English. The branch is right and the signup succeeded, but the new sender uses English for everyone. That explains why three successful English signups gave the team no warning. The rollout should stop until the selection rule is fixed and both languages have been checked through delivery.
 
 ## Change who tries the release
 
@@ -39,7 +39,7 @@ Replay the same faulty release without the private test. Each minute the sender 
 
 When the alarm arrives, the team freezes expansion. It takes one more full minute to get everyone back on the old version.
 
-Switch everyone at minute 0 and the first wrong message goes out in minute 1. Everyone in minute 2 still uses the new sender. All ten want English. By minute 3 the old version is back. **One reader got the wrong message.**
+When the team switches everyone at minute 0, the first wrong message goes out in minute 1. The new sender is still running throughout minute 2, but all ten readers happen to want English. By minute 3 the old version is back. **One reader got the wrong message.** That low count depends on who signed up while the team was stopping the release.
 
 Now send just the first signup each minute to the new version and plan to expand at minute 3. **What changes if you use that one place for a Welsh request whenever the batch has one, taking the first signup otherwise?** Keep the signups and fault fixed.
 
@@ -47,7 +47,7 @@ Now send just the first signup each minute to the new version and plan to expand
 
 With the first signup selected and expansion at minute 3, the old sender handles the Welsh signup in minute 1. The first warning comes at the end of minute 4. The reader in minute 5 gets the wrong message too. The new sender reached fewer people early on, yet **two** readers got the wrong language. Give that one place to a Welsh request when available and the checker catches the error in minute 1. Expansion freezes. One reader gets the wrong message.
 
-Targeting a real reader makes them bear the risk of finding the bug. In production I’d deliberately test each affected language in a private inbox before exposing a reader. Then check actual deliveries by language and sender version. If the new version has handled no Welsh messages, keep that part of the rollout small. A deliberate sample can reveal a fault while telling you little about how frequent it is across all signups.
+Targeting a real reader makes them bear the risk of finding the bug. A private inbox lets the team test each affected language before exposing a reader. Then check actual deliveries by language and sender version. If the new version has handled no Welsh messages, keep that part of the rollout small. A deliberate sample can reveal a fault while telling you little about how frequent it is across all signups.
 
 Change the defect so every new signup fails immediately on the new version. Now the first person in minute 0 can warn you. The canary stays small through minute 1, so two people encounter the failure. Switching everyone at once would affect twenty. That’s a strong reason to keep the first stage small even after the language tests pass.
 
@@ -64,9 +64,9 @@ The first job from minute 0 fails in minute 4. The alarm comes at the end of min
 
 Expanding creates three jobs in the first three minutes and thirty in the next three. Only the jobs from minutes 0 and 1 have run. To protect all 31 waiting jobs, pause workers before they pick up the minute-2 job in minute 6. If it runs first, you have three failed jobs and 30 still waiting. Keep their IDs and check what already went out before resending. Follow up on every failed delivery too.
 
-I’d wait for actual deliveries before expanding. Waiting has a cost. If the release fixes a problem for everyone, 27 people still get the faulty welcome during a three-minute canary. They may need a separate correction. For an urgent repair I’d run the slower cases in advance and shorten the live stage once I could see the affected readers getting the right messages.
+Waiting for delivery before expanding lets the team see what readers actually receive. That wait has a cost when the release fixes an existing fault. In a three-minute canary, 27 people still get the faulty welcome from the old version and may need a correction. For an urgent repair, testing the slow cases in advance can shorten the live stage once real deliveries confirm the fix.
 
-One more reason to rehearse the queue is that both versions run together. Suppose the new signup code writes `"cy"` into jobs and an old worker understands only `"Welsh"`. Each release could work alone and fail during the rollout. I’d first teach every worker to read both forms, including workers that might restart to process old jobs. Then I’d change what new signups write.
+One more reason to rehearse the queue is that both versions run together. Suppose the new signup code writes `"cy"` into jobs and an old worker understands only `"Welsh"`. Each release could work alone and fail during the rollout. Every worker needs to read both forms before signups start writing the new one. That includes workers that might restart to process old jobs.
 
 Before your next rollout, name **who needs to encounter the change, when you can observe their result and what will still run after you stop**.
 

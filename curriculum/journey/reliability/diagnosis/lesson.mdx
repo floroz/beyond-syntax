@@ -1,16 +1,16 @@
 # Observability and diagnosis
 
-A customer reports a wrong answer. By the time you investigate, the system looks healthy again. You have one minute before the detailed logs expire. Which evidence would you keep?
+A footbridge washes out and a ranger closes the Ridge Trail. The park’s database records *Closed · revision 67*. A minute later a hiker opens the trail page and sees *Open · revision 66*. Nobody reopened the trail, and by the time the engineer on call refreshes the page it says *Closed*.
 
-**Observability** is the ability to reconstruct what a running system did from the evidence it leaves behind. A useful way to design that evidence is to start with two plausible causes that need different repairs. Find the event that would let you tell them apart.
+Staff are checking with the ranger before letting anyone through. The detailed logs expire in a minute. Which evidence should the engineer save while there’s still time?
 
-You’re on call for a park app that tells hikers which trails are open. A ranger closed the Ridge Trail after a footbridge washed out. The park’s database recorded *Closed · revision 67*. A minute later a hiker opened the trail page and saw *Open · revision 66*. Nobody reopened the trail. When you refresh the page, it says *Closed*. Staff are checking with the ranger before letting anyone through while you find the source of the old answer.
+**Observability** is the ability to reconstruct what a running system did from the evidence it leaves behind. In this case two different faults could have shown the hiker the old page, and each requires a different repair. The useful evidence is whatever can distinguish those faults after the site looks healthy again.
 
 ## Save the request that went wrong
 
 The ordinary log says the hiker’s page loaded successfully on the server in 22 milliseconds. A support code in the hiker’s screenshot links to the request’s **trace**, a record of the work the service did for that particular request.
 
-I’d save it before testing all the servers. The app can reuse a saved page from a cache or read from a copy of the database that’s still catching up. Either could have caught up by the time you ran a fresh test. The next visitor’s result tells you little about which path the hiker’s request took.
+The trace is worth saving before testing the servers. The app can reuse a saved page from a cache or read from a copy of the database that’s still catching up. Either could have caught up by the time a fresh test runs. A correct answer for the next visitor can’t establish which path supplied the hiker’s page.
 
 Here the app starts two lookups together. It can send a cached page immediately while the database lookup prepares a fresh page for a later visitor. These are the only two possible sources. All the times below come from the same app server.
 
@@ -26,11 +26,11 @@ Here the app starts two lookups together. It can send a cached page immediately 
 
 The database answer arrived seven milliseconds after the server finished sending the page. Only the cache could have supplied the reply. A trace that simply listed both successful lookups would leave you guessing which answer the app used.
 
-I’d temporarily bypass this cache for trail status and take a fresh read from the database where the ranger saves edits. Check that it can handle the extra traffic. Keep the entrance check in place. A trail can close between a fresh lookup and a hiker reaching the gate.
+Temporarily bypassing this cache for trail status would remove the path that served the old page. First check that the database where the ranger saves edits can handle the extra reads. The entrance check still matters because a trail can close between a fresh lookup and a hiker reaching the gate.
 
 ## One stale page, two different repairs
 
-When the ranger saves revision 67, the app sends each cache an instruction to discard older versions. Engineers call this **invalidation**. The trace tells us P3 put revision 66 in the cache. It doesn’t tell us when that cache acted on the instruction.
+When the ranger saves revision 67, the app sends each cache an instruction to discard older versions. Engineers call this **invalidation**. The trace identifies P3 as the request that put revision 66 in the cache. The missing detail is whether the cache acted on the instruction before or after P3 stored the page.
 
 Suppose P3 read revision 66 just before the ranger saved the closure. It took another 30 seconds to build the page. The hiker arrived a minute after the closure.
 
@@ -68,7 +68,7 @@ One event from B might look like this. The cache assigns a sequence number as ea
 
 If the same cache applied Ridge’s removal at 417 and served 66 at 419, this event connects the two. A write to another cache would prove nothing about the hiker’s page. Sequence numbers on different machines needn’t agree.
 
-Keeping every lookup forever is expensive. I’d keep a short history of these events and preserve it when a report arrives. The cost of a short history is a blind spot for late reports. If you sample requests, check whether you can still find the earlier write that supplied a sampled read.
+Keeping every lookup forever is expensive. A service can limit storage by keeping a short history of these events and preserving it when a report arrives. The cost of a short history is a blind spot for late reports. If you sample requests, check whether you can still find the earlier write that supplied a sampled read.
 
 **Try a different trace.** Another hiker asks after the closure. This time the cache misses, and the database returns *Open · 66* before the server sends the page. Was the database copy behind? Or did the query run inside a longer transaction that had fixed its view of the data before the ranger closed the trail?
 

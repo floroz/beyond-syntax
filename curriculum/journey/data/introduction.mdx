@@ -31,7 +31,7 @@ WHERE order_id = 73
 
 Start with `FROM sold_copy`. In that table, `WHERE` keeps the row matching **both** the order and the sticker. `SELECT` tells the database which value to return. You get **10**. The screen can offer a €10 refund.
 
-The shop has to label each copy and keep that link intact through a return. If every copy of a title in an order always costs the same and all we need is the amount per book, I’d skip the stickers. Keep the quantity and subtotal for that title in the order and divide the subtotal by the quantity.
+The shop has to label each copy and keep that link intact through a return. If every copy of a title in an order always costs the same, identifying the individual copy buys the shop nothing when calculating the refund. The screen can divide that title’s subtotal by the quantity and get the right amount for either book.
 
 What happens if the same sticker comes back twice? The order and sticker identify the right copy both times. You still need a separate rule allowing only one refund for that pair. Deciding what the record means helps you say which changes would be mistakes.
 

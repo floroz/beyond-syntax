@@ -1,10 +1,10 @@
-When I review a design, I start with a change the team expects to make. If we replace our email provider, which parts of the app will we have to edit? If the new provider goes offline, which parts will stop working?
+An invitation screen reports that a message was sent. The draft disappears, just as it always has, but the guest never receives the invitation. The team changed email providers yesterday. How could a change inside the sending function break a screen nobody touched?
 
 **Software design** gives each part of a program a responsibility and defines what other parts can rely on. Those choices shape the **architecture** of the whole system, including how changes and failures spread.
 
 ## What a caller needs to know
 
-Suppose an invitation screen sends a draft, then deletes it. To switch email providers, we’d like to change only the code behind `sendInvitation`. We can hide the provider’s address and credentials there. What does the screen still need to know?
+The screen sends a draft, then deletes it. A function called `sendInvitation` hides the provider’s address and credentials, so switching providers looks like a change to that function alone. Look at what the next line assumes.
 
 ```ts
 await sendInvitation("D7")
@@ -13,16 +13,16 @@ await deleteDraft("D7")
 
 Here `"D7"` identifies the draft. In this app, `sendInvitation` rejects its promise on failure and resolves it without a value when the provider accepts the request. The first `await` waits for that answer. Only on acceptance does the screen call `deleteDraft`.
 
-Our current provider takes a copy of the message before replying. The screen can safely delete D7. The replacement accepts just the ID. Later, it uses that ID to fetch the message from our app. By then the second line may have deleted the only copy.
+The original provider copies the message before replying, so deleting D7 is safe. The replacement accepts just the ID and uses it later to fetch the message from the app. By then the second line may have deleted the only copy.
 
 <details>
-<summary>How could we keep the screen working as it does today?</summary>
+<summary>How could the screen keep working as it does today?</summary>
 
-Have `sendInvitation` save its own copy and give the provider the ID of that copy. Once the provider accepts the ID, the screen can safely delete its original. Test that by fetching the copy with the new ID after the original is gone. Our app has to keep its copy until the provider confirms it has saved the message and won’t fetch it again. Without that guarantee, we’d need to agree on a retention policy with the provider before deleting anything.
+Have `sendInvitation` save its own copy and give the provider the ID of that copy. Once the provider accepts the ID, the screen can safely delete its original. Test that by fetching the copy with the new ID after the original is gone. The app has to keep its copy until the provider confirms it has saved the message and won’t fetch it again. Without that guarantee, the team would need to agree with the provider on how long to keep the message.
 
 </details>
 
-The screen depends on an unwritten rule. After acceptance, nobody needs the original draft. If we make that rule part of the call’s contract, a provider change has a clear test. If we drop it, we have to find every caller that deletes a draft.
+The screen depends on an unwritten rule. After acceptance, nobody needs the original draft. Making that rule part of the call’s contract gives the team a clear test for any new provider. Dropping it would mean finding every caller that deletes a draft and changing how it handles acceptance.
 
 ## Where to start
 
@@ -30,4 +30,4 @@ Start with **API contracts** to decide what a successful call lets you tell a cu
 
 The last two lessons look at work that runs elsewhere. Decide when an **asynchronous handoff** makes it safe to close a tab, then choose **process and service boundaries** to contain a crash or release a fix independently.
 
-You can start anywhere. In the first lesson, we’ll review a cancellation button and ask who can actually stop the charge.
+You can start anywhere. The first lesson asks who can actually stop a charge when a customer taps a cancellation button.

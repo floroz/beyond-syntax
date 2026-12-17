@@ -4,7 +4,7 @@ Your concert ticket app promises a confirmation within three seconds of tapping 
 
 ## The tenth person in line
 
-Imagine one server working like a ticket desk. It handles one purchase at a time, in order. Each sale takes exactly one second. There are plenty of tickets, and we’ll ignore network delays.
+Imagine one server working like a ticket desk. It handles one purchase at a time, in order. Each sale takes exactly one second. There are plenty of tickets and the example assumes instant network delivery.
 
 Send ten buyers a second apart, starting at noon. Each arrives just as the desk becomes free. The last buyer taps at nine seconds past noon and gets a confirmation at ten seconds past. Nobody queues. Each confirmation takes one second.
 
@@ -21,9 +21,9 @@ Two desks can finish six sales in three seconds. Even three desks leave one buye
 
 </details>
 
-I’d open four for the simultaneous arrivals and keep just one for the spaced arrivals. Before paying for four servers, check what the desks share. If a single printer has to issue every ticket at one per second, four desks still can’t deliver ten tickets in three seconds.
+The same ten sales need four desks for simultaneous arrivals and only one for spaced arrivals. That calculation depends on each desk being able to finish a sale independently. If a single printer has to issue every ticket at one per second, four desks still can’t deliver ten tickets in three seconds.
 
-That gives us a way to review a performance claim. Pick the outcome the customer needs, replay when the work arrives and follow it through every place it waits. Then change one thing. Did the customer get an answer sooner, or did the line just move to the printer?
+To review a performance claim, pick the outcome the customer needs, replay when the work arrives and follow it through every place it waits. Then change one thing. Did the customer get an answer sooner, or did the line just move to the printer?
 
 ## Where to start
 

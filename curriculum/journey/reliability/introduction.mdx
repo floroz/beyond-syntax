@@ -1,12 +1,12 @@
-People start seeing their messages arrive again. Can you tell support the outage is over?
+A test message arrives on your phone just after the delivery workers restart. A customer asks whether the shift change she sent to her crew’s shared inbox during the outage got through too. How much does that successful test tell her?
 
-Separate two decisions. **Can we safely accept new work?** Look at the results people are getting now, under real traffic. **Have we kept the promises we already made?** Trace each unresolved request to the place where someone can confirm the result.
+Support needs answers to two questions. **Can the service safely accept new work?** That depends on the results people are getting now under real traffic. **What happened to the messages it already accepted?** Each unresolved request needs evidence from the place that can confirm delivery.
 
 **Reliability** is how consistently people get the result they depend on. **Production engineering** is the work of running, changing and repairing the live service so it can keep that promise.
 
 ## Two receipts for one message
 
-You’ve restarted the delivery workers. A test message arrives on your phone. A customer asks whether the shift change she sent to her crew’s shared inbox during the outage got through too.
+The customer’s screen says *Sent*. She needs to know whether the crew’s inbox has the new schedule before she decides to send it again.
 
 In this service, *Sent* means your server has saved a message and agreed to deliver it. *Delivered* means the recipient’s inbox has saved it. Only the inbox can issue that second receipt. Neither tells you whether anyone has read the message.
 
@@ -14,7 +14,7 @@ Here’s how one receipt can go missing. A worker takes message 42 from your ser
 
 Now look at the outage. Your server accepted 100 messages. You can match 90 to delivery receipts. **Would you send the remaining ten again?**
 
-The test on your phone shows one delivery worked. I’d keep taking new messages if receipts and wait times across normal traffic are back to usual and the queue is keeping up. Otherwise, limit new work while the workers catch up. Either way, put someone in charge of the ten open cases.
+The test on your phone shows one delivery worked. The service can keep taking new messages if receipts and wait times across normal traffic are back to usual and the queue is keeping up. Otherwise, limit new work while the workers catch up. Either way, put someone in charge of the ten open cases.
 
 Ask each inbox to look up the original message ID. A match can settle a case. An empty result can mean a worker is still on the way. Retry the same message under its original ID only if the inbox guarantees one copy across every possible arrival. If it forgets IDs after a day and yesterday’s worker can still arrive tomorrow, keep investigating.
 

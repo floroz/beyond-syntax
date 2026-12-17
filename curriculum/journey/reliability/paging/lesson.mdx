@@ -1,10 +1,10 @@
 # Paging and incident response
 
-If an alert wakes someone tonight, what can they still prevent by the time they act?
+A driver’s phone lights up with an offer for a station pickup. The offer has already expired. It’s the only one dispatch sent in the last minute. Is one late offer enough to wake the engineer on call?
 
-A **page** interrupts the engineer on call for an immediate response. A ticket can wait for the next shift. To choose, replay a failure twice. First let it run. Then mark when a signal would reach the engineer and how long a safe intervention would take. Compare the harm still preventable after that point with the cost of waking people, including false alarms.
+A **page** interrupts someone for an immediate response. A ticket can wait for the next shift. The driver has already lost this offer, so the case for paging depends on what the engineer can still prevent by the time they act.
 
-You set the alerts for a taxi dispatch service. A driver’s phone lights up with an offer for a station pickup. The offer has already expired. It’s the only one dispatch sent in the last minute. Is one late offer enough to justify a page?
+Replay the same failure twice. First let it run. Then mark when a signal would reach the engineer and how long a safe intervention would take. Compare the pickups still at risk after that point with the cost of waking someone, including the nights when the problem would have cleared on its own.
 
 ## Count the offers a switch can save
 
@@ -51,9 +51,9 @@ The table counts expired offers on four separate shifts without intervention. Di
 
 With a one-minute switch, paging on the first expiry wakes someone on B, C and D. On B both offers have already expired and the problem clears by itself. On C the switch saves four. On D it saves the offers in minutes 3 and 5. That’s **three pages for six offers**.
 
-Waiting for consecutive minutes gives **one page for three offers**, all on C. At the quiet station every single offer expires, yet the gaps keep resetting the rule. A minute without demand gives us no evidence of recovery.
+Waiting for consecutive minutes gives **one page for three offers**, all on C. At the quiet station every single offer expires, yet the gaps keep resetting the rule. In a minute with no offers, even a completely broken route produces no expiry reports.
 
-I’d spend the two extra wake-ups for three more offers if losing one strands a passenger after the last train. If dispatch can reliably find another driver in seconds, I’d wait for persistence and investigate isolated misses during the day. Check that trade over many shifts, including the quiet ones.
+The earlier rule costs two extra wake-ups and saves three more offers across these shifts. If missing one strands a passenger after the last train, those wake-ups may be worth it. If dispatch can reliably find another driver in seconds, waiting for consecutive failures leaves isolated misses for daytime investigation. Check that trade over many shifts, including the quiet ones.
 
 ## When an earlier warning earns its keep
 
@@ -61,7 +61,7 @@ Paging when all computers are busy gives two pages here. One wakes someone for a
 
 Now suppose the switch takes four minutes. In a longer rush, the computers fill up in minute 1. All offers arrive on time in minutes 1 and 2. Four expire each minute from minute 3 through minute 8.
 
-A warning in minute 1 lets the engineer finish switching at the end of minute 5, saving **12 offers**. Waiting for the first expiry in minute 3 saves only the four in minute 8. I’d add the busy warning where that lead time reliably buys us an intervention. Keep watching phones for failures that leave the computers idle.
+A warning in minute 1 lets the engineer finish switching at the end of minute 5, saving **12 offers**. Waiting for the first expiry in minute 3 saves only the four in minute 8. The busy warning earns a page where that extra lead time reliably lets the engineer intervene before more offers expire. Keep watching phones for failures that leave the computers idle.
 
 ## Give the responder a safe action
 

@@ -1,10 +1,10 @@
 # Closing incident · Recovery under a deadline
 
-After an outage, someone will ask you, “Can we turn it back on?” A successful restart tells you very little about what the system can safely do next. A job you stopped may already have handed work to someone else. A file you checked a minute ago may have been superseded.
+Eight minutes before a newspaper’s 06:00 launch, the night editor spots a withdrawn photo in a preview. The print desk is waiting for a printer that stopped answering. Both desks need workers from the same pool. Which work can safely restart, and which work can afford to wait?
 
-**Partial recovery** means reopening the actions you can justify while keeping specific risks contained. For each action, ask what could still happen without you, what evidence would make it safe to proceed and which other work it would delay.
+The editor needs 24 digital editions, each with the latest approved text and photos. The print desk owes a sponsor exactly 120 bundles of an insert. A worker waiting for the printer can’t build an edition, yet stopping the worker won’t recall an instruction that already reached the printer.
 
-Try making that call as the engineer on duty at a newspaper. The night editor needs 24 digital editions ready for a 06:00 launch, each with the latest approved text and photos. The print desk owes a sponsor exactly 120 bundles of an insert. Both desks use the same pool of workers. Some workers are stuck waiting for replies from the printer.
+As the engineer on duty, you can reopen some actions while keeping others paused. That’s **partial recovery**. For each action, ask what could still happen without you, what evidence would make it safe to proceed and which other work it would delay.
 
 The clock below belongs to this fictional incident. You can take your time. By the end, you’ll need a publication list for the editor and an instruction the print desk can act on.
 
@@ -56,7 +56,7 @@ nextRun(order)
 
 The result is **120**. The old sender gives that quantity a fresh run ID. Even if Ash never prints, completing this run alongside Pine would make 150. The old rule can’t use the partial completion recorded in the database.
 
-Keep the current release with the gateway hold. Restoring last night’s backup from before the correction and both runs would erase the withdrawal and our record of Pine and Ash. The printer would still have any instructions it received.
+Keep the current release with the gateway hold. Restoring last night’s backup from before the correction and both runs would erase the withdrawal and the newspaper’s record of Pine and Ash. The printer would still have any instructions it received.
 
 ## 05:54 · Count the files that can finish
 
@@ -82,9 +82,9 @@ Try both with the search still empty. Assume the next instruction reaches the pr
 
 In this forecast the retry completes Ash or finds it already done. Either way Pine and Ash together account for **100**. A new ID authorizes another 70. If both instructions print, that makes **170**. A new 90 could bring the total to 120 or 190. An empty search fits either outcome.
 
-Keep two numbers separate. Only **30** are confirmed, so the sponsor is waiting for news about 90. But we must allow for all 70 that could still print. That leaves **120 − 30 − 70 = 20** safe to authorize under a fresh ID. Confirmation of Ash still leaves 20. Only proof it never ran and can never run frees all 90.
+Keep two numbers separate. Only **30** are confirmed, so the sponsor is waiting for news about 90. Of those 90, Ash could still account for 70 even if the newspaper sends nothing else. That leaves **120 − 30 − 70 = 20** safe to authorize under a fresh ID. Confirmation of Ash still leaves 20. Only proof it never ran and can never run frees all 90.
 
-The printer’s guarantee makes an identical retry safe for the order. I’d still park it for now. It could tie up a worker the newsroom needs.
+An identical retry is safe for the print total because the printer recognizes Ash. It could still tie up a worker the newsroom needs before six. Keeping the retry on hold protects the launch without giving up the ability to check Ash later.
 
 ## 05:57:20 · Price a late correction
 
@@ -98,7 +98,7 @@ In this forecast the editor gives River the first available place after approval
 
 <Exercise id="river-desk" title="Which editions can launch at six?" />
 
-Two constraints govern the decision. **Capacity** limits how many jobs fit. **Dependencies** limit which jobs can run together. Approving the score and rebuilding River take two consecutive rounds, even with a spare connection.
+The editor faces two limits. **Capacity** determines how many jobs fit. Three connections across two rounds give six places, just enough for the four remaining editions, the approval and the River rebuild. **Dependencies** determine which places each job can use. River 38 needs the approved score as input, so it can’t run alongside the approval even if a connection is free.
 
 With **three connections**, take the score in round one alongside Harbour and Market. Then build River 38 alongside Hill and Park. All 24 are ready at 05:58:40. Wait until round two to approve and you retire River 37 with just 20 seconds left. River 38 finishes at 05:59:20, too late.
 
@@ -138,7 +138,7 @@ Once every sender uses that gateway and a worker is free, check the live order a
 
 **Try the same decision on a payout service.** The bank accepts new transfers again. Yesterday’s batch lost its reply. The bank remembers each transfer ID for only 24 hours after accepting it. After that it can treat a retry as a new transfer. Would you restart the whole queue?
 
-I’d allow verified new transfers with independent funds if capacity permits. I’d hold the old batch for reconciliation. For each transfer, check whether the bank already paid it and whether a delayed copy could still arrive. Give the hold an owner and a time to report back. That’s a handover the next engineer can act on, even if the only green light on the dashboard says “bank connected.”
+Verified new transfers with independent funds can proceed if capacity permits. The old batch needs reconciliation because the bank may already have paid a transfer whose ID it has since forgotten. For each transfer, check both the payment history and whether a delayed copy could still arrive. Give the hold an owner and a time to report back. That gives the next engineer a decision they can act on even if the dashboard says only “bank connected.”
 
 <Editorial>
 

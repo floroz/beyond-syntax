@@ -1,10 +1,10 @@
 # Disaster recovery
 
-A cleanup job deletes a drawing. You check the spare database. It copied the deletion perfectly.
+A cleanup job erases an architecture studio’s drawing of a library staircase, along with its notes and the attached model. The spare database has copied the deletion perfectly. While the team investigates, an architect corrects the roof plan and the studio withdraws a contractor’s access.
 
-**Disaster recovery** gets a usable service back after serious damage. For a bad write, first find a point in history before it took effect. Then decide how much of that history you can safely bring back. Replacing everything also replaces the good changes people made while you were investigating.
+**Disaster recovery** means getting a usable service back after serious damage. Restoring the whole studio to the minute before the deletion would bring back the staircase. What would it do to the new roof measurements and the contractor’s permissions?
 
-You run an architecture studio’s design service. The job erased a library staircase drawing, its notes and the attached model. You have a backup and a continuous log of database changes. Restoring the backup and replaying that log in order up to a chosen point is **point-in-time recovery**. Where would you stop, and where would you put the copy?
+The studio has a backup and a continuous log of database changes. Restoring the backup and replaying that log in order up to a chosen point is **point-in-time recovery**. Choosing the point determines what the copy contains. Choosing where to put it determines whose newer work is at risk.
 
 ## What a full restore would undo
 
@@ -20,7 +20,9 @@ Restore the whole studio to 08:01 and you get the staircase back. You also lose 
 
 **Which parts of the old copy would you bring back into the live studio?**
 
-I’d restore to just before the deletion in a private environment. Block ordinary access, scheduled jobs and outgoing messages there. Check with the studio that the deletion was a mistake. Open the recovered drawing and model together. Check the notes, the design ID and who owns it.
+A private restore to just before the deletion gives the team a source for the missing design while the live studio keeps the roof correction and current permissions. Ordinary access, scheduled jobs and outgoing messages must stay disabled on the restored copy because it still reflects the permissions and unfinished work from before the deletion.
+
+Before importing anything, confirm with the studio that the deletion was a mistake. Open the recovered drawing and model together, then check the notes, the design ID and who owns it.
 
 Here the drawing, notes and model live together in one database record. Access rules live separately. Bring back only the missing content and keep the live permissions. If the model lives in a separate file store, recovering a database link leaves you with another job. Find the matching file version and verify who can open it.
 
@@ -60,7 +62,7 @@ The clock starts at 08:02. At 08:13 the private copy is ready. At **08:19** the 
 
 ## When a whole restore is safer
 
-For a lobby display holding only yesterday’s approved design, I’d replace the whole damaged database from a verified copy if nothing has changed since. That avoids writing a custom repair during an outage.
+A lobby display holding only yesterday’s approved design can safely replace the whole damaged database from a verified copy if nothing has changed since. With no newer edits to preserve, a complete replacement avoids writing a custom repair during an outage.
 
 Add a visitor comment box. A whole restore now erases today’s submissions. If the comments live in a separate store and the display still uses the same design IDs, leave that store alone. If comments live with the drawings, preserve them first or repair only the design. Rehearse opening a comment on its intended drawing. A count of recovered comments can’t tell you whether the links survived.
 

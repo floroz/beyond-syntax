@@ -1,18 +1,18 @@
 # Failure isolation and circuit breakers
 
-A payment provider stops answering. Why should that keep people from opening a list of their files?
+Four customers try to buy extra storage on a cloud drive just as its payment provider stops answering. Two other customers open their file lists and wait long enough to miss the deadline. The code that lists files never calls the payment provider. How did the outage reach them?
 
-A request can depend on a service it never calls. If purchases and file requests use the same workers, stalled purchases can take every place. **Failure isolation** means limiting how much of a shared resource one failing path can consume, so unrelated work can still finish.
+Both kinds of request need a worker before they can do anything else. A purchase can hold a worker the whole time it waits for payment, leaving a file request with nowhere to run. **Failure isolation** means limiting how much of a shared resource one failing path can consume so unrelated work can still finish.
 
-You maintain a cloud drive that sells extra storage. Follow a purchase until it starts waiting. Which resources does it already hold, and which of those does a file request need before its deadline?
+Follow a purchase until it starts waiting. Which resources does it already hold, and how early would a limit have to take effect to protect the file lists?
 
 ## A timeout comes too late for the first rush
 
 Imagine four workers, each able to handle one job at a time. At the start of a minute, four purchases arrive just ahead of two requests for file lists. A list takes one minute and must finish by the end of that minute. A worker waiting for payment gives up after two minutes. Everything else has room.
 
-All four workers start purchases. A minute later both lists are late. Another minute passes before the payment timeouts free the workers. Even then, any of the four buyers might have been charged. A missing reply tells us only that we stopped waiting.
+The purchases take all four workers at the start of the minute. The lists need a full minute each, so even a short wait would make them late. By the time the two-minute payment timeouts free the workers, the file deadline has already passed. Those timeouts also leave the buyers in doubt because the provider may have charged them before the replies went missing.
 
-A **circuit breaker** watches for failures and stops sending new work to a dependency that looks unhealthy. Suppose ours opens on the first timeout. It can spare the next buyers a two-minute wait. Every worker was already occupied before it had a failure to act on.
+A **circuit breaker** watches for failures and stops sending new work to a dependency that looks unhealthy. Suppose this one opens on the first timeout. It can spare the next buyers a two-minute wait. Every worker was already occupied before it had a failure to act on.
 
 <Illustration id="drive-rush" />
 
@@ -55,11 +55,11 @@ With two permits and the wait inside the worker, the provider still sees only tw
 
 Suppose two more buyers arrive just as the first two payments time out. The provider is still silent. With the limit alone, the dispatcher has two free permits and sends both purchases. Now four payments need investigation.
 
-With both controls, the first timeouts open the breaker before the next buyers arrive. It turns them away, leaving only two uncertain payments. I’d use both here because a missing reply could tie up a buyer’s money for days. The cost is refusing real purchases even if the provider recovers a moment later.
+With both controls, the first timeouts open the breaker before the next buyers arrive. It turns them away, leaving only two uncertain payments. Using both controls protects file requests during the first rush and limits the number of buyers whose money could be tied up for days. The cost is refusing real purchases even if the provider recovers a moment later.
 
 ## How much traffic can one success justify?
 
-After two minutes open, our breaker lets one real purchase through as a trial. It succeeds. Four buyers arrive together the next minute. How many would you let through?
+After two minutes open, the breaker lets one real purchase through as a trial. It succeeds. Four buyers arrive together the next minute. How many would you let through?
 
 Suppose the provider has recovered enough to handle either one or two calls at a time. Within that limit, all calls succeed in a minute. In this example an oversized batch stalls **every** call in the batch. Some providers can instead reject just the excess.
 
@@ -67,7 +67,7 @@ Suppose the provider has recovered enough to handle either one or two calls at a
 - **Admit two.** Two buyers are refused. The other two get storage if capacity is two. If it’s one, both charges become uncertain.
 - **Remove the limit.** All four payments stall at either capacity. A pair of file requests arriving behind them would be stuck again.
 
-The trial established that one call worked at that moment. I’d resume purchases with one permit, then increase gradually while watching timeouts across all servers. That costs a possible second sale. If the provider reliably rejects only excess calls before charging, I’d restore both permits sooner. A limit of two still leaves room for files.
+The trial established that one call worked at that moment. It gave the provider no opportunity to show how it handles two simultaneous purchases. Resuming with one permit and increasing gradually while watching timeouts across all servers limits that risk, at the cost of a possible second sale. If the provider reliably rejects excess calls before charging, restoring both permits sooner is less risky. A limit of two still leaves room for files.
 
 ## Keep responsibility for pending purchases
 
@@ -79,7 +79,7 @@ If a late charge arrives, apply the upgrade once or arrange a refund and tell th
 
 Suppose you give purchases and file lists separate worker pools. Both still use the same four database connections. If four purchases each open a transaction and keep it open during the payment call, the file workers can be idle and still unable to fetch a list.
 
-I’d save the pending purchase, commit and release the connection before calling the provider. A second transaction can record the reply. Now a crash can leave a pending purchase to investigate, so keep that reference and a way to check it. If you genuinely must hold a connection throughout, reserve some connections for file requests. That protects lists at the cost of leaving capacity idle when only buyers show up.
+Saving the pending purchase and committing before the provider call lets the worker release the connection during the longest wait. A second transaction can record the reply. Now a crash can leave a pending purchase to investigate, so keep that reference and a way to check it. If you genuinely must hold a connection throughout, reserve some connections for file requests. That protects lists at the cost of leaving capacity idle when only buyers show up.
 
 <Editorial>
 

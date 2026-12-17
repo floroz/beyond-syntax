@@ -1,10 +1,10 @@
 # Rollback
 
-A release freezes the tills when the payment company is slow. You can put yesterday’s software back in seconds. Can you let it issue refunds?
+A shopper returned a €30 scarf this morning. Now she’s back with the €70 coat from the same order. Today’s checkout freezes when the payment company is slow, so the team starts yesterday’s version. It opens her order immediately. Is it safe to let the cashier issue the refund?
 
-A **rollback** puts an earlier version back in service. Customers keep the money you’ve already sent them. The database keeps the records your new code wrote. Queued work can still run. The test for a safe rollback is whether the earlier code can make the **next decision** correctly from each state the new release can leave behind.
+Today’s release was the first to let shoppers return items separately. A **rollback** puts an earlier version back in service, but the shopper keeps the €30, the database keeps the receipt and queued requests can still move money.
 
-Today’s checkout is the first to let shoppers return items separately. One shopper has already returned a €30 scarf. She’s back with the €70 coat from the same order. Yesterday’s code starts cleanly and opens the order. Look at what it offers her.
+To judge whether a rollback is safe, follow the **next decision** the old code would make. Which facts can it read about this order, and would those facts look any different if the shopper still had the scarf?
 
 ## Two orders look identical to yesterday’s code
 
@@ -37,7 +37,7 @@ It gets the very same inputs and offers €100. If accepted, that brings the sho
 
 A payment company that caps refunds at the original charge could refuse the €100. The shopper would still be waiting for €70. Either way, copying every receipt perfectly leaves yesterday’s rule unable to choose the right amount. Restoring yesterday’s database could erase S8 from the shop’s records while the shopper keeps the €30.
 
-I’d pause new refunds, including background jobs that can send money. Keep recording replies, let independent sales continue and give waiting shoppers a time for an update.
+Until the tills can distinguish those orders, the shop needs to pause new refunds, including background jobs that can send money. Recording replies must continue because each one can change the amount still owed. Independent sales can stay open while staff give waiting shoppers a time for an update.
 
 ## Test the version you’d actually restore
 
@@ -63,7 +63,9 @@ Try three fallback builds on the same order. Yesterday’s checkout reads the fl
 
 <Exercise id="second-till" title="Which fallback can serve an order with a pending refund?" />
 
-Yesterday’s version offers €100. That pays at least €130 in total even if C9 fails. The version that sees only completed refunds offers €70. If C9 fails permanently, that brings the customer to €100. If C9 succeeds too, the total reaches **€170**. Only the third version waits in both cases.
+Yesterday’s version offers €100 because the order hasn’t been fully refunded. That would bring the total to at least €130 even if C9 fails. Subtracting completed refunds looks more promising because it leaves exactly €70 for the coat.
+
+Now let C9 succeed after the second till has paid out. The shopper keeps €30 for the scarf and receives €70 twice for the coat, a total of **€170**. Only the third version sets aside the pending €70, so it can safely wait for C9 to settle.
 
 For this order **zero is available for a fresh request**, even though the shopper may still be owed €70. Check today’s dispatch records against the payment company’s records. Can the fallback see that C9 might still pay? If the frozen till sent it without leaving a pending refund, reserve the €70 now while new refunds are paused. Keep affected orders paused wherever you can’t establish what was sent.
 
@@ -71,7 +73,7 @@ Test the fallback on that pending order. It should show C9 as pending and refuse
 
 Try two tills at once, starting again with just the scarf refunded. If both check before either reserves, each sees €70. Make the check and reservation one indivisible database operation for that order. The first till reserves €70, the second sees zero. Every worker that sends money must honor that decision.
 
-I’d use the earlier build if it handles those pending and concurrent cases, preserves the receipts and keeps serving under the slow replies that froze today’s tills. Otherwise I’d keep refunds paused and fix the current version.
+The earlier build is a safe fallback only if it handles pending and concurrent requests, preserves the receipts and keeps serving under the slow replies that froze today’s tills. If it fails any of those checks, keeping refunds paused while repairing the current version protects shoppers from a second payment error.
 
 ## Keep a version you can return to
 

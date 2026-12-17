@@ -1,10 +1,10 @@
 # Live migration
 
-A database move takes hours. Customers can tolerate seconds without saving. Can you keep writes open while you copy?
+A listener moves the last song on *Long Run* to the front. The music app confirms the edit. That night the team moves the library to a bigger database. When the listener presses play in the morning, which song will they hear first?
 
-A **live migration** copies a starting state while the original system keeps accepting changes, then brings the replacement up to date. You have two jobs. Preserve the effect of every accepted edit, even across a crash. And make the remaining work small enough to finish during the pause. A fast copier can fail the first test. A perfect copier that falls behind can fail the second.
+Copying the playlists takes most of the night, and listeners can tolerate only 15 seconds without saving. A **live migration** copies a starting state while the original database keeps accepting edits, then brings the replacement up to date.
 
-You’re moving a music app’s playlists to a bigger database. Copying takes most of the night. You can pause editing for 15 seconds. A listener moves the last song on *Long Run* to the front. The app confirms the edit and the listener makes no more changes. When playback switches to the new database, that song should still play first.
+The listener’s move must take effect exactly once, even if the copier crashes and repeats some work. The team also has to finish the remaining edits during the pause. A copier can preserve every change and still fall further behind each second. How can the team check both conditions before switching?
 
 ## Give the copy a starting point
 
@@ -33,7 +33,7 @@ Now suppose the copier saves that order and crashes before marking edit 42 compl
 
 <Illustration id="repeated-move" />
 
-Moving C, A, B a second time gives **B, C, A**. A listener who made one edit hears B. In this design I’d save the new order, edit ID and result together in one database transaction. Either all survive the crash or none do. On replay, finding the same edit with the same details lets the copier use the saved result and skip the move. A fresh edit with a different ID can legitimately move B.
+The second time the copier runs the move, the last song is B. The order becomes **B, C, A**, so the listener who asked to hear C gets B instead. The copier can prevent that by saving the new order, edit ID and result together in one database transaction. Either all survive the crash or none do. On replay, finding the same edit with the same details lets the copier use the saved result and skip the move. A fresh edit with a different ID can legitimately move B.
 
 ## Can the copier catch up?
 
@@ -47,9 +47,9 @@ In this rehearsal, five seconds of the pause go to stopping writers, verifying t
 
 **Would waiting until 08:05 help?** During the rush you fall behind by six a second. One more minute adds 360 changes. Now the pause would take 720 ÷ 30 + 5 = **29 seconds**.
 
-I’d keep the old database serving and choose a quieter window. Check how long it can retain the growing log. If that history runs out, plan for a fresh snapshot.
+As long as edits are arriving faster than the copier can check them, waiting makes the pause longer. Keeping the old database in service until a quieter window is viable only if it can retain the growing log. If that history runs out, the team will need a fresh snapshot.
 
-Suppose instead the snapshot finishes 20 seconds earlier with the same 1,800 changes waiting. You clear another 120 before the rush. Now 240 remain at 08:04, so the pause takes eight seconds plus five. I’d consider that **13-second** plan if rehearsals show that saving again works under the rush of waiting edits and there’s time to reopen the old side if a check fails.
+Suppose instead the snapshot finishes 20 seconds earlier with the same 1,800 changes waiting. You clear another 120 before the rush. Now 240 remain at 08:04, so the pause takes eight seconds plus five. That **13-second** plan leaves just two seconds in reserve. It’s viable only if rehearsals show that saving again works under the rush of waiting edits and there’s time to reopen the old side if a check fails.
 
 You have another option. At 08:04, start refusing 12 of every 36 edit attempts per second before accepting them. Listeners see *Couldn’t save*. Assume they don’t retry during the drill. **Would waiting ten seconds now help the original plan?**
 
@@ -57,7 +57,7 @@ You have another option. At 08:04, start refusing 12 of every 36 edit attempts p
 
 With every edit accepted, ten seconds add 60 changes. Even the earlier plan now needs all 15 seconds. With the cap, the copier gains six a second instead. The original backlog falls from 360 to 300. That just fits, at a cost of **120 refused edits**. A short official pause can hide a much longer period of failed saves.
 
-For these playlists I’d postpone. If the old disk were about to fill, I’d consider a temporary cap with a clear warning and a way to keep unsaved edits on the device. Putting those 120 edits into a server queue and promising success would leave you responsible for transferring them too.
+If the old database has room to keep serving, postponing the move avoids losing those saves. A disk about to fill changes the trade-off. A temporary cap could protect existing playlists if the app warns listeners and can keep unsaved edits on the device. Putting those 120 edits into a server queue and promising success would leave you responsible for transferring them too.
 
 ## Verify the last edit you can trust
 
@@ -72,9 +72,9 @@ Even a complete progress report deserves an independent check. Compare both libr
 | *Rain*, deleted at revision 18 | *Rain*, playable at revision 17 |
 | *Long Run*, revision 9 | *Kitchen*, revision 4 |
 
-Two records on each side. Looking up each original in the new library finds the stale *Rain* and missing *Long Run*. Looking the other way finds the unexpected *Kitchen*. Get each list directly from its database. Reusing the copier’s list could hide the same omissions twice.
+Both databases contain two records, but the totals agree only because an extra playlist offsets a missing one. Looking up each original in the new library finds the stale *Rain* and missing *Long Run*. Looking the other way finds the unexpected *Kitchen*. Get each list directly from its database. Reusing the copier’s list could hide the same omissions twice.
 
-I’d repair from a verified starting point or take a fresh snapshot if I couldn’t establish one. Check what the listener can do next, too. Play *Long Run*, retry edit 42 and privately create a playlist to check that the new database can allocate an unused ID.
+A repair needs a verified starting point. Without one, a fresh snapshot gives the comparison a trustworthy baseline. Check what the listener can do next, too. Play *Long Run*, retry edit 42 and privately create a playlist to check that the new database can allocate an unused ID.
 
 Do the long comparison ahead of time, while the app stays open. During the pause, prevent any more edits on the old side, finish and verify every change since that comparison, then open the new side. If one last save gets through on the old database, stop and verify the new final position before switching.
 

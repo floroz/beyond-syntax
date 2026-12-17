@@ -1,10 +1,10 @@
 # Reconciliation
 
-The outage is over and the queue is empty. A customer is still waiting. Before you replay yesterday’s jobs, how do you tell which ones actually need to run?
+The ferry company cancels sailing F12 and promises each of 52 passengers a €40 voucher. After an outage, the app’s queue is empty but a passenger still hasn’t received a voucher. Would sending another batch put things right or pay some passengers twice?
 
-**Reconciliation** compares what you owe with what happened. Get the first list from the system that accepted the promise and the second from the system that carried it out. Match them by the thing promised. One person can have several attempts under different request IDs. Look for missing results, extras and wrong amounts. Keep uncertain attempts separate from definite failures.
+The ferry app knows which passengers were on F12. A partner issues the vouchers. An empty queue tells the operator there’s nothing left for the app to send, but only the partner can confirm what it issued.
 
-A ferry company promised one €40 voucher to each of 52 passengers after cancelling sailing F12. The ferry app has their names. A partner issues the vouchers. The app’s queue tells you what your workers have left to send. Only the partner can tell you what it issued.
+**Reconciliation** compares what the company owes with what actually happened. Here the promise is one voucher for each passenger on this sailing. A passenger may appear in several attempts under different request IDs. Matching by passenger and sailing reveals missing vouchers, duplicates and wrong amounts, provided the operator also accounts for attempts that could still finish.
 
 ## Two sends, one batch
 
@@ -34,7 +34,7 @@ Now `await issued("Tern")` returns `null`. There’s no completed batch under th
 
 **How many vouchers can you safely request under a fresh batch ID?**
 
-Zero. Tern may still finish. A fresh ID would let the partner issue another 34 vouchers to the same passengers. You have **18 confirmed and 34 unresolved**.
+No fresh batch is safe yet. The partner’s report lists only completed batches, so an absent Tern could still be waiting to run. A fresh ID would authorize another 34 vouchers for the same people. The evidence supports **18 confirmed and 34 unresolved**.
 
 Put the group travel lead in charge of all further sends for F12 and agree when to update the operator. Pause other senders, including automated retries. Keep the dispatch records and ask the partner to trace every outstanding request for this sailing.
 
@@ -64,7 +64,7 @@ The terminal can apply nine corrections a minute, allowing for retries. Each tak
 
 **Can a different order get everyone through by their deadline?**
 
-Ten minutes give you 90 places. New arrivals need 60 of them. Even the best order that keeps arrivals on time leaves **10 of the 40 urgent passengers** waiting at 09:00. Moving all 40 to the front simply gives at least ten new arrivals a late correction. I’d call the terminal supervisor now.
+Ten minutes give you 90 places. New arrivals need 60 of them. Even the best order that keeps arrivals on time leaves **10 of the 40 urgent passengers** waiting at 09:00. Moving all 40 to the front simply gives at least ten new arrivals a late correction. The shortfall is already certain, so the terminal supervisor needs the call now, while there’s still time to add capacity.
 
 ## Reserve capacity for the earliest deadlines
 

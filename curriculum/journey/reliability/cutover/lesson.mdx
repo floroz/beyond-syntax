@@ -1,14 +1,14 @@
 # Cutover
 
-Both databases agree. You’re ready to route traffic to the new one. If the first real purchase succeeds and the next one fails, can you still point everyone back?
+A customer has 500 loyalty points, exactly enough for breakfast. The coffee shop has paused redemptions while it moves to a new database. Both copies agree on the balance, but the tills have promised to reopen in just over two minutes. Is there still time for one last test?
 
-A **cutover** transfers responsibility for live work. Draw a line at the last change the old system can accept. Everything through that line must be present on the new side. After the first new change, going back may require moving data in the other direction. Your plan needs a safe way to return and time to use it.
+A **cutover** transfers responsibility for live work. Until the first purchase on the new database, the shop may be able to return to the old one simply by reopening it. After breakfast, the old copy could still show 500 points that the customer has already spent.
 
-You’re moving a coffee shop’s loyalty program. The tills ask the database to approve purchases made with points. If two copies can approve the same balance independently, one customer can spend it twice. You can pause spending for four minutes. **When should you abandon an attempt?**
+A safe plan needs two limits. **When must the team abandon a test to leave time to reopen? Which change would make the old database unsafe to reopen without copying data back?**
 
 ## Budget for a failure on the last step
 
-You pause at 07:50. The tills promise customers they can spend points again by 07:54. One customer has 500 points, exactly enough for breakfast.
+The four-minute pause starts at 07:50. Customers must be able to spend points again by 07:54, even if the shop has to return to the old database.
 
 It’s 07:51:50. Both databases agree on every balance and receipt. In this rehearsal, all programs that award or spend points have stopped. The remaining test runs a private redemption on the new database and leaves no lasting changes. It can fail in its final second.
 
@@ -27,13 +27,13 @@ Start now and a pass gets customers spending again at **07:52:50**. That’s 45 
 
 <Exercise id="breakfast-deadline" title="Move the start and compare three reopening times" />
 
-Start the 45-second test at 07:51:50 and a failure comes at 07:52:35. You decide to return by 07:52:55. Another 70 seconds puts breakfast at **07:54:05**. I’d abandon that attempt before testing. Spending works again at 07:53:20, at the cost of scheduling another move.
+Start the 45-second test at 07:51:50 and a failure comes at 07:52:35. You decide to return by 07:52:55. Another 70 seconds puts breakfast at **07:54:05**, five seconds after the promise. Calling off the move before testing leaves time for the decision and the return. Spending works again at 07:53:20, at the cost of scheduling another move.
 
-For the next attempt, count back from the promise. Reserve 90 seconds to decide and return, so testing must finish by 07:52:30. A 45-second test must **start by 07:51:45**. If you rehearse the same checks in 35 seconds, starting at 07:51:50 leaves five seconds even on failure. I’d proceed only if that covers the remaining uncertainty.
+For the next attempt, count back from the promise. Reserve 90 seconds to decide and return, so testing must finish by 07:52:30. A 45-second test must **start by 07:51:45**. If you rehearse the same checks in 35 seconds, starting at 07:51:50 leaves five seconds even on failure. A five-second margin is enough only if the team can account for any remaining variation in the rehearsed times.
 
 ## Find the writers that routing misses
 
-In another rehearsal, the tills all point to the new database. Both copies show 500 points. An overnight job read that balance before the pause and kept a connection to the old database. It wakes up to convert the points into a voucher. Account 17 belongs to our breakfast customer. V8 identifies this conversion.
+In another rehearsal, the tills all point to the new database. Both copies show 500 points. An overnight job read that balance before the pause and kept a connection to the old database. It wakes up to convert the points into a voucher. Account 17 belongs to the breakfast customer. V8 identifies this conversion.
 
 ```ts
 await oldDb.setPoints(17, 0)
@@ -48,7 +48,7 @@ In this example the first call returns `false` if the database refuses the write
 
 Block only the old database write. The customer gets a voucher **and** still has 500 points to spend on breakfast. Block only the voucher and the old database shows zero while the new one shows 500. Returning to the old side would cost the customer their points.
 
-I’d stop both actions before relying on either opening time. A **transaction** groups changes so they take effect together when the database accepts the commit. During rehearsal, leave a transaction open on the old connection and try to commit it after the switch. Every accepted change must be in the final copy. Once you’ve fixed that final point, the old database must refuse the commit. Check scheduled jobs and permissions against actual connections and completed writes. A daytime sample of till traffic could miss this job every time.
+Both actions need to stop before the team can trust either opening time. The old balance must stay fixed, and a voucher issued outside the database would still be spendable after the switch. A **transaction** groups changes so they take effect together when the database accepts the commit. During rehearsal, leave a transaction open on the old connection and try to commit it after the switch. Every accepted change must be in the final copy. Once you’ve fixed that final point, the old database must refuse the commit. Check scheduled jobs and permissions against actual connections and completed writes. A daytime sample of till traffic could miss this job every time.
 
 ## Restart work against current state
 

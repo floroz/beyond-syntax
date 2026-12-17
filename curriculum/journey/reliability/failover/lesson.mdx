@@ -1,10 +1,10 @@
 # Redundancy and failover
 
-A server stops answering. How do you put its replacement in charge when some clients might still reach the original?
+A developer has a receipt showing that her team registered `acorn` in a package registry. After a network failure the site offers that name to another team. If both teams could publish `acorn/parser`, a user installing a trusted package could get someone else’s code.
 
-**Redundancy** gives you spare copies. **Failover** moves responsibility to a replacement. For a service with one writer, two things must hold when the replacement starts making decisions. The old writer can no longer make one, and the replacement can see every decision the service has already committed. A network timeout establishes neither.
+The registry has spare copies of the database. That’s **redundancy**. Putting a spare in charge of registrations and publication is **failover**. What would the registry have to verify before it lets either team publish?
 
-You run a package registry. When a team registers `acorn`, only its members can publish packages like `acorn/parser`. After a network failure a developer shows you her registration receipt. Your site is offering the same name to someone else. A second owner could put their code into a package people already trust.
+With one writer responsible for ownership, the replacement needs to know every decision the service has committed, and the original must have lost its ability to make another one. A timeout leaves both questions open. The registry may have lost its connection while a client with an existing connection can still transfer a name.
 
 ## What a spare can see
 
@@ -31,7 +31,7 @@ const team =
 
 The call returns `null`. North can recover the registration from disk, but its lookup still sees change 803. South returns `null` too. It hasn’t even received 805.
 
-You stop the site from offering the name. Three computers called controllers choose which server should lead. Two have voted for North. The registrations travel separately.
+The registry stops offering the name while three computers called controllers choose which server should lead. Two have voted for North. The vote can give North authority to act, but registrations travel separately from votes. Nothing in those two votes supplies the missing changes or tells North which registration came last.
 
 <Illustration id="registry-copies" />
 
@@ -41,7 +41,7 @@ You stop the site from offering the name. Three computers called controllers cho
 
 Suppose an administrator could still reach the original database over an existing connection. Change 806 might already have transferred the name to Team Oak. North would let the wrong team publish. The vote and Fern’s receipt are both genuine in that history.
 
-I’d pause registrations, transfers and publication. **Fencing** means making the old writer unable to commit another change, even through a connection that’s already open. Here the storage team can revoke write access and check that outstanding writes have either committed or been rejected. Changing where new connections go leaves old ones untouched.
+Until the registry can rule out a transfer like 806, registrations, transfers and publication need to stay paused. **Fencing** means making the old writer unable to commit another change, even through a connection that’s already open. Here the storage team can revoke write access and check that outstanding writes have either committed or been rejected. Changing where new connections go leaves old ones untouched.
 
 Then recover the old log, identify the final committed change and verify North has applied that history without gaps. If you compare the copies before fencing, the old writer could commit one more change immediately after your comparison.
 
@@ -63,7 +63,7 @@ Under normal lookup traffic, including that wait, North can handle 18 requests a
 
 <Exercise id="registry-queue" title="Who waits when the primary changes?" />
 
-I’d have the controllers replace their vote for North and give South exclusive control before routing requests there. At steady rates it serves all 24 arrivals and has **35 − 24 = 11** places left each minute. All 55 retries finish in five minutes. Put retries first and they finish in the second minute, while new callers wait. Either way the whole queue clears at the end of minute five. On North it grows by six a minute, from 55 to 85 in five minutes.
+Once both spares have the required history, South’s capacity makes it the better choice. The controllers need to replace their vote for North and give South exclusive control before routing requests there. At steady rates it serves all 24 arrivals and has **35 − 24 = 11** places left each minute. All 55 retries finish in five minutes. Put retries first and they finish in the second minute, while new callers wait. Either way the whole queue clears at the end of minute five. On North it grows by six a minute, from 55 to 85 in five minutes.
 
 Route ownership checks through the primary while its partner is still applying changes. Test a transfer through every publishing route. The new owner should get in and the old owner should be refused. If the partner goes down, pause new confirmations until you can keep the two-copy promise again.
 
