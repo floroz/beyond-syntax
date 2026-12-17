@@ -79,7 +79,7 @@ function useSheetMotion() {
 
 export default function Exercise() {
   const [connections, setConnections] = useState<Connections>(3)
-  const [approval, setApproval] = useState<Approval>('Round 1')
+  const [approval, setApproval] = useState<Approval>('Defer')
   const [order, setOrder] = useState<readonly Edition[]>(editions)
   const [swapIndex, setSwapIndex] = useState<number>()
   const board = useSheetMotion()
@@ -139,6 +139,21 @@ export default function Exercise() {
               <div className="rd-spare">All files ready 20 seconds before the 05:59 cutoff.</div>
             ) : (
               <>
+                {index === 2 && canSwap && (
+                  <label className="rd-priority">
+                    Let
+                    <select
+                      aria-label="Let this edition wait"
+                      value={replacement}
+                      onChange={(event) => setSwapIndex(event.target.selectedIndex)}
+                    >
+                      {plan.localBuilds.map((edition) => (
+                        <option key={edition}>{edition}</option>
+                      ))}
+                    </select>
+                    wait. <span>Pick a late file to take its place.</span>
+                  </label>
+                )}
                 <div className="rd-clock">
                   <strong>{index === 2 ? 'Late finish' : 'Round ' + (index + 1)}</strong>
                   <span>
@@ -178,20 +193,6 @@ export default function Exercise() {
                     </div>
                   )
                 })}
-                {index === 2 && canSwap && (
-                  <label className="rd-priority">
-                    Swap a late file with
-                    <select
-                      aria-label="Swap a late file with this edition"
-                      value={replacement}
-                      onChange={(event) => setSwapIndex(event.target.selectedIndex)}
-                    >
-                      {plan.localBuilds.map((edition) => (
-                        <option key={edition}>{edition}</option>
-                      ))}
-                    </select>
-                  </label>
-                )}
                 {index === 2 && (
                   <div className="rd-cutoff">
                     <div>

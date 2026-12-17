@@ -34,7 +34,7 @@ function History({ printed, total }: { printed: boolean; total: number | null })
 }
 
 export default function Exercise() {
-  const [proposal, setProposal] = useState<Proposal>(90)
+  const [proposal, setProposal] = useState<Proposal>(0)
   const [evidence, setEvidence] = useState<Evidence>('unresolved')
   const result = estimate(evidence, proposal)
   const remaining = result.safe - proposal
@@ -70,7 +70,7 @@ export default function Exercise() {
       </div>
       <div className="pl-paper" role="status" aria-atomic="true">
         <div className="pl-before">
-          <strong>Before this proposal · {result.safe} bundles free</strong>
+          <strong>Before a new run · {result.safe} bundles free</strong>
           {result.confirmed} confirmed.{' '}
           {result.pending > 0
             ? 'Ash could still add 70.'

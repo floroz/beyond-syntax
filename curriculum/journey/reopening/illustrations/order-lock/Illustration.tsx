@@ -4,19 +4,19 @@ import './order-lock.css'
 const frames = [
   {
     label: 'Two requests',
-    text: 'Each desk wants 20. Pine printed 30 and Ash could still print 70. Both transactions start with just 20 free on the order.',
+    text: 'Each desk wants 20. Only 20 are free.',
   },
   {
     label: 'A holds the lock',
-    text: 'Desk A checks the order and sees 20 free. B waits for the same lock. Neither desk has reserved anything yet.',
+    text: 'A sees 20 free. B waits.',
   },
   {
     label: 'A commits',
-    text: 'A saves 20 under a new ID, Elm. The lock passes to B. A copy of the order from before the wait would still show 20 free.',
+    text: 'A reserves 20 for Elm. The lock passes to B.',
   },
   {
     label: 'B reads again',
-    text: 'The current order includes Elm. B sees zero free and refuses the second request. No print instruction has left the rehearsal.',
+    text: 'The old view showed 20. With Elm recorded, B sees zero free and refuses.',
   },
 ]
 

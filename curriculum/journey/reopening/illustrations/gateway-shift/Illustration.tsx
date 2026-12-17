@@ -4,19 +4,19 @@ import './gateway.css'
 const frames = [
   {
     label: 'Before the hold',
-    text: 'The printer confirms 30 bundles for Pine. The print desk prepares Ash for 70.',
+    text: 'Pine printed 30. Ash requests another 70.',
   },
   {
     label: 'First copy',
-    text: 'Ash passes the gateway. The connection closes without a reply. We can’t tell if Ash printed.',
+    text: 'Ash passes the gateway. No reply comes back.',
   },
   {
     label: 'Hold',
-    text: 'You pause outgoing instructions at the gateway. The hold can’t recall Ash from the other side.',
+    text: 'The hold can’t recall Ash once it’s past the gate.',
   },
   {
     label: 'Retry',
-    text: 'The gateway blocks a second copy with the same ID and quantity. The first 70 could still print.',
+    text: 'The gate blocks the identical retry. The first 70 could still print.',
   },
 ]
 

@@ -4,7 +4,7 @@ Place this exercise after the [05:56 call](../../lesson.mdx). The sponsor ordere
 
 ## Build the estimate
 
-Open with **Empty search** and **90** proposed bundles under a new ID. Keep the evidence and proposal independently editable. Include zero for the unchanged order and 20 for the largest proposal that fits both histories. All estimates are local. Nothing is sent or reserved. A nonzero proposal is assumed to print in full. An identical Ash retry would share Ash’s ID and at-most-once guarantee. It is outside this new-run control.
+Open with **Empty search** and **0** new bundles so readers can see both histories before trying the operator’s proposed 90. Keep the evidence and proposal independently editable. Include zero for the unchanged order and 20 for the largest proposal that fits both histories. All estimates are local. Nothing is sent or reserved. A nonzero proposal is assumed to print in full. An identical Ash retry would share Ash’s ID and at-most-once guarantee. It is outside this new-run control.
 
 Draw two strips on one paper ledger. Keep Pine’s 30 at the same origin and mark **120 ordered** at the same position in both rows. Each division represents ten bundles. Leave room for excess out to 190. Show the run names, quantities and a visible total with the exact surplus or shortfall. In the first row Ash never prints. In the second, insert Ash’s 70 before the new run. Resize only the proposed part as the reader changes its quantity.
 
