@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test.use({ viewport: { width: 320, height: 740 }, contextOptions: { reducedMotion: 'reduce' } })
 
 test('a vote leaves acorn invisible and queue priority changes who waits', async ({ page }) => {
-  await page.goto('/preview/reliability/failover')
+  await page.goto('/curriculum/reliability/failover')
   const diagram = page.locator('#illustration-registry-copies')
   const next = diagram.getByRole('button', { name: 'Next step' })
   await next.press('Enter')
@@ -32,7 +32,7 @@ test('a vote leaves acorn invisible and queue priority changes who waits', async
 test('repairing design 71 keeps live permissions and rejects a conflicting save only with the guard', async ({
   page,
 }) => {
-  await page.goto('/preview/reliability/disaster-recovery')
+  await page.goto('/curriculum/reliability/disaster-recovery')
   const diagram = page.locator('#illustration-studio-plans')
   for (let i = 0; i < 5; i++)
     await diagram.getByRole('button', { name: 'Next step' }).press('Enter')
@@ -56,7 +56,7 @@ test('repairing design 71 keeps live permissions and rejects a conflicting save 
 test('only a permanent failure with no replacement permits a fresh voucher batch', async ({
   page,
 }) => {
-  await page.goto('/preview/reliability/reconciliation')
+  await page.goto('/curriculum/reliability/reconciliation')
   const report = page.locator('#exercise-tern-report')
   const trace = report.getByRole('combobox')
   const wren = report.getByRole('checkbox')
@@ -103,7 +103,7 @@ test('only a permanent failure with no replacement permits a fresh voucher batch
 test('two Gull sends issue once and a sixth minute of delay strands two passengers', async ({
   page,
 }) => {
-  await page.goto('/preview/reliability/reconciliation')
+  await page.goto('/curriculum/reliability/reconciliation')
   const diagram = page.locator('#illustration-ferry-dispatch')
   const next = diagram.getByRole('button', { name: 'Next step' })
   for (let i = 0; i < 2; i++) await next.press('Enter')
@@ -138,7 +138,7 @@ test('two Gull sends issue once and a sixth minute of delay strands two passenge
 test('exclusive control stops late transfers but earlier transfers require catch-up', async ({
   page,
 }) => {
-  await page.goto('/preview/reliability/failover')
+  await page.goto('/curriculum/reliability/failover')
   const lab = page.locator('#exercise-promotion-checks')
   const result = lab.getByRole('status')
   const early = lab.getByRole('checkbox')

@@ -1,6 +1,6 @@
 import { lessons, published } from './catalog'
 import { journeys } from './journey/catalog'
-import { previewLink } from './journey/Preview'
+import { curriculumLink } from './journey/routes'
 
 export const origin = 'https://beyond-syntax.pages.dev'
 
@@ -21,19 +21,11 @@ export const pages = new Map<string, Page>([
     },
   ],
   [
-    '/preview',
+    '/curriculum',
     {
       title: 'Software engineering curriculum',
       description:
         'Explore lessons on software design, concurrency, data, performance, distributed systems and reliability. Start with a question from your own work.',
-    },
-  ],
-  [
-    '/map',
-    {
-      title: 'Learning map',
-      description:
-        'Explore earlier interactive essays on problem framing, replication lag and retry amplification, with discipline introductions, recaps and credits.',
     },
   ],
 ])
@@ -41,7 +33,7 @@ export const pages = new Map<string, Page>([
 for (const group of journeys) {
   const section = group.slug
   if (group.Introduction && group.summary) {
-    pages.set(previewLink(group), {
+    pages.set(curriculumLink(group), {
       title: 'Introduction to ' + group.title,
       description: group.summary,
       section,
@@ -49,7 +41,7 @@ for (const group of journeys) {
   }
   for (const lesson of group.lessons) {
     const { title, question } = lesson
-    pages.set(previewLink(lesson), {
+    pages.set(curriculumLink(lesson), {
       title,
       section,
       question,

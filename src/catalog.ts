@@ -104,50 +104,10 @@ export const lessons: Record<
   },
 }
 // Routes use stable curriculum IDs. Readers count lessons within a discipline.
-export const lessonNumber = (id: Id) => Number(id.split('.')[1])
+export const lessonNumber = (id: Id) => sections[lessons[id].section].lessons.indexOf(id) + 1
 export const lessonTitle = (id: Id) => `Lesson ${lessonNumber(id)} · ${lessons[id].title}`
 
 export const disciplineMinutes = (id: Section) =>
   sections[id].lessons.reduce((total, lesson) => total + lessons[lesson].minutes, 0)
 
-// Keep planned subjects in the reading order.
-const curriculum = [
-  {
-    id: '01',
-    ...sections['01'],
-    aim: 'If you clear a backlog today, why might the queue be even longer next month?',
-  },
-  {
-    id: '02',
-    title: 'Computational thinking',
-    aim: 'Choose data structures and algorithms that fit the work your program needs to do.',
-  },
-  {
-    id: '03',
-    title: 'Software design',
-    aim: 'Organize code so a change in one part of a system stays local.',
-  },
-  {
-    id: '04',
-    title: 'Correctness and verification',
-    aim: 'Decide what to test and what evidence would reveal a defect.',
-  },
-  {
-    id: '05',
-    ...sections['05'],
-    aim: 'How can retrying a failed request turn a brief slowdown into an outage?',
-  },
-  {
-    id: '06',
-    title: 'Production engineering',
-    aim: 'Recognize when a release is going wrong and decide how to recover.',
-  },
-  {
-    id: '07',
-    title: 'Engineering organizations',
-    aim: 'Understand how team structure and ownership shape the software people build.',
-  },
-] as const
-
-export const published = curriculum.filter((item) => 'lessons' in item)
-export const planned = curriculum.filter((item) => !('lessons' in item))
+export const published = (['01', '05'] as const).map((id) => ({ id, ...sections[id] }))

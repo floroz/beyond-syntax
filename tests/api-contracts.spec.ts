@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-const path = '/preview/architecture/api-contracts'
+const path = '/curriculum/architecture/api-contracts'
 
 test('the cancellation timeline can be paused and replayed from the beginning', async ({
   page,

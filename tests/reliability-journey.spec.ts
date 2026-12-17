@@ -5,7 +5,7 @@ test('all eleven reliability lessons work without using the experiments', async 
   test.setTimeout(90_000)
   await page.setViewportSize({ width: 320, height: 740 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/preview/reliability')
+  await page.goto('/curriculum/reliability')
   const links = page.locator('.intro-lessons a')
   await expect(links).toHaveCount(11)
   const lessons = await links.evaluateAll((nodes) =>

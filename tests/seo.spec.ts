@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 const origin = 'https://beyond-syntax.pages.dev'
-const lesson = '/preview/distributed/replication-and-read-consistency'
+const lesson = '/curriculum/distributed/replication-and-read-consistency'
 
 test('navigation and history keep one canonical URL and one social preview', async ({ page }) => {
   const errors: string[] = []
@@ -13,8 +13,8 @@ test('navigation and history keep one canonical URL and one social preview', asy
   await expect(image).toHaveAttribute('content', origin + '/og' + lesson + '.png')
   await expect(page).toHaveTitle('Replication and read consistency · Beyond Syntax')
   await page.getByRole('banner').getByRole('link', { name: 'Curriculum' }).click()
-  await expect(canonical).toHaveAttribute('href', origin + '/preview')
-  await expect(image).toHaveAttribute('content', origin + '/og/preview.png')
+  await expect(canonical).toHaveAttribute('href', origin + '/curriculum')
+  await expect(image).toHaveAttribute('content', origin + '/og/curriculum.png')
   await page.goBack()
   await expect(canonical).toHaveAttribute('href', origin + lesson)
   await page.goto('/lesson/01.03?view=guided#practice')
@@ -52,7 +52,7 @@ test.describe('production HTML', () => {
     )
     expect(schema.url).toBe(origin + lesson)
     expect(schema['@type']).toBe('LearningResource')
-    const missing = await page.goto('/preview/unknown')
+    const missing = await page.goto('/curriculum/unknown')
     expect(missing?.status()).toBe(404)
     await expect(page.locator('head meta[name=robots]')).toHaveAttribute('content', 'noindex')
     await expect(page.locator('link[rel=canonical]')).toHaveCount(0)
@@ -69,7 +69,7 @@ test.describe('production HTML', () => {
     )
     expect(urls).toEqual(
       expect.arrayContaining(
-        ['/', '/preview', lesson, '/lesson/05.08', '/recap/01'].map((path) => origin + path),
+        ['/', '/curriculum', lesson, '/lesson/05.08', '/recap/01'].map((path) => origin + path),
       ),
     )
     const images = new Set<string>()
@@ -93,4 +93,25 @@ test.describe('production HTML', () => {
     }
     expect(images.size).toBe(urls.length)
   })
+})
+
+test('old shared links serve canonical documents without scripts and stay out of the sitemap', async ({
+  request,
+}) => {
+  test.skip(process.env.TEST_PREVIEW !== '1', 'Requires generated HTML')
+  const sitemap = await (await request.get('/sitemap.xml')).text()
+  expect(sitemap).not.toMatch(/pages\.dev\/(map|preview)\b/)
+  for (const [oldPath, path] of [
+    ['/map', '/curriculum'],
+    ['/preview', '/curriculum'],
+    ['/preview/architecture', '/curriculum/architecture'],
+    ['/preview/distributed/replication-and-read-consistency', lesson],
+  ] as const) {
+    const response = await request.get(oldPath)
+    expect(response.status()).toBe(200)
+    const html = await response.text()
+    expect(html).toContain('<link rel="canonical" href="' + origin + path + '"')
+    expect(html).toContain('<h1')
+    expect(html).not.toMatch(/href="\/(map|preview)\b/)
+  }
 })

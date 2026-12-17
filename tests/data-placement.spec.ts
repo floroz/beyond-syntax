@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
-const plans = '/preview/data/indexes-and-query-plans'
-const shards = '/preview/data/partition-keys-and-sharding'
+const plans = '/curriculum/data/indexes-and-query-plans'
+const shards = '/curriculum/data/partition-keys-and-sharding'
 
 test.use({ viewport: { width: 320, height: 760 }, contextOptions: { reducedMotion: 'reduce' } })
 

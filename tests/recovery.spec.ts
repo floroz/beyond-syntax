@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
-const previous = '/preview/architecture/module-boundaries'
-const target = '/preview/architecture/api-contracts'
+const previous = '/curriculum/architecture/module-boundaries'
+const target = '/curriculum/architecture/api-contracts'
 
 test('a failed lesson keeps the last working lesson and offers recovery without losing navigation', async ({
   page,
@@ -14,7 +14,7 @@ test('a failed lesson keeps the last working lesson and offers recovery without 
   await page.route(/\/(lesson-[^/]+\.js|lesson\.mdx)(\?.*)?$/, (route) => route.abort(), {
     times: 1,
   })
-  const open = page.locator('.preview-row[href="' + target + '"]')
+  const open = page.locator('.curriculum-row[href="' + target + '"]')
   await open.click()
   await expect(page.getByRole('alert')).toContainText('couldn’t load')
   await page.goBack()
@@ -31,11 +31,11 @@ test('a failed lesson keeps the last working lesson and offers recovery without 
 })
 
 test('missing links return readers to the current curriculum', async ({ page }) => {
-  const response = await page.goto('/preview/missing-lesson')
+  const response = await page.goto('/curriculum/missing-lesson')
   if (process.env.TEST_PREVIEW) expect(response?.status()).toBe(404)
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
   await page.getByRole('main').getByRole('link').click()
-  await expect(page).toHaveURL('/preview')
+  await expect(page).toHaveURL('/curriculum')
   await expect(page.getByRole('link', { name: /API contracts/ })).toBeVisible()
 })
 
@@ -58,7 +58,7 @@ for (const [part, asset] of [
       const lab = page.locator('#exercise-reply-clocks')
       const accept = lab.getByRole('button', { name: 'After acceptance' })
       try {
-        await page.goto('/preview/architecture/asynchronous-handoffs#exercise-reply-clocks', {
+        await page.goto('/curriculum/architecture/asynchronous-handoffs#exercise-reply-clocks', {
           waitUntil: 'commit',
         })
         await expect(page.getByRole('heading', { level: 1 })).toHaveText('Asynchronous handoffs')

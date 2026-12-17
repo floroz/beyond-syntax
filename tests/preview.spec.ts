@@ -1,20 +1,20 @@
 import { expect, test } from '@playwright/test'
 import { globSync, readFileSync } from 'node:fs'
 
-const pilot = '/preview/performance/tail-latency-and-throughput'
+const pilot = '/curriculum/performance/tail-latency-and-throughput'
 
-test('the map reopens the last preview without recording headings or exercises', async ({
+test('the curriculum reopens the last lesson without recording headings or exercises', async ({
   page,
 }, info) => {
   await page.goto('/map')
   const group = page.getByRole('region', { name: 'Performance and Scalability' })
-  await expect(group.locator('.preview-row')).toHaveCount(6)
+  await expect(group.locator('.curriculum-row[href^="/curriculum/"]')).toHaveCount(6)
   if (process.env.CAPTURE) await page.screenshot({ path: info.outputPath('map.png') })
   await expect(
     group.getByText('How can a speed test miss the people who wait longest?'),
   ).toBeVisible()
   await group.getByText('Start with the introduction').click()
-  await expect(page).toHaveURL('/preview/performance')
+  await expect(page).toHaveURL('/curriculum/performance')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Performance and Scalability')
   await expect(page.getByText('The tenth person in line')).toBeVisible()
   if (process.env.CAPTURE) {
@@ -36,7 +36,7 @@ test('the map reopens the last preview without recording headings or exercises',
   await expect(chapter).toHaveAttribute('aria-current', 'location')
   const target = await chapter.getAttribute('href')
   await page.getByRole('banner').getByRole('link', { name: 'Curriculum' }).click()
-  await expect(page).toHaveURL('/preview')
+  await expect(page).toHaveURL('/curriculum')
   await page.reload()
   await page.getByText('Resume Tail latency and throughput').click()
   await expect(page).toHaveURL(pilot)
@@ -60,30 +60,30 @@ test('the map reopens the last preview without recording headings or exercises',
   await page.locator('a[rel=prev]').click()
   await expect(page).toHaveURL(pilot)
   await page
-    .locator('.preview-end')
+    .locator('.curriculum-end')
     .getByRole('link', { name: /Return to Performance/ })
     .click()
   await expect(group).toBeInViewport()
 })
 
-test('the preview index links every essay and the closing incident to the matching manuscript', async ({
+test('the curriculum links every essay and the closing incident to the matching manuscript', async ({
   page,
 }, info) => {
   test.setTimeout(120000)
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   await page.setViewportSize({ width: 320, height: 720 })
-  await page.goto('/preview')
+  await page.goto('/curriculum')
   const routes = await page
-    .locator('.preview-row')
+    .locator('.curriculum-row[href^="/curriculum/"]')
     .evaluateAll((rows) => rows.map((row) => row.getAttribute('href')!))
   expect([...routes].sort()).toEqual(
     globSync('**/lesson.mdx', { cwd: 'curriculum/journey' })
-      .map((path) => '/preview/' + path.replace('/lesson.mdx', ''))
+      .map((path) => '/curriculum/' + path.replace('/lesson.mdx', ''))
       .sort(),
   )
   for (const path of routes) {
-    const folder = path.replace('/preview/', 'curriculum/journey/')
+    const folder = path.replace('/curriculum/', 'curriculum/journey/')
     const source = readFileSync(folder + '/lesson.mdx', 'utf8')
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 }), path).toHaveText(
@@ -123,11 +123,11 @@ test('the preview index links every essay and the closing incident to the matchi
   expect(errors).toEqual([])
 })
 
-const architecture = '/preview/architecture'
+const architecture = '/curriculum/architecture'
 const api = architecture + '/api-contracts'
 test('old introduction links lead into the current sequence on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 })
-  await page.goto(architecture + '?version=original')
+  await page.goto('/preview/architecture?version=original')
   await expect(page).toHaveURL(architecture)
   await expect(page.getByRole('heading', { name: 'What a caller needs to know' })).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Reading version' })).toHaveCount(0)
@@ -152,8 +152,11 @@ test('old comparison bookmarks keep valid fragments and unrelated parameters', a
   await expect(page).toHaveURL(pilot + '?ref=review' + section)
   await expect(page.locator(section)).toBeFocused()
   await expect(page.locator('#exercise-arrival-pattern')).toBeVisible()
-  await expect(page.locator('.intro-link')).toHaveAttribute('href', '/preview/performance')
-  await expect(page.locator('.preview-end > a')).toHaveAttribute('href', '/preview#performance')
+  await expect(page.locator('.intro-link')).toHaveAttribute('href', '/curriculum/performance')
+  await expect(page.locator('.curriculum-end > a')).toHaveAttribute(
+    'href',
+    '/curriculum#performance',
+  )
 })
 
 test('a saved lesson opens the current outline, embeds and report link', async ({ page }) => {

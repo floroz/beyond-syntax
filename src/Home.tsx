@@ -1,7 +1,7 @@
 import { ArrowRight, Play } from 'lucide-react'
 import { Illustration } from './Illustrations'
 import { journeys } from './journey/catalog'
-import { previewLink, previewParent } from './journey/Preview'
+import { curriculumLink, curriculumParent } from './journey/routes'
 import type { LastLesson } from './lastLesson'
 import { Example } from './features/replication-example/Example'
 import type { Run } from './features/replication-example/model'
@@ -25,7 +25,7 @@ function Curriculum() {
       <ul className="subjects" role="list">
         {disciplines.map((group) => (
           <li key={group.slug}>
-            <a href={previewParent(group)}>
+            <a href={curriculumParent(group)}>
               <Illustration section={group.slug} />
               <div>
                 <h3>{group.title}</h3>
@@ -39,7 +39,7 @@ function Curriculum() {
         ))}
       </ul>
       {incident && (
-        <a className="landing-incident" href={previewLink(incident)}>
+        <a className="landing-incident" href={curriculumLink(incident)}>
           <span>
             <strong>{incident.title}</strong>
             <span className="subject-aim">{incident.question}</span>
@@ -75,7 +75,7 @@ export function Home({ current, onContinue }: Props) {
                 Resume {current.label} <ArrowRight />
               </a>
             )}
-            <a className={current ? 'text-link' : 'button'} href="/preview">
+            <a className={current ? 'text-link' : 'button'} href="/curriculum">
               Explore the curriculum <ArrowRight />
             </a>
             <a className="text-link" href="#example">
@@ -86,7 +86,7 @@ export function Home({ current, onContinue }: Props) {
         <img src="/handbook.svg" width="480" height="340" alt="" />
       </header>
       <Curriculum />
-      <Example href={previewLink(sampleLesson)} onContinue={onContinue} />
+      <Example href={curriculumLink(sampleLesson)} onContinue={onContinue} />
       <section className="landing-about">
         <h2>About Beyond Syntax</h2>
         <p>
@@ -98,7 +98,7 @@ export function Home({ current, onContinue }: Props) {
           The scenarios are illustrative. You can start with a discipline introduction or go
           straight to a question you’ve faced at work.
         </p>
-        <a className="text-link" href="/preview">
+        <a className="text-link" href="/curriculum">
           View all lessons <ArrowRight />
         </a>
       </section>

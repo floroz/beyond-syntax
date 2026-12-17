@@ -1,86 +1,98 @@
-.preview-head {
+.curriculum-head {
   padding-block: clamp(30px, 3.6vw, 52px) 36px;
 }
-.preview-head p {
+.curriculum-head p {
   max-width: 62ch;
   text-wrap: balance;
 }
-.preview-head .text-link {
+.curriculum-head .text-link {
   margin-top: 18px;
 }
-.preview-index .preview-discipline {
+.curriculum-index .curriculum-discipline {
   border-color: var(--line);
   padding-block: 36px;
   row-gap: 0;
 }
-.preview-index .preview-summary h2 {
+.curriculum-index .curriculum-summary h2 {
   margin: 0;
   text-wrap: balance;
 }
-.preview-index .preview-summary p {
+.curriculum-index .curriculum-summary p {
   margin-top: 10px;
 }
-.preview-summary .illustration {
+.curriculum-summary .illustration {
   display: block;
   width: 136px;
   margin: 0 0 18px;
 }
-.preview-index .lesson-list {
+.curriculum-index .lesson-list {
   padding: 0;
   border: none;
   background: none;
   box-shadow: none;
 }
-.preview-index .preview-row {
+.curriculum-index .curriculum-row {
   font-size: 17px;
   font-weight: 650;
 }
-.preview-index .preview-row svg {
+.curriculum-index .curriculum-row svg {
   color: var(--primary);
 }
-.preview-index > .text-link {
-  width: 100%;
-  justify-content: start;
+.curriculum-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 24px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--primary);
+}
+.curriculum-links a:hover {
+  text-decoration: underline;
+}
+#practice > header {
   border-top: 1px solid var(--line);
-  padding-top: 24px;
+}
+#practice > header p {
+  margin-top: 10px;
 }
 @media (min-width: 901px) {
-  .preview-index .preview-summary {
+  .curriculum-index .curriculum-summary {
     position: sticky;
     top: 32px;
   }
-  .preview-index .intro-link {
+  .curriculum-index .intro-link {
     padding-top: 6px;
   }
 }
 @media (max-width: 900px) {
-  .preview-index .preview-discipline {
+  .curriculum-index .curriculum-discipline {
     padding-block: 26px 14px;
   }
-  .preview-index .preview-summary {
+  .curriculum-index .curriculum-summary {
     display: grid;
     grid-template-columns: auto 1fr;
     align-items: center;
     column-gap: 16px;
   }
-  .preview-summary .illustration {
+  .curriculum-summary .illustration {
     width: clamp(64px, 17vw, 90px);
     margin: 0;
   }
-  .preview-summary p {
+  .curriculum-summary p {
     grid-column: 1 / -1;
   }
-  .preview-index .preview-row {
+  .curriculum-index .curriculum-row {
     font-size: 16px;
   }
-  .preview-index .preview-question {
+  .curriculum-index .curriculum-question {
     font-size: 14px;
   }
 }
-.preview-discipline {
+.curriculum-discipline {
   align-items: start;
 }
-.preview-question {
+.curriculum-question {
   display: block;
   font-weight: 400;
   font-size: 15px;
@@ -89,7 +101,7 @@
   color: var(--muted);
   margin-top: 4px;
 }
-.preview-row {
+.curriculum-row {
   display: flex;
   gap: 14px;
   align-items: center;
@@ -98,17 +110,17 @@
   line-height: 1.35;
   letter-spacing: -0.02em;
 }
-.preview-row + .preview-row {
+.curriculum-row + .curriculum-row {
   border-top: 1px solid var(--line);
 }
-.preview-row .mono,
-.preview-row:hover {
+.curriculum-row .mono,
+.curriculum-row:hover {
   color: var(--primary);
 }
-.preview-row > span:nth-child(2) {
+.curriculum-row > span:nth-child(2) {
   margin-right: auto;
 }
-.preview-row:has(+ a.text-link) {
+.curriculum-row:has(+ a.text-link) {
   border-bottom: 1px solid var(--line);
 }
 
@@ -227,14 +239,14 @@
 .mdx-table [align='center'] {
   text-align: center;
 }
-.preview-end {
+.curriculum-end {
   border-top: 1px solid var(--line);
   margin-top: 40px;
   padding-top: 25px;
   font-size: 15px;
   color: var(--muted);
 }
-.preview-end nav {
+.curriculum-end nav {
   display: flex;
   gap: 16px;
   flex-wrap: wrap;
@@ -242,12 +254,12 @@
   justify-content: space-between;
   margin-bottom: 18px;
 }
-.preview-end a {
+.curriculum-end a {
   max-width: 100%;
   white-space: normal;
 }
 @media (max-width: 720px) {
-  .preview-row {
+  .curriculum-row {
     gap: 9px;
     font-size: 15px;
   }
@@ -261,11 +273,11 @@
     margin-top: 32px;
     padding-top: 24px;
   }
-  .preview-end nav {
+  .curriculum-end nav {
     align-items: start;
     flex-direction: column;
   }
-  .preview-end {
+  .curriculum-end {
     font-size: 14px;
   }
 }

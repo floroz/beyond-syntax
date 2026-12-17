@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 test.use({ viewport: { width: 320, height: 780 }, contextOptions: { reducedMotion: 'reduce' } })
 
 async function open(page: Page, slug: string, last: string) {
-  await page.goto('/preview/reliability/' + slug)
+  await page.goto('/curriculum/reliability/' + slug)
   const figure = page.locator('.arch-sequence')
   const next = figure.getByRole('button', { name: 'Next step' })
   await next.waitFor()
@@ -115,17 +115,17 @@ test('holding a worker while waiting blocks lists at the same provider load', as
 })
 
 test('skip each investigation and return to the previous lesson', async ({ page }) => {
-  await page.goto('/preview/reliability/service-levels')
+  await page.goto('/curriculum/reliability/service-levels')
   for (const slug of ['paging', 'diagnosis', 'failure-isolation', 'staged-deployment']) {
-    const next = page.locator(`a[rel=next][href='/preview/reliability/${slug}']`)
+    const next = page.locator(`a[rel=next][href='/curriculum/reliability/${slug}']`)
     await expect(next).toBeVisible()
     await expect(page.locator('.arch-scene')).toBeVisible()
     await next.press('Enter')
-    await expect(page).toHaveURL('/preview/reliability/' + slug)
+    await expect(page).toHaveURL('/curriculum/reliability/' + slug)
   }
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Staged deployment')
   await page.locator('a[rel=prev]').press('Enter')
-  await expect(page).toHaveURL('/preview/reliability/failure-isolation')
+  await expect(page).toHaveURL('/curriculum/reliability/failure-isolation')
   await expect(
     page.getByRole('heading', { name: 'Failure isolation and circuit breakers', exact: true }),
   ).toBeVisible()

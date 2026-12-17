@@ -7,7 +7,7 @@ async function choose(scope: Locator, name: string) {
 }
 
 test('the first query keeps Leeds while a later snapshot can return York', async ({ page }) => {
-  await page.goto('/preview/distributed/replication-and-read-consistency')
+  await page.goto('/curriculum/distributed/replication-and-read-consistency')
   const diagram = page.locator('#illustration-east-snapshot')
   const next = () => choose(diagram, 'Next step')
   await expect(diagram).toContainText('No query yet')
@@ -39,7 +39,7 @@ test('the first query keeps Leeds while a later snapshot can return York', async
 })
 
 test('fresh and timely are separate requirements when routing an editor', async ({ page }) => {
-  await page.goto('/preview/distributed/replication-and-read-consistency')
+  await page.goto('/curriculum/distributed/replication-and-read-consistency')
   const routes = page.locator('#exercise-editor-deadlines')
   const long = routes.getByRole('group', { name: '60 ms request' })
   const short = routes.getByRole('group', { name: '25 ms request' })
@@ -81,7 +81,7 @@ test('fresh and timely are separate requirements when routing an editor', async 
 })
 
 test('a report can finish at offset 42 with three different totals', async ({ page }) => {
-  await page.goto('/preview/distributed/broker-delivery')
+  await page.goto('/curriculum/distributed/broker-delivery')
   const scene = page.locator('#illustration-lunch-replay')
   const next = () => choose(scene, 'Next step')
   await next()

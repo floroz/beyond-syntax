@@ -1,4 +1,3 @@
-.map-head,
 .discipline,
 .reading-grid,
 .reflection {
@@ -6,26 +5,6 @@
   grid-template-columns: 1fr 1fr;
   gap: 6%;
 }
-.map-head {
-  padding-block: 66px 40px;
-  align-items: center;
-  grid-template-columns: 1.35fr 1fr;
-}
-.map-head h1 {
-  font-size: clamp(48px, 5.3vw, 78px);
-  margin: 20px 0 12px;
-  line-height: 1;
-  overflow-wrap: anywhere;
-}
-.map-head p {
-  color: var(--muted);
-  max-width: 530px;
-  font-size: 19px;
-  line-height: 1.55;
-  letter-spacing: -0.02em;
-}
-.lesson-row,
-.map-extra summary,
 .crumbs,
 .reader-tools,
 .reader-tools button,
@@ -40,16 +19,6 @@
   display: flex;
   align-items: center;
 }
-.resume-card {
-  background: var(--tint);
-  border-radius: 16px;
-  padding: 24px;
-}
-.resume-card a {
-  margin-top: 10px;
-  white-space: normal;
-  line-height: 1.4;
-}
 .discipline {
   padding: 42px 0;
   border-top: 1px solid #cdcdc8;
@@ -62,9 +31,7 @@
   line-height: 1.03;
   margin: 14px 0 10px;
 }
-.discipline p,
-.lesson-row p,
-.map-extra p {
+.discipline p {
   color: var(--muted);
   line-height: 1.55;
 }
@@ -79,70 +46,18 @@
   padding: 0 26px;
   box-shadow: 0 3px 0 #20205005;
 }
-.lesson-row,
 .lesson-list > .text-link {
   padding-block: 20px;
-}
-.lesson-row {
-  border-bottom: 1px solid var(--line);
-  gap: 14px;
-}
-.lesson-row:hover h3,
-.lesson-row:hover > svg {
-  color: var(--primary);
-}
-.lesson-row > .mono {
-  white-space: nowrap;
-  font-size: 13px;
-  color: var(--primary);
-}
-.lesson-row h3 {
-  font:
-    650 18px/1.3 DM,
-    sans-serif;
-  letter-spacing: -0.035em;
-  margin-bottom: 4px;
-}
-.lesson-row p {
-  font-size: 15px;
-}
-.lesson-row div {
-  margin-right: auto;
 }
 .lesson-list > .text-link {
   font-size: 14px;
   gap: 8px;
-}
-.map-extra {
-  border-top: 1px solid var(--line);
-  padding: 24px 0 60px;
-}
-.map-extra summary {
-  font-weight: 600;
-  gap: 9px;
-  cursor: pointer;
-  width: fit-content;
-  padding: 9px 0;
 }
 summary::-webkit-details-marker {
   display: none;
 }
 details[open] summary svg {
   transform: rotate(180deg);
-}
-.map-extra ul {
-  list-style: none;
-  padding: 0;
-  line-height: 2;
-  margin: 8px 0;
-}
-.map-extra .mono {
-  margin-right: 16px;
-  color: var(--primary);
-}
-.map-extra p {
-  max-width: 670px;
-  margin-bottom: 16px;
 }
 .reader {
   position: relative;
@@ -421,15 +336,8 @@ details[open] summary svg {
   }
 }
 @media (max-width: 1050px) {
-  .map-head {
-    grid-template-columns: 1.05fr 1fr;
-    gap: 4%;
-  }
   .lesson-list {
     padding: 0 18px;
-  }
-  .lesson-row {
-    gap: 9px;
   }
   .reading-grid {
     column-gap: 4%;
@@ -442,13 +350,11 @@ details[open] summary svg {
   }
 }
 @media (max-width: 900px) {
-  .reader,
-  .map-page {
+  .reader {
     max-width: 680px;
     margin-inline: auto;
   }
   .reading-grid,
-  .map-head,
   .discipline,
   .reflection {
     grid-template-columns: 1fr;
@@ -467,9 +373,6 @@ details[open] summary svg {
   }
   .opening h1 {
     font-size: clamp(42px, 8vw, 60px);
-  }
-  .map-head {
-    padding-top: 44px;
   }
   .discipline .illustration {
     float: right;
@@ -574,32 +477,6 @@ details[open] summary svg {
     gap: 6px;
     font-size: 12px;
   }
-  .map-head {
-    padding-top: 35px;
-    gap: 22px;
-  }
-  .map-head h1 {
-    font-size: 47px;
-  }
-  .map-head p {
-    font-size: 17px;
-  }
-  .lesson-row {
-    display: grid;
-    grid-template-columns: 1fr 18px;
-    gap: 8px 9px;
-  }
-  .lesson-row div {
-    grid-column: 1;
-    grid-row: 2;
-  }
-  .lesson-row > svg {
-    grid-column: 2;
-    grid-row: 1/3;
-  }
-  .lesson-row p {
-    font-size: 14px;
-  }
   .lesson-list {
     padding: 0 15px;
   }
@@ -612,9 +489,6 @@ details[open] summary svg {
   }
   .discipline {
     gap: 20px;
-  }
-  .map-extra {
-    font-size: 15px;
   }
 }
 @media (max-height: 700px) and (min-width: 901px) {

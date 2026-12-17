@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-const root = '/preview/distributed/'
+const root = '/curriculum/distributed/'
 const election = 'consensus-and-leader-election'
 const fencing = 'fencing-stale-writers'
 const shards = 'cross-shard-transactions'

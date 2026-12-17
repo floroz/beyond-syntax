@@ -5,7 +5,7 @@ test.use({ viewport: { width: 320, height: 760 }, contextOptions: { reducedMotio
 test('trip slips stay at the writer and the same two quotes trade places across fleets', async ({
   page,
 }) => {
-  await page.goto('/preview/performance/vertical-and-horizontal-scaling')
+  await page.goto('/curriculum/performance/vertical-and-horizontal-scaling')
   const slips = page.locator('#illustration-signed-trips')
   const next = slips.getByRole('button', { name: 'Next step' })
   await next.press('Enter')
@@ -58,7 +58,7 @@ test('trip slips stay at the writer and the same two quotes trade places across 
 test('the fourth print changes stations and the shared save order changes both deadlines', async ({
   page,
 }) => {
-  await page.goto('/preview/performance/load-balancing')
+  await page.goto('/curriculum/performance/load-balancing')
   const photo = page.locator('#illustration-fourth-photo')
   const next = photo.getByRole('button', { name: 'Next step' })
   await next.press('Enter')

@@ -18,7 +18,7 @@ export class ReadingBoundary extends Component<{ children: ReactNode }> {
           <Button variant="primary" onClick={() => location.reload()}>
             Try again
           </Button>
-          <a className="text-link" href="/preview">
+          <a className="text-link" href="/curriculum">
             Return to curriculum
           </a>
         </div>

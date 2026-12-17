@@ -104,7 +104,7 @@ function End({ id, guidedStep }: ReaderProps) {
             </>
           ) : (
             <a className="button" href={'/recap/' + section}>
-              Discipline recap <ArrowRight />
+              Practice recap <ArrowRight />
             </a>
           )}
         </div>

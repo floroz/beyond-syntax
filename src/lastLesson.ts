@@ -1,6 +1,6 @@
 import { useLayoutEffect, useSyncExternalStore } from 'react'
 import { lessonNumber, lessons } from './catalog'
-import { previewRoute } from './journey/Preview'
+import { lessonRoute, aliases } from './journey/routes'
 import { isId } from './model'
 
 const key = 'beyond-syntax.lastLesson'
@@ -11,8 +11,9 @@ function resolve(path: string | null): LastLesson | undefined {
   const id = path.slice('/lesson/'.length)
   if (path.startsWith('/lesson/') && isId(id))
     return { path, label: `lesson ${lessonNumber(id)} · ${lessons[id].title}` }
-  const preview = previewRoute(path)
-  if (preview) return { path, label: preview.lesson.title }
+  const canonical = aliases.get(path) ?? path
+  const route = lessonRoute(canonical)
+  if (route) return { path: canonical, label: route.lesson.title }
 }
 
 let temporary: string | undefined

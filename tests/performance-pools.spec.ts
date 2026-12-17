@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test.use({ viewport: { width: 320, height: 760 }, contextOptions: { reducedMotion: 'reduce' } })
 
 test('a worker moves the wait and a release at second one meets the deadline', async ({ page }) => {
-  await page.goto('/preview/performance/worker-and-connection-pools')
+  await page.goto('/curriculum/performance/worker-and-connection-pools')
   const handoff = page.locator('#illustration-chart-handoff')
   const next = handoff.getByRole('button', { name: 'Next step' })
   await next.press('Enter')
@@ -41,7 +41,7 @@ test('a worker moves the wait and a release at second one meets the deadline', a
 test('the planner owns the misses and each place changes which results are usable', async ({
   page,
 }) => {
-  await page.goto('/preview/performance/backpressure-and-admission')
+  await page.goto('/curriculum/performance/backpressure-and-admission')
   const boundary = page.locator('#illustration-planner-boundary')
   const next = boundary.getByRole('button', { name: 'Next step' })
   await next.press('Enter')

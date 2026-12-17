@@ -4,7 +4,7 @@ import { lessonNumber, lessons, published } from './catalog'
 import { EssayUtilities } from './features/lesson-tools/EssayUtilities'
 import { Illustration } from './Illustrations'
 import { journeys } from './journey/catalog'
-import { previewLink, previewParent } from './journey/Preview'
+import { curriculumLink, curriculumParent } from './journey/routes'
 import './introduction.css'
 
 const publishedIntros = {
@@ -16,7 +16,7 @@ const introductions = [
   ...published.map(({ id, title, lessons: entries }) => ({
     section: id,
     path: '/discipline/' + id,
-    parent: '/map#section-' + id,
+    parent: '/curriculum#section-' + id,
     title,
     Body: publishedIntros[id],
     entries: entries.map((id) => ({
@@ -31,12 +31,12 @@ const introductions = [
       ? [
           {
             section: group.slug,
-            path: previewLink(group),
-            parent: previewParent(group),
+            path: curriculumLink(group),
+            parent: curriculumParent(group),
             title: group.title,
             Body: group.Introduction,
             entries: group.lessons.map((lesson, i) => ({
-              href: previewLink(lesson),
+              href: curriculumLink(lesson),
               number: i + 1,
               title: lesson.title,
               question: lesson.question,
@@ -66,13 +66,14 @@ export function Introduction({
     <article className="discipline-intro">
       <EssayUtilities path={path} title={label} label={label}>
         <a className="intro-parent" href={parent}>
-          <ArrowLeft /> {parent.startsWith('/map') ? 'Learning map' : 'Lesson previews'}
+          <ArrowLeft /> Curriculum
         </a>
       </EssayUtilities>
       <header className="intro-head">
         <div>
           <div className="eyebrow">
-            <span className="slashes" /> Discipline introduction
+            <span className="slashes" />{' '}
+            {path.startsWith('/discipline/') ? 'Practice introduction' : 'Discipline introduction'}
           </div>
           <h1>
             {title.slice(0, lastWord)}
@@ -94,7 +95,8 @@ export function Introduction({
         </div>
         <nav className="intro-lessons" aria-labelledby="intro-lessons">
           <h2 id="intro-lessons">
-            <BookOpen /> In this discipline
+            <BookOpen />{' '}
+            {path.startsWith('/discipline/') ? 'In this practice set' : 'In this discipline'}
           </h2>
           {entries.map((entry) => (
             <a key={entry.href} href={entry.href}>

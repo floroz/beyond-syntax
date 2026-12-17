@@ -16,7 +16,7 @@ test('accessibility of the entry points, essays, dialogs and credits', async ({ 
   await scan(page, 'Landing')
   await page.goto('/map')
   await scan(page, 'Map')
-  await page.locator('.lesson-row').first().click()
+  await page.locator('#practice .curriculum-row').first().click()
   await scan(page, '01.01')
   await page.getByText('Report a bug').click()
   await scan(page, 'Bug draft')
@@ -29,14 +29,14 @@ test('accessibility of the entry points, essays, dialogs and credits', async ({ 
       (step) => '/lesson/01.01?view=guided#' + step,
     ),
     '/discipline/01',
-    '/preview/performance',
+    '/curriculum/performance',
     '/recap/01',
     '/recap/05',
-    '/preview',
-    '/preview/performance/tail-latency-and-throughput',
-    '/preview/performance/capacity-planning',
-    '/preview/architecture',
-    '/preview/architecture/api-contracts',
+    '/curriculum',
+    '/curriculum/performance/tail-latency-and-throughput',
+    '/curriculum/performance/capacity-planning',
+    '/curriculum/architecture',
+    '/curriculum/architecture/api-contracts',
   ]) {
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

@@ -49,12 +49,12 @@ function Intro({ current }: Props) {
             <a className="button" href={current.path}>
               <Play /> Resume {current.label}
             </a>
-            <a href="/map" className="text-link">
-              Learning map <ArrowRight />
+            <a href="/curriculum" className="text-link">
+              Curriculum <ArrowRight />
             </a>
           </>
         ) : (
-          <a className="button" href="/map">
+          <a className="button" href="/curriculum">
             Explore the curriculum <ArrowRight />
           </a>
         )}
@@ -67,13 +67,13 @@ function Shelf() {
     <section className="shelf" id="curriculum">
       <div className="section-rule">
         <h2>In the curriculum</h2>
-        <a href="/map" className="text-link">
-          View learning map <ArrowUpRight />
+        <a href="/curriculum" className="text-link">
+          View curriculum <ArrowUpRight />
         </a>
       </div>
       <div className="books">
         {(['01', '05'] as Section[]).map((section) => (
-          <a href={'/map#section-' + section} key={section} className="book">
+          <a href={'/curriculum#section-' + section} key={section} className="book">
             <Illustration section={section} />
             <div>
               <span className="eyebrow">
@@ -144,8 +144,8 @@ function IndexFirst(props: Props) {
             Choose where to send a request. You can replay it and compare routes before opening the
             full essay.
           </p>
-          <a className="text-link" href="/map">
-            View learning map <ArrowRight />
+          <a className="text-link" href="/curriculum">
+            View curriculum <ArrowRight />
           </a>
         </div>
         <Sample {...props} />

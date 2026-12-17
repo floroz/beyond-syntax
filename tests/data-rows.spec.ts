@@ -5,7 +5,7 @@ test.use({ viewport: { width: 320, height: 760 }, contextOptions: { reducedMotio
 test('price edits select different signs and requests compare with the original morning', async ({
   page,
 }) => {
-  await page.goto('/preview/data/records-and-room-conflicts')
+  await page.goto('/curriculum/data/records-and-room-conflicts')
   const signs = page.locator('#illustration-bakery-signs')
   const next = signs.getByRole('button', { name: 'Next step' })
   await next.press('Enter')
@@ -70,7 +70,7 @@ test('price edits select different signs and requests compare with the original 
 })
 
 test('Ink counts each duration once only after the credits are grouped', async ({ page }) => {
-  await page.goto('/preview/data/joins-and-counts')
+  await page.goto('/curriculum/data/joins-and-counts')
   const pairs = page.locator('#illustration-ink-pairs')
   const next = pairs.getByRole('button', { name: 'Next step' })
   await next.press('Enter')

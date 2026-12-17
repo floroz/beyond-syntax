@@ -8,8 +8,9 @@ import type { Run } from './features/replication-example/model'
 import { useLastLesson } from './lastLesson'
 import { anchors, isId, type Entry } from './model'
 import { PageHead } from './PageHead'
-import { LearningMap, Recap } from './Pages'
-import { PreviewIndex, previewRoute } from './journey/Preview'
+import { Recap } from './Pages'
+import { Curriculum } from './journey/Curriculum'
+import { lessonRoute } from './journey/routes'
 import { JourneyReader } from './journey/JourneyReader'
 import { Prototype } from './Prototype'
 import { Reader } from './Reader'
@@ -64,7 +65,7 @@ export function App({ initialUrl }: { initialUrl: URL }) {
   const url = useMemo(() => new URL(href), [href])
   const path = url.pathname.replace(/\/+$/, '') || '/'
   const [, page, slug = ''] = path.split('/')
-  const preview = previewRoute(path)
+  const journey = lessonRoute(path)
   const introduction = introductionRoute(path)
   const lesson = path === '/lesson/' + slug && isId(slug) ? slug : null
   const recap = path === '/recap/' + slug && (slug === '01' || slug === '05') ? slug : null
@@ -74,16 +75,8 @@ export function App({ initialUrl }: { initialUrl: URL }) {
       : undefined
   const home = path === '/'
   const prototype = import.meta.env.DEV && path === '/prototype'
-  const currentCurriculum = !(
-    lesson ||
-    recap ||
-    path === '/map' ||
-    (page === 'discipline' && introduction)
-  )
-  const mapPath = currentCurriculum ? '/preview' : '/map'
-  const mapLabel = currentCurriculum ? 'Curriculum' : 'Learning map'
   const current = useLastLesson()
-  const readingSampleLesson = preview?.lesson === sampleLesson
+  const readingSampleLesson = journey?.lesson === sampleLesson
   useEffect(() => {
     if (readingSampleLesson) return () => setHandoff(undefined)
   }, [readingSampleLesson])
@@ -93,7 +86,7 @@ export function App({ initialUrl }: { initialUrl: URL }) {
   }, [prototype])
   useLayoutEffect(() => {
     // Keep saved preview links working after the editorial comparison ended.
-    if (page === 'preview' && url.searchParams.has('version')) {
+    if (page === 'curriculum' && url.searchParams.has('version')) {
       const canonical = new URL(url)
       canonical.searchParams.delete('version')
       history.replaceState(null, '', canonical)
@@ -125,9 +118,9 @@ export function App({ initialUrl }: { initialUrl: URL }) {
             Beyond Syntax
           </a>
           <div className="nav-right">
-            <a href={mapPath} aria-current={path === mapPath ? 'page' : undefined}>
+            <a href="/curriculum" aria-current={path === '/curriculum' ? 'page' : undefined}>
               <MapIcon />
-              {mapLabel}
+              Curriculum
             </a>
           </div>
         </nav>
@@ -148,14 +141,12 @@ export function App({ initialUrl }: { initialUrl: URL }) {
               onSample={(outcome) => setSample({ outcome })}
               onDraft={(draft) => setSample({ draft })}
             />
-          ) : path === '/map' ? (
-            <LearningMap current={current} />
-          ) : path === '/preview' ? (
-            <PreviewIndex current={current} />
+          ) : path === '/curriculum' ? (
+            <Curriculum current={current} />
           ) : introduction ? (
             <Introduction key={path} {...introduction} />
-          ) : preview ? (
-            <JourneyReader key={preview.lesson.slug} {...preview}>
+          ) : journey ? (
+            <JourneyReader {...journey}>
               {readingSampleLesson && handoff && <SampleRecap sample={handoff} />}
             </JourneyReader>
           ) : lesson ? (
@@ -170,7 +161,7 @@ export function App({ initialUrl }: { initialUrl: URL }) {
           ) : (
             <div className="missing">
               <h1>Page not found</h1>
-              <a href="/preview" className="button">
+              <a href="/curriculum" className="button">
                 View curriculum <ArrowRight />
               </a>
             </div>
@@ -182,8 +173,8 @@ export function App({ initialUrl }: { initialUrl: URL }) {
           <img src="/mark.svg" width="23" height="23" alt="" />
           Beyond Syntax
         </a>
-        <a href={mapPath}>
-          {mapLabel} <ArrowRight />
+        <a href="/curriculum">
+          Curriculum <ArrowRight />
         </a>
       </footer>
     </>

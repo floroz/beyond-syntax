@@ -8,8 +8,8 @@ export function LessonBreadcrumb({ id }: { id: Id }) {
   return (
     <nav className="lesson-breadcrumb" aria-label="Breadcrumb">
       <a
-        href={'/map#section-' + section}
-        aria-label={parent + ' on the learning map'}
+        href={'/curriculum#section-' + section}
+        aria-label={parent + ' on the curriculum'}
         title={parent}
       >
         <span className="discipline-name">{parent}</span>

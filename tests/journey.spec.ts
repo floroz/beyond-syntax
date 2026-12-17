@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const map = (page: Page) =>
-  page.getByRole('banner').getByRole('link', { name: 'Learning map' }).click()
+  page.getByRole('banner').getByRole('link', { name: 'Curriculum' }).click()
 const advance = async (page: Page, steps = 2) => {
   for (let i = 0; i < steps; i++) await button(page, 'Next step').click()
 }
@@ -39,10 +39,10 @@ test('the prototype sample carries over once and resets on re-entry', async ({ p
   await page.getByText('Continue this lesson').click()
   await expect(page.getByText('2 Pine St · v41 in 12 ms')).toBeVisible()
   await map(page)
-  await page.getByText('Resume lesson 8').click()
+  await page.getByText('Resume lesson 1').click()
   await expect(page.getByText('2 Pine St · v41 in 12 ms')).toHaveCount(0)
   await page.goto('/')
-  await expect(page.getByRole('link', { name: /Resume lesson 8/ })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: /Resume lesson 1/ })).toHaveAttribute(
     'href',
     '/lesson/05.08',
   )
@@ -102,18 +102,18 @@ test.describe('manual playback', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } })
   test('skipping, returning, replaying and crossing a discipline boundary', async ({ page }) => {
     await guest(page, '01.01')
-    await page.getByText('Lesson 3 · Stocks and flows').click()
+    await page.getByText('Lesson 2 · Stocks and flows').click()
     await button(page, 'Run 20 days').click()
     await advance(page, 4)
     await expect(page.locator('.timeline')).toContainText('600 pending')
-    await page.getByText('Discipline recap').click()
+    await page.getByText('Practice recap').click()
     await expect(page.getByText('Sources and further reading')).toBeVisible()
     await page.getByText('Continue to Architecture and distributed systems').click()
     await expect(page).toHaveURL('/discipline/05')
     await page.getByText('Start with Replication lag').click()
     await expect(page).toHaveURL(/05.08$/)
     await map(page)
-    await page.locator('[href="/lesson/01.01"]').first().click()
+    await page.locator('#practice [href="/lesson/01.01"]').click()
     await button(page, '60 min').click()
     await button(page, 'Run payroll').click()
     await advance(page)
@@ -153,7 +153,7 @@ test('opening a lesson leaves only one resume link and no reading status', async
   await page.goto('/map')
   const resume = page.getByRole('link', { name: /^Resume / })
   await expect(resume).toHaveCount(0)
-  await page.locator('.lesson-row').first().click()
+  await page.locator('#practice .curriculum-row').first().click()
   await map(page)
   await expect(resume).toHaveAttribute('href', '/lesson/01.01')
   await expect(page.getByText(/in progress|not started|complete/i)).toHaveCount(0)
@@ -182,7 +182,7 @@ test('unavailable storage keeps navigation usable', async ({ page }) => {
   )
   await guest(page, '05.11')
   await map(page)
-  await expect(page.getByText('Resume lesson 11')).toBeVisible()
+  await expect(page.getByText('Resume lesson 2')).toBeVisible()
   await page.reload()
   await expect(page.getByRole('link', { name: /^Resume / })).toHaveCount(0)
 })
@@ -235,7 +235,7 @@ test('review directions have stable URLs, arrow navigation and usable entry poin
   await button(page, 'Next variant').click()
   await expect(page).toHaveURL(/variant=A$/)
   await page.getByText('Explore the curriculum').click()
-  await expect(page).toHaveURL(/map$/)
+  await expect(page).toHaveURL(/curriculum$/)
 })
 test('the chapter links leave controls visible on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 720 })
@@ -285,7 +285,7 @@ test('guided and full essay views share temporary notes', async ({ page }) => {
   await expect(page.locator('#note')).toHaveValue(note)
   await page.getByText('Guided view').click()
   await expect(page.locator('#note')).toHaveValue(note)
-  await page.getByText('Lesson 3 · Stocks and flows').click()
+  await page.getByText('Lesson 2 · Stocks and flows').click()
   await expect(page).toHaveURL(/01.03\?view=guided$/)
 })
 
@@ -349,7 +349,7 @@ test('sharing a guided step and drafting a report leave the learner’s note pri
     true,
   )
   const body = page.getByRole('textbox', { name: 'Message' })
-  await expect(body).toHaveValue(/Lesson 3 · Stocks and flows\n.*01\.03\?view=guided#practice/)
+  await expect(body).toHaveValue(/Lesson 2 · Stocks and flows\n.*01\.03\?view=guided#practice/)
   await expect(body).not.toHaveValue(/private note/)
   await button(page, 'Copy draft').click()
   await expect(page.getByText('Select and copy the draft above.')).toBeVisible()
@@ -365,14 +365,17 @@ test('lesson numbers are local to the discipline while links keep their curricul
   const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' })
   for (const [id, label, section] of [
     ['01.01', 'Lesson 1 · Requirements elicitation', '01'],
-    ['01.03', 'Lesson 3 · Stocks and flows', '01'],
-    ['05.08', 'Lesson 8 · Replication lag', '05'],
-    ['05.11', 'Lesson 11 · Retry amplification', '05'],
+    ['01.03', 'Lesson 2 · Stocks and flows', '01'],
+    ['05.08', 'Lesson 1 · Replication lag', '05'],
+    ['05.11', 'Lesson 2 · Retry amplification', '05'],
   ] as const) {
     await page.goto('/lesson/' + id)
     const current = breadcrumb.locator('[aria-current="page"]')
     await expect(current).toHaveText(label)
-    await expect(breadcrumb.getByRole('link')).toHaveAttribute('href', '/map#section-' + section)
+    await expect(breadcrumb.getByRole('link')).toHaveAttribute(
+      'href',
+      '/curriculum#section-' + section,
+    )
     for (const width of [1440, 1024, 375, 320]) {
       await page.setViewportSize({ width, height: 800 })
       await expect(current).toBeInViewport()
@@ -380,12 +383,12 @@ test('lesson numbers are local to the discipline while links keep their curricul
     }
   }
   await breadcrumb.getByRole('link').click()
-  await expect(page).toHaveURL(/map#section-05$/)
-  await expect(page.locator('.lesson-row > .mono')).toHaveText([
-    'Lesson 1',
-    'Lesson 3',
-    'Lesson 8',
-    'Lesson 11',
+  await expect(page).toHaveURL(/curriculum#section-05$/)
+  await expect(page.locator('#practice .curriculum-row > .mono')).toHaveText([
+    '01',
+    '02',
+    '01',
+    '02',
   ])
   for (const path of ['/', '/map', '/recap/01', '/recap/05']) {
     await page.goto(path)

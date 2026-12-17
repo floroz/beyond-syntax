@@ -16,7 +16,7 @@ test('preview examples keep their text, indentation and token colors on a narrow
     const examples = Array.from(source.matchAll(/^```(?!text$)\w+\n([\s\S]*?)^```$/gm))
     if (!examples.length) continue
 
-    await page.goto('/preview/' + path.replace(/\/(introduction|lesson)\.mdx$/, ''))
+    await page.goto('/curriculum/' + path.replace(/\/(introduction|lesson)\.mdx$/, ''))
     const figures = page.locator('.journey-code')
     await expect(figures, path).toHaveCount(examples.length)
     await page.evaluate(() => document.fonts.ready)

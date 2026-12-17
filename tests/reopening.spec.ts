@@ -1,7 +1,7 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-const path = '/preview/reopening'
+const path = '/curriculum/reopening'
 
 test('skip the closing incident controls and return to the incident', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 })
@@ -22,12 +22,12 @@ test('skip the closing incident controls and return to the incident', async ({ p
       rule.nodes.map((node) => [rule.id, node.target, node.failureSummary]),
     ),
   ).toEqual([])
-  await page.locator('.preview-end > a').click()
+  await page.locator('.curriculum-end > a').click()
   await expect(page.locator('#reopening')).toBeFocused()
-  await page.locator('#reopening .preview-row').click()
+  await page.locator('#reopening .curriculum-row').click()
   await expect(page).toHaveURL(path)
   await expect(page.locator('.intro-link, a[rel=prev], a[rel=next]')).toHaveCount(0)
-  await expect(page.locator('.preview-end > a')).toHaveAttribute('href', '/preview#reopening')
+  await expect(page.locator('.curriculum-end > a')).toHaveAttribute('href', '/curriculum#reopening')
   await expect(page.locator('.mdx-body h2').last()).toContainText('Reopen for one run')
 })
 

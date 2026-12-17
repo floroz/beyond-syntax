@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 test.use({ viewport: { width: 320, height: 760 }, contextOptions: { reducedMotion: 'reduce' } })
 
 test('the timecard shows which files and callers depend on each change', async ({ page }) => {
-  await page.goto('/preview/architecture/module-boundaries')
+  await page.goto('/curriculum/architecture/module-boundaries')
   const scene = page.locator('#illustration-timecard-read')
   const next = scene.getByRole('button', { name: 'Next step' })
   await next.press('Enter')
@@ -76,7 +76,7 @@ test('the timecard shows which files and callers depend on each change', async (
 test('reordering handlers avoids a second sale only when checkout gets a reply', async ({
   page,
 }) => {
-  await page.goto('/preview/architecture/library-compatibility')
+  await page.goto('/curriculum/architecture/library-compatibility')
   const lab = page.locator('#exercise-reopen-order')
   const ledger = lab.getByRole('status')
   await expect(ledger).toContainText('£50')
@@ -99,7 +99,7 @@ test('every architecture lesson explains first, supports skipping and has access
   page,
 }) => {
   test.setTimeout(60_000)
-  await page.goto('/preview/architecture')
+  await page.goto('/curriculum/architecture')
   const entries = page.locator('.intro-lessons a')
   await expect(entries).toHaveCount(5)
   const lessons = await entries.evaluateAll((links) =>
@@ -141,7 +141,7 @@ test('every architecture lesson explains first, supports skipping and has access
 test('the mail expiry is measured from the first attempt, even if a retry arrives first', async ({
   page,
 }) => {
-  await page.goto('/preview/architecture/asynchronous-handoffs')
+  await page.goto('/curriculum/architecture/asynchronous-handoffs')
   const lab = page.locator('#exercise-late-original')
   await lab.getByRole('button', { name: /Explore a 24-hour/ }).press('Enter')
   const marker = lab.getByRole('slider')
@@ -162,7 +162,7 @@ test('the mail expiry is measured from the first attempt, even if a retry arrive
 test('separate deployment keeps the PDF queue empty even when the repair only matches demand', async ({
   page,
 }) => {
-  await page.goto('/preview/architecture/service-boundaries')
+  await page.goto('/curriculum/architecture/service-boundaries')
   const lab = page.locator('#exercise-pdf-backlog')
   const capacity = lab.getByRole('slider', { name: /Repaired renderer/ })
   const elapsed = lab.getByRole('slider', { name: /Hours since/ })
@@ -178,7 +178,7 @@ test('separate deployment keeps the PDF queue empty even when the repair only ma
 })
 
 test('worker delay moves receipt acceptance while Saved stays at commit', async ({ page }) => {
-  await page.goto('/preview/architecture/asynchronous-handoffs')
+  await page.goto('/curriculum/architecture/asynchronous-handoffs')
   const lab = page.locator('#exercise-reply-clocks')
   const comparison = lab.getByRole('status')
   const readings = comparison.locator('.reply-clock strong')

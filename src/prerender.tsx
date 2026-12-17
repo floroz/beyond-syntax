@@ -1,8 +1,9 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { text } from 'node:stream/consumers'
 import { prerenderToNodeStream } from 'react-dom/static'
 import type { Manifest } from 'vite'
+import { aliases } from './journey/routes'
 import { App } from './App'
 import { imagePath, origin, pages } from './PageHead'
 import { socialCard } from './socialCard'
@@ -13,8 +14,8 @@ const manifest: Manifest = JSON.parse(await readFile('dist/.vite/manifest.json',
 
 // Include the lazy essay's styles before first paint, even with JavaScript off.
 function lessonAssets(path: string) {
-  if (!path.startsWith('/preview/')) return ''
-  const source = 'curriculum/journey/' + path.slice('/preview/'.length) + '/'
+  if (!path.startsWith('/curriculum/')) return ''
+  const source = 'curriculum/journey/' + path.slice('/curriculum/'.length) + '/'
   if (!manifest[source + 'lesson.mdx']) return ''
   const visited = new Set(['index.html', ...(manifest['index.html']?.imports ?? [])])
   const links = new Set<string>()
@@ -59,6 +60,13 @@ for (const path of [...pages.keys(), '/404']) {
     await mkdir(dirname(image), { recursive: true })
     await writeFile(image, await socialCard(page))
   }
+}
+
+// Serve the same readable document and canonical metadata to old links without JavaScript.
+for (const [alias, path] of aliases) {
+  const file = 'dist' + alias + '.html'
+  await mkdir(dirname(file), { recursive: true })
+  await copyFile('dist' + path + '.html', file)
 }
 
 const urls = [...pages.keys()].map((path) => '  <url><loc>' + origin + path + '</loc></url>')

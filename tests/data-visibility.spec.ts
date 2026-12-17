@@ -1,7 +1,7 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test, type Locator } from '@playwright/test'
 
-const intro = '/preview/data'
+const intro = '/curriculum/data'
 test.use({ viewport: { width: 320, height: 760 }, contextOptions: { reducedMotion: 'reduce' } })
 
 function press(lab: Locator, name: string) {

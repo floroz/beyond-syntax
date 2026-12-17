@@ -5,7 +5,7 @@ for (const path of ['concurrency/cancellation-and-cleanup', 'architecture/api-co
     await page.setViewportSize({ width: 320, height: 680 })
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.clock.install()
-    await page.goto('/preview/' + path)
+    await page.goto('/curriculum/' + path)
     const figure = page.locator('.arch-sequence').first()
     const scene = figure.locator('.arch-scene')
     const controls = figure.getByRole('group', { name: 'Illustration playback' })
@@ -42,7 +42,7 @@ for (const path of ['concurrency/cancellation-and-cleanup', 'architecture/api-co
 test('manual playback keeps focus on a useful control at both ends', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/preview/data/joins-and-counts')
+  await page.goto('/curriculum/data/joins-and-counts')
   const controls = page.getByRole('group', { name: 'Illustration playback' })
   const next = controls.getByRole('button', { name: 'Next step' })
   const previous = controls.getByRole('button', { name: 'Previous step' })
@@ -64,7 +64,7 @@ test('manual playback keeps focus on a useful control at both ends', async ({ pa
 test('only manual navigation moves focus to replay', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.clock.install()
-  await page.goto('/preview/data/joins-and-counts')
+  await page.goto('/curriculum/data/joins-and-counts')
   const figure = page.locator('.arch-sequence').first()
   const controls = figure.getByRole('group', { name: 'Illustration playback' })
   const replay = controls.getByRole('button', { name: 'Replay' })

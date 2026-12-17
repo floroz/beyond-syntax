@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { AxeBuilder } from '@axe-core/playwright'
 
-const base = '/preview/performance/'
+const base = '/curriculum/performance/'
 const leaderboard = base + 'tail-latency-and-throughput'
 const planner = base + 'capacity-planning'
 

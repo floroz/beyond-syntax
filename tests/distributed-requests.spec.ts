@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-const base = '/preview/distributed/'
+const base = '/curriculum/distributed/'
 const lessons = [
   'partial-failure-and-timeouts',
   'retries-and-idempotency',

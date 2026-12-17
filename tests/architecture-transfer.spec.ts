@@ -5,7 +5,7 @@ test.use({ viewport: { width: 320, height: 760 }, contextOptions: { reducedMotio
 test('changing only Requests changes the malformed recovery but leaves a lost reply unchanged', async ({
   page,
 }) => {
-  await page.goto('/preview/architecture/library-compatibility')
+  await page.goto('/curriculum/architecture/library-compatibility')
   const lab = page.locator('#exercise-reopen-order')
   const account = lab.getByRole('status')
   const version = (name: string) => lab.getByRole('button', { name }).press('Enter')
@@ -28,7 +28,7 @@ test('changing only Requests changes the malformed recovery but leaves a lost re
 test('the response can include proof of acceptance only after the direct call', async ({
   page,
 }) => {
-  await page.goto('/preview/architecture/asynchronous-handoffs')
+  await page.goto('/curriculum/architecture/asynchronous-handoffs')
   const lab = page.locator('#exercise-reply-clocks')
   const status = lab.getByRole('status')
   const choose = (name: string) => lab.getByRole('button', { name }).press('Enter')

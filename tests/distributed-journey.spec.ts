@@ -7,7 +7,7 @@ test('all eight distributed systems lessons work without using the experiments',
   test.setTimeout(60_000)
   await page.setViewportSize({ width: 320, height: 740 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/preview/distributed')
+  await page.goto('/curriculum/distributed')
   const links = page.locator('.intro-lessons a')
   await expect(links).toHaveCount(8)
   const lessons = await links.evaluateAll((nodes) =>

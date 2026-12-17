@@ -1,107 +1,10 @@
 import { useState } from 'react'
-import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight, BookOpen, Clock3 } from 'lucide-react'
-import { IntroductionLink } from './IntroductionLink'
+import { ArrowRight, ArrowUpRight, ChevronRight, Clock3 } from 'lucide-react'
 import type { Id, Section } from './model'
-import type { LastLesson } from './lastLesson'
-import { sections, lessons, planned, disciplineMinutes, lessonNumber } from './catalog'
-import { Pilot } from './journey/Preview'
+import { sections, lessons, disciplineMinutes, lessonNumber } from './catalog'
 import { Illustration } from './Illustrations'
 import { essays } from './lessons/essays'
 
-function LessonRow({ id }: { id: Id }) {
-  return (
-    <a className="lesson-row" href={'/lesson/' + id}>
-      <span className="mono">Lesson {lessonNumber(id)}</span>
-      <div>
-        <h3>{lessons[id].title}</h3>
-        <p>{lessons[id].question}</p>
-      </div>
-      <ChevronRight />
-    </a>
-  )
-}
-
-function Discipline({ section }: { section: Section }) {
-  const info = sections[section]
-  return (
-    <section className="discipline" id={'section-' + section} tabIndex={-1}>
-      <div>
-        <Illustration section={section} />
-        <div className="eyebrow">Discipline {section}</div>
-        <h2>{info.title}</h2>
-        <p>{info.summary}</p>
-      </div>
-      <div className="lesson-list">
-        <IntroductionLink href={'/discipline/' + section} />
-        {info.lessons.map((id) => (
-          <LessonRow key={id} id={id} />
-        ))}
-        <a className="text-link" href={'/recap/' + section}>
-          <BookOpen />
-          Recap & credits <ArrowRight />
-        </a>
-      </div>
-    </section>
-  )
-}
-
-export function LearningMap({ current }: { current?: LastLesson }) {
-  return (
-    <div className="map-page">
-      <div className="map-head">
-        <div>
-          <div className="eyebrow">
-            <span className="slashes" />
-            Learning map
-          </div>
-          <h1>
-            Choose a <em>lesson.</em>
-          </h1>
-          <p>
-            New to a subject? Start with its introduction. You can also open any lesson directly.
-          </p>
-        </div>
-        {current && (
-          <div className="resume-card">
-            <div className="eyebrow">Last opened</div>
-            <a className="text-link" href={current.path}>
-              Resume {current.label} <ArrowRight />
-            </a>
-          </div>
-        )}
-      </div>
-      <Pilot />
-      <Discipline section="01" />
-      <Discipline section="05" />
-      <div className="map-extra">
-        <details>
-          <summary>
-            {planned.length} more disciplines in development <ChevronDown />
-          </summary>
-          <ul>
-            {planned.map(({ id, title }) => (
-              <li key={id}>
-                <span className="mono">{id}</span>
-                {title}
-              </li>
-            ))}
-          </ul>
-        </details>
-        <details>
-          <summary>
-            Reading code along the way <ChevronDown />
-          </summary>
-          <p>
-            You’ll read Python, TypeScript and Go along the way. We choose the language that makes
-            each idea easiest to see. We’ll explain any syntax you need. Your task is to follow the
-            behavior and judge the design.
-          </p>
-          <p>These first four essays use diagrams. No coding is required.</p>
-        </details>
-      </div>
-    </div>
-  )
-}
 function RecapRow({ id }: { id: Id }) {
   const [expanded, setExpanded] = useState(false)
   const lesson = lessons[id]
@@ -148,9 +51,9 @@ export function Recap({ section }: { section: Section }) {
   return (
     <div className="recap">
       <nav className="recap-path" aria-label="Breadcrumb">
-        <a href={'/map#section-' + section}>Learning map</a>
+        <a href={'/curriculum#section-' + section}>Curriculum</a>
         <ChevronRight />
-        <span aria-current="page">Discipline {section}</span>
+        <span aria-current="page">Practice recap</span>
       </nav>
       <header className="recap-title">
         <div>
@@ -200,8 +103,8 @@ export function Recap({ section }: { section: Section }) {
             Continue to {sections['05'].title} <ArrowRight />
           </a>
         )}
-        <a className={section === '01' ? 'text-link' : 'button'} href="/map">
-          Return to map <ArrowRight />
+        <a className={section === '01' ? 'text-link' : 'button'} href="/curriculum">
+          Return to curriculum <ArrowRight />
         </a>
       </div>
     </div>

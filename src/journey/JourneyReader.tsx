@@ -7,7 +7,7 @@ import { EssayOutline } from '../EssayOutline'
 import { EssayUtilities } from '../features/lesson-tools/EssayUtilities'
 import type { JourneyLesson } from './catalog'
 import { ExerciseHost, IllustrationHost } from './Exercise'
-import { previewLink, previewParent, type Discipline } from './Preview'
+import { curriculumLink, curriculumParent, type Discipline } from './routes'
 
 type Props = {
   lesson: JourneyLesson
@@ -45,12 +45,12 @@ function readerComponents(lesson: JourneyLesson) {
 }
 
 function LoadedEssay({ lesson, group, children }: Props) {
-  useRememberLesson(previewLink(lesson))
+  useRememberLesson(curriculumLink(lesson))
   const { Essay, chapters } = lesson
   const index = group.lessons.indexOf(lesson)
   const before = group.lessons[index - 1],
     after = group.lessons[index + 1]
-  const parent = previewParent(group)
+  const parent = curriculumParent(group)
   const components = useMemo(() => readerComponents(lesson), [lesson])
   useLayoutEffect(() => {
     // A direct link can arrive before Vite has loaded the essay chunk.
@@ -64,14 +64,14 @@ function LoadedEssay({ lesson, group, children }: Props) {
       data-pending-controls={useHydrated() ? undefined : true}
     >
       <EssayUtilities
-        path={previewLink(lesson)}
+        path={curriculumLink(lesson)}
         label={group.title + ' · ' + lesson.title}
         title={lesson.title}
       >
         <nav className="lesson-breadcrumb" aria-label="Breadcrumb">
           <a href={parent} aria-label={'Return to ' + group.title} title={group.title}>
             <span className="discipline-name">{group.title}</span>
-            <span className="short-name">Preview</span>
+            <span className="short-name">Curriculum</span>
             <MapIcon aria-hidden="true" />
           </a>
           <ChevronRight />
@@ -83,21 +83,23 @@ function LoadedEssay({ lesson, group, children }: Props) {
       <div className="essay-layout">
         <EssayOutline chapters={chapters} />
         <div className="essay-column">
-          {group.Introduction && <IntroductionLink title={group.title} href={previewLink(group)} />}
+          {group.Introduction && (
+            <IntroductionLink title={group.title} href={curriculumLink(group)} />
+          )}
           {children}
           <div className="mdx-body">
             <Essay components={components} />
           </div>
-          <footer className="preview-end">
+          <footer className="curriculum-end">
             <nav aria-label="Lesson navigation">
               {before && (
-                <a rel="prev" className="text-link" href={previewLink(before)}>
+                <a rel="prev" className="text-link" href={curriculumLink(before)}>
                   <ArrowLeft />
                   {before.title}
                 </a>
               )}
               {after && (
-                <a rel="next" className="button small" href={previewLink(after)}>
+                <a rel="next" className="button small" href={curriculumLink(after)}>
                   {after.title}
                   <ArrowRight />
                 </a>

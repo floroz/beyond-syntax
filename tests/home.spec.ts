@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-const sampleRoute = '/preview/distributed/replication-and-read-consistency'
+const sampleRoute = '/curriculum/distributed/replication-and-read-consistency'
 
 test('the landing links open the current curriculum, six disciplines and closing incident', async ({
   page,
@@ -17,19 +17,19 @@ test('the landing links open the current curriculum, six disciplines and closing
   await page.keyboard.press('Tab')
   await expect(main.getByRole('link', { name: 'Explore the curriculum' })).toBeFocused()
   await page.keyboard.press('Enter')
-  await expect(page).toHaveURL('/preview')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lesson previews.')
+  await expect(page).toHaveURL('/curriculum')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Curriculum')
   await expect(main).toBeFocused()
   await page.goBack()
 
   for (const landmark of ['banner', 'contentinfo'] as const) {
     await expect(
       page.getByRole(landmark).getByRole('link', { name: 'Curriculum' }),
-    ).toHaveAttribute('href', '/preview')
+    ).toHaveAttribute('href', '/curriculum')
   }
   await expect(main.getByRole('link', { name: 'View all lessons' })).toHaveAttribute(
     'href',
-    '/preview',
+    '/curriculum',
   )
 
   const disciplines = main.getByRole('region', { name: 'What you’ll learn' })
@@ -49,20 +49,20 @@ test('the landing links open the current curriculum, six disciplines and closing
       .getByRole('link')
       .filter({ has: page.getByRole('heading', { name: title, exact: true }) })
       .click()
-    await expect(page).toHaveURL('/preview#' + slug)
+    await expect(page).toHaveURL('/curriculum#' + slug)
     const group = main.getByRole('region', { name: title, exact: true })
     await expect(group).toBeFocused()
     await expect(group.locator('.illustration')).toBeInViewport()
     await expect(group.getByRole('heading', { name: title })).toBeInViewport()
     await expect(group.getByRole('link', { name: 'Start with the introduction' })).toHaveAttribute(
       'href',
-      '/preview/' + slug,
+      '/curriculum/' + slug,
     )
     await page.goBack()
   }
 
   await disciplines.getByRole('link', { name: /Closing incident/ }).click()
-  await expect(page).toHaveURL('/preview/reopening')
+  await expect(page).toHaveURL('/curriculum/reopening')
   await expect(main.getByRole('heading', { level: 1 })).toHaveText(
     'Closing incident · Recovery under a deadline',
   )
@@ -133,7 +133,7 @@ test('the curriculum can reopen an earlier essay saved on the homepage', async (
   const resume = page.getByRole('link', { name: 'Resume lesson 1 · Requirements elicitation' })
   await expect(resume).toHaveAttribute('href', '/lesson/01.01')
   await page.getByRole('link', { name: 'Explore the curriculum' }).click()
-  await expect(page).toHaveURL('/preview')
+  await expect(page).toHaveURL('/curriculum')
   await resume.click()
   await expect(page).toHaveURL('/lesson/01.01')
 })

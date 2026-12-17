@@ -5,7 +5,7 @@ test.use({ viewport: { width: 320, height: 760 }, contextOptions: { reducedMotio
 test('changing leaderboard design keeps the traffic rule and selected request', async ({
   page,
 }) => {
-  await page.goto('/preview/performance/tail-latency-and-throughput')
+  await page.goto('/curriculum/performance/tail-latency-and-throughput')
   const lab = page.locator('#exercise-arrival-pattern')
   const results = lab.getByRole('status')
   await lab.getByRole('button', { name: /Old · Separate/ }).press('Enter')
@@ -19,7 +19,7 @@ test('changing leaderboard design keeps the traffic rule and selected request', 
 })
 
 test('sending policy changes refusals and late feedback can lose the route', async ({ page }) => {
-  await page.goto('/preview/performance/backpressure-and-admission')
+  await page.goto('/curriculum/performance/backpressure-and-admission')
   const lab = page.locator('#exercise-sending-policy')
   const results = lab.getByRole('status')
   await expect(results).toContainText('6 submissions · 0 refused')
@@ -39,7 +39,7 @@ test('sending policy changes refusals and late feedback can lose the route', asy
 })
 
 test('the same upgrade exposes different stage limits', async ({ page }) => {
-  await page.goto('/preview/performance/vertical-and-horizontal-scaling')
+  await page.goto('/curriculum/performance/vertical-and-horizontal-scaling')
   const lab = page.locator('#exercise-fleet-backlogs')
   const results = lab.getByRole('status')
   await expect(results).toContainText('120 checks/s → 120 saves/s')
@@ -54,7 +54,7 @@ test('the same upgrade exposes different stage limits', async ({ page }) => {
 test('the dispatch explanation follows the chosen rule and the selected print', async ({
   page,
 }) => {
-  await page.goto('/preview/performance/load-balancing')
+  await page.goto('/curriculum/performance/load-balancing')
   const lab = page.locator('#exercise-save-order')
   const results = lab.getByRole('status', { name: 'All pictures' })
   await lab.getByRole('button', { name: '3 seconds' }).press('Space')

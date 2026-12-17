@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 test.use({ viewport: { width: 320, height: 760 }, contextOptions: { reducedMotion: 'reduce' } })
 
 async function openLesson(page: Page, slug: string, lastFrame: string) {
-  await page.goto('/preview/reliability/' + slug)
+  await page.goto('/curriculum/reliability/' + slug)
   const sequence = page.locator('.arch-sequence')
   const next = sequence.getByRole('button', { name: 'Next step' })
   await next.waitFor()

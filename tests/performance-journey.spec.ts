@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-const pilot = '/preview/performance/'
+const pilot = '/curriculum/performance/'
 test('the map opens a continuous six-lesson path even when every exercise is skipped', async ({
   page,
 }) => {
