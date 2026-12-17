@@ -10,6 +10,8 @@ const journey = 'curriculum/journey'
 
 test('Vite renders each manuscript with its own outline and matches every embed to its brief', async (t) => {
   const vite = await createServer({
+    // The test server disables dependency discovery. Keep its cache separate from the live preview.
+    cacheDir: 'node_modules/.vite-test/lessons',
     server: { middlewareMode: true, watch: null, ws: false },
     optimizeDeps: { noDiscovery: true },
   })
