@@ -1,3 +1,4 @@
+import { useRememberLesson } from './lastLesson'
 import { Button } from '#ui/Button'
 import { useEffect, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Bug, Lightbulb, BookOpen, PanelsTopLeft } from 'lucide-react'
@@ -128,6 +129,7 @@ export function Reader({
   guidedStep?: Anchor
   initial?: Entry
 }) {
+  useRememberLesson('/lesson/' + id)
   const [entry, setEntry] = useState<Entry>(initial ?? {})
   const props: ReaderProps = {
     id,

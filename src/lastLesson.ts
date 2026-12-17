@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react'
+import { useLayoutEffect, useSyncExternalStore } from 'react'
 import { lessonNumber, lessons } from './catalog'
 import { previewRoute } from './journey/Preview'
 import { isId } from './model'
@@ -29,10 +29,14 @@ function subscribe(refresh: () => void) {
   return () => window.removeEventListener('storage', refresh)
 }
 
-export function useLastLesson(path: string | null) {
+export function useLastLesson() {
   const last = useSyncExternalStore(subscribe, read, () => null)
-  useEffect(() => {
-    if (!path) return
+  return resolve(last)
+}
+
+// Only a mounted reader can replace Resume. Pending or failed routes never get here.
+export function useRememberLesson(path: string) {
+  useLayoutEffect(() => {
     try {
       localStorage.setItem(key, path)
       temporary = undefined
@@ -40,5 +44,4 @@ export function useLastLesson(path: string | null) {
       temporary = path
     }
   }, [path])
-  return resolve(last)
 }

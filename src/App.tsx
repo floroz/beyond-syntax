@@ -1,3 +1,4 @@
+import { useHydrated } from '#ui/useHydrated'
 import { useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { ArrowRight, Map as MapIcon } from 'lucide-react'
 import { Introduction, introductionRoute } from './Introduction'
@@ -12,6 +13,7 @@ import { PreviewIndex, previewRoute } from './journey/Preview'
 import { JourneyReader } from './journey/JourneyReader'
 import { Prototype } from './Prototype'
 import { Reader } from './Reader'
+import { ReadingBoundary } from './features/lesson-tools/ReadingBoundary'
 
 function updateLocation() {
   window.dispatchEvent(new Event('route'))
@@ -72,11 +74,15 @@ export function App({ initialUrl }: { initialUrl: URL }) {
       : undefined
   const home = path === '/'
   const prototype = import.meta.env.DEV && path === '/prototype'
-  const currentCurriculum =
-    home || path === '/preview' || !!preview || (page === 'preview' && !!introduction)
+  const currentCurriculum = !(
+    lesson ||
+    recap ||
+    path === '/map' ||
+    (page === 'discipline' && introduction)
+  )
   const mapPath = currentCurriculum ? '/preview' : '/map'
   const mapLabel = currentCurriculum ? 'Curriculum' : 'Learning map'
-  const current = useLastLesson(lesson || preview ? path : null)
+  const current = useLastLesson()
   const readingSampleLesson = preview?.lesson === sampleLesson
   useEffect(() => {
     if (readingSampleLesson) return () => setHandoff(undefined)
@@ -126,43 +132,50 @@ export function App({ initialUrl }: { initialUrl: URL }) {
           </div>
         </nav>
       </header>
-      <main className="wrap" id="main" tabIndex={-1}>
-        {home ? (
-          <Home current={current} onContinue={setHandoff} />
-        ) : prototype ? (
-          <Prototype
-            current={current}
-            sample={sample}
-            onSample={(outcome) => setSample({ outcome })}
-            onDraft={(draft) => setSample({ draft })}
-          />
-        ) : path === '/map' ? (
-          <LearningMap current={current} />
-        ) : path === '/preview' ? (
-          <PreviewIndex current={current} />
-        ) : introduction ? (
-          <Introduction key={path} {...introduction} />
-        ) : preview ? (
-          <JourneyReader key={preview.lesson.slug} {...preview}>
-            {readingSampleLesson && handoff && <SampleRecap sample={handoff} />}
-          </JourneyReader>
-        ) : lesson ? (
-          <Reader
-            key={lesson}
-            guidedStep={guidedStep}
-            id={lesson}
-            initial={lesson === '05.08' ? sample : undefined}
-          />
-        ) : recap ? (
-          <Recap section={recap} />
-        ) : (
-          <div className="missing">
-            <h1>Page not found</h1>
-            <a href="/map" className="button">
-              View learning map <ArrowRight />
-            </a>
-          </div>
-        )}
+      <main
+        className="wrap"
+        data-pending-controls={useHydrated() ? undefined : true}
+        id="main"
+        tabIndex={-1}
+      >
+        <ReadingBoundary key={path}>
+          {home ? (
+            <Home current={current} onContinue={setHandoff} />
+          ) : prototype ? (
+            <Prototype
+              current={current}
+              sample={sample}
+              onSample={(outcome) => setSample({ outcome })}
+              onDraft={(draft) => setSample({ draft })}
+            />
+          ) : path === '/map' ? (
+            <LearningMap current={current} />
+          ) : path === '/preview' ? (
+            <PreviewIndex current={current} />
+          ) : introduction ? (
+            <Introduction key={path} {...introduction} />
+          ) : preview ? (
+            <JourneyReader key={preview.lesson.slug} {...preview}>
+              {readingSampleLesson && handoff && <SampleRecap sample={handoff} />}
+            </JourneyReader>
+          ) : lesson ? (
+            <Reader
+              key={lesson}
+              guidedStep={guidedStep}
+              id={lesson}
+              initial={lesson === '05.08' ? sample : undefined}
+            />
+          ) : recap ? (
+            <Recap section={recap} />
+          ) : (
+            <div className="missing">
+              <h1>Page not found</h1>
+              <a href="/preview" className="button">
+                View curriculum <ArrowRight />
+              </a>
+            </div>
+          )}
+        </ReadingBoundary>
       </main>
       <footer className="wrap footer">
         <a className="brand" href="/">

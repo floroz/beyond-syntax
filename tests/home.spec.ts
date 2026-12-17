@@ -175,6 +175,9 @@ test('blocked storage keeps resume available until reload', async ({ page }) => 
   )
   await page.goto('/')
   await page.getByRole('link', { name: 'Read the replication lesson' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Replication and read consistency',
+  )
   await page.getByRole('banner').getByRole('link', { name: 'Beyond Syntax' }).click()
   const resume = page.getByRole('link', { name: 'Resume Replication and read consistency' })
   await expect(resume).toHaveAttribute('href', sampleRoute)

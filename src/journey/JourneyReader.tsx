@@ -1,3 +1,5 @@
+import { useHydrated } from '#ui/useHydrated'
+import { useRememberLesson } from '../lastLesson'
 import { Suspense, useLayoutEffect, useMemo, type ComponentProps, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, ChevronRight, Map as MapIcon } from 'lucide-react'
 import { IntroductionLink } from '../IntroductionLink'
@@ -43,6 +45,7 @@ function readerComponents(lesson: JourneyLesson) {
 }
 
 function LoadedEssay({ lesson, group, children }: Props) {
+  useRememberLesson(previewLink(lesson))
   const { Essay, chapters } = lesson
   const index = group.lessons.indexOf(lesson)
   const before = group.lessons[index - 1],
@@ -56,7 +59,10 @@ function LoadedEssay({ lesson, group, children }: Props) {
     target?.scrollIntoView()
   }, [lesson])
   return (
-    <article className="replication-essay journey-reader">
+    <article
+      className="replication-essay journey-reader"
+      data-pending-controls={useHydrated() ? undefined : true}
+    >
       <EssayUtilities
         path={previewLink(lesson)}
         label={group.title + ' · ' + lesson.title}

@@ -771,3 +771,8 @@ p {
     scroll-behavior: auto !important;
   }
 }
+
+/* Keep static text and links usable while reserving space for interactive controls. */
+[data-pending-controls] :is(button, input, select, textarea, [role='button'], [role='combobox']) {
+  visibility: hidden;
+}

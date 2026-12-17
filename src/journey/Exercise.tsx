@@ -1,3 +1,4 @@
+import { useHydrated } from '#ui/useHydrated'
 import { Alert } from '#ui/Alert'
 import { Component, lazy, Suspense, useId, type ComponentType, type ReactNode } from 'react'
 import './exercise.css'
@@ -38,6 +39,16 @@ class EmbedBoundary extends Component<{ kind: string; children: ReactNode }> {
   }
 }
 
+function ExerciseContent({ children }: { children: ReactNode }) {
+  const ready = useHydrated()
+  return (
+    <div className="exercise-content" data-pending-controls={ready ? undefined : true}>
+      {!ready && <span className="exercise-loading">Loading exercise…</span>}
+      {children}
+    </div>
+  )
+}
+
 type HostProps = { slug: string; id: string; title: string }
 
 export function ExerciseHost({ slug, id, title }: HostProps) {
@@ -57,7 +68,9 @@ export function ExerciseHost({ slug, id, title }: HostProps) {
       {Exercise ? (
         <EmbedBoundary kind="exercise" key={`${slug}/${id}`}>
           <Suspense fallback={<p role="status">Loading exercise…</p>}>
-            <Exercise />
+            <ExerciseContent>
+              <Exercise />
+            </ExerciseContent>
           </Suspense>
         </EmbedBoundary>
       ) : (

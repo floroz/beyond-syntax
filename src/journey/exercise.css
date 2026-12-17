@@ -60,3 +60,10 @@
   accent-color: var(--primary);
   max-width: 100%;
 }
+
+.exercise-content {
+  display: contents;
+}
+.exercise-loading {
+  color: var(--muted);
+}
