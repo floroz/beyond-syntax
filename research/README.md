@@ -28,4 +28,4 @@ Trace consequential claims to primary material you actually read. Keep detailed 
 
 Distinguish observations and stated guarantees from derivations, illustrative cases and editorial judgments. Show assumptions and enough working to check an inference. Preserve primary material locally when redistribution is permitted, with attribution, reuse terms, provenance and any changes. Otherwise retain the link, locator and original notes.
 
-Phase leads use the [research handoffs](methodology/README.md). Independent researchers receive only their self-contained assignment in a fresh context. Keep the earlier curriculum separate until the designated comparisons.
+Phase leads use the [research handoffs](methodology/README.md). Independent researchers receive only their self-contained assignment in a fresh context. Keep the curriculum separate until the designated comparisons.

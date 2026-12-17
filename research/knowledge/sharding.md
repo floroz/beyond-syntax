@@ -16,7 +16,7 @@ Use a busy interval that includes the difficult mix of customers, background job
 
 [Figma's accounts](../investigations/placement.md#what-changed-at-figma) are useful precisely because the reason changed. With peak CPU above roughly 65%, the team still had room to grow the host, pool connections, move some reads and direct new uses elsewhere. An extra year was the aim. They subsequently moved whole groups. Maintenance trouble on large tables and a projected I/O ceiling for individual writers made row placement urgent. The team tried routing against real query shapes, then used views on one host before moving traffic to independent databases. A logical rehearsal can catch a changed result. It cannot demonstrate independent capacity or failure containment.
 
-The first horizontal move took roughly nine months end to end. That figure came afterward. The [audit](../review/placement.md#0509--preserve-the-decision-narrow-two-claims) found no matched before-and-after baseline or demonstrated repeat split. [Buttondown](../investigations/placement.md#hold-the-promise-fixed) reports improving a path on a roughly 2 TB database after moving hosts and tuning queries. Neither size nor a CPU percentage decides this.
+The first horizontal move took roughly nine months end to end. That figure came afterward. The [audit](../review/placement.md#sharding--preserve-the-decision-narrow-two-claims) found no matched before-and-after baseline or demonstrated repeat split. [Buttondown](../investigations/placement.md#hold-the-promise-fixed) reports improving a path on a roughly 2 TB database after moving hosts and tuning queries. Neither size nor a CPU percentage decides this.
 
 ## Can this layout possibly work?
 

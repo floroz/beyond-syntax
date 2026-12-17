@@ -1,8 +1,8 @@
 # The address that went back to revision 7
 
-**What the old case adds.** The [05.08 trace](../../../curriculum/disciplines/05-architecture-and-distributed-systems.md#0508--replication-lag-and-read-your-writes) and [notebook](../../library/05.md#0508--ask-which-copy-answered) offer a controlled comparison missing from a discussion limited to where the database lives. The editor saves revision 8, gets confirmation, then reads 7. A team could spend heavily on synchronizing replicas and leave that symptom intact. Before moving a read, ask what could have supplied its answer.
+**Which copy answered?** The [source notes](../../library/systems.md#ask-which-copy-answered) offer a controlled comparison missing from a discussion limited to where the database lives. The editor saves revision 8, gets confirmation, then reads 7. A team could spend heavily on synchronizing replicas and leave that symptom intact. Before moving a read, ask what could have supplied its answer.
 
-**Scope.** These are constructed executions for one address, one retained history and an increasing revision never reused, including across delete and recreate. Revision 8 is committed and acknowledged before the follow-up starts. The old case separates the first two executions. The third is a further challenge derived from PostgreSQL's snapshot rules. None is a reported incident involving those numbers.
+**Scope.** These are constructed executions for one address, one retained history and an increasing revision never reused, including across delete and recreate. Revision 8 is committed and acknowledged before the follow-up starts. The notebook separates the first two executions. The third is a further challenge derived from PostgreSQL's snapshot rules. None is a reported incident involving those numbers.
 
 | Possible execution | What the next request actually uses | Test that isolates it | Smallest defensible response under these assumptions |
 |---|---|---|---|

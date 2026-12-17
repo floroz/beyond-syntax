@@ -1,18 +1,18 @@
 # Source library
 
-These notebooks preserve the sources, cases and calculations behind the [first curriculum](../../curriculum/README.md). The worked examples and teaching choices reflect the original editors’ interpretations. For the evidence used in the synthesis, use the [source finder](../knowledge/sources.md), including the [discovery selections](../discovery/sources/README.md) and [investigation supplements](../investigations/README.md#supporting-material).
+These notebooks document source passages, calculations and editorial examples. For the evidence used in the synthesis, use the [source finder](../knowledge/sources.md), including the [discovery selections](../discovery/sources/README.md) and [investigation supplements](../investigations/README.md#supporting-material).
 
-Follow a curriculum decision’s evidence labels into its notebook. Each label belongs to one discipline. For example, 03/S1 and 06/S1 are different works. The [book list](reading-list.md) uses B numbers across the whole collection.
+Source labels are local to each notebook. The [book list](reading-list.md) uses B numbers across the whole collection.
 
 | Notebook | Question to bring to the sources |
 |---|---|
-| [01 · Problem framing](01.md) | Which observation would rule out the proposed fix? |
-| [02 · Computational thinking](02.md) | What work did the cost estimate leave out? |
-| [03 · Software design](03.md) | Which two legal implementations would expose an assumption in the caller? |
-| [04 · Correctness and verification](04.md) | Which defect would survive the proposed test? |
-| [05 · Architecture and distributed systems](05.md) | Which participant can still give an old answer after a successful write? |
-| [06 · Production engineering](06.md) | Which failures disappeared from the dashboard? |
-| [07 · Engineering organizations](07.md) | What else could explain the observed behavior? |
+| [Requirements and measurement](requirements.md) | Which observation would rule out the proposed fix? |
+| [Algorithms and data structures](algorithms.md) | What work did the cost estimate leave out? |
+| [Design decisions](design.md) | Which two legal implementations would expose an assumption in the caller? |
+| [Verification](verification.md) | Which defect would survive the proposed test? |
+| [Distributed systems and architecture](systems.md) | Which participant can still give an old answer after a successful write? |
+| [Production operations](operations.md) | Which failures disappeared from the dashboard? |
+| [Teams and organizations](organizations.md) | What else could explain the observed behavior? |
 | [Cross-discipline cases](cases.md) | When can a correct local result still mislead the person making the decision? |
 
 A research note records what the editor could inspect, what the passage establishes and what the editor inferred. Some author samples support only a narrow part of an argument. Leads and unsuccessful retrievals are retained so the next editor knows where to resume. Follow the version or date in the note when a live page has changed.
@@ -32,16 +32,16 @@ These are selected passages retrieved directly from the publishers on 15 Decembe
 
 ## Compare two sources
 
-**What if the wording differs even inside the same research program?** DORA’s [history](https://dora.dev/insights/dora-metrics-history/) describes unplanned bug fixes in its summary. The [measurement guide](https://dora.dev/guides/dora-metrics/) specifically ties rework to a production incident. For 06.08 we use the guide’s operational definition. An unplanned fix for a defect found in staging falls outside that numerator if no production incident prompted it. In 07.05, ask what behavior a team might change if management starts rewarding that number.
+**What if the wording differs even inside the same research program?** DORA’s [history](https://dora.dev/insights/dora-metrics-history/) describes unplanned bug fixes in its summary. The [measurement guide](https://dora.dev/guides/dora-metrics/) specifically ties rework to a production incident. The operations notebook uses the guide’s operational definition. An unplanned fix for a defect found in staging falls outside that numerator if no production incident prompted it. Ask what behavior a team might change if management starts rewarding that number.
 
 **What if a system behaves exactly as designed?** GitHub’s [failover design and incident record](cases.md#failover-and-recovery) describe different promises. The first explains which coordinator may promote a new primary. The second shows what happened to writes that had yet to reach it. Reading the two together changes the question to ask at promotion time.
 
 ## Provenance and access limits
 
-The notebooks and selections come from [the first collection](../methodology/recovery.md#recover-the-first-collection), dated 15 December 2026. Its [editorial review](../methodology/recovery.md#curriculum-review) records the original checks. Reviewers checked selected passages. One could not retrieve [07/S14](07.md#0701--who-can-move-the-deadline) independently. The two project histories illustrate possibilities and cannot establish a causal effect.
+The notebooks and selections date from 15 December 2026. Reviewers checked selected passages. One could not retrieve [organizations notebook, S14](organizations.md#who-can-move-the-deadline) independently. The two project histories illustrate possibilities and cannot establish a causal effect.
 
-The first review also listed four reading leads for architecture. A nomination alone establishes no claim. Check [notebook 05](05.md) for what the editor actually read.
+The first review also listed four reading leads for architecture. A nomination alone establishes no claim. Check the [systems notebook](systems.md) for what the editor actually read.
 
-- For 05.01, Kleppmann and Riccomini, [Storage and Retrieval](https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/ch04.html).
-- For 05.08, AWS, [Caching challenges and strategies](https://aws.amazon.com/builders-library/caching-challenges-and-strategies/).
-- For 05.12, [Majority Quorum](https://martinfowler.com/articles/patterns-of-distributed-systems/majority-quorum.html) and [Consistency and Consensus](https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/ch10.html).
+- Kleppmann and Riccomini, [Storage and Retrieval](https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/ch04.html).
+- AWS, [Caching challenges and strategies](https://aws.amazon.com/builders-library/caching-challenges-and-strategies/).
+- [Majority Quorum](https://martinfowler.com/articles/patterns-of-distributed-systems/majority-quorum.html) and [Consistency and Consensus](https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/ch10.html).

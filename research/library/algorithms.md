@@ -1,14 +1,14 @@
-# 02 · Computational thinking · research notebook
+# Algorithms and data structures · Research notebook
 
-> [First collection](README.md) · Source notes and the original editors’ worked examples.
+> [Source library](README.md) · Source notes and the original editors’ worked examples.
 
-Research conducted 2026-12-15 with GPT-6.3 Astra, high reasoning effort. [Seven revised briefs](../../curriculum/disciplines/02-computational-thinking.md) · [Prior review](../methodology/recovery.md#curriculum-review)
+Research conducted 2026-12-15 with GPT-6.3 Astra, high reasoning effort.
 
 ## Decisions and checks
 
 I ran independent Python 3.9 checks in memory. Counts below describe the inputs actually tested. Finite checks can falsify these arguments but cannot prove them for arbitrary inputs. No production traffic, learner outcomes or end-to-end timings were measured.
 
-### 02.01 · Which information may disappear?
+### Which information may disappear?
 
 S1 and S3 motivate an output predicate and the smallest useful failure. A first-row rule and a last-row rule can both be wrong on the same account. S9 makes “first” depend on a specified order. Even a stable sort preserves only the order it receives. S10 adds the practical reason to settle the tie rule before splitting work. A worker need only send one candidate per account when the winner is a maximum under a common total order. This can save little if every account appears just once.
 
@@ -16,7 +16,7 @@ For non-null comparable timestamps and unique source positions, maximize the pai
 
 I generated every file of lengths 0–6 over two accounts and two timestamp values. I evaluated every two-chunk split, including empty chunks, and merged right before left. All 36,409 results matched a full sort by account ascending, timestamp descending and original row number descending followed by first per account. The named trace returned position 2.
 
-### 02.02 · Does a scaling law settle a deadline?
+### Does a scaling law settle a deadline?
 
 S1 separates machine-independent counts from elapsed time. S6 bounds the merge work. S4 shows the allocation and copying those merges can involve. S11 reports why a comparison advantage need not produce a timing advantage. I kept the original six-minute observation and changed the check so the *same* observation supports opposite decisions.
 
@@ -24,7 +24,7 @@ Sum the integers from 0 through n − 1. I got 49,995,000 pairs at 10,000 and 19
 
 A merge level handles at most n items in total. The scan adds at most n − 1 adjacent comparisons. Linear copying per level fits the same O(n log n) upper bound. Its elapsed cost is still unknown. A hash set is another candidate when memory and key dispersion permit. The ordered comparison method keeps one cost model in view.
 
-### 02.03 · Count the key domain as well as the results
+### Count the key domain as well as the results
 
 The prior example implicitly treated a full scan as the only way to answer a range from a map. S6 and S12 support exact probes under assumptions, so for discrete integer keys one can iterate the query domain instead. S7 specifies the lower bound needed by the array method.
 
@@ -32,7 +32,7 @@ For a nonempty inclusive interval [a, b], width w = b − a + 1 and k results, p
 
 I compared ordered integer probes with a lower-bound search followed by a forward scan on all 256 subsets of 0–7 and all 55 inclusive intervals whose endpoints lie in −1 through 8. All 14,080 answers agreed, including no matches, boundaries and singleton ranges. In the brief, 4 through 8 emits 5 and 8.
 
-### 02.04 · What exactly does the heap guarantee?
+### What exactly does the heap guarantee?
 
 S7 supplies the local ordering and unconditional replacement contract. S11 shows the stronger test an actual selection function performs. I kept the production limit of 100 but traced two slots so the entire mistake is visible. On [80, 90], an unconditional replacement by 70 returned a valid heap [70, 90]. The best two should still be 80 and 90.
 
@@ -40,7 +40,7 @@ Once full, retain exactly k elements and ensure the minimum survivor is at least
 
 I tried every length-six stream on 0–3, for each capacity 1–6. After each subsequent arrival I compared the guarded heap’s sorted contents with the largest k entries of the sorted prefix. All 24,576 stream and capacity combinations passed. The reverse objective follows by reversing the comparison.
 
-### 02.05 · Producing an order and validating a plan
+### Producing an order and validating a plan
 
 S4 documents a directed acyclic graph as an input assumption. S8 instead checks whether its queue emitted every vertex. S7 explicitly allows ready work after detecting a cycle. These contracts can coexist. Only the runner’s policy decides whether any independent task should execute. I retained the all-or-nothing runner and gave the check a genuinely different policy.
 
@@ -48,7 +48,7 @@ A count measures predecessors still outside the plan. Initially all are outside.
 
 I tried all 512 subsets of the nine directed edges on three labeled vertices, including self-loops. A queue simulation returned a complete order exactly when one of the six permutations satisfied every arrow, and each complete order was valid. With X and Y mutually dependent, R requiring X and D independent, Python’s `TopologicalSorter.prepare()` reported the X–Y cycle and `get_ready()` returned D alone.
 
-### 02.06 · Discovery is too early
+### Discovery is too early
 
 S3 suggests separating objectives. S13 separates discovery from admission to the settled set. S1 supplies the nonnegative-weight hypothesis and proof. S4 decreases a queued key. S14 pushes an improved entry and skips already settled vertices. The implementations differ in how many queue records can accumulate. They agree on which distance is safe to finalize.
 
@@ -56,7 +56,7 @@ In the trace the pending costs start at 2 and 9. Processing 2 introduces 4, then
 
 I compared minimum-queue extraction with exhaustive simple paths between two fixed distinct vertices on three vertices. Each of six directed non-loop edges was absent or cost 0, 1 or 3. All 4,096 cases agreed, including unreachable targets. The brief assumes each format fully describes future conversion options. If earlier steps change fidelity or compatibility, the state must record that history too.
 
-### 02.07 · Which partial answers are interchangeable?
+### Which partial answers are interchangeable?
 
 S2’s change example counts combinations and distinguishes the available denominations. S4’s rod cutting instead optimizes a sum by first choice and optimal remainder. S1 explains why reuse works in dependency order. Minimizing API calls is a new objective. Adding counts of solutions would answer the wrong question. Taking four first fails because the allowed sizes have a gap. If all sizes from one to four were allowed, taking full batches and one remainder would attain the lower bound ⌈n/4⌉.
 
@@ -70,14 +70,14 @@ The locators identify the portions read. No complete-book access is implied. S5 
 
 ### Assigned works
 
-- **S2 · B08.** Harold Abelson and Gerald Jay Sussman with Julie Sussman, *Structure and Interpretation of Computer Programs*, [comparison edition §1.2.2](https://sicp.sourceacademy.org/chapters/1.2.2.html), Fibonacci trees, iterative variant and Counting change. Repeated branches expose identical computations. The change recurrence partitions combinations by denomination use. Neither passage states our minimum-call recurrence. I also read [§2.3.3](https://sicp.sourceacademy.org/chapters/2.3.3.html), ordered intersection and sets as binary trees around figures 2.25–2.26. Ordering can change what a scan can discard, while logarithmic tree height needs balance. A linked list does not supply the array indexing assumed in 02.03.
+- **S2 · B08.** Harold Abelson and Gerald Jay Sussman with Julie Sussman, *Structure and Interpretation of Computer Programs*, [comparison edition §1.2.2](https://sicp.sourceacademy.org/chapters/1.2.2.html), Fibonacci trees, iterative variant and Counting change. Repeated branches expose identical computations. The change recurrence partitions combinations by denomination use. Neither passage states our minimum-call recurrence. I also read [§2.3.3](https://sicp.sourceacademy.org/chapters/2.3.3.html), ordered intersection and sets as binary trees around figures 2.25–2.26. Ordering can change what a scan can discard, while logarithmic tree height needs balance. A linked list does not supply the array indexing assumed in the key-domain example.
 - **S3 · B09.** Steven S. Skiena, *The Algorithm Design Manual*, 3rd ed., [chapter 1 exercise statements](https://www.algorist.com/algowiki/Chapter_1.html), Finding Counter Examples, 1.3–1.5. Route objectives can disagree and a plausible local choice can fail to meet an exact sum. Used as prompts for constructing independent counterexamples. I did not treat student answers as evidence or inspect the full chapter.
 - **S4 · B10.** Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest and Clifford Stein, [*Introduction to Algorithms*](https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/), 4th ed., MIT Press, 2022. The description and [transition guide](https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/transition-guide-22-01.pdf), p. 1, chapters 3, 4 and 11, establish coverage only. I accessed the [Python companion archive](https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/clrsPython.zip) in memory after the web viewer could not open the ZIP. I read selected code directly without executing it or retaining the archive. Book prose was unavailable.
   - Linda Xiao, chapter 2, `merge_sort.py`, `merge`, lines 33–50. The list branch copies both halves by slicing. That places copies inside the actual implementation, without estimating their time.
   - Xiao, chapter 14, `cut_rod.py`, `cut_rod`, `memoized_cut_rod_aux` and `bottom_up_cut_rod`, especially lines 39–55, 72–87 and 111–112. Each first cut earns a price and leaves a smaller revenue problem. The loop can examine all lengths, unlike the bounded three-size trial count here.
   - Xiao, chapter 20, `topological_sort.py`, `finish` and `topological_sort`, lines 37–56. The wrapper requires a DAG, checks directedness and prepends vertices at DFS finish. It makes no promise here to validate arbitrary cyclic inputs.
   - Xiao and Thomas H. Cormen, chapter 22, `dijkstra.py`, `dijkstra`, lines 37–70. All vertices enter a priority queue. An improvement triggers a key decrease after extraction of the current minimum. This single-source routine drains its queue. The target-specific exit comes from S13 and S14.
-- **S5 · B11 · partial lead.** Donald E. Knuth, [*The Art of Computer Programming*, volume 3, *Sorting and Searching*](https://www.informit.com/store/art-of-computer-programming-volume-3-sorting-and-searching-9780201896855), 2nd ed., 1998. Read the opening preface’s questions on practical choice, the chapter 6 synopsis and contents entries for ordered tables and hashing. These frame the choice but supply no observed range costs. I moved this prior credit out of lesson evidence. The substantive chapter text was not reviewed.
+- **S5 · B11 · partial lead.** Donald E. Knuth, [*The Art of Computer Programming*, volume 3, *Sorting and Searching*](https://www.informit.com/store/art-of-computer-programming-volume-3-sorting-and-searching-9780201896855), 2nd ed., 1998. Read the opening preface’s questions on practical choice, the chapter 6 synopsis and contents entries for ordered tables and hashing. These frame the choice but supply no observed range costs. I moved this prior credit out of the evidence. The substantive chapter text was not reviewed.
 
 ### Proofs, implementations and reports
 

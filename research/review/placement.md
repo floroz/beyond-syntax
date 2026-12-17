@@ -2,7 +2,7 @@
 
 Lead review of [placement](../investigations/placement.md), [operations, Placement](../investigations/comparison/operations.md#placement) and [the replica comparison](../investigations/comparison/replica.md) · 15 December 2026
 
-## 05.09 · Preserve the decision, narrow two claims
+## Sharding · Preserve the decision, narrow two claims
 
 **What changed at Figma.** Liang gives two reasons that 65% fails as a trigger. The team still saw headroom and had a larger instance available. Even after that upgrade, moving eligible reads, pooling and redirecting new uses, whole table groups offered another step. Steele's decisive change was the forecast for an individual table and observed maintenance trouble. The projected I/O ceiling differs from the earlier CPU concern. Their logical rehearsal still shared a physical server. They copied the entire dataset to destinations before limiting access. Sizing transient storage by final ownership alone can kill an otherwise plausible move. The ten-second result concerned primaries on the first physical horizontal move. It cannot certify the illustrative interrupted move, recovery or a second split. [F1–F2 below]
 
@@ -32,7 +32,7 @@ for costs, k in [([60]*3, 2), ([60]*3, 3), ([75,35,45,25], 2), ([75,35,45,25], 3
 - Optimum loads were 120, 60, 100 and 75. At capacity 100 the last two results distinguish *barely fits* from *room to grow*. Even the latter leaves a key of 75 whose growth cannot be repaired by moving it whole. No proof covers changed routing costs or a second resource.
 - The operations comparison's local top 20 claim survives for disjoint records in a common total order on one snapshot. An omitted item already has 20 distinct predecessors on its owner. If replicas are counted as distinct predecessors before deduplication, or scores are aggregated across owners after truncation, that proof may lose its premise. It says nothing about work per owner.
 
-## 05.08 · Three histories and a failed remedy
+## Read consistency · Three histories and a failed remedy
 
 The same response, 7 after an acknowledged 8, admits all three executions on one retained history. These are deductions from the passages below. No incident logs or live PostgreSQL installation were used.
 

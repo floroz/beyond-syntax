@@ -5,21 +5,17 @@ Practicing engineers use interactive essays to make decisions, observe consequen
 ## Reading
 
 **Curriculum**
-One collection of **disciplines**, the **closing incident** and **additional practice**.
+The six **disciplines** and the **closing incident**.
 _Avoid_ Learning map, lesson previews
 
 **Discipline**
-One of six areas of engineering in the main sequence. Each has an optional introduction and a group of independent **lessons**.
+One of six areas of engineering in the curriculum. Each has an optional introduction and a group of independent **lessons**.
 
 **Lesson**
 An interactive essay built around a decision that a reader could face at work.
 
 **Closing incident**
 A standalone recovery problem that brings decisions from several **disciplines** together.
-
-**Additional practice**
-Two optional sets of **lessons** on problem framing and the behavior of distributed systems.
-_Avoid_ Earlier essays, pilot lessons
 
 **Path**
 A suggested order for reading **lessons**. A reader can enter at any point.

@@ -2,7 +2,7 @@
 
 **Updated 17 December 2026** · [Product map](product-map.md) · [Glossary](glossary.md)
 
-The [current sequence](../curriculum/journey/README.md) determines the lessons and their order. The [original proposal](mvp-lessons.md) and [delivery plan](delivery-plan.md) describe the December 15 edition. Its seven disciplines and proposed 19-lesson release explain the numbered practice links.
+The [current sequence](../curriculum/journey/README.md) determines the lessons and their order.
 
 ## 1 · The promise
 
@@ -18,14 +18,12 @@ An engineer should leave a short session able to explain a decision they previou
 
 The curriculum has 41 independent lessons across six disciplines, each with an optional introduction. It moves from Software Architecture and Design through Concurrency and Execution, Data Systems, Performance and Scalability, Distributed Systems, and Reliability and Production Engineering. The closing incident asks the reader to make a recovery decision with incomplete evidence. It also works as a direct entry point.
 
-Four more lessons appear under **Additional practice**. Each pair has an introduction, experiments that support comparison, and a recap with credits. The two sets cover problem framing and architecture and distributed systems. Preserve their original lesson IDs and use positions 1 and 2 within each set for display.
-
 ## 3 · Experience requirements
 
 | ID | Learner experience | Acceptance example |
 |---|---|---|
 | P1 | A brief landing page explains the premise and offers a working excerpt from a lesson. | A visitor can choose an action and see a consequence right away. They can continue into the lesson or explore the curriculum. |
-| P2 | One curriculum links to every introduction, lesson, practice set and the closing incident. | A learner can jump to Distributed Systems, read any lesson and return to the same group. Previous bookmarks open the equivalent content. |
+| P2 | One curriculum links to all six introductions, 41 lessons and the closing incident. | A learner can jump to Distributed Systems, read any lesson and return to the same group. Each lesson has a shareable address. |
 | P3 | Open lessons directly. Remember only the path of the last lesson that opened successfully in this browser. | Resume opens the essay from the beginning. With storage blocked the link works until reload. Failed or abandoned loads preserve the previous link. |
 | P4 | Every lesson pairs a named concept with a real question, explanatory prose, purposeful motion and an observable consequence. | A reader can see why a decision helped, what it cost, and what change in circumstances would favor an alternative. |
 | P5 | Learners can move forward, skip an exercise or replay it freely. | Opening and leaving an essay changes only the resume link. No action assigns a reading status. |
@@ -33,7 +31,7 @@ Four more lessons appear under **Additional practice**. Each pair has an introdu
 | P7 | A discipline closes with a short recap and credits. | A reader can identify contributing works and authors without navigating a book catalog. Unconsulted sources are excluded. |
 | P8 | Readers can recover from a failed load and use controls as soon as they appear. | A failed lesson offers retry and a link to Curriculum. Back works. A missing address offers the same curriculum. Text stays readable while controls load. A failed exercise leaves the essay usable. |
 
-**Open requirements.** P7 is available for the two practice sets. Recaps and credits for the six disciplines remain future work. P6 still uses email drafts. Direct delivery and a common report form across all readers remain open.
+**Open requirements.** P7 remains future work for all six disciplines. P6 still uses email drafts. Direct delivery remains open.
 
 **Interim delivery.** The form may open a prefilled message in the learner’s email app. Once the draft opens, the email client controls what is visible and editable. Direct submission in the browser is required for public release.
 
@@ -53,7 +51,7 @@ Four more lessons appear under **Additional practice**. Each pair has an introdu
 
 ## 5 · Release evidence
 
-- Review the full sequence, closing incident and additional practice against P4 and P5. Test direct entry, skipped actions, returning, replay, and reading a discipline in a different order.
+- Review the full sequence and closing incident against P4 and P5. Test direct entry, skipped actions, returning, replay, and reading a discipline in a different order.
 - Walk through the landing sample, a first visit, resume, local data loss and a bug report using a test recipient or simulated delivery. Verify that the release flow works without a configured email client. Check keyboard operation, small screens and a reduced-motion step-through that conveys the same sequence.
 - Interrupt a lesson download and delay the app and exercise scripts independently. Verify recovery, the first keyboard and pointer actions, and the previous Resume link. Check old and new addresses with scripts disabled.
 - Ask practicing engineers to reason through a changed case after the lesson. Listen for a constraint, a consequence and a defensible decision. If they can only recall the term, revise the explanation.
@@ -68,4 +66,4 @@ Accounts, cross-device synchronization, certificates, locked challenges, achieve
 
 The homepage example follows a saved profile from Leeds to York. A reader’s choice carries into the matching lesson on direct continuation and clears when they leave. Returning from Curriculum starts fresh.
 
-Use one name, **Curriculum**, across the product. Show available material and preserve shared links. Keep lesson notes, experiments and comparisons in the open lesson. Opening a page establishes no reading or completion status. See the [architecture decision](adr/0001-mvp-stack-hosting-and-analytics.md) and [deployment guide](cloudflare-deployment.md).
+Use one name, **Curriculum**, across the product. Show available material and preserve shared links. Keep exercise state in the open lesson. Opening a page establishes no reading or completion status. See the [architecture decision](adr/0001-mvp-stack-hosting-and-analytics.md) and [deployment guide](cloudflare-deployment.md).

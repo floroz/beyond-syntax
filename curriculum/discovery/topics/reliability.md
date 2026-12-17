@@ -24,7 +24,7 @@ Once lateness is visible, decide when to page someone, investigate during workin
 
 An alert leaves the cause open. To choose a remedy for a vanished cancellation, connect the request log and trace to the returned revision, cache fill, answering database and snapshot. Decide whether to bypass the cache, renew the snapshot or wait for replay.
 
-**Supported.** [Three competing histories](../../../research/review/placement.md#0508--three-histories-and-a-failed-remedy) establish which observations discriminate. Attributing a real incident requires those records from the original read. A later healthy read fits all three.
+**Supported.** [Three competing histories](../../../research/review/placement.md#read-consistency--three-histories-and-a-failed-remedy) establish which observations discriminate. Attributing a real incident requires those records from the original read. A later healthy read fits all three.
 
 ### Failure isolation, circuit breakers and graceful degradation
 

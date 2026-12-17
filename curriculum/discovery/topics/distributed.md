@@ -28,7 +28,7 @@ Now the processor sends a webhook and the reservation service decides when to ac
 
 A durable handoff can still leave the next reader behind. Decide which reports may lag and when to guarantee that customers see their own changes (read-your-writes). Compare waiting for replay on the answering replica, taking a fresh primary read and reporting a delay. For [document access](../../../research/knowledge/freshness.md#when-a-newer-number-is-insufficient), seeing your own last edit cannot establish whether someone else has since revoked permission.
 
-**Supported.** The [three stale reads](../../../research/review/placement.md#0508--three-histories-and-a-failed-remedy) separate replica lag from a late cache fill and an old snapshot. Choosing a route still needs replay delay at the time of the read and measured fallback load at peak.
+**Supported.** The [three stale reads](../../../research/review/placement.md#read-consistency--three-histories-and-a-failed-remedy) separate replica lag from a late cache fill and an old snapshot. Choosing a route still needs replay delay at the time of the read and measured fallback load at peak.
 
 ### Coordination, consensus and leader election
 
@@ -40,7 +40,7 @@ Promoting a replica changes who may confirm places. Controllers can agree on a l
 
 With one writer’s authority clear, decide whether to divide it. Take Data’s candidate keys and Performance’s remaining demand. Map venues to independent writers, account for the busiest venue and reports that query every writer, then stall one. Two venues can still promise the [same instructor](../../../research/investigations/conflicts.md#when-two-different-rooms-must-compete). Keep competing bookings together, enforce the staffing limit in a serializable transaction across owners or reject the split.
 
-**Supported.** The [placement comparison](../../../research/investigations/placement.md#can-the-proposed-owners-carry-it) and [audit](../../../research/review/placement.md#0509--preserve-the-decision-narrow-two-claims) support rejecting a bad layout. To endorse one, compare it with moving whole table groups under the same peak, measure cross-owner commits during failure and show where the next growing venue can move.
+**Supported.** The [placement comparison](../../../research/investigations/placement.md#can-the-proposed-owners-carry-it) and [audit](../../../research/review/placement.md#sharding--preserve-the-decision-narrow-two-claims) support rejecting a bad layout. To endorse one, compare it with moving whole table groups under the same peak, measure cross-owner commits during failure and show where the next growing venue can move.
 
 ## Exit to Reliability and Production Engineering
 

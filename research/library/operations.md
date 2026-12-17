@@ -1,10 +1,8 @@
-# 06 · Production engineering research notebook
+# Production operations · Research notebook
 
-> [First collection](README.md) · Source notes and the original editors’ worked examples.
+> [Source library](README.md) · Source notes and the original editors’ worked examples.
 
 Research conducted 15 December 2026 using GPT-6.3 Astra with high reasoning effort.
-
-I revisited the [eight lessons](../../curriculum/disciplines/06-production-engineering.md) and their [prior review](../methodology/recovery.md#curriculum-review).
 
 All cases are invented, including targets, observations, prices, platform names used as placeholders and operational rules. Field reports below describe their authors’ accounts. Standards and documentation establish narrower implementation properties. Arithmetic and proposed interventions are my derivations and judgments. I ran arithmetic and structural checks only. I did not deploy images, test live access, simulate traffic or restore a database.
 
@@ -12,35 +10,35 @@ All cases are invented, including targets, observations, prices, platform names 
 
 ## Decisions and derivations
 
-### 06.01 · Who disappeared from the denominator?
+### Who disappeared from the denominator?
 
 S2’s backend blind spot changes the release decision before the budget policy is applied. The app records 1,999,600 − 1,800 = 1,997,800 successes, about 99.90998%. The gateway sees 400 additional valid failures, so the same successes now yield 99.89%. The 0.1% allowance on two million attempts is 2,000. Losing 250 failures from the window and gaining 100 leaves 2,050 with an unchanged denominator. At 2,000 the stated policy permits routine work again. Count attempts once. Joining overlapping logs without request identity could double-count. A promise about completed bookings would need a different unit and a way to reconcile retries. S1 provides a pause rule. S22 shows why another team could choose a monthly review and a different response.
 
-### 06.02 · Where did the workers go?
+### Where did the workers go?
 
 S3’s waiting thread and S4’s connection pools make the hidden resource explicit. With one blocking worker per request, evenly spaced arrivals and four seconds of occupancy, 8 × 4 = 32 slots can be busy even with an empty preview queue. At peak we need 44 slots. Reserving twelve leaves 28, or 28 / 4 = 7 completions per second at best in steady state. To match eight arrivals per second, 28 workers need at most 28 ÷ 8 = 3.5 seconds each, or four-second work requires 8 × 4 = 32 slots. Matching arrivals alone cannot drain prior work. At the original cap one deferred preview per second accumulates, even after the bounded queue fills. Storing a pending flag moves waiting work elsewhere. It needs a scanner or equivalent scheduling mechanism, a catch-up plan and a limit on acceptable age. S5 and S16 favor early rejection for some traffic. The preview promise here allows delay. If the surge is short and later capacity clears it within that promise, buffering may suffice. The transfer assumes all competing uses share one cap and makes no claim that three connections meet demand.
 
-### 06.03 · Who can cause the change?
+### Who can cause the change?
 
 S6 separates a job’s capabilities from the humans needed for a sensitive operation. A second account that approves anything its operator proposes gives that person unilateral authority. Test the job’s legitimate output and specific forbidden actions. Passing these tests leaves inherited rights and other paths unresolved. S19 gives a real case where the number of names on a list overstates the number of approvals required. S23 makes the version of the approved action material. The €40 approval cannot cover €400. The exact-change rule is our design choice. It entails more reviews, and its effectiveness depends on identity, bypasses, reviewer context and the ability to decline.
 
-### 06.04 · Which bytes passed?
+### Which bytes passed?
 
 S7 explains why promoting a tested build is safer than relying on a source tag. The first draft stopped at a matching digest. S20 and S24 identify the missing level of detail. In the example the fixed index I maps Linux/x86 to X and Linux/Arm to A. These are symbolic identifiers. A stable I proves the list did not move under the assumed digest and trust model. It says nothing about whether A was exercised. Require a matching pass for the selected manifest and platform. If the deployment already references one tested manifest directly, there is no index ambiguity. Neither digest matching nor a smoke test establishes trustworthy build provenance or full environmental parity.
 
-### 06.05 · What could the canary possibly detect?
+### What could the canary possibly detect?
 
 S8 makes the changed path and its inputs the sampling unit. A cohort with zero conversions yields zero evidence about conversion even after another hour. S2’s known-output approach supplies a way to resolve disagreement between implementations. With exact decimal amounts and positive half-up rounding, twice the rounded value of 0.005 is 0.02. The rounded sum is 0.01. A contract requiring rounding only the aggregate would reverse the verdict. Isolate replay from writes, notifications and shared mutable dependencies. S18 pushes the transfer beyond functional correctness. A fair comparison holds input complexity and operating conditions close. If both versions degrade together, inspect absolute service targets and shared bottlenecks.
 
-### 06.06 · Did fast errors improve the median?
+### Did fast errors improve the median?
 
 S9 and S16 converge on the same measurement trap. With 300 of 500 regional observations at one millisecond and all others slower, both middle observations are rejections. The fractions are 300 / 500 = 60%, 300 / 6,000 = 5% and 300 / 600,000 = 0.05%. The single local rule borrows S10’s paired windows without claiming its full budget calibration. Regional grouping and the trigger are local choices. Recheck destination capacity before shifting traffic. S18’s first external alert gives a reason to keep synthetic checks even though S10 cautions against pooling them. In the transfer, 2 / 1,000 = 0.2% hides 2 / 2 real failures. Two attempts justify investigation, with too little evidence to infer a persistent rate.
 
-### 06.07 · Which recovery point can we actually reach?
+### Which recovery point can we actually reach?
 
 S11 defines two independent limits. S25 makes the age of the newest file inadequate in the specific case of a physical base backup and a single required PostgreSQL log chain. Assume a valid backup, no alternate chain and a drill confirming a consistent state through 10:37. The gap to 10:59 is 22 minutes. The oldest acceptable point is 10:44 and service is due by 12:59. Recovering through 10:55 leaves four minutes at risk. Returning at 13:15 takes 136 minutes. S12 asks for end-to-end testing. S17 shows how a missing backup and slow storage can both hurt recovery. S21 shows the separate decision about when the service is usable. If search is optional, the transfer needs a different finish line.
 
-### 06.08 · Which deployments broke service and which repaired it?
+### Which deployments broke service and which repaired it?
 
 S13 treats frequency as a proxy for smaller batches. S14 and S15 motivate testing how it can move with unplanned work. Each week has one distinct deployment requiring intervention, so 1 / 10 = 10% and 1 / 20 = 5%. Ten of the twenty were unplanned incident responses, giving 50% rework. The other ten need not all be features. Last week’s rework is unknown. A repair can itself fail, so the two sets need not be disjoint. In the transfer, three tickets link to one failed deployment out of five, giving 20%. S26’s identifier join needs deduplication at the deployment level and a separate link to remedial work. The book’s team-set targets and the guide’s warning about quotas can coexist if the team uses them to investigate its own work. Neither justifies mandating the process on these observations.
 
@@ -114,7 +112,7 @@ Amazon Builders’ Library, 5 December 2019, served through AWS Builder Center. 
 
 ### S17 · GitLab, [Postmortem of database outage of January 31](https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/) — Broken recovery procedures, Recovering GitLab.com.
 
-GitLab incident report published 10 February 2017. A backup runner selected an older database client and its failure mail was rejected. The team found no usable recent logical backup there. A roughly six-hour-old snapshot made for staging provided a recovery route, with slow storage on the copy path and additional work to restore webhooks. This was an actual backup failure. The archive gap in the lesson is a separate hypothetical fault.
+GitLab incident report published 10 February 2017. A backup runner selected an older database client and its failure mail was rejected. The team found no usable recent logical backup there. A roughly six-hour-old snapshot made for staging provided a recovery route, with slow storage on the copy path and additional work to restore webhooks. This was an actual backup failure. The archive gap in the example is a separate hypothetical fault.
 
 ### S18 · John Graham-Cumming, [Details of the Cloudflare outage on July 2, 2019](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/) — What happened, WAF Threats, What went wrong.
 
@@ -130,7 +128,7 @@ Kubernetes live reference. Also read Updating images and Image pull policy. A mu
 
 ### S21 · Jason Warner, [October 21 post-incident analysis](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/) — October 22, 2018, 11:12 to 23:03 UTC.
 
-GitHub incident report, 30 October 2018, updated 19 December 2021. The timeline shows that moving primary databases back improved responsiveness while delayed replicas still returned inconsistent data. Even after synchronization, webhooks and builds remained queued. The team kept status degraded through backlog processing. This is a service-specific definition of recovery. The lesson explicitly makes search a required operation instead of assuming every backlog blocks recovery.
+GitHub incident report, 30 October 2018, updated 19 December 2021. The timeline shows that moving primary databases back improved responsiveness while delayed replicas still returned inconsistent data. Even after synchronization, webhooks and builds remained queued. The team kept status degraded through backlog processing. This is a service-specific definition of recovery. The example explicitly makes search a required operation instead of assuming every backlog blocks recovery.
 
 ### S22 · Ben McCormack and William Bonnell, [SLO Engineering Case Studies](https://sre.google/workbook/slo-engineering-case-studies/) — Evernote, Introduction of SLOs.
 

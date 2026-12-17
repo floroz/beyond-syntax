@@ -1,8 +1,8 @@
 # Beyond Syntax · Reader review
 
-[Open the homepage](http://127.0.0.1:5173/) · [Curriculum](http://127.0.0.1:5173/curriculum) · [Compare three openings in development](http://127.0.0.1:5173/prototype?variant=A)
+[Open the homepage](http://127.0.0.1:5173/) · [Curriculum](http://127.0.0.1:5173/curriculum)
 
-The curriculum includes six introductions, 41 lessons and a [closing incident](http://127.0.0.1:5173/curriculum/reopening). [Additional practice](http://127.0.0.1:5173/curriculum#practice) contains the four numbered essays, their introductions and recaps. The [review reports](curriculum/reviews/README.md) cover simulated learner and instructor reviews and suggest questions for practicing engineers.
+The curriculum includes six introductions, 41 lessons and a [closing incident](http://127.0.0.1:5173/curriculum/reopening). The [review reports](curriculum/reviews/README.md) cover simulated learner and instructor reviews and suggest questions for practicing engineers.
 
 ## Review Software Architecture and Design
 
@@ -36,41 +36,15 @@ The [homepage](http://127.0.0.1:5173/) offers a question from each of the six di
 
 Choose **Wait for replica** for the editor. Raise the lag from 80 to 360 ms. The result should change from 92 to 372 ms, while the primary stays at 120 ms. Now ask for the fastest answer a visitor could use. Follow **Read the replication lesson** and check that the recap describes that last choice. Opening the lesson directly starts without the recap.
 
-The [homepage manuscript](curriculum/landing/example.mdx) has separate briefs for the [animated explanation](curriculum/landing/illustration/prompt.md) and [routing experiment](curriculum/landing/exercise/prompt.md). Keep this example independent of the earlier shipping-address prototype.
-
-## Review practice lesson 05.08
-
-1. Open [Replication lag](http://127.0.0.1:5173/lesson/05.08) directly. The full lesson is scrollable. The MDX lessons share its outline and reading controls. Its old guided links open the corresponding section of the essay.
-2. Follow the write from commit to receipt to replay. Which version can the replica serve between the last two events?
-3. At **Reading after a write**, read from the replica and then the primary. The two reads start from the same save.
-4. Under **Session guarantees**, choose **Wait for v42**. Try **Sleep 100 ms** at 80 ms of lag, then try it again at 360 ms. Compare with waiting for v42 at the longer lag. Choose **Compare runs → Step through** to inspect what the client knows at 112 ms.
-5. Under **A different reader**, consider the shipment decision before choosing **Reveal explanation**. The explanation is written by the author. There is no text submission or grading.
-6. Visit Curriculum during a read and choose **Resume**. The essay opens at the beginning with fresh experiments.
-
-## Where the decision changes
-
-| Lesson | Try this | What to look for |
-| --- | --- | --- |
-| [01.01 · Requirements elicitation](http://127.0.0.1:5173/lesson/01.01) | Import every 15 minutes. Move approval A from 15:32 to 15:48, then try five-minute imports. | A can still make the bank cutoff at the cost of more ledger locks. B arrives too late for any schedule. |
-| [01.03 · Stocks and flows](http://127.0.0.1:5173/lesson/01.03) | Clear 400 once. Run 20 workdays, then prevent 20 returns each day and replay. | The queue ends at 600 or 200. Drag the comparison slider to day 10. |
-| [05.08 · Replication lag](http://127.0.0.1:5173/lesson/05.08) | Compare a fixed pause with waiting for v42 under longer lag. | Sleeping gives v41 in 112 ms. Waiting gives v42 in 372 ms. |
-| [05.11 · Retry amplification](http://127.0.0.1:5173/lesson/05.11?view=guided) | Give each layer three attempts, then retry only at the gateway. | The worst case falls from 27 database calls to three. Follow the counts layer by layer. |
-
-## Creative decisions to review
-
-The three earlier openings remain available for comparison. The [essay opening](http://127.0.0.1:5173/prototype?variant=A) puts the premise beside the experiment. The [index](http://127.0.0.1:5173/prototype?variant=B) leads with four questions. The [lab](http://127.0.0.1:5173/prototype?variant=C) drops the reader into the address change. Switch with the arrow keys or the floating controls in development.
-
-- Which opening gets you to a meaningful choice fastest? Can you tell what you’ll learn before you choose?
-- Does the first diagram in 05.08 make the difference between receiving and applying a change clear? Is there enough context before each decision?
-- Before choosing **Reveal explanation**, explain what changed for the colleague. If the diagram made the original outcome clear, did it also help you reason about this one?
+The [homepage manuscript](curriculum/landing/example.mdx) has separate briefs for the [animated explanation](curriculum/landing/illustration/prompt.md) and [routing experiment](curriculum/landing/exercise/prompt.md).
 
 ## Running locally
 
 Use Node.js 22.18 or newer and npm. From the project root, run `npm ci` on a fresh checkout and `npm run dev` to serve the links above. The app uses React 19, strict TypeScript 7 and Vite 8 with Rolldown and Oxc. Oxlint and Oxfmt handle lint and formatting. No backend, accounts, API keys or external font requests are required.
 
 - `npm run check` checks formatting, lint, model tests, types and the production build.
-- `npm run test:e2e` exercises the development version in installed Chrome, including the three openings.
-- `npm run test:preview` builds and tests the production version on port 4173. The design switcher stays in development.
+- `npm run test:e2e` exercises the development version in installed Chrome.
+- `npm run test:preview` builds and tests the production version on port 4173.
 - For other engines use `npx playwright install webkit firefox` and set `BROWSER_CHANNEL=webkit` or `BROWSER_CHANNEL=firefox` before the test command. Set `CAPTURE=1` to save layout screenshots with the Playwright results.
 
-The browser stores only the most recently opened lesson path under `beyond-syntax.lastLesson`. Notes, comparisons and outline settings last only while the lesson is open. If storage is unavailable, the resume link lasts until reload. **Report a bug** prepares an editable email for review. Only you can send it.
+The browser stores only the most recently opened lesson path under `beyond-syntax.lastLesson`. Exercise and outline settings last only while the lesson is open. If storage is unavailable, the resume link lasts until reload. **Report a bug** prepares an editable email for review. Only you can send it.

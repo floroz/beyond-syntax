@@ -20,7 +20,7 @@ To prevent resurrection after invalidation, compare and publish as one operation
 
 **The primary itself answered 7.** In PostgreSQL 18 a repeatable-read transaction can reuse a snapshot established by an earlier statement. Another transaction then commits 8. Compare the old transaction and a new one on the same primary, without the cache. Merely beginning a transaction before the save is insufficient if it hadn't taken its view. Renewing the snapshot can fix this route. Doing so halfway through a report that promises a single view would break that report.
 
-These distinctions come from the [PostgreSQL, Meta and consistency passages](../investigations/comparison/replica.md#evidence-checked-after-the-independent-returns) and the [review's failed remedy](../review/placement.md#0508--three-histories-and-a-failed-remedy). They are possible executions, with no production attribution.
+These distinctions come from the [PostgreSQL, Meta and consistency passages](../investigations/comparison/replica.md#evidence-checked-after-the-independent-returns) and the [review's failed remedy](../review/placement.md#read-consistency--three-histories-and-a-failed-remedy). They are possible executions, with no production attribution.
 
 ## Decide how much waiting to buy
 

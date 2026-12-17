@@ -1,6 +1,6 @@
 # Reading notes for the three cross-discipline cases
 
-Managing editor’s comparison, 15 December 2026. These are selected findings from the linked primary texts. The [cases](../../curriculum/cases.md) ask what to do next. Neither company is being credited with our proposed policies.
+Managing editor’s comparison, 15 December 2026. These are selected findings from the linked primary texts. Neither company is being credited with our proposed policies.
 
 ## Invoice matching
 

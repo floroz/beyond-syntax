@@ -21,7 +21,7 @@ The [initial map](../reconciliation/map.md#what-travels-across-the-boundaries) p
 
 ## Which responsibilities need separate evidence?
 
-The [provisional disciplines](../reconciliation/README.md#provisional-disciplines) remain useful at their boundaries. The [specialists' challenges](../exploration/README.md#why-these-boundaries-survived-comparison) and the [earlier comparison](../reconciliation/retrospective.md#would-we-know-when-to-shard-a-database) changed where to draw some of them.
+The [provisional disciplines](../reconciliation/README.md#provisional-disciplines) remain useful at their boundaries. The [specialists' challenges](../exploration/README.md#why-these-boundaries-survived-comparison) changed where to draw some of them.
 
 **Problem definition and domain modeling** establish the outcome and whose evidence counts. **Human interaction and accessibility** establish whether a person can knowingly reach, refuse or correct it. An agreed country can be lost during dictation. A perfectly operated form can ask for facts the person cannot know. Keep both. A choice the interface made easy can still exceed the payer's authority.
 

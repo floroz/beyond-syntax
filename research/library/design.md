@@ -1,62 +1,62 @@
-# 03 · Software design research notebook
+# Design decisions · Research notebook
 
-> [First collection](README.md) · Source notes and the original editors’ worked examples.
+> [Source library](README.md) · Source notes and the original editors’ worked examples.
 
-Researched 15 December 2026 with GPT-6.3 Astra, high reasoning effort. This notebook accompanies the [nine lesson briefs](../../curriculum/disciplines/03-software-design.md). The [earlier review](../methodology/recovery.md#curriculum-review) describes the previous evidence base. I revisited its credits, recorded a replacement for one unavailable page and sought implementation cases that could change the decision.
+Researched 15 December 2026 with GPT-6.3 Astra, high reasoning effort. I revisited the references, recorded a replacement for one unavailable page and sought implementation cases that could change the decision.
 
 The reservation case assumes one indivisible operation. Implementing the lock or transaction is outside this investigation.
 
 ## Decisions and counterexamples
 
-### 03.01 · A parser may already have the right boundary
+### A parser may already have the right boundary
 
 S1’s strongest counterexample is Parnas finding an unnecessary ordering promise in his own improved design. S2 suggests hiding a choice likely to vary. S14 deliberately draws a general CSV library’s boundary before field interpretation. A new supplier convention is a poor reason to push interpretation into that library.
 
 I added a second boundary. Split the old row into Rome and a dash, the new one into an empty field and Rome. Applying their respective maps gives the same city and absent account. A record with an invalid account must still be distinguishable if one consumer counts corrupt records. Withheld information is a change in meaning. A consumer that treats it differently must be able to see it. Which distinctions matter depends on the supplier agreement and the jobs. The status report check asks who owns the next decision after decoding.
 
-### 03.02 · Test the extraction against a character that does two jobs
+### Test the extraction against a character that does two jobs
 
 S4 gives a plausible motive for a small cleanup. S3 records a real difference over the value of naming parts when understanding them still requires their neighbors. S15 provides a third design to inspect. One routine owns transitions and a helper can manipulate shared storage without owning any quote transitions. Shared state alone therefore makes a poor veto on extraction.
 
 The example uses a dialect with backslash escaping. From inside the field, backslash enters escape state. A quote in that state contributes a character and returns the scanner to quoted state. The first comma is ordinary data. The next unescaped quote closes the quoted content. The second comma separates fields. Expected values are `a",b` and `c`. With two literal backslashes the escape applies to the second slash and the trace changes. Checking the actual Markdown example exposed this transcription error during drafting. An extraction that consumes a whole escape and returns the next position is a viable counterproposal. No source establishes a best function length.
 
-### 03.03 · One bad abstraction and one missing abstraction can coexist
+### One bad abstraction and one missing abstraction can coexist
 
 Read literally as a ban on repeated text, DRY would combine trial and draft policies. S5 already rebuts that interpretation. S16 adds what to do when the combined abstraction exists. Reconstruct each caller’s branch and see what remains common. This is a diagnostic technique. A flag that expresses a genuine policy option can be legitimate.
 
 Let `t` be the comparison instant and `e` the agreed expiry. At `t = e` the predicates `t <= e` and `t >= e` both hold. The end instant is the first instant without access. Expired means `t >= e` and allowed means `t < e`. Reusing one predicate makes them complements for the same inputs. Real jobs sampled at different times can still disagree. Duration arithmetic might be reusable independently of the policies. Separate external terms, even ones that happen to yield the same formatted number, supply the transfer test.
 
-### 03.04 · A precondition has to be in the caller’s power
+### A precondition has to be in the caller’s power
 
-S11’s account example makes sufficient balance a caller obligation. It offers an instructive counterproposal to the lesson. S17 documents why capacity inspection can fail to predict insertion and offers different failure contracts. An invalid element and a full queue have different meanings. The queue documentation guarantees atomic queue operations, with qualifications for bulk methods. It makes no promise about an inventory system.
+S11’s account example makes sufficient balance a caller obligation. It offers an instructive counterproposal to the example. S17 documents why capacity inspection can fail to predict insertion and offers different failure contracts. An invalid element and a full queue have different meanings. The queue documentation guarantees atomic queue operations, with qualifications for bulk methods. It makes no promise about an inventory system.
 
 I assumed two valid requests and no replenishment. Two snapshots can each show five. In either serial order the first successful deduction leaves two and the second request cannot take three. A shortage must leave the count unchanged. A validated quantity and a combined check and deduction address different problems. An exclusive lock covering all stock writers restores the possibility of a sufficient-stock precondition on an inner helper. S12 supports making obligations explicit. It cannot determine the shortage policy.
 
-### 03.05 · An implementation can pass its own tests and teach the wrong contract
+### An implementation can pass its own tests and teach the wrong contract
 
 S3 records disagreement over internal documentation. S5 gives a reason to remove a narration of the loop. I replaced an invented stream protocol with S18’s published Go interface. S19 supplies two real readers with the same signature and different behavior.
 
 Take a fresh three-byte input and a buffer of length five. The byte reader copies three bytes and returns the zero value for the error. Only the next call encounters exhaustion. The test wrapper reads ahead and can report the final error in the same call as those bytes. The two loops produce either three and three bytes if data is processed first, or three and zero if the error is handled first by exiting. No implementation detail should become an extra client guarantee. For a fixed-width header, `ReadFull` promises an error on a short result. EOF after a partial header becomes `ErrUnexpectedEOF`. A signature that rules out combined data and errors would be a different design. Following the source paths establishes the Go trace here. No Go executable was available for a runtime check.
 
-### 03.06 · The outcome set matters as much as the signature
+### The outcome set matters as much as the signature
 
 S6 varies line-breaking quality and cost under a common task. S7 notes that making algorithms interchangeable can put new demands on the context. S20 shows a deployed project’s design in which filtering, scoring and waiting occupy distinct places. Kubernetes scores nodes for a Pod. Our jobs, tie rules and batch sizes are invented.
 
 A nonempty candidate set of two jobs has two permissible single-job results. A decision to wait is outside that set. A set of three dispatched jobs would also fall outside it. One could deliberately widen the contract and change every caller to handle waiting and groups. Keeping the ranking function narrow is a judgment based on independently useful single-job policies. Merely changing a coefficient should usually leave those callers alone.
 
-### 03.07 · Count the facts a caller must manufacture
+### Count the facts a caller must manufacture
 
 S2’s employee example challenges a simplistic reading of its own connection-count heuristic. S12 supplies the goal of independent change. S21 gives a reason to retain a broad object at a public boundary. The lifetime of the context fits a request, and adding a parameter to an established call would have broken compatibility.
 
 The dummy token fixes setup today. A second caller still has to construct the request and guess which fields can be fake. The proposed calculation requires only facts that affect the result. A required audit event belongs to the issuing operation’s success conditions, even when arithmetic can be tested independently. The proposed failure test does not establish durable atomicity or recovery after a crash. Those need an explicit persistence protocol.
 
-### 03.08 · Find the choice that is already available
+### Find the choice that is already available
 
 S8 distinguishes the place behavior varies from the place someone selects a variant. S9 makes the cost of changing a long chain of signatures visible. S22 supplies a working backend replacement with a scope limit. Check whether each delivery path uses Django’s selected backend before trusting its outbox. The direct vendor path is a hypothetical bypass. Keep delivery disabled independently during investigation.
 
 A recorder should observe the destination and final amount rather than predict an internal sequence of method calls. At 99.99 and 100, a difference can expose an inclusive threshold. Add 100.01 to distinguish an exclusive cutoff from an inactive discount. There is deliberately no promised discount amount because the actual rule is under investigation. S13 supports preserving the observations until the governing offer is known. A test clock returning successive instants can reveal an inconsistent date even when a single frozen instant would hide it.
 
-### 03.09 · A counterexample in each direction
+### A counterexample in each direction
 
 S10 separates preparation from a change in outcome. S13 explains why an observed rule can matter even if a team considers it a defect. S23 makes parallel comparison more precise. Comparing return values can be useful, but executing a second writer can create an additional effect even if its return value is ignored. This is an argument for comparing isolated calculations with identical inputs. It does not require adopting a production experiment framework.
 
@@ -69,7 +69,7 @@ The second row defeats a patch that always subtracts a cent. These are exact dec
 
 ## Passage register
 
-The following entries identify what was actually inspected. Public sections, samples, code and author commentary are partial readings. B01–B07 are the assigned reading-list IDs. S1–S13 preserve the earlier local credit numbers. S11 identifies the accessible replacement in the lesson. Web documentation without a release tag was read on the research date. Named functions and headings are more stable than web line numbers.
+The following entries identify what was actually inspected. Public sections, samples, code and author commentary are partial readings. B01–B07 are the assigned reading-list IDs. S1–S13 preserve the earlier local credit numbers. S11 identifies the accessible replacement in the example. Web documentation without a release tag was read on the research date. Named functions and headings are more stable than web line numbers.
 
 ### S1 · Change and ordering
 

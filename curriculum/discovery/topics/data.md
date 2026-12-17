@@ -34,7 +34,7 @@ Keep the answer fixed. Compare scanning the schedule, rewriting the query and ma
 
 Before reusing an expensive answer, decide which readers can tolerate an older view. A report may need one consistent snapshot. A customer returning after confirmation must see that change or a later revision.
 
-**Supported.** [Three stale reads](../../../research/review/placement.md#0508--three-histories-and-a-failed-remedy) separate an old snapshot, delayed cache fill and replica lag. To diagnose a real case, capture the serving path, snapshot and fill order at the failed read.
+**Supported.** [Three stale reads](../../../research/review/placement.md#read-consistency--three-histories-and-a-failed-remedy) separate an old snapshot, delayed cache fill and replica lag. To diagnose a real case, capture the serving path, snapshot and fill order at the failed read.
 
 ### Partition keys, skew and sharding
 

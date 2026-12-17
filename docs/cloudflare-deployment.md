@@ -21,7 +21,7 @@ The [CI workflow](../.github/workflows/ci.yml) and Pages run independently. Wait
 
 The build renders every public route as HTML, including the essays and their links. The [page catalog](../src/PageHead.tsx) derives titles, questions and summaries from the same material as the readers. The [static build](../src/prerender.tsx) writes the sitemap, robots file and a [1200 × 630 PNG](../src/socialCard.tsx) for each route. Adding a lesson to the reading order includes it automatically. Add standalone routes to the page catalog as well.
 
-The [route aliases](../src/journey/routes.ts) keep `/map`, `/preview` and the old introduction and lesson paths readable. Each gets the same static HTML as its destination. On startup the browser replaces the old address, preserving the query and fragment. Only canonical pages belong in the sitemap.
+The [route aliases](../src/journey/routes.ts) keep `/preview` links to current introductions and lessons readable. Each gets the same static HTML as its destination. On startup the browser replaces the old address, preserving the query and fragment. Only canonical pages belong in the sitemap.
 
 Canonical links and image URLs point to production, including on previews. Cloudflare [marks preview deployments as noindex](https://developers.cloudflare.com/pages/configuration/preview-deployments/#x-robots-tag-noindex-on-preview-deployments). To check an unpublished image, open its path on the preview host.
 

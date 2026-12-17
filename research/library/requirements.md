@@ -1,12 +1,12 @@
-# 01 · Problem framing · Research notebook
+# Requirements and measurement · Research notebook
 
-> [First collection](README.md) · Source notes and the original editors’ worked examples.
+> [Source library](README.md) · Source notes and the original editors’ worked examples.
 
-Researched 15 December 2026 by GPT-6.3 Astra, high reasoning effort. This record accompanies the [five briefs](../../curriculum/disciplines/01-problem-framing.md). The [earlier review](../methodology/recovery.md#curriculum-review) records the first pass. I rechecked the prior credits individually. Source IDs below belong to this revision.
+Researched 15 December 2026 by GPT-6.3 Astra, high reasoning effort. I rechecked the prior credits individually. Source IDs below belong to this revision.
 
-All five exercises and transfer checks are editorial constructions. No payroll, claims, order or audit data were inspected. The figures in the source notes describe the cited work only. I read the linked passages, not the complete books. Web references without a publication date below are living documents read on the research date.
+The examples and proposed checks are editorial constructions. No payroll, claims, order or audit data were inspected. The figures in the source notes describe the cited work only. I read the linked passages, not the complete books. Web references without a publication date below are living documents read on the research date.
 
-## 01.01 · A schedule is a hypothesis
+## A schedule is a hypothesis
 
 **Teaching decision.** The previous replay asked which of twelve adjustments could have made the cutoff. Twelve failures give neither the eligible population nor the rate. Payroll can agree when an adjustment must be approved. Submission staff can identify evidence of bank acceptance. If employees actually need funds available on payday, that requires separate evidence downstream. The exercise deliberately stops at acceptance.
 
@@ -19,7 +19,7 @@ All five exercises and transfer checks are editorial constructions. No payroll, 
 - **S3 · David Kastelman and Raghav Ramesh, [Switchback Tests and Randomized Experimentation Under Network Effects at DoorDash](https://careersatdoordash.com/blog/switchback-tests-and-randomized-experimentation-under-network-effects-at-doordash/), 13 February 2018.** Field account, “Marketplace Experimentation,” “Implementing Switchback Experiments,” “Analyzing Switchback Experiments,” “Setting up Experiments and Doing Power Calculations” and “Validation of our Switchback System.” Changes in pricing can free drivers for untreated customers. Weather and promotions can move both periods’ outcomes. DoorDash randomized region and time combinations. Short windows can leave harder jobs for the next group. Their post-launch check looks for agreement in direction. Independent depots are our simplification, and their choice of window does not transfer automatically.
 - **S4 · Tom Blake, Chris Nosko and Steven Tadelis, [Consumer Heterogeneity and Paid Search Effectiveness](https://www.nber.org/system/files/working_papers/w20171/w20171.pdf), NBER working paper 20171, May 2014.** Read introduction, table 2 and appendix brand experiment, figure 6 and surrounding text. The independent reviewer also checked table 5 for the estimated result. The authors suspended branded ads in eight randomly chosen German states out of sixteen, preserving a comparison absent from a simple before-and-after check. Baseline sales still differed and daily differences were noisy. They detected no revenue change in that test. A small, noisy comparison cannot establish zero effect. The field experiment motivates the transfer question, without supplying any routing or payroll effect size.
 
-## 01.02 · Test a term against two actions
+## Test a term against two actions
 
 **Teaching decision.** The Friday decision now leads to a failed refund. If one flag simultaneously stops reminders and removes payment access, neither possible value works over the weekend. Keeping the two facts distinct preserves both actions. A rule requiring settlement would strand denials. S1 supplies the missing authority question that a vocabulary exercise alone leaves open. The archive owner must still confirm how reopened claims or reversals regain visibility. If both actions really have the same trigger for every permitted case, one shared decision could suffice. No storage or service boundary follows from this example.
 
@@ -27,7 +27,7 @@ All five exercises and transfer checks are editorial constructions. No payroll, 
 - **S6 · Martin Fowler, [Bounded Context](https://martinfowler.com/bliki/BoundedContext.html), 15 January 2014.** Read the electricity utility account and subsequent discussion of mapping common concepts. Replacing a device can preserve a connection that another department calls by the same name. The conflicting lifetimes suggested asking which actions are still valid on one date. This is a practitioner’s recollection.
 - **S7 · Stripe, [Refund and cancel payments](https://docs.stripe.com/refunds), “Handle failed refunds.”** The documented bank failure path can return funds to the merchant balance, signal failure and require another route to refund the customer. This supplies a real counterexample to treating initiation as discharge of an obligation. Our weekend, reminders and archive rules are inventions. Other processors can expose different states.
 
-## 01.03 · Count the right exits
+## Count the right exits
 
 **Teaching decision and calculation.** At the review queue boundary, corrected cases are entries. A request for correction takes a case out of this queue even while the customer still waits. The initial net rate is 90 + 30 − 100 = 20 cases per workday. After clearing 400, the stock returns to 600 in (600 − 200) ÷ 20 = 20 workdays. For the guidance option, 25 fewer returns cost ten reviews, leaving growth of five a day. At five returns the team needs more than 95 reviews per day to shrink the queue. At 90 reviews even eliminating all returns only balances arrivals. Temporary help can still be worthwhile for a short deadline.
 
@@ -36,7 +36,7 @@ These are assumed sustained rates. Returns may lag the original review and a cha
 - **S8 · B27 · Donella H. Meadows, [Thinking in Systems, “Bathtubs 101”](https://donellameadows.org/wp-content/userfiles/bathtubs101.pdf#page=5), draft marked 28 March 2013.** Read the stock definition on p. 1 and the rules below the plot on p. 5. Aggregate flows determine the direction of change. Equal rates preserve whatever level already exists. This accounting identity gives no estimate of how an intervention changes either rate.
 - **S9 · Jason Warner, GitHub, [October 21 post-incident analysis](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/), 30 October 2018, updated 19 December 2021.** Incident timeline, 22 October, 16:45 and 23:03 UTC, and “Next steps” on repair estimates. Over five million hook events had queued. Roughly 200,000 payloads had exceeded a time limit and were dropped during processing. GitHub paused, extended the limit and later reported finishing the backlog. The report also describes pressure on downstream recipients. It illustrates the gap between processing and delivery. It does not establish permanent loss of every expired payload.
 
-## 01.04 · A collision and a wrong link require different tests
+## A collision and a wrong link require different tests
 
 **Teaching decision.** The vendor’s assertion means any two orders in the migration with equal references must be the same order. Distinct orders sharing 417 refute it. Repeated rows need an independent way to identify the underlying order before they count as evidence. Check each proposed key over the complete finite set, including missing identifiers and any normalization the migration applies. A pass cannot guarantee future allocations. If a firm reuses numbers annually, adding only the firm is insufficient.
 
@@ -47,7 +47,7 @@ The second example allows exactly one candidate, yet either reference could be a
 - **S12 · Office for National Statistics, [2021 Census linkage to DWP master key and encrypted NINo](https://www.ons.gov.uk/peoplepopulationandcommunity/healthandsocialcare/healthandwellbeing/methodologies/2021censuslinkagetodwpmasterkeyandencryptednino), revised 6 December 2024.** Read §4, false-positive review, sampling approach and tables 7–11, and §5, “Demographic Index.” Quality review covered the National Insurance number linkage. In the group with no identifier conflicts, clerical reviewers classified 96 of 1,563 sampled pairs as false positives. That sample included 137 exact, 713 near-exact or deterministic and 713 probabilistic pairs. The mix differs sharply from the population. Never treat 96 ÷ 1,563 as the population error rate, or attribute all errors to exact matches. Absence of a conflict alone did not secure identity. Multiple identifiers can also belong to one person.
 - **Additional comparison · Office for National Statistics, [Linkage methods for Census 2021 in England and Wales](https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/methodologies/linkagemethodsforcensus2021inenglandandwales), 15 December 2022.** Read §§2, 4 and 7, especially tables 2–4. The team reviewed samples of matches for false positives and searched among unmatched records for overlooked pairs. Three person matchkeys were withheld from automatic matching because of false positives. Useful for distinguishing precision from recall. S12 more directly challenges confidence in apparently unambiguous links. Survey tolerances cannot set the acceptable risk of disclosing a customer’s order.
 
-## 01.05 · Negotiate the deliverable before sacrificing evidence
+## Negotiate the deliverable before sacrificing evidence
 
 **Teaching decision.** Distinguish the fixed time and coverage obligations from the proposed reusable service. A 90-day window cannot cover 92 days even if read at midnight immediately after the period ends. The missing interval grows as time passes. Preserve what is available and seek an already operating independent source immediately. An empty interval is consistent with both no changes and lost history. Matching two totals can also hide offsetting errors.
 
@@ -62,4 +62,4 @@ Trace actual grants and revocations from a separate execution record into the re
 
 Direct PDF opens failed for S1, S5 and S4. Opening the indexed publisher and NBER PDFs by page exposed the document text, including surrounding passages and tables, which I read. The page fragments in the links are navigation aids. The section headings and printed page numbers above locate the passages. The full B18, B12, B27 and B02 books were outside that access. B29 was read selectively in the author’s online edition. No book-length conclusions depend on these excerpts.
 
-Eric Evans’s [Context Mapping with an AI-based Component](https://www.domainlanguage.com/articles/context-mapping-an-ai-based-component/) was pursued as a possible recent example for 01.02. The article would not open. I could verify no passage or usable locator, so it carries no evidentiary weight.
+Eric Evans’s [Context Mapping with an AI-based Component](https://www.domainlanguage.com/articles/context-mapping-an-ai-based-component/) was pursued as a possible recent example for the claim example. The article would not open. I could verify no passage or usable locator, so it carries no evidentiary weight.

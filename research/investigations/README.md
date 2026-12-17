@@ -45,7 +45,7 @@ The [procedure](procedure.md) records the boundary between the independent work 
 - [Foundations](comparison/foundations.md) revisits search, ordering, lifetime, dependencies, checks and measurement. Knuth's discussion of stability and indirect ordering and Ousterhout's editor example now have direct passage support. The unread portions remain marked.
 - [Operations](comparison/operations.md) revisits conflicts, uncertain effects, capacity, placement, migration and recovery. It corrects the attribution of the offline lock entries and distinguishes three attempts from an initial attempt plus three retries. It adds checks on moving retry evidence with data and on whether a usable rollback is still allowed.
 - [People and decisions](comparison/people.md) revisits eligibility, commitment, delegation, disclosure and responsibility. It tests who may change an obligation, which exits count as a remedy and what an aggregate advertising experiment can establish.
-- [Which copy answered?](comparison/replica.md) revisits 05.08 specifically. A reused transaction snapshot can give the same symptom as a delayed cache fill or a standby that has received but not replayed the write. A session minimum cannot establish every other person's completed withdrawal or recover a missing history.
+- [Which copy answered?](comparison/replica.md) examines read consistency. A reused transaction snapshot can give the same symptom as a delayed cache fill or a standby that has received but not replayed the write. A session minimum cannot establish every other person's completed withdrawal or recover a missing history.
 
 ## Supporting material
 

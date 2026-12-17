@@ -8,7 +8,7 @@ You change your profile from Leeds to York. The site says *Saved*. **Why does Le
 
 [Try the example](https://beyond-syntax.pages.dev/#example) · [Explore the curriculum](https://beyond-syntax.pages.dev/curriculum) · [Read the replication lesson](https://beyond-syntax.pages.dev/curriculum/distributed/replication-and-read-consistency)
 
-The [product requirements](docs/prd.md) and [product map](docs/product-map.md) describe the six disciplines, closing incident and additional practice. Existing shared lesson addresses continue to work.
+The [product requirements](docs/prd.md) and [product map](docs/product-map.md) describe the six disciplines and closing incident.
 
 ## Run locally
 

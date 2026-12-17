@@ -1,12 +1,12 @@
-# 07 · Engineering organizations · comparative research
+# Teams and organizations · Research notebook
 
-> [First collection](README.md) · Source notes and the original editors’ worked examples.
+> [Source library](README.md) · Source notes and the original editors’ worked examples.
 
-Research on 15 December 2026 by GPT-6.3 Astra, high reasoning effort. This notebook accompanies [the five lessons](../../curriculum/disciplines/07-engineering-organizations.md). The [earlier review](../methodology/recovery.md#curriculum-review) is archived. I revisited its credits and kept their IDs. S3 remains a reading lead only. S14–S20 add field reports, empirical studies and incident experience.
+Research on 15 December 2026 by GPT-6.3 Astra, high reasoning effort. S3 remains a reading lead only. S14–S20 add field reports, empirical studies and incident experience.
 
-All case details, amounts, schedules, tests and proposed operating rules in the lessons are editorial constructions. Numbers below attributed to a named study describe that study. I read the linked passages selectively, including web-indexed PDF text where marked. No claim of whole-book access. The comparisons below distinguish what was observed, what practitioners recommend and what follows only given the example’s assumptions.
+All case details, amounts, schedules, tests and proposed operating rules in these examples are editorial constructions. Numbers below attributed to a named study describe that study. I read the linked passages selectively, including web-indexed PDF text where marked. No claim of whole-book access. The comparisons below distinguish what was observed, what practitioners recommend and what follows only given the example’s assumptions.
 
-## 07.01 · Who can move the deadline?
+## Who can move the deadline?
 
 Brooks’s warning and the two project histories answer different questions. A growing team may avoid an initial slowdown and still miss a near deadline. Singer supplies a further choice if staffing cannot help. Scope belongs in the decision before people silently omit safety work.
 
@@ -16,7 +16,7 @@ Brooks’s warning and the two project histories answer different questions. A g
 
 **Derivation and transfer.** Hours from the start with one lead are max(4 + 6, 6) = 10. Only delegated scripts require the extra review here. With one volunteer, rehearsal can start at 1 + max(4, 6) + 1 = 8. Labor is two person-hours of briefing, four of planning, six of scripting and one of review, or 13. With two volunteers, the lead briefs both once, then plans while both work on scripts. Review ends at 1 + max(4, 5) + 1 = 7. Total labor rises from 10 to 18 person-hours, counting three people in the briefing, four hours of planning, ten of scripting and one of review. The snapshot is independent and scripts can be written before it arrives. If the snapshot arrives at hour nine it defeats the eight-hour deadline even with help. A three-hour briefing alone also pushes the two-volunteer finish to 3 + 5 + 1 = 9. If review requires changes or the scripts require production data earlier, recompute. In the port, adding tests to a full review queue cannot accelerate the reviewer. Ask whether another person can actually sign off.
 
-## 07.02 · Where do interruptions land?
+## Where do interruptions land?
 
 The evidence supports testing how to route requests. It gives no fixed penalty for a chat message. A quiet channel can coexist with anxious checking or with one overloaded specialist.
 
@@ -27,7 +27,7 @@ The evidence supports testing how to route requests. It gives no fixed penalty f
 
 **Derivation and transfer.** Four requests arriving together require 80 minutes of serial attention. Splitting two each across equally skilled responders gives 40 minutes each before other work and handoffs. A pending outage could invalidate that estimate immediately. Compare similar traffic and severity, track uninterrupted investigation as well as late answers and ask the specialist what got through. A single responder who merely forwards every request can add delay. If the expertise cannot be shared, reserve specialist coverage explicitly. Whether protected time improves diagnosis remains an open local question.
 
-## 07.03 · When can teams work independently?
+## When can teams work independently?
 
 The appealing rule to automate a repeated handoff breaks down when the apparent repetition hides different meanings. There is also a cost to convening everyone over settled work. The field evidence points to testing assumptions across the boundary while keeping a way to ask for help.
 
@@ -37,7 +37,7 @@ The appealing rule to automate a repeated handoff breaks down when the apparent 
 
 **Derivation and transfer.** Restating the month of sale gives (0, 0). Recording activity when it occurs gives (100, −100). Summing either gives zero. Ask which report is needed before writing the shared example. Both may be legitimate for different purposes. This is a reporting contract, with no proposed accounting policy. Four of five requests tell us the mix but say nothing about annual volume. Compare expected repeated effort with building, supporting and changing the tool. A training gap can expire after a successful independent copy. Eligibility changes require someone empowered to interpret the rule.
 
-## 07.04 · Who may decide when the situation changes?
+## Who may decide when the situation changes?
 
 Separate the authority to set a format, promise labor and stop a rollout. A permanent sign-off queue can delay ordinary work. An unresolved cross-service incident calls for a named person to coordinate actions whose consequences cross teams. A temporary handover should have a reason and an end.
 
@@ -49,9 +49,9 @@ Separate the authority to set a format, promise labor and stop a rollout. A perm
 
 **Trace and transfer.** The sender emits a field, the dashboard ignores it and billing refuses the event. Optional to send is compatible with strict rejection when present. Testing current consumers is useful only to the extent that the inventory, versions and examples cover actual behavior. A format owner can allow ordinary changes within that boundary. Authority to halt exposure must be agreed before rollout. A pause limits further exposure and leaves already affected orders to investigate. Confirm who leads recovery and when control returns. A staffing dispute outside the incident still goes to whoever can change the competing commitments.
 
-**Additional lead reviewed.** Supriyo Ghosh, Manish Shetty, Chetan Bansal and Suman Nath, [How to Fight Production Incidents? An Empirical Study on a Large-scale Cloud Service](https://www.microsoft.com/en-us/research/wp-content/uploads/2022/09/3542929.3563482.pdf), SoCC 2022, end of §2.2, §2.3, §3 finding 1. The authors classified 152 Microsoft Teams incidents and excluded roughly 35% of recent high-severity cases lacking sufficiently complete reports. Infrastructure, dependencies and deployment figured alongside bugs. This supports investigating multiple causes. I left it out of the lesson because the classification does not compare allocations of authority.
+**Additional lead reviewed.** Supriyo Ghosh, Manish Shetty, Chetan Bansal and Suman Nath, [How to Fight Production Incidents? An Empirical Study on a Large-scale Cloud Service](https://www.microsoft.com/en-us/research/wp-content/uploads/2022/09/3542929.3563482.pdf), SoCC 2022, end of §2.2, §2.3, §3 finding 1. The authors classified 152 Microsoft Teams incidents and excluded roughly 35% of recent high-severity cases lacking sufficiently complete reports. Infrastructure, dependencies and deployment figured alongside bugs. This supports investigating multiple causes. I left it out of the example because the classification does not compare allocations of authority.
 
-## 07.05 · What did the target change?
+## What did the target change?
 
 A proxy can be useful and still encourage the wrong next action. Removing a formal reward may leave an informal one. Establish the flows, inspect comparable work and distinguish output from the outcomes the organization values.
 

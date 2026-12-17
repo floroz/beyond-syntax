@@ -16,9 +16,9 @@ Use the free [`workers.dev` address](https://developers.cloudflare.com/workers/c
 
 ## Returning to a lesson
 
-Anyone can open a shared lesson link directly. Opening a page tells us nothing about what someone read or understood. Keep only the canonical path of the last lesson opened in `localStorage`. The homepage and map use it to reopen that lesson from the beginning. A preview replaces the same link. If storage is unavailable, navigation still works and the link lasts until reload.
+Anyone can open a shared lesson link directly. Opening a page tells us nothing about what someone read or understood. Keep only the canonical path of the last lesson opened in `localStorage`. The homepage and curriculum use it to reopen that lesson from the beginning. If storage is unavailable, navigation still works and the link lasts until reload.
 
-Notes, comparisons and exercise state live only in the open lesson. No name or account is required. [Accounts and synchronization](0002-supabase-authentication-and-lesson-progress.md) remain deferred.
+Exercise state and outline settings live only in the open lesson. No name or account is required. [Accounts and synchronization](0002-supabase-authentication-and-lesson-progress.md) remain deferred.
 
 ## What we can learn from analytics
 
