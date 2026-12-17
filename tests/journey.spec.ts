@@ -11,39 +11,6 @@ async function guest(page: Page, id: string) {
   await expect(page.getByRole('dialog')).toHaveCount(0)
 }
 
-test('the homepage distinguishes published disciplines from the planned curriculum', async ({
-  page,
-}) => {
-  await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Learn the software engineering principles that matter in the age of AI.',
-  )
-  await page.getByRole('link', { name: 'Explore the curriculum' }).click()
-  const curriculum = page.getByRole('region', { name: 'What you’ll learn' })
-  await expect(curriculum).toBeFocused()
-  await expect(curriculum.getByRole('listitem')).toHaveCount(2)
-  await expect(curriculum.getByText('2 lessons · 9 min')).toBeVisible()
-  await expect(curriculum.getByText('2 lessons · 12 min')).toBeVisible()
-  const planned = curriculum.getByText('5 more disciplines in development')
-  await planned.focus()
-  await page.keyboard.press('Enter')
-  await expect(curriculum.getByRole('listitem')).toHaveCount(7)
-  await expect(curriculum.getByText('Software design')).toBeVisible()
-  await expect(curriculum.getByRole('link')).toHaveCount(2)
-  await planned.click()
-  await expect(curriculum.getByText('Software design')).toBeHidden()
-  for (const [section, title] of [
-    ['01', 'Problem framing'],
-    ['05', 'Architecture and distributed systems'],
-  ] as const) {
-    await curriculum.getByRole('link', { name: new RegExp(title) }).click()
-    await expect(page).toHaveURL(new RegExp('/discipline/' + section + '$'))
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
-    await page.goBack()
-    await expect(curriculum).toBeInViewport()
-  }
-})
-
 test('returning to the homepage on a phone offers the last lesson without a step', async ({
   page,
 }) => {
@@ -53,16 +20,15 @@ test('returning to the homepage on a phone offers the last lesson without a step
   await page.getByRole('banner').getByRole('link', { name: 'Beyond Syntax' }).click()
   const resume = page.getByRole('link', { name: 'Resume lesson 1 · Requirements elicitation' })
   await expect(resume).toBeInViewport()
-  await expect(page.getByRole('link', { name: 'Try an example' })).toHaveCount(0)
-  await expect(page.getByRole('link', { name: 'Explore the curriculum' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Try an example' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Explore the curriculum' })).toBeVisible()
   await resume.click()
   await expect(page).toHaveURL('/lesson/01.01')
 })
 
-test('the sample carries over once and resets on re-entry', async ({ page }) => {
-  await page.goto('/')
-  await page.getByRole('link', { name: 'Try an example' }).click()
-  await expect(page.getByRole('region', { name: 'How the lessons work' })).toBeFocused()
+test('the prototype sample carries over once and resets on re-entry', async ({ page }) => {
+  test.skip(process.env.TEST_PREVIEW === '1', 'The prototype is development only')
+  await page.goto('/prototype?variant=C')
   await expect(page.getByText('7 min', { exact: true })).toBeVisible()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await button(page, 'Ask the replica now').click()
@@ -82,12 +48,11 @@ test('the sample carries over once and resets on re-entry', async ({ page }) => 
   )
 })
 
-test('the sample explains why the faster route changes without replacing the real read', async ({
-  page,
-}) => {
+test('the prototype compares routes without replacing the real read', async ({ page }) => {
+  test.skip(process.env.TEST_PREVIEW === '1', 'The prototype is development only')
   await page.setViewportSize({ width: 375, height: 812 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/#example')
+  await page.goto('/prototype?variant=A')
   const comparison = page.getByRole('group', { name: 'Compare ways to see your save' })
   await button(page, 'Ask the primary').click()
   await expect(comparison).toHaveCount(0)
@@ -291,11 +256,10 @@ test('the chapter links leave controls visible on a phone', async ({ page }) => 
     expect(block!.y).toBeLessThan(720)
   }
 })
-test('continuing midway through the sample preserves the route and waits for the reader', async ({
-  page,
-}) => {
+test('continuing midway through the prototype sample waits for the reader', async ({ page }) => {
+  test.skip(process.env.TEST_PREVIEW === '1', 'The prototype is development only')
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('/prototype?variant=C')
   await button(page, 'Ask the primary').click()
   await page.getByText('Continue this lesson').click()
   await expect(page.locator('.route-example')).toContainText('goes back to the primary')

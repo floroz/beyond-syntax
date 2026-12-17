@@ -14,7 +14,7 @@ test('accessibility of the entry points, essays, dialogs and credits', async ({ 
   await page.goto('/')
   await expect(page.getByText('Explore the curriculum')).toBeVisible()
   await scan(page, 'Landing')
-  await page.getByRole('link', { name: 'View learning map' }).click()
+  await page.goto('/map')
   await scan(page, 'Map')
   await page.locator('.lesson-row').first().click()
   await scan(page, '01.01')
@@ -64,15 +64,17 @@ test('accessibility of a result, comparison and interactive timeline', async ({ 
   await scan(page, 'Interactive timeline')
 })
 
-test('the homepage comparison is accessible at both replica delays', async ({ page }) => {
+test('the homepage example is accessible before and after the edit becomes visible', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 320, height: 720 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/#example')
-  await page.getByRole('button', { name: 'Wait for the replica' }).click()
-  for (let i = 0; i < 2; i++) await page.getByText('Next step').click()
-  await scan(page, 'Sample result')
-  await page.getByRole('button', { name: /What if the replica/ }).click()
-  await scan(page, 'Changed lag')
+  await expect(page.getByRole('status')).toContainText('Refresh shows Leeds, 7.')
+  await scan(page, 'Before replay')
+  await page.getByRole('button', { name: '820', exact: true }).click()
+  await expect(page.getByRole('status')).toContainText('Refresh shows York, 8.')
+  await scan(page, 'After replay')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
 })
 

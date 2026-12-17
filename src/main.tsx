@@ -2,13 +2,14 @@ import { StrictMode, useEffect, useLayoutEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ArrowRight, Map as MapIcon } from 'lucide-react'
 import { Introduction, introductionRoute } from './Introduction'
-import { Home } from './Home'
+import { Home, homeTitle } from './Home'
 import { useLastLesson } from './lastLesson'
 import { anchors, isId, type Entry } from './model'
-import { homeTitle, lessons, sections } from './catalog'
+import { lessons, sections } from './catalog'
 import { LearningMap, Recap } from './Pages'
 import { PreviewIndex, previewRoute } from './journey/Preview'
 import { JourneyReader } from './journey/JourneyReader'
+import { Prototype } from './Prototype'
 import { Reader } from './Reader'
 
 import '@fontsource/ibm-plex-mono/latin-500.css'
@@ -76,12 +77,16 @@ function App() {
     lesson && lesson !== '05.08' && url.searchParams.get('view') === 'guided'
       ? (anchors.find((key) => key === url.hash.slice(1)) ?? 'situation')
       : undefined
-  const home = path === '/' || (import.meta.env.DEV && path === '/prototype')
+  const home = path === '/'
+  const prototype = import.meta.env.DEV && path === '/prototype'
+  const currentCurriculum = home || page === 'preview'
+  const mapPath = currentCurriculum ? '/preview' : '/map'
+  const mapLabel = currentCurriculum ? 'Curriculum' : 'Learning map'
   const current = useLastLesson(lesson || preview ? path : null)
   useEffect(() => {
-    // The destination reader takes the sample as its initial state on mount.
-    if (home) return () => setSample(undefined)
-  }, [home])
+    // The legacy reader takes the prototype sample as its initial state on mount.
+    if (prototype) return () => setSample(undefined)
+  }, [prototype])
   useLayoutEffect(() => {
     const title = readerTitle
       ? readerTitle
@@ -94,8 +99,10 @@ function App() {
             : page === 'map'
               ? 'Learning map'
               : home
-                ? homeTitle.join(' ')
-                : 'Page missing'
+                ? homeTitle
+                : prototype
+                  ? 'Landing page prototypes'
+                  : 'Page missing'
     document.title = title + ' · Beyond Syntax'
     // Keep saved preview links working after the editorial comparison ended.
     if (page === 'preview' && url.searchParams.has('version')) {
@@ -116,7 +123,7 @@ function App() {
     target?.focus({ preventScroll: true })
     if (guidedStep) window.scrollTo(0, 0)
     else scrollToFragment()
-  }, [url, lesson, recap, page, home, guidedStep, readerTitle, path])
+  }, [url, lesson, recap, page, home, prototype, guidedStep, readerTitle, path])
   return (
     <>
       <a className="skip" href={guidedStep ? '#' + guidedStep : '#main'}>
@@ -129,16 +136,18 @@ function App() {
             Beyond Syntax
           </a>
           <div className="nav-right">
-            <a href="/map" aria-current={path === '/map' ? 'page' : undefined}>
+            <a href={mapPath} aria-current={path === mapPath ? 'page' : undefined}>
               <MapIcon />
-              Learning map
+              {mapLabel}
             </a>
           </div>
         </nav>
       </header>
       <main className="wrap" id="main" tabIndex={-1}>
         {home ? (
-          <Home
+          <Home current={current} />
+        ) : prototype ? (
+          <Prototype
             current={current}
             sample={sample}
             onSample={(outcome) => setSample({ outcome })}
@@ -175,8 +184,8 @@ function App() {
           <img src="/mark.svg" width="23" height="23" alt="" />
           Beyond Syntax
         </a>
-        <a href="/map">
-          Learning map <ArrowRight />
+        <a href={mapPath}>
+          {mapLabel} <ArrowRight />
         </a>
       </footer>
     </>

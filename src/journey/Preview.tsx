@@ -20,7 +20,7 @@ export function previewRoute(path: string) {
 }
 
 export function previewParent(group: Discipline) {
-  return (group.slug === pilot.slug ? '/map#' : '/preview#') + group.slug
+  return '/preview#' + group.slug
 }
 
 function PreviewDiscipline({ group, featured = false }: { group: Discipline; featured?: boolean }) {
@@ -95,7 +95,7 @@ export function PreviewIndex({ current }: { current?: LastLesson }) {
         <PreviewDiscipline key={group.slug} group={group} />
       ))}
       <a href="/map" className="text-link">
-        Return to learning map <ArrowRight />
+        Browse earlier essays <ArrowRight />
       </a>
     </div>
   )

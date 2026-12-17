@@ -35,7 +35,8 @@ test('the map reopens the last preview without recording headings or exercises',
   await chapter.click()
   await expect(chapter).toHaveAttribute('aria-current', 'location')
   const target = await chapter.getAttribute('href')
-  await page.getByRole('banner').getByText('Learning map').click()
+  await page.getByRole('banner').getByRole('link', { name: 'Curriculum' }).click()
+  await expect(page).toHaveURL('/preview')
   await page.reload()
   await page.getByText('Resume Tail latency and throughput').click()
   await expect(page).toHaveURL(pilot)
@@ -152,7 +153,7 @@ test('old comparison bookmarks keep valid fragments and unrelated parameters', a
   await expect(page.locator(section)).toBeFocused()
   await expect(page.locator('#exercise-arrival-pattern')).toBeVisible()
   await expect(page.locator('.intro-link')).toHaveAttribute('href', '/preview/performance')
-  await expect(page.locator('.preview-end > a')).toHaveAttribute('href', '/map#performance')
+  await expect(page.locator('.preview-end > a')).toHaveAttribute('href', '/preview#performance')
 })
 
 test('a saved lesson opens the current outline, embeds and report link', async ({ page }) => {

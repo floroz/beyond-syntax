@@ -78,7 +78,7 @@ test('browsing an introduction preserves the last actual lesson', async ({ page 
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Where to start' })).toBeVisible()
   await page.locator('.intro-parent').click()
-  await expect(page).toHaveURL('/map#performance')
+  await expect(page).toHaveURL('/preview#performance')
   await expect(page.locator('#performance')).toBeFocused()
   await expect(
     page.getByRole('link', { name: 'Resume Worker and connection pools' }),
