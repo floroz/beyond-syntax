@@ -16,6 +16,12 @@ Keep the switch delay and the four shifts. The code now tests whether interventi
 
 **Transfer check.** A nightly export recovers by itself after ten minutes. When is a page still worth sending? Compare the time to intervene with the downstream import deadline and the cost of waking someone for a run that would recover in time.
 
+## [Observability and diagnosis](../journey/reliability/diagnosis/lesson.mdx)
+
+The cache lesson in Data Systems lets the reader prevent a late write. Here the hiker has already seen the wrong page. Hold two plausible histories fixed and choose which records to keep. Logging the sender alone cannot distinguish the histories. Local operation order separates them, and the arrival record locates a delay inside the cache. Record retention determines how long that evidence remains available.
+
+**Transfer check.** A scheduled report reaches an inbox an hour late. Should the team speed up the query, add workers or investigate email delivery? Listen for a job ID linking enqueue, pickup, completion and provider acceptance, plus the limit of what acceptance proves about arrival.
+
 ## [Failure isolation and circuit breakers](../journey/reliability/failure-isolation/lesson.mdx)
 
 Keep the workers and permit placement. Two calls can cost four workers. Follow the same wait into a second shared resource after splitting the pools.

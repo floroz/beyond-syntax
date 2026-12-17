@@ -1,23 +1,38 @@
 # Reviewing the lesson previews
 
-The [journey](../journey/README.md) has six introductions, 41 lessons and one standalone closing incident. The pages include 44 illustrations and 46 exercises.
+The [journey](../journey/README.md) has six introductions, 41 independent lessons and one closing incident. The transfer reviews document what an engineer should be able to decide in a different system. The earlier reports describe prior drafts and their checks. Their control names and examples may have changed.
 
-Independent AI reviewers took the roles of a learner and an instructor. They read the manuscripts and tried the rendered pages in separate rounds. Each report records what changed, which checks ran and what remains uncertain. No practicing engineers participated as learners. We still need to see how quickly readers can follow a case and whether they can apply it when a constraint changes.
+## Try a lesson with a practicing engineer
 
-## Review a lesson
+[Run the prototype](../../PROTOTYPE.md#running-locally) and open `/preview`. Give the reader a direct link to one lesson without showing them the review notes. Let them choose whether to use the controls. Ask them to predict a result, explain what caused it and identify one cost of their preferred design. On a phone, watch whether they find the result of a change without help.
 
-[Run the prototype](../../PROTOTYPE.md#running-locally) and open `/preview`. Choose a lesson directly. Predict the outcome before using the controls. Try changing one condition, then explain whether you would change your decision and why.
+Then introduce an unfamiliar case. The questions below are starting points. Leave time for the reader to ask about missing assumptions. If they can replay the lesson perfectly but stall here, find the step in the reasoning that didn’t carry over. If they can explain the principle but the controls lead them elsewhere, revisit the experiment.
 
-## Questions for practicing engineers
+| Transfer review | Lessons | An unfamiliar case to try | Earlier review |
+| --- | ---: | --- | --- |
+| [Software Architecture and Design](transfer-architecture.md) | 5 | A web form and a bulk import reject the same addresses. Only the form should suggest corrections. Where should each decision live? | [Architecture](architecture.md) |
+| [Concurrency and Execution](transfer-concurrency.md) | 5 | An image preview times out while a decoder still owns the pixels. When may a new preview overwrite them? | [Concurrency](concurrency.md) |
+| [Data Systems](transfer-data.md) | 6 | Splitting orders by country spreads traffic evenly. Can two countries still sell the last item in one warehouse? | [Data](data.md) |
+| [Performance and Scalability](transfer-performance.md) | 6 | A test client waits for each reply. Would you trust it to predict a rush of independent sign-ins after a school bell? | [Performance](performance.md) |
+| [Distributed Systems](transfer-distributed.md) | 8 | A customer revokes a shared link. Can a server that has saved the update to disk still grant access? | [Distributed](distributed.md) |
+| [Reliability and Production Engineering](transfer-reliability.md) | 11 | A parcel still shows “Awaiting pickup” after the courier’s visit. Which records could distinguish a missed pickup from a lost scan? | [Reliability](reliability.md) |
+| [Closing incident](transfer-reopening.md) | Standalone | A label printer reconnects after an outage. Can new shipments proceed while yesterday’s labels are still being counted? | [Recovery](reopening.md) |
 
-Use the **Human check** prompts in each report. On a phone, watch whether readers find the result of a choice without help. Try a second reading with the exercise skipped.
+## What the reviews establish
 
-| Report | Lessons | Ask the reader |
-| --- | ---: | --- |
-| [Software Architecture and Design](architecture.md) | 5 | An email is still pending after an outage. What would make it safe to send again? |
-| [Concurrency and Execution](concurrency.md) | 5 | A read finishes after you press Stop. When can you give the buffer back? |
-| [Data Systems](data.md) | 6 | A cache refuses to store an old price. Who could still see it? |
-| [Performance and Scalability](performance.md) | 6 | How can the script report a p99 of 2 ms when the first reply took 82 ms? |
-| [Distributed Systems](distributed.md) | 8 | A replica quickly returns Leeds. What does the editor actually see? |
-| [Reliability and Production Engineering](reliability.md) | 11 | At cutover, the old voucher job still has a connection. What evidence would let you reopen? |
-| [Closing incident](reopening.md) | Standalone | You reserved 20 bundles and lost the reply. What would make another 70 safe? |
+The reviewers were AI agents. No practicing engineers participated as learners. The checks can reveal gaps in the explanations, conflicting outcomes and unusable controls. Pacing, retention and whether people can apply the ideas independently still need observation with real readers.
+
+### What changed after independent reading
+
+- A reader could fit an abstract workload onto writers without knowing what to measure. [Sharding](../journey/data/partition-keys-and-sharding/lesson.mdx) now counts stock updates by key in a shared peak minute and spells out how to place a warehouse on the new writer.
+- The [closing incident](../journey/reopening/lesson.mdx) now traces what the second operator reads after waiting for a lock. It also makes the bank’s duplicate protection expire explicitly.
+- The instructor found that an empty lookup could mislead a reader after a lost reply. [API contracts](../journey/architecture/api-contracts/lesson.mdx) follows a reservation that might still arrive. [Retries and idempotency](../journey/distributed/retries-and-idempotency/lesson.mdx) distinguishes the payment history visible in the simulation from what two surviving receipts can prove.
+- A second reader checked the payment explanation and the election tie. [Consensus](../journey/distributed/consensus-and-leader-election/lesson.mdx) now uses the two term-seven entries already on the page. A separate editor caught an impossible timeline in a hypothetical [diagnosis](../journey/reliability/diagnosis/lesson.mdx). The database can supply a stale page in the alternate trace because it replies before the server sends the page.
+
+### Verification for this pass
+
+The six introductions, 41 lessons and closing incident kept their routes. The 44 illustrations and 49 exercises have matching briefs. The revision changed 21 existing exercise implementations and two illustrations, and added three exercises for pacing requests, returning to a previous database and promoting a replacement writer.
+
+Two independent learner passes covered all the essays between them. The instructor read every essay and introduction. A final editor revisited all introductions, 12 lessons and the closing incident. Automated checks covered the 48 rendered pages at 320 and 1280 pixels, with an accessibility scan at desktop width. These checks cover initial layouts and selected interaction paths. They cannot establish accessibility for every reader or every combination of controls.
+
+The full browser runs used the revised curriculum with the site shell from `1f0dcc8` to isolate concurrent landing page edits. All 127 development tests passed. Production passed 124 and skipped the three development-only prototype tests. After the last two prose corrections, the eight affected checks passed again in each build. With the updated homepage in the shared project, `npm run check` passed including 70 tests, and all 24 selected browser checks passed, including the preview index walk through every lesson.
