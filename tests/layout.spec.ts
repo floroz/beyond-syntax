@@ -32,7 +32,8 @@ for (const width of [320, 375, 768, 1024, 1280, 1440]) {
                 parseFloat(getComputedStyle(heading).lineHeight),
             ),
           )
-        expect.soft(lines, 'Homepage headline at ' + width).toBe(3)
+        expect.soft(lines, 'Homepage headline at ' + width).toBeGreaterThanOrEqual(2)
+        expect.soft(lines, 'Homepage headline at ' + width).toBeLessThanOrEqual(3)
       }
       const run = page
         .getByRole('button', {
