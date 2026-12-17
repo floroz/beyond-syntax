@@ -365,61 +365,6 @@ p {
 .footer a:not(.brand) {
   font-size: 14px;
 }
-dialog {
-  padding: 0;
-  background: var(--white);
-  border-radius: 20px;
-  width: min(454px, 93%);
-  border: 1px solid var(--line);
-  box-shadow: 0 20px 60px #17164a29;
-  color: var(--ink);
-}
-dialog::backdrop {
-  background: #18182e55;
-  backdrop-filter: blur(5px);
-}
-body:has(dialog[open]) {
-  overflow: hidden;
-}
-.dialog-inner {
-  padding: 42px 34px 34px;
-  position: relative;
-}
-.close {
-  position: absolute;
-  right: 15px;
-  top: 14px;
-}
-dialog h2 {
-  font-size: 38px;
-  margin: 26px 0 12px;
-}
-dialog p {
-  overflow-wrap: anywhere;
-  color: var(--muted);
-}
-dialog label {
-  font-size: 14px;
-  display: block;
-  margin: 24px 0 8px;
-  font-weight: 630;
-}
-dialog label span {
-  font-weight: 400;
-  color: var(--muted);
-}
-input:not([type='range']),
-textarea {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #cdccd2;
-  border-radius: 9px;
-  background: #fff;
-  resize: vertical;
-}
-dialog .actions {
-  margin-top: 22px;
-}
 .missing {
   padding: 100px 0;
 }
@@ -798,9 +743,6 @@ dialog .actions {
   }
   .footer a:not(.brand) {
     font-size: 13px;
-  }
-  .dialog-inner {
-    padding: 34px 22px 24px;
   }
   .lab-first {
     margin-block: 20px;

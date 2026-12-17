@@ -6,7 +6,7 @@ import type { ClassicProps as ReaderProps } from './Reader'
 import type { LabHandle } from './lessons/Playback'
 import { essays } from './lessons/essays'
 import { lessons, sections } from './catalog'
-import { Compare, comparisons } from './Compare'
+import { Compare, comparisons } from './features/run-comparison/Compare'
 import { Illustration } from './Illustrations'
 import type { Anchor, Settings } from './model'
 

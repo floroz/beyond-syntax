@@ -1,4 +1,4 @@
-import { inspections } from '../src/inspect.ts'
+import { inspections } from '../src/features/run-comparison/inspect.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { backlog, payroll, readModel, retries, updateEntry, type Entry } from '../src/model.ts'

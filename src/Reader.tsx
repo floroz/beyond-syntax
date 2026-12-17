@@ -1,51 +1,17 @@
 import { Button } from '#ui/Button'
 import { useEffect, useState } from 'react'
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Bug,
-  Lightbulb,
-  BookOpen,
-  PanelsTopLeft,
-  Mail,
-} from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Bug, Lightbulb, BookOpen, PanelsTopLeft } from 'lucide-react'
 import { IntroductionLink } from './IntroductionLink'
 import { lessonTitle, lessons, sections } from './catalog'
 import { LessonBreadcrumb } from './LessonBreadcrumb'
 import { updateEntry, type Entry, type Id, type Anchor } from './model'
 import { essays } from './lessons/essays'
-import { CopyAction } from './EssayUtilities'
-import { Modal } from './Modal'
-import { Compare } from './Compare'
+import { CopyAction } from './features/lesson-tools/CopyAction'
+import { BugReport } from './features/lesson-tools/BugReport'
+import { Textarea } from '#ui/TextField'
+import { Compare } from './features/run-comparison/Compare'
 import { Guide } from './Guide'
 import { ReplicationEssay, ReplicationHeading } from './lessons/ReplicationEssay'
-
-function BugReport({ id, url, close }: { id: Id; url: string; close: () => void }) {
-  const to = 'danieletortora.contact@gmail.com'
-  const subject = `Beyond Syntax · ${id} ${lessons[id].title}`
-  const [body, setBody] = useState(
-    `${lessonTitle(id)}\n${url}\n\nSteps to reproduce\n1. \n\nExpected behavior\n\n\nActual behavior\n`,
-  )
-  return (
-    <Modal title="Report a bug" close={close}>
-      <div className="eyebrow">{lessonTitle(id)}</div>
-      <h2>Report a bug</h2>
-      <p>Review your draft before sending it to {to} in your email app.</p>
-      <label htmlFor="draft">Message</label>
-      <textarea id="draft" rows={10} value={body} onChange={(e) => setBody(e.target.value)} />
-      <div className="actions">
-        <a
-          className="button small"
-          href={`mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}
-        >
-          <Mail />
-          Open email app
-        </a>
-        <CopyAction action="draft" text={`To: ${to}\nSubject: ${subject}\n\n${body}`} />
-      </div>
-    </Modal>
-  )
-}
 
 export type ReaderProps = {
   guidedStep?: Anchor
@@ -70,13 +36,13 @@ function Reflection({ id, entry, record }: ClassicProps) {
         <label htmlFor="note">
           How would you explain your decision? <span>Optional</span>
         </label>
-        <textarea
+        <Textarea
           rows={4}
           maxLength={1200}
           id="note"
           placeholder={essay.hint}
           value={entry?.note ?? ''}
-          onChange={(e) => record({ note: e.target.value })}
+          onValueChange={(note) => record({ note })}
         />
         <div className="reflection-actions">
           <Button

@@ -240,7 +240,7 @@
   min-width: 0;
 }
 .essay-column :is(h1, h2, h3),
-.replication-essay dialog h2 {
+.replication-essay .ui-modal h2 {
   font:
     670 24px/1.28 DM,
     Arial,
@@ -472,17 +472,17 @@
   font-size: 15px;
   padding: 12px 17px;
 }
-.replication-essay dialog h2 {
+.replication-essay .ui-modal h2 {
   margin-top: 18px;
 }
-.replication-essay dialog label {
+.replication-essay .ui-modal label {
   margin: 13px 0 5px;
 }
-.replication-essay dialog textarea {
+.replication-essay .ui-modal textarea {
   padding: 8px;
   font-size: 15px;
 }
-.replication-essay dialog .actions {
+.replication-essay .ui-modal .actions {
   margin-top: 12px;
 }
 @media (max-width: 1070px) {

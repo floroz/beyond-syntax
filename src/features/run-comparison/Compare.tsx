@@ -10,11 +10,12 @@ import {
   type Choice,
   type Entry,
   type Id,
-} from './model'
+} from '../../model'
 import { readRoutes } from './inspect'
 import { RunExplorer } from './RunExplorer'
-import { Modal } from './Modal'
-import { lessonTitle } from './catalog'
+import { Modal } from '#ui/Modal'
+import { lessonTitle } from '../../catalog'
+import './comparison.css'
 
 export const comparisons: Record<Id, { headings: string[]; row: (choice: Choice) => string[] }> = {
   '01.01': {
@@ -65,7 +66,7 @@ export function Compare({ id, entry }: { id: Id; entry?: Entry }) {
         className="compare"
         onClick={(event) => {
           // WebKit can leave focus on a different control after a pointer click.
-          // Give the native dialog the correct place to restore focus on Escape.
+          // Give the dialog the correct place to restore focus on Escape.
           event.currentTarget.focus({ preventScroll: true })
           setExplore(false)
           setOpen(true)

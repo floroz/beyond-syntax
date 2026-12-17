@@ -1,6 +1,6 @@
 import { Button } from '#ui/Button'
 import { Play, Pause, StepForward } from 'lucide-react'
-import { Compare } from '../Compare'
+import { Compare } from '../features/run-comparison/Compare'
 import { readModel, validChoice, type Entry, type Settings } from '../model'
 import { Network } from './Network'
 import type { usePlayback } from './Playback'

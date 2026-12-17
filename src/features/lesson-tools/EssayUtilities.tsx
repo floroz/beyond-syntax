@@ -1,53 +1,9 @@
+import { useState, type ReactNode } from 'react'
+import { Bug, Mail } from 'lucide-react'
 import { Button } from '#ui/Button'
-import { useEffect, useState, useRef, type ReactNode } from 'react'
-import { Bug, Check, Copy, Link2, Mail } from 'lucide-react'
-import { Modal } from './Modal'
-
-export function CopyAction({ text, action }: { text: string; action: 'lesson' | 'draft' }) {
-  const label = action === 'lesson' ? 'Copy lesson link' : 'Copy draft'
-  const [state, setState] = useState<'ready' | 'copied' | 'manual'>('ready')
-  const ref = useRef<HTMLInputElement>(null)
-  useEffect(() => {
-    if (state === 'manual') ref.current?.select()
-    if (state !== 'copied') return
-    const timer = setTimeout(() => setState('ready'), 1800)
-    return () => clearTimeout(timer)
-  }, [state])
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(text)
-      setState('copied')
-    } catch {
-      setState('manual')
-    }
-  }
-  if (state === 'manual')
-    return action !== 'draft' ? (
-      <input
-        aria-label="Lesson link"
-        readOnly
-        value={text}
-        ref={ref}
-        onFocus={(e) => e.target.select()}
-      />
-    ) : (
-      <span role="status">Select and copy the draft above.</span>
-    )
-  return (
-    <Button onClick={copy} className="copy-action" type="button" aria-live="polite">
-      {state === 'copied' ? (
-        <>
-          <Check /> Copied
-        </>
-      ) : (
-        <>
-          {action !== 'draft' ? <Link2 /> : <Copy />}
-          {label}
-        </>
-      )}
-    </Button>
-  )
-}
+import { Modal } from '#ui/Modal'
+import { Textarea } from '#ui/TextField'
+import { CopyAction } from './CopyAction'
 
 type ReportContext = { label: string; title: string; path: string }
 export function EssayUtilities({ children, ...context }: ReportContext & { children: ReactNode }) {
@@ -85,12 +41,12 @@ function Report({ close, label, title, path }: ReportContext & { close: () => vo
       {fields.map((label, i) => (
         <div key={label}>
           <label htmlFor={'bug-' + i}>{label}</label>
-          <textarea
+          <Textarea
             id={'bug-' + i}
             rows={i === 0 ? 3 : 2}
             value={answers[i]}
-            onChange={(event) =>
-              setAnswers(answers.map((answer, n) => (n === i ? event.target.value : answer)))
+            onValueChange={(value) =>
+              setAnswers(answers.map((answer, n) => (n === i ? value : answer)))
             }
           />
         </div>

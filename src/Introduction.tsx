@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, ChevronRight } from 'lucide-react'
 import { lessonNumber, lessons, published } from './catalog'
-import { EssayUtilities } from './EssayUtilities'
+import { EssayUtilities } from './features/lesson-tools/EssayUtilities'
 import { journeys } from './journey/catalog'
 import { previewLink, previewParent } from './journey/Preview'
 import './introduction.css'

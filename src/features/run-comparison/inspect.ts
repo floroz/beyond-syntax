@@ -1,4 +1,4 @@
-import { backlog, clock, payroll, readModel, retries, type Choice, type Id } from './model.ts'
+import { backlog, clock, payroll, readModel, retries, type Choice, type Id } from '../../model.ts'
 
 type Snapshot = {
   setup: string

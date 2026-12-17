@@ -1,7 +1,7 @@
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import type { Choice, Id } from './model'
+import type { Choice, Id } from '../../model'
 import { inspections } from './inspect'
 
 export function RunExplorer({ id, runs }: { id: Id; runs: Choice[] }) {
