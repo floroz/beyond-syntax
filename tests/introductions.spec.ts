@@ -36,6 +36,11 @@ test('every discipline introduces its lessons and keeps direct entry available o
       } else if (path === '/preview/data') {
         await expect(body.locator('pre')).toContainText("AND sticker = 'B'")
         await expect(body.getByText(/The screen can offer a €10 refund/)).toBeVisible()
+      } else if (path === '/preview/reliability') {
+        await expect(body.getByText('Two receipts for one message')).toBeVisible()
+        await expect(
+          body.getByText(/Ask each inbox to look up the original message ID/),
+        ).toBeVisible()
       } else {
         const twist = body.locator('summary')
         await twist.focus()
@@ -61,6 +66,9 @@ test('every discipline introduces its lessons and keeps direct entry available o
     }
   }
   await expect(page.locator('#reopening .intro-link')).toHaveCount(0)
+  await expect(page.locator('#reopening .preview-question')).toHaveText(
+    'What can resume now, and what still needs an owner?',
+  )
 })
 
 test('browsing an introduction preserves the last actual lesson', async ({ page }) => {

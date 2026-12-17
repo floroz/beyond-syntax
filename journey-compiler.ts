@@ -166,7 +166,7 @@ function readingOrder(source: string) {
         } else if (/^[\w-]+(?:\/[\w-]+)?\/lesson\.mdx$/.test(link.url)) {
           const slug = dirname(link.url)
           if (node.type === 'list') group.entries.push({ slug, question: caption })
-          else groups.push({ slug, title: section, entries: [{ slug }] })
+          else groups.push({ slug, title: section, entries: [{ slug, question: toString(link) }] })
         }
       })
     }
