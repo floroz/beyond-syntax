@@ -32,14 +32,22 @@ jobs:
       - name: Check formatting, lint, run unit tests, type-check and build
         run: npm run check
 
-      - name: Install Chromium
-        run: npx playwright install --with-deps --no-shell chromium
+      - name: Install browser engines
+        run: npx playwright install --with-deps --no-shell chromium firefox webkit
 
       - name: Test the production build in Chromium
         env:
           BROWSER_CHANNEL: chromium
           TEST_PREVIEW: '1'
         run: npm run test:e2e -- --forbid-only --reporter=github
+
+      - name: Check recovery, curriculum navigation and static reading in Firefox and WebKit
+        env:
+          TEST_PREVIEW: '1'
+        run: |
+          for browser in firefox webkit; do
+            BROWSER_CHANNEL="$browser" npm run test:e2e -- tests/recovery.spec.ts tests/curriculum.spec.ts tests/seo.spec.ts --forbid-only --reporter=github
+          done
 
       - name: Save Playwright failure details
         if: failure()

@@ -30,4 +30,4 @@ npx playwright install chromium
 BROWSER_CHANNEL=chromium TEST_PREVIEW=1 npm run test:e2e
 ```
 
-[GitHub Actions](.github/workflows/ci.yml) runs both checks on pull requests and pushes to `main`. See the [deployment guide](docs/cloudflare-deployment.md) for hosting and preview settings.
+[GitHub Actions](.github/workflows/ci.yml) runs both checks on pull requests and pushes to `main`. It also tests recovery, curriculum navigation and reading without JavaScript in Firefox and WebKit. See the [deployment guide](docs/cloudflare-deployment.md) for hosting and preview settings.
