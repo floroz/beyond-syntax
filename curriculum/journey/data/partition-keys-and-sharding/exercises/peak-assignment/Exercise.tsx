@@ -110,7 +110,9 @@ export default function Exercise() {
             ))}
           </div>
         ))}
-        <div className="peak-note">Writer 1 takes over for removed writers.</div>
+        <div className="peak-note">
+          Counts show stock updates per minute. Writer 1 takes over for removed writers.
+        </div>
       </div>
       <div className="peak-plot">
         <div className="peak-limit" style={{ left: `${capacity * scale}%` }}>

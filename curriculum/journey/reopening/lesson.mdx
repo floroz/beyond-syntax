@@ -124,9 +124,9 @@ The incoming engineer tests last night’s split-order release on a copy. Ash is
 
 How would you let one request through while stopping the other and the 120 from the old software test?
 
-In the corrected sender, every writer takes the same lock on the order. Inside a transaction, acquire that lock, then read the runs in a **fresh view** that includes everything committed while you waited. A snapshot from before the wait could still show 20 free. If you can’t get a current view, abort and retry.
+Give each order a **lock**. Only one writer can hold it at a time, and every sender must use it. The first operator’s request takes the lock, checks the available quantity and records a reservation for 20 with its run ID. Those steps form one **transaction**. The database makes the reservation permanent at commit, then releases the lock. Only committed runs can be sent.
 
-Check what’s free, then save the reservation with its ID and quantity. Hold the lock through commit. Only committed runs can be sent.
+Meanwhile the second operator has been waiting. A copy of the order from before the wait would still show 20 free. Once the second request holds the lock, it needs a **fresh view** that includes the first reservation. If the database can’t supply one, abandon the transaction and try again.
 
 <Illustration id="order-lock" />
 

@@ -62,32 +62,32 @@ Now suppose sales alone exceed what one writer can handle, even on the largest s
 
 ## Test the busiest writer
 
-Here’s a made-up peak minute. Each writer can safely handle 100 units of the work that limits sales. Coast, Valley and Hill each need 60 units in that same minute. Assume each warehouse stays on one writer and its cost stays the same wherever it goes.
+Suppose a load test shows that one writer can process **100 stock updates per minute** while meeting checkout’s deadline. Each update takes about the same work. Count the updates requested in the busiest minute, grouped by the key you plan to use. An order that changes three stock rows contributes three updates. Counting orders would hide that difference.
 
-Two writers offer 200 units for 180 units of work. Try this assignment.
+In this example Coast, Valley and Hill each need 60 updates in **the same minute**. Two writers offer 200 updates for 180 requested. Try this assignment.
 
-| Writer | Warehouses | Work |
+| Writer | Warehouses | Updates |
 |---|---|---:|
 | 1 | Coast and Valley | 120 |
 | 2 | Hill | 60 |
 
-**Can two writers handle the current peak?** Move Valley, then try a third writer. Next choose **New contract**. Coast now needs 115 units. Does a fourth writer help if the key stays the same?
+**Can two writers handle the current peak?** Move Valley to writer 2. Add a third writer and move Valley onto it. Next choose **New contract**. Coast now needs 115 updates. Add a fourth writer. Can any arrangement work with the same key?
 
-For the contract you can also choose **By depot**. Assume Coast has two depots, North and South, with independent stock. Valley and Hill have one each. Every order draws from a single depot. Change the key, then try moving South alone.
+For the contract you can also choose **By depot**. Assume Coast has two depots, North and South, with independent stock. Valley and Hill have one each. Every order draws from a single depot. Change the key, then move South to writer 4.
 
 <Exercise id="peak-assignment" title="Which partition key can handle the peak?" />
 
-At the original peak, putting Valley with Hill gives the second writer 120 units. With three warehouses and two writers, someone always takes at least two warehouses. Three writers with one warehouse each can handle that peak.
+At the original peak, putting Valley with Hill gives the second writer 120 updates. With three warehouses and two writers, someone always takes at least two warehouses. Three writers with one warehouse each can handle that peak.
 
-With the contract, Coast needs 115 units, Valley 65 and Hill 60. Four writers would average just 60. With the warehouse key, one writer still has to take all 115 from Coast. This uneven concentration of work is called **skew**.
+With the contract, Coast needs 115 updates, Valley 65 and Hill 60. Four writers would average just 60. With the warehouse key, one writer still has to take all 115 from Coast. This uneven concentration of work is called **skew**.
 
 Two numbers can rule out a plan quickly. The busiest writer must carry at least the average load and at least the heaviest single key. Passing both checks still leaves you with the job of finding an assignment that fits. The first example passed with an average of 90 and a heaviest key of 60.
 
 ## A finer key changes the transaction
 
-Splitting Coast into North and South puts 60 and 55 units on the same writer at first. Move South to its own writer. With one writer per depot, the busiest now handles Valley’s 65 units. Three writers still can’t do it. Even the two lightest depots together need 115 units.
+Splitting Coast into North and South puts 60 and 55 updates on the same writer at first. Move South to its own writer. With one writer per depot, the busiest now handles Valley’s 65 updates. Three writers still can’t do it. Even the two lightest depots together need 115 updates.
 
-The design works because each stock unit belongs to exactly one depot. A query for all Coast orders must now reach both. The exercise models steady demand and leaves out the cost of moving records.
+The design works because each stock unit belongs to exactly one depot. A query for all Coast orders must now reach both. The exercise assumes steady arrivals and ignores the cost of moving records. If writing a tent sale costs ten times as much as writing a stove sale, replay the actual mix on each writer before trusting these counts.
 
 **What if an order can now include a tent from North and a stove from South, but the customer wants both or neither?** North can successfully reserve the tent while South refuses the stove. A local rollback on South cannot free North’s tent. The service would have to coordinate the reservations and recover unfinished orders after failures. I’d keep single-depot fulfillment if the business can accept fewer combinations. If mixed orders are essential, include coordination in the design and measure the peak again.
 
