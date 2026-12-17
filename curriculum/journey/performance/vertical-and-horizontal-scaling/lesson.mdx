@@ -1,12 +1,12 @@
 # Vertical and horizontal scaling
 
-Your service is falling behind. You can pay for a bigger machine or run more copies of the application. The same gap between arrivals and replies can justify either purchase.
+Delivery vans send 100 signed mileage readings a second and get just 60 confirmations back. Each van keeps its copy until it knows the service has saved the trip. Storage is running out, and the team has two quotes for the same hourly cost. Should it buy a larger database server or two more application servers?
 
-**Vertical scaling** gives one machine more resources. It can help work that must pass through a single server. **Horizontal scaling** adds machines and divides work among them. It helps only when you can distribute that work and the resources those machines share can keep up.
+**Vertical scaling** gives one machine more resources. **Horizontal scaling** adds machines and divides work among them. Either purchase could close a gap of 40 replies a second, depending on where the trips are waiting.
 
-For a request that visits several stages in sequence, each stage must handle the full arrival rate. The stage with the lowest sustainable rate is the **bottleneck**. Find where unfinished work accumulates, then measure how much each stage can do when it has plenty of work. An idle stage might simply be waiting for input.
+Every reading has to pass through several stages. The stage with the lowest sustainable rate is the **bottleneck**. An idle stage might simply be waiting for input, so measuring what it finishes today can underestimate what it could do with a steady supply of work.
 
-Suppose delivery vans send 100 signed mileage readings a second and get just 60 confirmations back. Each van keeps its copy until it knows the service has saved the trip. Storage is running out. A larger database server costs as much per hour as two more application servers.
+Compare two fleets with the same arrival and confirmation rates. For each one, find where unfinished work accumulates, then measure how much each stage can do when it has plenty of work.
 
 ## Find the stage that limits completions
 
@@ -18,7 +18,7 @@ In fleet A, the application servers finish checking 100 readings every second. T
 
 Separate tests with plenty of work show that each application server can check 60 readings a second. Together they can check 120. Adding two more would raise that to 240, all feeding the same writer that can finish only 60.
 
-For A, I’d put the bigger writer through a full test. Assume the upgrade doubles its tested rate and the standby can keep up. With both stages able to handle 120 readings a second and 100 still arriving, the backlog shrinks by 20 per second. At that pace it takes **two minutes** to clear the minute’s backlog.
+The bigger writer is the purchase worth testing for fleet A because every waiting trip has already passed its checks. Assume the upgrade doubles its tested rate and the standby can keep up. With both stages able to handle 120 readings a second and 100 still arriving, the backlog shrinks by 20 per second. At that pace it takes **two minutes** to clear the minute’s backlog.
 
 ## The same shortfall can call for the opposite purchase
 
@@ -35,7 +35,7 @@ Choose a purchase for A, then switch to B with the same purchase. **Which stage 
 
 <Exercise id="fleet-backlogs" title="Which upgrade clears the queue?" />
 
-For B, I’d test adding the servers instead. Four can check 120 readings a second and the writer can take all 120. Upgrading the writer alone would leave 40 more trips waiting for checks every second.
+For fleet B the extra application servers address the queue directly. Four can check 120 readings a second and the writer can take all 120. Upgrading the writer alone would leave 40 more trips waiting for checks every second.
 
 These rates assume independent trips, even distribution and servers that can check the next reading while earlier writes finish. On a real service, separate time spent checking from time spent waiting for a database connection. A queue outside an application server can grow for either reason.
 
@@ -52,7 +52,7 @@ Can those smaller pools keep up? After deployment, four servers must each handle
 | 50 milliseconds | 25 × 0.05 = 1.25 |
 | 200 milliseconds | 25 × 0.20 = 5 |
 
-At 50 milliseconds four connections leave room on average. At 200 milliseconds, the four servers together have 16 connections, each finishing five writes a second. Now the pools cap the fleet at **80 per second**. I’d test redistributing the allowance as servers come and go. If every write takes 300 milliseconds, even sharing all 24 perfectly gives only 80 per second. I’d investigate what keeps the connections busy before signing either quote.
+At 50 milliseconds four connections leave room on average. At 200 milliseconds, the four servers together have 16 connections, each finishing five writes a second. Now the pools cap the fleet at **80 per second**. Before buying hardware, test redistributing the allowance as servers come and go. If every write takes 300 milliseconds, even sharing all 24 perfectly gives only 80 per second. At that point the next question is what keeps each connection busy for so long.
 
 ## A higher rate can still miss a deadline
 
@@ -62,7 +62,7 @@ Send one reading every 10 milliseconds, alternating servers. That gives each ser
 
 The first two checks finish together at 16⅔ milliseconds. The writer starts one immediately, then another every 8⅓ milliseconds. To reply by 100, a write must start by 50. Only five can start in time. The sixth starts at 58⅓ milliseconds and replies at 108⅓.
 
-The twentieth write starts at 175 milliseconds, before the next batch arrives. The queue of writes waiting to start clears, yet only **five of twenty** replies meet the deadline each time. I’d test staggering sends if the vans can tolerate the delay before sending. If the deadline starts when a trip ends, that delay counts too. In that case we need a faster path through the burst.
+The twentieth write starts at 175 milliseconds, before the next batch arrives. The queue of writes waiting to start clears, yet only **five of twenty** replies meet the deadline each time. Staggering sends is worth testing if the vans can tolerate the wait before sending. If the deadline starts when a trip ends, that delay counts too. In that case the fleet needs a faster path through the burst.
 
 Before buying, replay real arrival times and follow every trip through its reply. Also test that a repeated trip earns credit once and every confirmed trip survives the loss of the writer. A van must still be able to erase its copy safely.
 

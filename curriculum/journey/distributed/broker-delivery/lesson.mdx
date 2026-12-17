@@ -1,16 +1,16 @@
 # Broker delivery and consumer offsets
 
-After a crash, how does a replacement worker know where to resume? Restart too early and it may repeat work. Restart too late and it can quietly skip a job. The decision depends on two records that may live on different machines. **What result survived, and where will the replacement start?**
+Finance approves one $20 lunch while the reporting service is offline. When it comes back, the report shows $40. In another run the lunch disappears entirely. Both times the replacement worker starts at exactly the position its predecessor saved.
 
-A **message broker** lets a producer publish work without waiting for a consumer to finish it. Here the broker retains an ordered list of messages called a **partition**. Each position in that list has a number, its **offset**. A **consumer** reads the messages and saves a position to resume from. Saving that position is a promise that it can safely skip the earlier entries.
+A **message broker** holds work until a **consumer**, here the reporting service, can read it. This broker retains an ordered list of messages called a **partition**. Each position in the list has a number, its **offset**.
 
-Finance publishes a $20 lunch approval while your reporting service is offline. The service is the consumer. Its job is to count each approved expense once, however often it has to read a message.
+Saving a position tells the replacement worker it can skip everything before that point. The trouble is that the report and the position live on different machines. To see what a crash can do, follow both records. **What result survived, and where will the replacement start?**
 
 ## What if progress and the result disagree?
 
 Start with a report total of $0. The broker has saved 41 for this consumer, meaning *read entry 41 next*. Entry 41 is the lunch. The next entry here is 42.
 
-The worker reads 41. Its place in memory moves to 42. The saved position stays at 41 until the worker explicitly changes it. We’ll run one worker at a time and keep every entry available to read again.
+Reading 41 moves the worker’s place in memory to 42. A replacement has no access to that memory, so it will use the saved position, still 41 until the worker explicitly changes it. In this example only one worker runs at a time and every entry stays available to read again.
 
 First let the worker add $20 in the report database, then save 42 at the broker. If both writes finish, a replacement sees $20 and starts at 42.
 
@@ -20,13 +20,13 @@ Now let the worker crash just after the addition. The database keeps $20. The br
 
 **Would saving 42 first fix the total?** Stop the worker between the same two writes, in the opposite order.
 
-This time the replacement starts at 42 with **$0** on the report. It skips the lunch entirely. We’ve traded a possible repeat for a possible omission.
+This time the replacement starts at 42 with **$0** on the report. Saving 42 told it that the addition was safe to skip, even though the crash prevented the addition from happening.
 
-Saving progress first gives **at most once** processing here. The worker may skip a message, but it won’t retry it after the addition. Saving progress afterwards gives **at least once** processing if we keep retrying and eventually succeed. Every message gets through, possibly more than once. Both broken reports can end up with the exact same saved offset, 42.
+Saving progress first gives **at most once** processing here. The worker may skip a message, but it won’t retry it after the addition. Saving progress afterwards gives **at least once** processing if the worker keeps retrying and eventually succeeds. Every message gets through, possibly more than once. Both broken reports can end up with the exact same saved offset, 42.
 
 ## Save the result and the offset together
 
-I’d give the report database responsibility for both writes. Keep one row per partition and always tell the broker to resume from that row’s `next_offset` when a worker takes over. Turn off automatic offset saves. The broker still keeps the list.
+Both failures start with a crash that leaves one write standing on its own. Moving the saved position into the report database lets the database commit both changes together. The broker still keeps the list, but automatic offset saves are off. Each replacement reads the report row for its partition and asks the broker to resume at that row’s `next_offset`.
 
 Here’s the entire update for the lunch in partition P. The report stores money in cents. This SQL statement runs as one transaction, so the two changes survive together or neither does.
 
@@ -56,15 +56,15 @@ There’s another way to survive a repeat. Suppose Finance gives the lunch a uni
 
 Storing by ID leaves $20 and a saved position of 41 at the crash. The replacement reads 41 again and finds L7 already counted. Both paths through the single transaction also leave **$20** after recovery. That’s an **exactly-once effect** in the report for position 41. The worker may have read that position twice.
 
-I’d use the single update for an ordered running total when the producer guarantees one entry per approval. We pay for a transaction on each advance, but we can keep one row per partition. If two workers can overlap during handover, the offset check lets either act first. To exclude an old worker, advance an ownership number on the same row at handover and check that number in the update too.
+When the producer guarantees one entry per approval, a single update can maintain the ordered running total with just one row per partition. The cost is a transaction on each advance. If two workers can overlap during handover, the offset check lets either act first. To exclude an old worker, advance an ownership number on the same row at handover and check that number in the update too.
 
 ## What counts as the same expense?
 
-Now Finance can publish the same approval twice. The lunch at 41 appears again at 58, still labelled L7. Entry 59 is L8, another genuine $20 lunch. Ignore other expenses. How much will our offset check let through?
+Now Finance can publish the same approval twice. The lunch at 41 appears again at 58, still labelled L7. Entry 59 is L8, another genuine $20 lunch. Ignore other expenses. How much will the offset check let through?
 
-All three positions are different, so we get **$60**. Treat equal amounts as repeats and we’d count just **$20**.
+The offset check accepts three different positions and reports **$60**. Comparing amounts would make the opposite mistake. It would discard both later entries, including the genuine second lunch, and report just **$20**.
 
-When Finance can resend approvals, I’d instead make the report a sum of rows with a unique approval ID. Save L7 once, recognize it at 58 and add L8 at 59 for a total of **$40**. Check that repeated IDs carry the same details and investigate conflicts. Keep the rows as long as a repeat can arrive.
+When Finance can resend approvals, the report needs a row for each unique approval ID. Save L7 once, recognize it at 58 and add L8 at 59 for a total of **$40**. Check that repeated IDs carry the same details and investigate conflicts. Keep the rows as long as a repeat can arrive.
 
 This costs a growing set of expense rows and an index for finding IDs. The row itself is the contribution to the report. A separate list of “seen” IDs saved *before* adding the money would bring back the missing lunch.
 
@@ -72,7 +72,7 @@ This costs a growing set of expense rows and an index for finding IDs. The row i
 
 Suppose two tasks handle entries 58 and 59 in parallel. The task at 59 finishes while 58 is still waiting. You can see that L8 is on the report, but you don’t yet know what’s at 58. Can you save 60?
 
-I’d keep the saved position at **58**, the first unfinished entry. In our example a repeat lookup of L7 will quickly finish. But if 58 held a new approval, saving 60 would skip it forever after a crash. Once both are done, advance to 60. Use the broker’s actual positions, since offsets can have gaps.
+Keep the saved position at **58**, the first unfinished entry. The replacement can quickly recognize L7 as a repeat. If 58 had held a new approval, saving 60 just because 59 had finished would have lost that approval on restart. Once both are done, the worker can advance to 60. The broker supplies the actual positions because offsets can have gaps.
 
 ## Where does the guarantee end?
 

@@ -1,16 +1,16 @@
 # Replication and read consistency
 
-Your directory of illustrators serves thousands of profile views for every edit. To leave more room for saves, you send visitors to a second database. Should you send the illustrator there too, straight after they save?
+An illustrator changes their city from Leeds to York. The directory says *Saved*. They refresh the page and see **Leeds**. An engineer checks both databases and finds the York edit on disk on both machines. How could the page still be out of date?
 
-Try it on your profile. Change your city from Leeds to York. The site says *Saved*. You refresh and see **Leeds**. Your edit is already on disk on both machines.
+The directory serves thousands of profile views for every edit. Sending visitors to a second database leaves more room for saves on the first. Visitors can tolerate a slightly older profile, but someone who has just made an edit needs evidence that the site kept it.
 
-**Replication** keeps copies of the data on different machines. **Read consistency** describes which changes a read must reflect. Visitors can tolerate a slightly older profile. For the illustrator, we want every refresh after a successful save to show a version that includes their edit or report that it can’t verify one. That promise is called **read-your-writes**. A later correction to “Near York” counts too.
+**Replication** keeps copies of the data on different machines. **Read consistency** describes which changes a read must reflect. For the illustrator, every refresh after a successful save should show a version that includes the edit or report that the site can’t verify one. That promise is called **read-your-writes**. A later correction to “Near York” counts too.
 
 To choose where to send a read, work backwards from that promise. **Which edit must the answer include? Which copy has applied it? When does the query take its view of that copy?** A fast reply from the wrong view can be perfectly accurate about the past.
 
 ## Why a snapshot can miss a saved edit
 
-The **primary** database takes all edits. It sends a numbered list of changes, the **log**, to a **replica** called East. In our directory, the site says *Saved* once the primary has committed the edit and East has stored the log entry on disk. East can recover that entry after a restart. With **asynchronous replication**, the primary could confirm a save before East even received it.
+The **primary** database takes all edits. It sends a numbered list of changes, the **log**, to a **replica** called East. In this directory, the site says *Saved* once the primary has committed the edit and East has stored the log entry on disk. East can recover that entry after a restart. With **asynchronous replication**, the primary could confirm a save before East even received it.
 
 East still has to work through the log in order and apply each change to the profiles it serves. That’s **replay**. The delay before a change becomes visible on the replica is one form of **replication lag**.
 
@@ -36,7 +36,7 @@ At 819 you still get Leeds. Start after 820 and you get **York, 8**. The disk he
 
 ## Which reads can wait for a replica?
 
-For a handful of editors, I’d bypass stored answers and start a fresh query on the primary after each save. Visitors can keep using East. That puts a few reads back on the machine we wanted to protect, but editors don’t have to wait for East to replay their edits.
+With only a handful of editors, the site can bypass stored answers and start a fresh query on the primary after each save. Visitors can keep using East. That puts a few reads back on the machine handling edits, but editors never have to wait for East to replay their own changes.
 
 Sending the editor back to East after a second is tempting. If replay takes three seconds, a refresh after two seconds can still show Leeds. Instead, have the save return the profile revision, **8**, and the log position of its commit, **820**. Carry 820 with the editor’s reads. Use East once it has applied at least that much of the same log, then take a fresh snapshot there.
 
@@ -44,13 +44,13 @@ Suppose two editor requests arrive together. One has **25 milliseconds** to fini
 
 Reserve the query time before you budget for replay. The 25 ms request can wait only **25 − 10 = 15 ms** before it must start. How would you route the two reads if the primary has room?
 
-Now suppose the primary is full. A second replica, West, has applied 819. Is that close enough? We need evidence that West can apply 820 **and start the query** within 15 ms. A start at 15 finishes exactly on time. At 16 the reply arrives a millisecond late. If no copy qualifies in time, tell the editor the updated profile is temporarily unavailable.
+Now suppose the primary is full. A second replica, West, has applied 819. Is that close enough? The site needs evidence that West can apply 820 **and start the query** within 15 ms. A start at 15 finishes exactly on time. At 16 the reply arrives a millisecond late. If no copy qualifies in time, tell the editor the updated profile is temporarily unavailable.
 
 **Route both refreshes.** This time, keep Leeds off the screen. Start with room on the primary. Then fill it and try West instead. Assume West can take both reads as soon as it applies 820.
 
 <Exercise id="editor-deadlines" title="Route two refreshes before their deadlines" />
 
-With room on the primary, I’d send it the short request. Starting immediately on East would meet the time limit but return Leeds. The longer request can wait for East and finish in **35 + 10 = 45 ms**, saving a primary read. With a full primary and West ready at 16 ms, only the longer request can succeed. Moving replay one millisecond earlier makes West usable for the short one too.
+With room on the primary, the short request belongs there because East’s 35 ms wait alone exceeds the deadline. Starting immediately on East would meet the time limit but return Leeds. The longer request can wait for East and finish in **35 + 10 = 45 ms**, saving a primary read. With a full primary and West ready at 16 ms, only the longer request can succeed. Moving replay one millisecond earlier makes West usable for the short one too.
 
 If most reads need this guarantee, you could wait for East to **apply** each edit before showing *Saved*. Then a fresh query there can see it right away. Every save now depends on East’s replay, even when nobody refreshes. If replay stops, saves can hang. And West still needs its own check.
 
@@ -58,7 +58,7 @@ If most reads need this guarantee, you could wait for East to **apply** each edi
 
 Suppose East is caught up and the page still says Leeds. A cache can reuse an old answer without running the query. Or a slow reply from before the save can arrive after a newer one. Routing the next query correctly solves neither problem.
 
-Suppose we want the promise to survive reloading the page or switching devices. Before confirming a save, the service records the highest revision this editor has saved for profile 27. It updates that record and the edit together on the primary. When reopening the page after the York edit, the app reads that minimum, 8, from the primary with a fresh snapshot before showing any cached answer.
+Suppose the illustrator needs the same guarantee after reloading the page or switching devices. Before confirming a save, the service records the highest revision this editor has saved for profile 27. It updates that record and the edit together on the primary. When reopening the page after the York edit, the app reads that minimum, 8, from the primary with a fresh snapshot before showing any cached answer.
 
 Now follow the tab that stayed open throughout the edit. Start with a minimum of 7. The app calls `onSave` as soon as the save succeeds, before showing *Saved*. Here `render` replaces the city text on screen. All versions belong to one history.
 
@@ -90,7 +90,7 @@ The screen shows **Leeds**, then **Checking…** as the save raises the minimum 
 
 Now imagine a save of revision 9 followed by a late acknowledgment for 8. Calling `onSave(9)` and then `onSave(8)` leaves the minimum at 9. Neither 7 nor 8 could now replace the waiting message. If no verified answer arrives in time, switch to an unavailable message.
 
-An open phone page won’t hear the laptop’s save acknowledgment. For an account-wide promise, check the latest saved minimum on each refresh too. That extra primary lookup may cost as much as fetching the city itself. For this small profile I’d take the fresh primary read. For a large page assembled from many cached fields, checking one small revision may be worth it.
+An open phone page won’t hear the laptop’s save acknowledgment. For an account-wide promise, check the latest saved minimum on each refresh too. That extra primary lookup may cost as much as fetching the city itself. For this small profile a fresh primary read can return the city in that same trip. For a large page assembled from many cached fields, checking one small revision may be worth it.
 
 ## When a higher number misleads
 
@@ -104,7 +104,7 @@ A second device may have no receipt at all. Before resuming account-wide reads, 
 
 Suppose a colleague withdraws an assistant’s access after the assistant’s last save. East has replayed the save but hasn’t applied the withdrawal. The very same replica can satisfy read-your-writes for the profile and wrongly allow the assistant to download a private file.
 
-For a check that starts after a completed withdrawal, I’d require the permission service to see that withdrawal regardless of who made it. In this example one primary orders all permission changes. A fresh check there before granting the download can see every withdrawal completed before the check began. If the service can’t verify the active primary, deny the download until it can. That can block legitimate users during an outage. A public directory listing can tolerate an older answer and keep serving visitors from East.
+For a check that starts after a completed withdrawal, the permission service must see that withdrawal regardless of who made it. In this example one primary orders all permission changes. A fresh check there before granting the download can see every withdrawal completed before the check began. If the service can’t verify the active primary, deny the download until it can. That can block legitimate users during an outage. A public directory listing can tolerate an older answer and keep serving visitors from East.
 
 When investigating a stale page, trace one refresh all the way through. Which save did it owe the editor? Which database supplied the snapshot, how far had it replayed then, and did a cache answer instead? Compare the revision returned with the one the app actually displayed. Seeing York on both machines a minute later can’t tell you which step went wrong.
 

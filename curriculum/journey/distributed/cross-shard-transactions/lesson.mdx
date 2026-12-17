@@ -1,10 +1,10 @@
 # Cross-shard transactions
 
-Splitting a database can spread the load across machines. It can also split a decision that used to fit in one transaction. When you review a proposed split, trace **which writes must survive together** and **which facts must stay true for those writes to be safe**.
+A film crew reserves the actor it needs for Friday afternoon. Then a broken connection leaves the stage open for another crew to take. The actor’s diary shows a commitment to a recording that might have nowhere to happen. Would booking the stage first have helped?
 
-A **shard** holds part of the data. A **cross-shard transaction** includes work on more than one shard. Suppose two film studios, Cedar and Dock, each keep their bookings on a separate shard. They share Actor 7, whose only diary lives on Cedar’s shard.
+Cedar and Dock are two studios that keep their bookings in separate parts of the database, called **shards**. Dock needs its own stage and Actor 7 from 17:20 to 17:45. The actor works for both studios and has a single diary on Cedar’s shard.
 
-Dock needs its own stage and Actor 7 on Friday from 17:20 to 17:45. A confirmation commits the crew to hiring a sound engineer. Can the service promise both resources, exclusively, even if a link breaks or a second crew books at the same time?
+The crew will hire a sound engineer as soon as the service confirms the booking. That makes two questions important for this **cross-shard transaction**, a transaction that spans both shards. **Which writes must survive together? Which facts must stay true for those writes to be safe?**
 
 ## What must commit together?
 
@@ -14,7 +14,7 @@ Both calendars are free. Dock reserves the actor on Cedar’s server. The link f
 
 Save the stage first and the same failure leaves Dock with a stage and nobody to record. A later cleanup could free it, but another crew may already have been turned away.
 
-I’d require **atomic commitment** across the two shards. Each booking has one final outcome. Either both reservations stick or neither does. If the service can’t establish the outcome yet, it keeps the request open. The crew waits for a verified booking before hiring anyone.
+The crew needs **atomic commitment** across the two shards. Each booking has one final outcome, so either both reservations stick or neither does. If the service can’t yet establish which outcome won, the request stays open and the crew waits before hiring anyone.
 
 ## Which checks must survive a race?
 
@@ -30,7 +30,7 @@ One way to protect the check is **serializable execution**. The result must fit 
 
 ## Put the availability check inside the transaction
 
-Suppose `friday_claims` lists active reservations for this Friday across both shards. Each row names one resource, a stage or an actor, with start and end times on the same clock. Assume the database supports serializable transactions across shards. Here’s where I’d start Dock’s transaction.
+Suppose `friday_claims` lists active reservations for this Friday across both shards. Each row names one resource, a stage or an actor, with start and end times on the same clock. Assume the database supports serializable transactions across shards. Dock’s transaction has to start before the availability query so the database knows which observations its inserts depend on.
 
 ```sql
 BEGIN TRANSACTION
@@ -80,9 +80,9 @@ Dock has the same evidence in both cases. It must recover the decision. Until th
 
 If the studios hire separate casts, partitioning by studio keeps every booking local. Each studio still needs to prevent overlapping reservations, but a broken link to the other studio no longer stalls a shoot.
 
-With a shared cast, moving a copy of the diary to Dock for faster searches doesn’t help at commit. Both studios could read “free” and sell the same hour. I’d first test keeping the two studios together. Measure their combined peak writes, including the shared diary, and rehearse recovery on one writer. If they fit, we can give up some freedom to scale the studios independently and keep one local transaction.
+With a shared cast, moving a copy of the diary to Dock for faster searches doesn’t help at commit. Both studios could read “free” and sell the same hour. A useful first test is whether one writer can handle both studios. Measure their combined peak writes, including the shared diary, and rehearse recovery on one writer. If they fit, keeping one local transaction may be worth giving up the ability to scale the studios independently.
 
-Suppose they don’t fit. If we keep the split, I’d test the cost by pausing Cedar just after Dock prepares. How long do competing bookings wait? Can unrelated crews still get a worker while those requests are stuck?
+If the studios have to stay on separate writers, pause Cedar just after Dock prepares. That exposes the cost of the split. How long do competing bookings wait? Can unrelated crews still get a worker while those requests are stuck?
 
 Now change the promise. A casting site only collects expressions of interest. Several crews can ask for the same actor, and nobody hires anyone until a separate confirmation. The site can save each request locally and keep accepting requests during an outage. Crews get a faster receipt and may face a later refusal. The moment someone wants to turn that receipt into an exclusive reservation, the shared decision comes back.
 

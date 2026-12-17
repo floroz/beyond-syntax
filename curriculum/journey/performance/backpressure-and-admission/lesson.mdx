@@ -1,12 +1,12 @@
 # Backpressure and admission
 
-When requests arrive faster than a service can finish them, a queue grows somewhere unless you slow the source or turn work away. An empty queue on the server can mean every caller is waiting outside it.
+A cyclist asks a route planner for directions. The service that converts addresses to coordinates reports an empty queue, but the cyclist is still waiting for both ends of the route. Where did the delay go?
 
-**Admission control** decides which work a service accepts. **Backpressure** is feedback that makes the sender slow down when the receiver runs short of capacity. Neither tells you which waiting job is most important. That’s a separate **scheduling** decision.
+The planner is also putting repair shops on the map. Both kinds of work need the same service, which runs two jobs at a time and immediately refuses anything it can’t start. If the planner holds the extra jobs, the service can report an empty queue throughout the rush.
 
-Imagine your route planner uses one service to turn street addresses into map coordinates. A cyclist needs two coordinates for directions. A background update uses the same service to put repair shops on the map.
+**Admission control** decides which jobs the service accepts. **Backpressure** is feedback that makes the planner slow down when the service runs short of capacity. That still leaves a **scheduling** decision about which waiting job gets the next free place.
 
-The service runs two jobs at once and immediately refuses any it can’t start. You own the planner. When should it send another job, and which one should it send?
+The cyclist needs two coordinates before the planner can give directions. What happens if the planner gives each kind of work an equal share of the available places?
 
 ## Follow one update from the planner
 
@@ -52,7 +52,7 @@ All four waiting jobs can still finish if started now. Sorting by deadline puts 
 
 The addresses run from 4 to 5. The remaining batches run from 5 to 9. The cyclist gets directions, and the map is ready a second early.
 
-I’d send both addresses first with these deadlines. Each of those last batches waited **five seconds** in the planner. Measure from the job’s original arrival, even if it spends the whole wait upstream of the service.
+Giving both places to the cyclist works because the map can afford to wait one more second and the route can’t. Each of the last batches waited **five seconds** in the planner. Measuring only from the instant the service accepts a batch would hide all five seconds.
 
 ## Pace the sends separately from choosing the order
 
@@ -69,7 +69,7 @@ Jobs release places before new attempts at the same instant. Results reach the u
 
 With prompt notices the planner sends six calls, two each at 0, 4 and 5. Trying every second produces exactly the same six starts, plus **sixteen refusals**. For example, at second 1 all four waiting jobs try to get in while both places are occupied.
 
-I’d use prompt notices here. That requires reliable tracking of free places. Either way, bound the planner’s waiting list and tell callers when you can’t take more work. Watch the oldest batch’s age. A steady stream of urgent routes could keep pushing it back.
+Prompt notices avoid sixteen failed calls without delaying either result. They also require the planner to track free places reliably. Whatever signal the planner uses, it needs a limit on its own waiting list and a way to turn new work away. The age of the oldest batch reveals whether a steady stream of urgent routes keeps pushing it back.
 
 ## A late signal can cost the whole route
 
@@ -77,7 +77,9 @@ Delay each notice by one second. At second 4 both places are free and the planne
 
 A single check at **second 4** also rescues the route. Assume the check is instant and identifies the releases it covers. Send both addresses then. Ignore the two notices at 5 for releases already counted. The addresses finish at 5 and their notices arrive at 6. The last batches run from 6 to 10, exactly on time. That costs six submissions and one check.
 
-With exact durations and exclusive access we could set timers for 4 and 5. When durations vary, a check tells us whether a place really is free. If the batches run late, even an instant check can’t rescue the route. And only a definite refusal lets us assume that nothing started. After a timeout, check the outcome before repeating work that could have taken effect.
+With exact durations and exclusive access, timers for seconds 4 and 5 would work. When durations vary, a check can establish whether a place is actually free. If the batches run late, even an instant check can’t rescue the route.
+
+A definite refusal also tells the planner that the job never started. A timeout leaves that question open, so the planner needs to check the outcome before repeating work that could have taken effect.
 
 ## Check whether the work can fit
 
@@ -87,9 +89,9 @@ Limiting starts alone doesn’t protect the service either. A **rate limit** res
 
 Go back to the original six jobs with instant notices and move the map deadline to second 8. Four batches need sixteen seconds of work. Two places supply exactly sixteen by then. The cyclist needs two more. Whichever order you choose, someone misses out.
 
-If the map must go live at 8, I’d reserve both places for batches and tell the cyclist immediately that we can’t meet the route deadline. To promise both, we’d have to shorten the work or run some elsewhere. Before tuning retries, check whether the work can fit at all.
+If the map must go live at 8, both places belong to the batches for the full eight seconds. The planner can tell the cyclist immediately that it can’t meet the deadline. Promising both results would require shorter jobs or somewhere else to run them. Changing the retry interval can’t create those two missing seconds of work.
 
-Consider a video export service with a queue on disk. A worker asks for another export only after finishing one. That feedback protects the worker, yet uploads can still fill the disk. If the submission endpoint can’t slow its callers, I’d cap queued bytes and refuse new exports before promising a place. Customers may have to return later, but the service can keep the jobs it has accepted.
+Consider a video export service with a queue on disk. A worker asks for another export only after finishing one. That feedback protects the worker, yet uploads can still fill the disk. If the submission endpoint can’t slow its callers, it can cap queued bytes and refuse new exports before promising a place. Customers may have to return later, but the service can keep the jobs it has accepted.
 
 <Editorial>
 

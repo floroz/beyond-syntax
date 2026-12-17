@@ -1,12 +1,12 @@
 # Load balancing
 
-Adding a second server gives you another place to send work. It also gives you a decision on every request. If one server is busy with an unusually expensive job, should it still get half the traffic?
+A photographer clicks through a gallery. One preview stays grey while the next pops into focus. Two servers share the clicks equally, yet one is still working on a large contact sheet while the other is ready for more. Should the next click go to the server whose turn it is?
 
-A **load balancer** chooses a server for each request. **Round robin** gives each server a turn. It’s simple and needs no report about work in progress. A policy that counts **outstanding requests** instead tracks assignments that haven’t produced a reply yet. It can steer work away from a growing queue, but a count tells you little about the cost of each job.
+A **load balancer** chooses a server for each request. **Round robin** gives each server a turn without asking how much work it has left. A policy that counts **outstanding requests** tracks assignments that haven’t produced a reply yet. It can steer work away from a growing queue, but one large image still counts the same as a small one.
 
-To compare policies, follow a request from assignment to the moment the user can see the result. Check who else waits when you move it.
+Both servers resize pictures and send them to the same database for saving. The photographer can see a picture only after that save finishes.
 
-Imagine clicking through a photo gallery. One preview stays grey while the next pops into focus. Two servers resize the pictures. They share the database that saves the results.
+Follow a click from assignment through to the screen. If a change gets one image to the database sooner, which other image might have to wait behind it?
 
 ## Trace the fourth click
 
@@ -29,7 +29,7 @@ Send that fourth click to B instead. B resizes it from 4 to 5, just as the datab
 
 ## Count the replies each server still owes
 
-In our gallery a request counts against its original server from assignment until the picture appears, even while the database is saving it.
+In this gallery a request counts against its original server from assignment until the picture appears, even while the database is saving it.
 
 At second 4, A owes the sheet and preview 2. B owes only preview 3. The **fewest outstanding requests** rule sends work to whichever server owes fewer replies. The last argument gives the original round-robin turn to use when the counts tie.
 
@@ -62,7 +62,7 @@ Start with one-second saves and follow preview 6, due at second 10. **Switch eac
 
 With **one-second saves**, preview 3 appears at second 5 and preview 4 starts saving under the counting rule. B owes just that one reply. A still owes the sheet and preview 2. B gets click 5 too.
 
-B can finish a reply at each new click while A still owes two. Counting sends every preview from 3 through 12 to B. Eleven of twelve appear on time. Round robin sends every even click behind the sheet, so only six make it. The sheet appears at 13 either way. I’d use the counts here.
+B can finish a reply at each new click while A still owes two. Counting sends every preview from 3 through 12 to B. Eleven of twelve appear on time. Round robin sends every even click behind the sheet, so only six make it. The sheet appears at 13 either way. Counting outstanding requests is worthwhile here because five more previews meet the deadline without making the sheet late.
 
 ## Faster resizing can delay another image
 
@@ -77,7 +77,7 @@ The sheet reaches storage at second 12 either way. Under round robin, preview 11
 | Round robin | 1, 3, 5, 7, 9 | 20 s |
 | Fewest outstanding | 1, 3, 5, **6**, 7, 9 | 23 s |
 
-Only preview 1 appears on time under either rule. Even the second save finishes at 8, too late for preview 3, due at 7. Getting preview 6 to storage earlier makes the sheet late without delivering another preview on time. I’d keep round robin for this workload and investigate the shared save queue.
+Only preview 1 appears on time under either rule. Even the second save finishes at 8, too late for preview 3, due at 7. Getting preview 6 to storage earlier makes the sheet late without delivering another preview on time. Keeping round robin protects the sheet for this workload. Improving the previews now depends on finding out why saves take so long.
 
 ## Check the result for each kind of work
 
@@ -85,7 +85,7 @@ With both servers healthy, each takes one second per preview and four per sheet.
 
 A different service makes the limits of counting clearer. Suppose two servers answer searches. A returns immediate errors because it has lost access to the index. B still returns results. Which server looks less busy?
 
-A frees its place on every error. A balancer counting unfinished searches could send it most of the traffic. I’d take A out of rotation based on failed searches, check whether B can handle the extra load and limit new requests if necessary. Probe A with a known search while it’s out of rotation so you can restore its capacity as soon as it returns correct results again.
+A frees its place on every error. A balancer counting unfinished searches could send it most of the traffic. The failed searches are a reason to take A out of rotation, check whether B can handle the extra load and limit new requests if necessary. Probe A with a known search while it’s out of rotation so you can restore its capacity as soon as it returns correct results again.
 
 For a routing change, replay different arrival orders and job sizes. Check how fresh the counts are and compare **correct results delivered on time for each kind of work**. That would expose both the failing search server and the late contact sheet.
 

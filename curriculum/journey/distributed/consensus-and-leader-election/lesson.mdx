@@ -1,10 +1,10 @@
 # Consensus and leader election
 
-A health check can tell you which servers are responding. Can it tell you which one can safely take over writes? A fast replacement with an incomplete history can quietly undo a promise your service already made.
+A radio producer gets confirmation that a band has the Sunday slot from 10:00 to 11:00. The server that confirmed it loses contact with the other two. Both of their calendars still show the hour as free. Can either server take over without giving the band’s slot away?
 
-**Leader election** chooses who puts new requests in order. **Consensus** lets the servers agree on decisions that survive a change of leader. If the decisions are stored as a sequence of requests, every new leader must preserve the part of that sequence already agreed.
+The station has three servers, A, B and C. **Leader election** chooses which one puts new requests in order. **Consensus** lets the servers agree on decisions that survive a change of leader. For the producer, that means the next leader has to honor the concert even if the band never calls back to check.
 
-Suppose three servers, A, B and C, schedule shows for a radio station. A producer wants to give a band the Sunday slot from 10:00 to 11:00. When can the service reply *Confirmed*? If A then loses contact with B and C, what evidence should they use to elect its replacement?
+A health check can establish that B and C are responding. To choose between them, the station needs evidence of what each one has saved and what it can recover before it accepts the next booking.
 
 ## What makes a booking binding?
 
@@ -26,7 +26,7 @@ B never gets A’s message saying 41 is committed. B has the request on disk, ye
 
 The two servers that stored the concert were A and B. Any two-server majority must include at least one of them. That overlap gives a voter a chance to protect the concert. Its voting rule determines whether it does.
 
-Now A loses contact with B and C. A can still hear from producers. It writes a gardening show from 11:00 to noon at entry 42, also in term 7. The time fits, but A can’t get the second copy. I’d leave that request pending.
+Now A loses contact with B and C. A can still hear from producers. It writes a gardening show from 11:00 to noon at entry 42, also in term 7. The time fits, but A can’t get the second copy. The gardening show must stay pending because a new leader could legitimately take over without ever seeing it.
 
 C stops hearing from A, starts an election in term 8 and votes for itself. C needs B’s vote to win. Here’s the last entry each server has saved.
 
@@ -66,7 +66,9 @@ The result is `false`. C is running in term 8, but its last entry comes from ter
 
 <Exercise id="last-log-entry" title="Which voting rule protects the confirmation?" />
 
-Choosing by applied index lets C win in either history because both calendars stop at 40. Counting entries lets the longer C win and replace the concert with an uncommitted request. Raft refuses C in both cases. When B runs in a later election, even the longer C can vote for it. B’s last entry comes from term 7, which beats 6.
+The applied index makes B and C look identical because both calendars stop at 40. Counting entries makes C look better in the second history, even though its extra requests come from an older term and conflict with the concert. Either rule could give C the votes to replace a confirmed booking.
+
+Raft refuses C in both cases. When B runs in a later election, even the longer C can vote for it. B’s last entry comes from term 7, which beats 6.
 
 When does the index matter? Compare A and B in the table. Both logs end in term 7. A’s entry 42 puts it ahead of B’s 41 in the voting test, even though the gardening show is still unconfirmed.
 
@@ -80,7 +82,7 @@ B adds entry 42 in term 9, a **no-op**. It changes nothing on the calendar. Its 
 - B backs up to the last match, entry 40 from term 6. C can now store the concert followed by the no-op and acknowledge both.
 - B receives the acknowledgment. Two servers have stored 42 from term 9. B commits through 42, applies the concert and tells C how far to commit. C applies the concert too.
 
-We know A committed 41. B lacks that evidence. Raft lets B count copies of a **current-term** entry to settle everything through it. A new booking request could do that job too.
+The producer has a confirmation because A knew it had committed 41. B has the entry but never received that news. Raft lets B count copies of a **current-term** entry to settle everything through it. A new booking request could do that job too.
 
 Now a producer asks for a phone-in from 10:30 to 11:30. B and C store the request as entry 43 in term 9. **Can the request commit even though the programme won’t fit?**
 
@@ -104,7 +106,7 @@ Had A also stored a term 4 entry on both A and C, the play’s term 3 would lose
 
 Return to the station’s election in term 9. Suppose C goes offline just after voting for B, while A is still isolated. B won the election, yet it can’t commit the no-op or confirm a new show. Even a fresh answer to “Is eleven still free?” needs more evidence. In Raft’s read procedure the leader first commits an entry in its term, checks with a majority that it still leads for this read and waits until its calendar reflects the required entries.
 
-I’d pay the wait for another server on each booking to keep a confirmed slot through a takeover. Progress requires a majority able to communicate long enough to elect a leader and copy entries. During a longer outage the station can still take tentative requests if producers understand they may be refused.
+Waiting for a second server on each booking buys the station a promise it can keep through a takeover. Progress requires a majority able to communicate long enough to elect a leader and copy entries. During a longer outage the station can still take tentative requests if producers understand they may be refused.
 
 Now suppose the application servers all use one shared database. It preserves acknowledged reservations across failover, prevents overlapping bookings and rejects writes from previous owners. Could C take over with an empty local calendar? Yes, if it obtains write authority and loads the schedule from that database before acting. An election among application servers can just assign the work. The database now carries the cost of protecting the schedule. If C can’t reach it, winning the vote still won’t sell an hour.
 

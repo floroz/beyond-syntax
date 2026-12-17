@@ -1,16 +1,16 @@
 # Partial failure and timeouts
 
-A network call times out. Should the error handler offer *Try again*? For a read, a second request might just cost extra work. For a write, that button could perform the same action twice.
+“Shall I tap again?” A buyer has tapped her card for the last lemon cake at a market. Two seconds later the till offers *Try again*. The seller checks the payment company’s list of completed charges and finds nothing. Could the buyer still end up paying twice?
 
-A **timeout** tells you that the caller stopped waiting. It says nothing conclusive about what the other machine did. One part of a system can fail while the rest keep working. That’s **partial failure**. A slow but healthy service can produce exactly the same timeout as a broken connection.
+A **timeout** tells the seller that the till stopped waiting. The payment company has its own clock and can keep working after the till gives up. When one part of a system fails while the rest keep working, that’s **partial failure**. A slow but healthy service can produce exactly the same timeout as a broken connection.
 
-Before choosing a recovery action, separate three outcomes. The service might never have received the request. It might still be working. Or it might have finished and lost the reply. Which of those can your caller rule out?
+Before choosing a button for the till, separate three possibilities. The company might never have received the request, it might still be working, or it might have finished and lost the reply. Which of those possibilities does the empty list rule out?
 
 ## One tap, two clocks
 
-“Shall I tap again?” A buyer has tapped her card for the last lemon cake at a market. After two seconds your till offers *Try again*. That button starts a separate €18 payment. If the first one goes through as well, the buyer pays €36.
+The cake costs €18. In this till, *Try again* starts a separate payment. If the first one goes through as well, the buyer pays €36.
 
-Suppose the till saves sale 27 and gives the payment attempt a reference, 91. At 11:44:58 it sends the company a request for 1,800 cents. In this example the till’s payment software lets us set a local time limit in milliseconds.
+Suppose the till saves sale 27 and gives the payment attempt a reference, 91. At 11:44:58 it sends the company a request for 1,800 cents. In this example the till’s payment software accepts a local time limit in milliseconds.
 
 ```ts
 const result = await collect({
@@ -30,7 +30,7 @@ Give the list every advantage. It shows every charge completed by the instant of
 
 <Illustration id="market-till" />
 
-The list was exactly right. **A check tells you what has finished so far.** It can’t stop an unfinished request from succeeding a second later.
+The list was exactly right at 11:45:00. Attempt 91 was already at the company, but it had another second of work left. **A check tells the seller what has finished so far.** It gives no protection against a charge that finishes just after the check.
 
 ## Which button belongs on the till?
 
@@ -47,13 +47,13 @@ These are the totals once all the requests have finished.
 | Never arrived | €0 | €18 |
 | Finished after the check | €18 | €36 |
 
-I’d offer *Check this attempt*. That protects the buyer from a second charge. It also leaves the stall with an unpaid order if the first request vanished.
+The seller can offer *Check this attempt* in both histories because a lookup has no way to create a second charge. The cost is visible in the first row. If the original request vanished, the stall still has an unpaid order and the buyer is still waiting for the cake.
 
-A third possibility is that the company completed the charge **before** the timeout and only the reply went missing. Our perfectly current list would have shown €18, so the empty check rules that out. If the list itself can fall behind, all three histories fit the same screen.
+A third possibility is that the company completed the charge **before** the timeout and only the reply went missing. The perfectly current list in this example would have shown €18, so the empty check rules that out. If the list itself can fall behind, all three histories fit the same screen.
 
 ## Keep an unknown outcome through a restart
 
-It’s tempting to store just *paid* or *failed*. Where would you put a timeout? A failed sale invites a second charge. A paid sale lets an unpaid order leave the stall. I’d save the sale, amount, permission to charge and attempt reference **before sending** and keep the attempt *unresolved* until the company can settle it.
+A till that stores only *paid* or *failed* forces the next shift to guess. A failed sale invites a second charge, while a paid sale lets an unpaid order leave the stall. Saving the sale, amount, permission to charge and attempt reference **before sending** gives the next shift a third option. It can keep the attempt *unresolved* and look up the original payment after a restart.
 
 Suppose the stall holds the cake until noon and promises to refund any payment it can’t fulfil. At noon the company still has no answer. The seller releases the cake to somebody else. Here’s what the next shift needs to see.
 
@@ -63,7 +63,7 @@ At 12:01 the company confirms attempt 91 succeeded. The stall owes the first buy
 
 ## What would make another tap safe?
 
-Now suppose the company identifies attempt 91 at 11:45 and confirms a final decline. It guarantees this attempt can never complete. With no other attempts outstanding, the cake still available and the buyer still willing, I’d put *Try again* back on the screen.
+Now suppose the company identifies attempt 91 at 11:45 and confirms a final decline. It guarantees this attempt can never complete. With no other attempts outstanding, the cake still available and the buyer still willing, the till can safely offer *Try again*.
 
 Try the same review on a document export. When the request times out, a second render may be worth the extra processor time if both workers write the same immutable output and only one result is published. Add “email the customer” to each worker and the choice changes. A second render can now send a second email. Track delivery separately so restarting the render cannot silently repeat that step.
 

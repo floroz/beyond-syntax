@@ -1,12 +1,12 @@
 # Worker and connection pools
 
-A request is late, the processor is barely busy and someone suggests raising the worker limit. Will the next worker do useful work or join a queue for the database?
+Every morning the greenhouse dashboard saves its temperature and humidity charts on time. The light chart arrives three seconds late. The processor is barely busy. Would another worker help, or would it spend its time waiting for a database connection?
 
-A **pool** is a limited set of resources that jobs borrow and return. A **worker** takes responsibility for a job. A **connection** gives that worker a session with the database. Pools let you reuse those resources and cap how many jobs can use them at once. Raising a cap lets more work reach whatever comes next.
+A **pool** is a limited set of resources that jobs borrow and return. A **worker** takes responsibility for a chart. A **connection** gives that worker a session with the database. Light needs both before the database work can begin.
 
 To size a pool, trace one late job. Mark when it **asks for**, **acquires** and **releases** each resource. The gap before acquisition tells you where the job waits. The interval until release tells you what other jobs have to wait for.
 
-Suppose your greenhouse dashboard keeps delivering its light chart late. You can pay for an extra chart worker, another database connection or both.
+The greenhouse can pay for an extra chart worker, another connection or both. Which purchase would actually change when the light chart is saved?
 
 ## Two resources for one chart
 
@@ -52,7 +52,7 @@ An extra connection sits idle for the first four seconds. Both chart workers alr
 
 An extra worker empties the list at zero. But when it calls `pool.acquire()` for light, the summary, temperature and humidity hold all three connections. The four seconds of waiting have moved inside `draw`.
 
-If the summary holds its connection until second 4, **I’d get both resources** to meet the deadline. If I could afford only one, I’d flag the missed deadline and look for a schedule change. Neither purchase alone saves a second here.
+While the summary holds its connection until second 4, **only adding both resources** gives light a worker and a connection by second 1. If the budget covers just one purchase, the team needs a schedule change. Otherwise the dashboard will miss the deadline by the same three seconds.
 
 ## Count the time each job holds a place
 
@@ -64,9 +64,9 @@ In a trace, link each job’s arrival, pickup, connection request, acquisition, 
 
 ## When one extra worker is enough
 
-Suppose the final sensor reading arrives early. The summary can now finish before refresh, leaving all three connections free. With just two workers the third connection sits idle until a worker can take light. Add a worker and all three charts run together from zero to **second 4**. This time I’d borrow the worker alone. Even if the summary releases its connection at second 1, light can still run from 1 to 5 and meet the deadline exactly.
+Suppose the final sensor reading arrives early. The summary can now finish before refresh, leaving all three connections free. With just two workers the third connection sits idle until a worker can take light. Add a worker and all three charts run together from zero to **second 4**. This time the extra worker is enough because the summary has already freed the missing connection. Even if the summary releases its connection at second 1, light can still run from 1 to 5 and meet the deadline exactly.
 
-I’d check the timestamp of the last reading before moving the summary earlier. The reading we leave out could be the coldest one of the night.
+Moving the summary earlier is safe only if the final sensor reading has arrived. Check its timestamp against the summary’s input. Saving the charts on time would be a poor trade if the summary left out the coldest reading of the night.
 
 ## A panel timeout can leave both places occupied
 
@@ -74,7 +74,7 @@ Go back to the original two workers. One second after refresh the temperature pa
 
 Should the button follow that job or submit another query? A fresh job joins the list behind light. At second 4 the original temperature chart is ready. The workers take light and the duplicate together, and the duplicate finishes at **second 8**. Starting over would cost four more seconds on a connection and make the reader wait four seconds longer.
 
-I’d show *Still running* and follow the original ID. When sizing a pool, keep counting a timed-out job until you see the resource released.
+Showing *Still running* and following the original ID keeps the panel tied to the work already in progress. For sizing the pool, a timed-out job still counts until the worker and connection have actually been released.
 
 ## When the limit belongs to someone else
 
@@ -82,7 +82,7 @@ Suppose you run a delivery service that sends updates to a partner. Twelve worke
 
 Each worker can finish two calls per second. Together they finish at most 24, so at least six more updates are left unfinished every second. At 30 calls per second, each held for half a second, you’d need 30 × 0.5 = **15 workers on average**. That leaves no room for variation.
 
-Would you add workers? If the partner can handle more concurrent requests, I’d test a larger pool and watch the time each call holds a worker. If the partner admits only twelve, the extra workers could spend their time waiting at the other end. I’d keep the limit and negotiate more capacity or batch updates if the partner supports it. Batching saves calls at the cost of waiting to fill a batch.
+Would you add workers? If the partner can handle more concurrent requests, test a larger pool and watch the time each call holds a worker. If the partner admits only twelve, the extra workers could spend their time waiting at the other end. With that limit in place, the options are to negotiate more capacity or batch updates if the partner supports it. Batching saves calls at the cost of waiting to fill a batch.
 
 <Editorial>
 

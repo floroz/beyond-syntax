@@ -1,10 +1,10 @@
 # Webhook acknowledgments
 
-A **webhook** is an HTTP request another system sends your service when something happens. A slow handler can make the sender retry. Reply too soon and the only copy of the work may disappear in a crash. Where should the success response go?
+A developer pushes a change to the release branch and backs it out a minute later. The build service owes the team a test of every push. By the time a worker starts, the branch points back to the original code. How can the worker find the change that disappeared?
 
-Start with the sender’s delivery rules. If a successful response lets it stop trying, that **acknowledgment** transfers responsibility to you. Imagine restarting your service immediately after the reply. The replacement needs enough durable information to finish exactly the work you accepted.
+The repository host sends a **webhook**, an HTTP request announcing each push. It waits two seconds for HTTP 200, then retries for a limited time. A test build takes six minutes, so even a healthy worker can’t finish within the host’s deadline.
 
-Suppose a repository host sends a webhook for each push to the release branch. It waits two seconds for HTTP 200, then retries for a limited time. Your team promises a six-minute test build for **every push**, even if a developer backs out the change a minute later.
+A successful response lets the host stop trying. That **acknowledgment** transfers responsibility to the build service. Imagine the service restarts immediately after it replies. Which records would the next worker need to build exactly the code the developer pushed?
 
 ## Save enough to build the right revision
 
@@ -56,13 +56,13 @@ Saving a job with only the branch name works while the branch still points to B.
 
 Waiting for a finished build misses the two-second deadline by nearly six minutes. The host may already be sending another copy while the first build runs.
 
-I’d acknowledge as soon as the database confirms the receipt and job. If the commit outcome is unclear, withhold success and check what survived. Accepting work early means someone must recover unfinished jobs after a restart and notice when the oldest one has waited too long.
+Once the database confirms both the receipt and the job, a replacement can identify the push and find the exact code to build. That’s the earliest safe moment to acknowledge it. If the commit outcome is unclear, the handler should withhold success and check what survived. Accepting work early means someone must recover unfinished jobs after a restart and notice when the oldest one has waited too long.
 
 ## Which deliveries represent the same job?
 
 This time job 17 survives but the 200 gets lost. The host sends `e51` again, then a different event, `e64`, about the same push. Later `e72` announces a separate push `p9` of revision B. Assume push IDs are unique within a repository and event IDs are unique across this host.
 
-What should `ensureJob` look up? A job per event builds `p8` twice. A job per revision folds the second push into the first. I’d make **repository and push ID together** unique in the database. Keep a separate unique receipt for each event ID.
+What should `ensureJob` look up? A job per event builds `p8` twice. A job per revision folds the second push into the first. Making **repository and push ID together** unique gives each push one job, however many events describe it. Keep a separate unique receipt for each event ID.
 
 | Delivery | Receipt | Build job |
 |---|---|---|
@@ -84,9 +84,9 @@ Now take the service offline until the host exhausts its retries. The release br
 | Nobody pushed | A | 0 |
 | Someone pushed B, then restored A in a second push | A | 2 |
 
-Even finding B in the repository can’t prove the release branch ever pointed to it. I’d compare saved jobs with an independent history of accepted pushes before that history expires. Recover missing jobs from it. If no such evidence survives, report a gap in build coverage.
+Even finding B in the repository can’t prove the release branch ever pointed to it. Compare saved jobs with an independent history of accepted pushes before that history expires. Recover missing jobs from it. If no such evidence survives, report a gap in build coverage.
 
-Change the contract to “keep a mirror of the current branches.” Both histories now require the same final state. A job that says “refresh release” is enough if the worker can ask the host for the current branch. I’d combine repeated notifications into one pending refresh and scan periodically to catch missed deliveries. A full scan costs extra reads. It must handle deletions and avoid overwriting newer changes that arrive during the scan.
+Change the contract to “keep a mirror of the current branches.” Both histories now require the same final state. A job that says “refresh release” is enough if the worker can ask the host for the current branch. Repeated notifications can share one pending refresh, and a periodic scan can catch missed deliveries. A full scan costs extra reads. It must handle deletions and avoid overwriting newer changes that arrive during the scan.
 
 Now the difference between *every event* and *current state* changes both the record worth saving and the recovery plan. The mirror can catch up from a snapshot. The build service needs the push history.
 
