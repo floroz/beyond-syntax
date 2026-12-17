@@ -1,3 +1,5 @@
+import { SiteLink } from '#ui/SiteLink'
+import { useLocation } from '@tanstack/react-router'
 import { Button } from '#ui/Button'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ChevronDown, Clock3, List, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
@@ -14,6 +16,7 @@ export function EssayOutline<Id extends string>({ chapters, duration }: OutlineP
     () => chapters.flatMap<Topic<Id>>((chapter) => [chapter, ...chapter.children]),
     [chapters],
   )
+  const hash = useLocation({ select: (location) => location.hash })
   const [active, setActive] = useState<Topic<Id>>(chapters[0]!)
   const [open, setOpen] = useState(false)
   const nav = useRef<HTMLElement>(null)
@@ -39,7 +42,7 @@ export function EssayOutline<Id extends string>({ chapters, duration }: OutlineP
     const descending = sections.slice().reverse()
     let last: Topic<Id> | undefined
     function update() {
-      const selected = sections.find(({ topic }) => topic.id === location.hash.slice(1))
+      const selected = sections.find(({ topic }) => topic.id === hash)
       const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2
       // The last two anchors can have the same maximum scroll position.
       const selectedVisible =
@@ -64,15 +67,11 @@ export function EssayOutline<Id extends string>({ chapters, duration }: OutlineP
     update()
     window.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
-    window.addEventListener('route', update)
-    window.addEventListener('popstate', update)
     return () => {
       window.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
-      window.removeEventListener('route', update)
-      window.removeEventListener('popstate', update)
     }
-  }, [topics, chapters])
+  }, [topics, chapters, hash])
   useEffect(() => {
     const panel = nav.current?.querySelector<HTMLElement>('#essay-sections')
     if (!panel?.clientHeight) return
@@ -109,14 +108,14 @@ export function EssayOutline<Id extends string>({ chapters, duration }: OutlineP
 
   function link(item: Topic<Id>) {
     return (
-      <a
+      <SiteLink
         href={'#' + item.id}
         aria-current={active.id === item.id ? 'location' : undefined}
         onClick={() => setOpen(false)}
       >
         <span className="topic-number">{item.number}</span>
         <span>{item.title}</span>
-      </a>
+      </SiteLink>
     )
   }
   return (

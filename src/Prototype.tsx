@@ -1,3 +1,5 @@
+import { SiteLink } from '#ui/SiteLink'
+import { useRouter } from '@tanstack/react-router'
 import { ArrowRight, ArrowUpRight, ArrowLeft, ChevronLeft, ChevronRight, Play } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { sections, lessons, lessonNumber } from './catalog'
@@ -46,17 +48,17 @@ function Intro({ current }: Props) {
       <div className="actions">
         {current ? (
           <>
-            <a className="button" href={current.path}>
+            <SiteLink className="button" href={current.path}>
               <Play /> Resume {current.label}
-            </a>
-            <a href="/curriculum" className="text-link">
+            </SiteLink>
+            <SiteLink href="/curriculum" className="text-link">
               Curriculum <ArrowRight />
-            </a>
+            </SiteLink>
           </>
         ) : (
-          <a className="button" href="/curriculum">
+          <SiteLink className="button" href="/curriculum">
             Explore the curriculum <ArrowRight />
-          </a>
+          </SiteLink>
         )}
       </div>
     </div>
@@ -67,13 +69,13 @@ function Shelf() {
     <section className="shelf" id="curriculum">
       <div className="section-rule">
         <h2>In the curriculum</h2>
-        <a href="/curriculum" className="text-link">
+        <SiteLink href="/curriculum" className="text-link">
           View curriculum <ArrowUpRight />
-        </a>
+        </SiteLink>
       </div>
       <div className="books">
         {(['01', '05'] as Section[]).map((section) => (
-          <a href={'/curriculum#section-' + section} key={section} className="book">
+          <SiteLink href={'/curriculum#section-' + section} key={section} className="book">
             <Illustration section={section} />
             <div>
               <span className="eyebrow">
@@ -83,7 +85,7 @@ function Shelf() {
               <p>{sections[section].summary}</p>
             </div>
             <ArrowUpRight className="book-arrow" />
-          </a>
+          </SiteLink>
         ))}
       </div>
     </section>
@@ -124,11 +126,11 @@ function IndexFirst(props: Props) {
               <div className="eyebrow">Discipline {s}</div>
               <h2>{sections[s].title}</h2>
               {sections[s].lessons.map((id) => (
-                <a key={id} href={'/lesson/' + id}>
+                <SiteLink key={id} href={'/lesson/' + id}>
                   <span className="mono">Lesson {lessonNumber(id)}</span>
                   {lessons[id].question}
                   <ArrowUpRight />
-                </a>
+                </SiteLink>
               ))}
             </section>
           ))}
@@ -144,9 +146,9 @@ function IndexFirst(props: Props) {
             Choose where to send a request. You can replay it and compare routes before opening the
             full essay.
           </p>
-          <a className="text-link" href="/curriculum">
+          <SiteLink className="text-link" href="/curriculum">
             View curriculum <ArrowRight />
-          </a>
+          </SiteLink>
         </div>
         <Sample {...props} />
       </div>
@@ -183,6 +185,7 @@ const variants = [
 ] as const
 // Review three entry points at /prototype?variant=A, B or C in development.
 export function Prototype(props: Props) {
+  const router = useRouter()
   const [index, setIndex] = useState(
     Math.max(
       0,
@@ -192,7 +195,11 @@ export function Prototype(props: Props) {
   function cycle(n: number) {
     const next = (index + n + variants.length) % variants.length
     setIndex(next)
-    history.replaceState(null, '', '?variant=' + variants[next]![0])
+    void router.navigate({
+      to: '/prototype',
+      search: { variant: variants[next]![0] },
+      replace: true,
+    })
     window.scrollTo(0, 0)
   }
   useEffect(() => {
@@ -216,9 +223,9 @@ export function Prototype(props: Props) {
     <>
       <Variant {...props} />
       <div className="review">
-        <a href="/" aria-label="Leave review">
+        <SiteLink href="/" aria-label="Leave review">
           <ArrowLeft />
-        </a>
+        </SiteLink>
         <button aria-label="Previous variant" onClick={() => cycle(-1)}>
           <ChevronLeft />
         </button>

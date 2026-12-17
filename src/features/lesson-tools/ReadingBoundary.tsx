@@ -1,3 +1,4 @@
+import { SiteLink } from '#ui/SiteLink'
 import { Component, type ReactNode } from 'react'
 import { Button } from '#ui/Button'
 
@@ -18,9 +19,9 @@ export class ReadingBoundary extends Component<{ children: ReactNode }> {
           <Button variant="primary" onClick={() => location.reload()}>
             Try again
           </Button>
-          <a className="text-link" href="/curriculum">
+          <SiteLink className="text-link" href="/curriculum">
             Return to curriculum
-          </a>
+          </SiteLink>
         </div>
       </div>
     )

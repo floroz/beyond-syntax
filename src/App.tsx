@@ -1,182 +1,109 @@
 import { useHydrated } from '#ui/useHydrated'
-import { useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { Outlet, useMatches, useRouterState } from '@tanstack/react-router'
 import { ArrowRight, Map as MapIcon } from 'lucide-react'
-import { Introduction, introductionRoute } from './Introduction'
-import { Home, sampleLesson } from './Home'
-import { SampleRecap } from './features/replication-example/Example'
+import { createContext, useContext, useEffect, useLayoutEffect, useState } from 'react'
+import { sampleLesson } from './Home'
 import type { Run } from './features/replication-example/model'
 import { useLastLesson } from './lastLesson'
 import { anchors, isId, type Entry } from './model'
 import { PageHead } from './PageHead'
-import { Recap } from './Pages'
-import { Curriculum } from './journey/Curriculum'
-import { lessonRoute } from './journey/routes'
-import { JourneyReader } from './journey/JourneyReader'
-import { Prototype } from './Prototype'
-import { Reader } from './Reader'
+import { curriculumLink } from './journey/routes'
 import { ReadingBoundary } from './features/lesson-tools/ReadingBoundary'
+import { SiteLink } from '#ui/SiteLink'
 
-function updateLocation() {
-  window.dispatchEvent(new Event('route'))
-}
-function scrollToFragment() {
-  const target = document.getElementById(location.hash.slice(1))
-  if (target) target.scrollIntoView()
-  else window.scrollTo(0, 0)
-}
-function subscribeToLocation(change: () => void) {
-  function navigate(e: MouseEvent) {
-    if (
-      e.defaultPrevented ||
-      e.metaKey ||
-      e.ctrlKey ||
-      e.altKey ||
-      e.shiftKey ||
-      e.button !== 0 ||
-      !(e.target instanceof Element)
-    )
-      return
-    const a = e.target.closest('a')
-    if (!a || a.target || a.download || a.origin !== location.origin) return
-    e.preventDefault()
-    if (location.href !== a.href) history.pushState(null, '', a.href)
-    else scrollToFragment()
-    updateLocation()
-  }
-  document.addEventListener('click', navigate)
-  window.addEventListener('popstate', change)
-  window.addEventListener('route', change)
-  return () => {
-    document.removeEventListener('click', navigate)
-    window.removeEventListener('popstate', change)
-    window.removeEventListener('route', change)
-  }
-}
-
-export function App({ initialUrl }: { initialUrl: URL }) {
+function useSession() {
   const [sample, setSample] = useState<Entry>()
   const [handoff, setHandoff] = useState<Run>()
-  // Hydrate the canonical essay before applying client-only guided views and fragments.
-  const href = useSyncExternalStore(
-    subscribeToLocation,
-    () => location.href,
-    () => initialUrl.origin + initialUrl.pathname,
-  )
-  const url = useMemo(() => new URL(href), [href])
-  const path = url.pathname.replace(/\/+$/, '') || '/'
-  const [, page, slug = ''] = path.split('/')
-  const journey = lessonRoute(path)
-  const introduction = introductionRoute(path)
-  const lesson = path === '/lesson/' + slug && isId(slug) ? slug : null
-  const recap = path === '/recap/' + slug && (slug === '01' || slug === '05') ? slug : null
-  const guidedStep =
-    lesson && lesson !== '05.08' && url.searchParams.get('view') === 'guided'
-      ? (anchors.find((key) => key === url.hash.slice(1)) ?? 'situation')
-      : undefined
-  const home = path === '/'
-  const prototype = import.meta.env.DEV && path === '/prototype'
   const current = useLastLesson()
-  const readingSampleLesson = journey?.lesson === sampleLesson
+  return { sample, setSample, handoff, setHandoff, current }
+}
+
+const Session = createContext<
+  | (ReturnType<typeof useSession> & {
+      guidedStep: (typeof anchors)[number] | undefined
+    })
+  | null
+>(null)
+
+export function useReadingSession() {
+  const session = useContext(Session)
+  if (!session) throw new Error('Missing reading session')
+  return session
+}
+
+export function App() {
+  const session = useSession()
+  const { setSample, setHandoff } = session
+  const { pathname, searchStr, hash } = useRouterState({
+    select: (state) => state.resolvedLocation ?? state.location,
+  })
+  const path = pathname.replace(/\/+$/, '') || '/'
+  const matchedPath = useMatches({ select: (matches) => matches.at(-1)?.pathname })
+  const hydrated = useHydrated()
+  // The static document and its first hydration pass render the full essay.
+  const guidedStep =
+    hydrated &&
+    path.startsWith('/lesson/') &&
+    isId(path.slice('/lesson/'.length)) &&
+    path !== '/lesson/05.08' &&
+    new URLSearchParams(searchStr).get('view') === 'guided'
+      ? (anchors.find((key) => key === hash) ?? 'situation')
+      : undefined
+  const readingSampleLesson = matchedPath === curriculumLink(sampleLesson)
+  const prototype = matchedPath === '/prototype'
   useEffect(() => {
     if (readingSampleLesson) return () => setHandoff(undefined)
-  }, [readingSampleLesson])
+  }, [readingSampleLesson, setHandoff])
   useEffect(() => {
-    // The legacy reader takes the prototype sample as its initial state on mount.
     if (prototype) return () => setSample(undefined)
-  }, [prototype])
+  }, [prototype, setSample])
   useLayoutEffect(() => {
-    // Keep saved preview links working after the editorial comparison ended.
-    if (page === 'curriculum' && url.searchParams.has('version')) {
-      const canonical = new URL(url)
-      canonical.searchParams.delete('version')
-      history.replaceState(null, '', canonical)
-    }
-    // Preserve bookmarks to the earlier, paginated version of this essay.
-    if (lesson === '05.08' && url.searchParams.has('view')) {
-      const canonical = new URL(url)
-      canonical.searchParams.delete('view')
-      history.replaceState(null, '', canonical)
-    }
-
-    const target = document.getElementById(
-      guidedStep ? 'guided-content' : url.hash.slice(1) || 'main',
-    )
+    if (!hydrated) return
+    const target = document.getElementById(guidedStep ? 'guided-content' : hash || 'main')
     target?.focus({ preventScroll: true })
-    if (guidedStep) window.scrollTo(0, 0)
-    else scrollToFragment()
-  }, [url, lesson, page, guidedStep])
+    if (!guidedStep && hash && target) target.scrollIntoView()
+    else window.scrollTo(0, 0)
+  }, [hydrated, path, searchStr, hash, guidedStep])
+
   return (
-    <>
+    <Session.Provider value={{ ...session, guidedStep }}>
       <PageHead path={path} />
-      <a className="skip" href={guidedStep ? '#' + guidedStep : '#main'}>
+      <SiteLink className="skip" href={guidedStep ? '#' + guidedStep : '#main'}>
         Skip to content
-      </a>
+      </SiteLink>
       <header className="site-head">
         <nav className="wrap">
-          <a className="brand" href="/">
+          <SiteLink className="brand" href="/">
             <img src="/mark.svg" alt="" width="34" height="34" />
             Beyond Syntax
-          </a>
+          </SiteLink>
           <div className="nav-right">
-            <a href="/curriculum" aria-current={path === '/curriculum' ? 'page' : undefined}>
+            <SiteLink href="/curriculum" aria-current={path === '/curriculum' ? 'page' : undefined}>
               <MapIcon />
               Curriculum
-            </a>
+            </SiteLink>
           </div>
         </nav>
       </header>
       <main
         className="wrap"
-        data-pending-controls={useHydrated() ? undefined : true}
+        data-pending-controls={hydrated ? undefined : true}
         id="main"
         tabIndex={-1}
       >
-        <ReadingBoundary key={path}>
-          {home ? (
-            <Home current={current} onContinue={setHandoff} />
-          ) : prototype ? (
-            <Prototype
-              current={current}
-              sample={sample}
-              onSample={(outcome) => setSample({ outcome })}
-              onDraft={(draft) => setSample({ draft })}
-            />
-          ) : path === '/curriculum' ? (
-            <Curriculum current={current} />
-          ) : introduction ? (
-            <Introduction key={path} {...introduction} />
-          ) : journey ? (
-            <JourneyReader {...journey}>
-              {readingSampleLesson && handoff && <SampleRecap sample={handoff} />}
-            </JourneyReader>
-          ) : lesson ? (
-            <Reader
-              key={lesson}
-              guidedStep={guidedStep}
-              id={lesson}
-              initial={lesson === '05.08' ? sample : undefined}
-            />
-          ) : recap ? (
-            <Recap section={recap} />
-          ) : (
-            <div className="missing">
-              <h1>Page not found</h1>
-              <a href="/curriculum" className="button">
-                View curriculum <ArrowRight />
-              </a>
-            </div>
-          )}
+        <ReadingBoundary key={matchedPath}>
+          <Outlet />
         </ReadingBoundary>
       </main>
       <footer className="wrap footer">
-        <a className="brand" href="/">
+        <SiteLink className="brand" href="/">
           <img src="/mark.svg" width="23" height="23" alt="" />
           Beyond Syntax
-        </a>
-        <a href="/curriculum">
+        </SiteLink>
+        <SiteLink href="/curriculum">
           Curriculum <ArrowRight />
-        </a>
+        </SiteLink>
       </footer>
-    </>
+    </Session.Provider>
   )
 }

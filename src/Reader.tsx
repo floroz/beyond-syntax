@@ -1,3 +1,4 @@
+import { SiteLink } from '#ui/SiteLink'
 import { useRememberLesson } from './lastLesson'
 import { Button } from '#ui/Button'
 import { useEffect, useState } from 'react'
@@ -93,19 +94,22 @@ function End({ id, guidedStep }: ReaderProps) {
           {after ? (
             <>
               {id !== '05.08' && (
-                <a className="text-link" href={'/recap/' + section}>
+                <SiteLink className="text-link" href={'/recap/' + section}>
                   Recap & credits
-                </a>
+                </SiteLink>
               )}
-              <a href={'/lesson/' + after + (guidedStep ? '?view=guided' : '')} className="button">
+              <SiteLink
+                href={'/lesson/' + after + (guidedStep ? '?view=guided' : '')}
+                className="button"
+              >
                 {lessonTitle(after)}
                 <ArrowRight />
-              </a>
+              </SiteLink>
             </>
           ) : (
-            <a className="button" href={'/recap/' + section}>
+            <SiteLink className="button" href={'/recap/' + section}>
               Practice recap <ArrowRight />
-            </a>
+            </SiteLink>
           )}
         </div>
       </footer>
@@ -181,14 +185,18 @@ function ClassicReader(props: ClassicProps) {
         {!guidedStep && (
           <nav className="chapter-nav" aria-label="Essay sections">
             {anchors.map(([key, label]) => (
-              <a key={key} href={'#' + key} aria-current={active === key ? 'location' : undefined}>
+              <SiteLink
+                key={key}
+                href={'#' + key}
+                aria-current={active === key ? 'location' : undefined}
+              >
                 {label}
-              </a>
+              </SiteLink>
             ))}
           </nav>
         )}
         <div className="reader-tools">
-          <a
+          <SiteLink
             className="switch-view"
             href={
               guidedStep
@@ -211,7 +219,7 @@ function ClassicReader(props: ClassicProps) {
                 Guided view
               </>
             )}
-          </a>
+          </SiteLink>
           <CopyAction text={url} action="lesson" />
           <Button onClick={() => setReport(true)}>
             <Bug /> Report a bug
@@ -252,9 +260,9 @@ function ClassicReader(props: ClassicProps) {
                 />
                 <div className="lab-caption">
                   <Compare id={id} entry={entry} />
-                  <a href="#practice">
+                  <SiteLink href="#practice">
                     Try a different case <ArrowUpRight />
-                  </a>
+                  </SiteLink>
                 </div>
               </div>
             </div>

@@ -1,3 +1,4 @@
+import { SiteLink } from '#ui/SiteLink'
 import { lazy, Suspense } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen } from 'lucide-react'
 import { lessonNumber, lessons, published } from './catalog'
@@ -65,9 +66,9 @@ export function Introduction({
   return (
     <article className="discipline-intro">
       <EssayUtilities path={path} title={label} label={label}>
-        <a className="intro-parent" href={parent}>
+        <SiteLink className="intro-parent" href={parent}>
           <ArrowLeft /> Curriculum
-        </a>
+        </SiteLink>
       </EssayUtilities>
       <header className="intro-head">
         <div>
@@ -88,9 +89,9 @@ export function Introduction({
             <div className="intro-body prose">
               <Body />
             </div>
-            <a className="button intro-next" rel="next" href={first.href}>
+            <SiteLink className="button intro-next" rel="next" href={first.href}>
               Start with {first.title} <ArrowRight />
-            </a>
+            </SiteLink>
           </Suspense>
         </div>
         <nav className="intro-lessons" aria-labelledby="intro-lessons">
@@ -99,14 +100,14 @@ export function Introduction({
             {path.startsWith('/discipline/') ? 'In this practice set' : 'In this discipline'}
           </h2>
           {entries.map((entry) => (
-            <a key={entry.href} href={entry.href}>
+            <SiteLink key={entry.href} href={entry.href}>
               <span className="mono">{String(entry.number).padStart(2, '0')}</span>
               <span>
                 <strong>{entry.title}</strong>
                 {entry.question}
               </span>
               <ArrowRight />
-            </a>
+            </SiteLink>
           ))}
         </nav>
       </div>

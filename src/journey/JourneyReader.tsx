@@ -1,3 +1,4 @@
+import { SiteLink } from '#ui/SiteLink'
 import { useHydrated } from '#ui/useHydrated'
 import { useRememberLesson } from '../lastLesson'
 import { Suspense, useLayoutEffect, useMemo, type ComponentProps, type ReactNode } from 'react'
@@ -69,11 +70,11 @@ function LoadedEssay({ lesson, group, children }: Props) {
         title={lesson.title}
       >
         <nav className="lesson-breadcrumb" aria-label="Breadcrumb">
-          <a href={parent} aria-label={'Return to ' + group.title} title={group.title}>
+          <SiteLink href={parent} aria-label={'Return to ' + group.title} title={group.title}>
             <span className="discipline-name">{group.title}</span>
             <span className="short-name">Curriculum</span>
             <MapIcon aria-hidden="true" />
-          </a>
+          </SiteLink>
           <ChevronRight />
           <span aria-current="page">
             Lesson {index + 1} of {group.lessons.length} · {lesson.title}
@@ -93,22 +94,22 @@ function LoadedEssay({ lesson, group, children }: Props) {
           <footer className="curriculum-end">
             <nav aria-label="Lesson navigation">
               {before && (
-                <a rel="prev" className="text-link" href={curriculumLink(before)}>
+                <SiteLink rel="prev" className="text-link" href={curriculumLink(before)}>
                   <ArrowLeft />
                   {before.title}
-                </a>
+                </SiteLink>
               )}
               {after && (
-                <a rel="next" className="button small" href={curriculumLink(after)}>
+                <SiteLink rel="next" className="button small" href={curriculumLink(after)}>
                   {after.title}
                   <ArrowRight />
-                </a>
+                </SiteLink>
               )}
             </nav>
-            <a href={parent} className="text-link">
+            <SiteLink href={parent} className="text-link">
               <MapIcon />
               Return to {group.title}
-            </a>
+            </SiteLink>
           </footer>
         </div>
       </div>

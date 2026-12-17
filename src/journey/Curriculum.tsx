@@ -1,3 +1,4 @@
+import { SiteLink } from '#ui/SiteLink'
 import { ArrowRight, BookOpen } from 'lucide-react'
 import { Illustration } from '../Illustrations'
 import { IntroductionLink } from '../IntroductionLink'
@@ -51,19 +52,19 @@ function CurriculumGroup({ group }: { group: Group }) {
       <div className="lesson-list">
         {introduction && <IntroductionLink href={introduction} />}
         {entries.map((lesson, i) => (
-          <a className="curriculum-row" key={lesson.href} href={lesson.href}>
+          <SiteLink className="curriculum-row" key={lesson.href} href={lesson.href}>
             <span className="mono">{String(i + 1).padStart(2, '0')}</span>
             <span>
               {lesson.title}
               {lesson.question && <span className="curriculum-question">{lesson.question}</span>}
             </span>
             <ArrowRight />
-          </a>
+          </SiteLink>
         ))}
         {recap && (
-          <a className="text-link" href={recap}>
+          <SiteLink className="text-link" href={recap}>
             <BookOpen /> Recap & credits <ArrowRight />
-          </a>
+          </SiteLink>
         )}
       </div>
     </section>
@@ -86,17 +87,17 @@ export function Curriculum({ current }: { current?: LastLesson }) {
           Make a prediction, then change one condition and see if it holds.
         </p>
         {current && (
-          <a className="text-link" href={current.path}>
+          <SiteLink className="text-link" href={current.path}>
             Resume {current.label} <ArrowRight />
-          </a>
+          </SiteLink>
         )}
         <nav className="curriculum-links" aria-label="Jump to a topic">
           {disciplines.map((group) => (
-            <a key={group.slug} href={'#' + group.slug}>
+            <SiteLink key={group.slug} href={'#' + group.slug}>
               {group.title}
-            </a>
+            </SiteLink>
           ))}
-          <a href="#practice">Additional practice</a>
+          <SiteLink href="#practice">Additional practice</SiteLink>
         </nav>
       </header>
       {disciplines.map((group) => (

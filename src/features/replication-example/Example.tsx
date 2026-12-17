@@ -1,3 +1,4 @@
+import { SiteLink } from '#ui/SiteLink'
 import { useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import Manuscript from '../../../curriculum/landing/example.mdx'
@@ -40,7 +41,7 @@ export function Example({
     <section id="example" tabIndex={-1} aria-labelledby="example-title">
       <span className="profile-kicker">Try a lesson · Replication lag</span>
       <Manuscript components={{ ProfileStory, ProfileExperiment }} run={run} onRun={setRun}>
-        <a
+        <SiteLink
           className="text-link"
           href={href}
           onClick={(event) => {
@@ -49,7 +50,7 @@ export function Example({
           }}
         >
           Read the replication lesson <ArrowRight />
-        </a>
+        </SiteLink>
       </Manuscript>
     </section>
   )

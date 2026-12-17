@@ -1,3 +1,4 @@
+import { SiteLink } from '#ui/SiteLink'
 import { useState } from 'react'
 import { ArrowRight, ArrowUpRight, ChevronRight, Clock3 } from 'lucide-react'
 import type { Id, Section } from './model'
@@ -30,9 +31,13 @@ function RecapRow({ id }: { id: Id }) {
           <time dateTime={`PT${lesson.minutes}M`}>{lesson.minutes} min</time>
         </td>
         <td className="row-action">
-          <a className="text-link" href={'/lesson/' + id} aria-label={'Open ' + lesson.title}>
+          <SiteLink
+            className="text-link"
+            href={'/lesson/' + id}
+            aria-label={'Open ' + lesson.title}
+          >
             Open <ArrowRight />
-          </a>
+          </SiteLink>
         </td>
       </tr>
       <tr id={detailsId} hidden={!expanded} className="row-details">
@@ -51,7 +56,7 @@ export function Recap({ section }: { section: Section }) {
   return (
     <div className="recap">
       <nav className="recap-path" aria-label="Breadcrumb">
-        <a href={'/curriculum#section-' + section}>Curriculum</a>
+        <SiteLink href={'/curriculum#section-' + section}>Curriculum</SiteLink>
         <ChevronRight />
         <span aria-current="page">Practice recap</span>
       </nav>
@@ -99,13 +104,13 @@ export function Recap({ section }: { section: Section }) {
       </section>
       <div className="actions">
         {section === '01' && (
-          <a href="/discipline/05" className="button">
+          <SiteLink href="/discipline/05" className="button">
             Continue to {sections['05'].title} <ArrowRight />
-          </a>
+          </SiteLink>
         )}
-        <a className={section === '01' ? 'text-link' : 'button'} href="/curriculum">
+        <SiteLink className={section === '01' ? 'text-link' : 'button'} href="/curriculum">
           Return to curriculum <ArrowRight />
-        </a>
+        </SiteLink>
       </div>
     </div>
   )

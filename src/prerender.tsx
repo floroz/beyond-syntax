@@ -1,10 +1,12 @@
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { text } from 'node:stream/consumers'
+import { Suspense } from 'react'
 import { prerenderToNodeStream } from 'react-dom/static'
 import type { Manifest } from 'vite'
 import { aliases } from './journey/routes'
-import { App } from './App'
+import { RouterProvider } from '@tanstack/react-router'
+import { createAppRouter } from './router'
 import { imagePath, origin, pages } from './PageHead'
 import { socialCard } from './socialCard'
 
@@ -34,11 +36,18 @@ function lessonAssets(path: string) {
 }
 
 for (const path of [...pages.keys(), '/404']) {
+  const router = createAppRouter(path)
+  await router.load()
   const { prelude } = await prerenderToNodeStream(
     <div id="root">
-      <App initialUrl={new URL(path, origin)} />
+      {/* Match RouterProvider’s browser Suspense boundary. Routes are loaded above. */}
+      <Suspense fallback={null}>
+        <RouterProvider router={router} />
+      </Suspense>
     </div>,
     {
+      // Inline completed Suspense content so the document is readable without scripts.
+      progressiveChunkSize: Infinity,
       onError(error) {
         throw error
       },

@@ -1,3 +1,4 @@
+import { SiteLink } from '#ui/SiteLink'
 import { Button } from '#ui/Button'
 import { useImperativeHandle, type Ref, useEffect, useEffectEvent, useState, useRef } from 'react'
 import { ArrowRight, Pause, Play, RotateCcw, StepForward } from 'lucide-react'
@@ -170,8 +171,8 @@ export function Reset({ reset, disabled }: { reset: () => void; disabled: boolea
 }
 export function ContinueSample() {
   return (
-    <a className="text-link" href="/lesson/05.08">
+    <SiteLink className="text-link" href="/lesson/05.08">
       Continue this lesson <ArrowRight />
-    </a>
+    </SiteLink>
   )
 }

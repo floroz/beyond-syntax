@@ -1,3 +1,4 @@
+import { SiteLink } from '#ui/SiteLink'
 import { Button } from '#ui/Button'
 import { useRef, type ReactNode } from 'react'
 import { ArrowRight, ArrowLeft, Play, RotateCcw } from 'lucide-react'
@@ -109,10 +110,10 @@ function GuidedExplanation({ id, entry }: ReaderProps) {
         ) : (
           <p>You can return to the experiment at any time to see how this decision plays out.</p>
         )}
-        <a className="text-link" href="#decision">
+        <SiteLink className="text-link" href="#decision">
           <RotateCcw />
           {result ? 'Change a constraint' : 'Open experiment'}
-        </a>
+        </SiteLink>
       </aside>
     </div>
   )
@@ -129,9 +130,9 @@ export function Guide(props: ReaderProps & { step: Anchor; children: ReactNode }
     <section className="guide">
       <nav aria-label="Guided lesson">
         {chapters.map(([key, label], i) => (
-          <a key={key} href={'#' + key} aria-current={index === i ? 'step' : undefined}>
+          <SiteLink key={key} href={'#' + key} aria-current={index === i ? 'step' : undefined}>
             <span className="mono">0{i + 1}</span> {label}
-          </a>
+          </SiteLink>
         ))}
       </nav>
       <div tabIndex={-1} id="guided-content" key={step}>
@@ -153,9 +154,9 @@ export function Guide(props: ReaderProps & { step: Anchor; children: ReactNode }
               <Illustration section={lesson.section} />
               <h2>Your decision</h2>
               <p>{essay.invitation}</p>
-              <a href="#decision" className="button">
+              <SiteLink href="#decision" className="button">
                 Open experiment <ArrowRight />
-              </a>
+              </SiteLink>
             </aside>
           </div>
         ) : index === 1 ? (
@@ -173,14 +174,14 @@ export function Guide(props: ReaderProps & { step: Anchor; children: ReactNode }
       </div>
       {previous && (
         <div className="guide-footer">
-          <a className="text-link" href={'#' + previous[0]}>
+          <SiteLink className="text-link" href={'#' + previous[0]}>
             <ArrowLeft />
             {previous[1]}
-          </a>
+          </SiteLink>
           {next && (
-            <a className="button" href={'#' + next[0]}>
+            <SiteLink className="button" href={'#' + next[0]}>
               {index === 1 ? 'Explain the trade-off' : 'Try a new case'} <ArrowRight />
-            </a>
+            </SiteLink>
           )}
         </div>
       )}

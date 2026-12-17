@@ -1,3 +1,4 @@
+import { SiteLink } from '#ui/SiteLink'
 import { ArrowRight, Play } from 'lucide-react'
 import { Illustration } from './Illustrations'
 import { journeys } from './journey/catalog'
@@ -25,7 +26,7 @@ function Curriculum() {
       <ul className="subjects" role="list">
         {disciplines.map((group) => (
           <li key={group.slug}>
-            <a href={curriculumParent(group)}>
+            <SiteLink href={curriculumParent(group)}>
               <Illustration section={group.slug} />
               <div>
                 <h3>{group.title}</h3>
@@ -34,18 +35,18 @@ function Curriculum() {
               <span className="subject-state">
                 {group.lessons.length} lessons <ArrowRight />
               </span>
-            </a>
+            </SiteLink>
           </li>
         ))}
       </ul>
       {incident && (
-        <a className="landing-incident" href={curriculumLink(incident)}>
+        <SiteLink className="landing-incident" href={curriculumLink(incident)}>
           <span>
             <strong>{incident.title}</strong>
             <span className="subject-aim">{incident.question}</span>
           </span>
           <ArrowRight />
-        </a>
+        </SiteLink>
       )}
     </section>
   )
@@ -71,16 +72,16 @@ export function Home({ current, onContinue }: Props) {
           </p>
           <div className="landing-links">
             {current && (
-              <a className="button resume" href={current.path}>
+              <SiteLink className="button resume" href={current.path}>
                 Resume {current.label} <ArrowRight />
-              </a>
+              </SiteLink>
             )}
-            <a className={current ? 'text-link' : 'button'} href="/curriculum">
+            <SiteLink className={current ? 'text-link' : 'button'} href="/curriculum">
               Explore the curriculum <ArrowRight />
-            </a>
-            <a className="text-link" href="#example">
+            </SiteLink>
+            <SiteLink className="text-link" href="#example">
               <Play /> Try an example
-            </a>
+            </SiteLink>
           </div>
         </div>
         <img src="/handbook.svg" width="480" height="340" alt="" />
@@ -98,9 +99,9 @@ export function Home({ current, onContinue }: Props) {
           The scenarios are illustrative. You can start with a discipline introduction or go
           straight to a question you’ve faced at work.
         </p>
-        <a className="text-link" href="/curriculum">
+        <SiteLink className="text-link" href="/curriculum">
           View all lessons <ArrowRight />
-        </a>
+        </SiteLink>
       </section>
     </div>
   )
