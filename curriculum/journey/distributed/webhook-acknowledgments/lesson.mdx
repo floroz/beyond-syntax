@@ -1,10 +1,10 @@
 # Webhook acknowledgments
 
-Your team promises a test build for every push to the release branch. Even if a developer backs out a change a minute later, they need the result for the exact code they pushed.
+A **webhook** is an HTTP request another system sends your service when something happens. A slow handler can make the sender retry. Reply too soon and the only copy of the work may disappear in a crash. Where should the success response go?
 
-The repository host sends your service an HTTP request whenever it accepts a push. That notification is a **webhook**. In this example the host waits two seconds for a successful response, then retries for a limited time. A build takes six minutes.
+Start with the sender’s delivery rules. If a successful response lets it stop trying, that **acknowledgment** transfers responsibility to you. Imagine restarting your service immediately after the reply. The replacement needs enough durable information to finish exactly the work you accepted.
 
-When the host receives your **acknowledgment**, an HTTP 200 response, it can stop trying. From then on your team owns the work. How early can you send that response and still recover the build if your server dies?
+Suppose a repository host sends a webhook for each push to the release branch. It waits two seconds for HTTP 200, then retries for a limited time. Your team promises a six-minute test build for **every push**, even if a developer backs out the change a minute later.
 
 ## Save enough to build the right revision
 
@@ -42,7 +42,7 @@ The new worker scans for unfinished jobs, finds job 17 and checks out B by revis
 
 <Illustration id="commit-before-reply" />
 
-## Move the response earlier or later
+## What can survive an early acknowledgment?
 
 What could the replacement recover if you sent 200 after putting the job in memory? Keep the crash just after the host receives 200. Try saving a job with only the branch name, then change where the branch points at restart.
 
@@ -52,11 +52,13 @@ With the job only in memory, a restart wipes the queue. The host can discard its
 
 Saving just “seen `e51`” survives the crash, but this host offers no way to retrieve a push by event ID. Worse, if the reply gets lost, a check for previously seen IDs can throw away the next copy without ever creating a job.
 
-Waiting for a finished build puts the reply at least 358 seconds past the deadline. The host may already be sending another copy while the first build runs.
+Saving a job with only the branch name works while the branch still points to B. Move it back to A and the same durable job builds the wrong revision. Durability protects whatever you chose to record.
+
+Waiting for a finished build misses the two-second deadline by nearly six minutes. The host may already be sending another copy while the first build runs.
 
 I’d acknowledge as soon as the database confirms the receipt and job. If the commit outcome is unclear, withhold success and check what survived. Accepting work early means someone must recover unfinished jobs after a restart and notice when the oldest one has waited too long.
 
-## Count pushes separately from events
+## Which deliveries represent the same job?
 
 This time job 17 survives but the 200 gets lost. The host sends `e51` again, then a different event, `e64`, about the same push. Later `e72` announces a separate push `p9` of revision B. Assume push IDs are unique within a repository and event IDs are unique across this host.
 
@@ -84,7 +86,9 @@ Now take the service offline until the host exhausts its retries. The release br
 
 Even finding B in the repository can’t prove the release branch ever pointed to it. I’d compare saved jobs with an independent history of accepted pushes before that history expires. Recover missing jobs from it. If no such evidence survives, report a gap in build coverage.
 
-For a mirror that only needs the current branches, a complete refresh can repair the outage. Remove deleted branches and preserve newer changes that arrive during the refresh. A team that only wants a build of the latest revision could likewise scan periodically and use webhooks to start sooner.
+Change the contract to “keep a mirror of the current branches.” Both histories now require the same final state. A job that says “refresh release” is enough if the worker can ask the host for the current branch. I’d combine repeated notifications into one pending refresh and scan periodically to catch missed deliveries. A full scan costs extra reads. It must handle deletions and avoid overwriting newer changes that arrive during the scan.
+
+Now the difference between *every event* and *current state* changes both the record worth saving and the recovery plan. The mirror can catch up from a snapshot. The build service needs the push history.
 
 When you review a webhook handler, stop at the success response and imagine losing everything in memory. **Which surviving record tells the next worker exactly what you promised to do?**
 

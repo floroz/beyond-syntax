@@ -6,9 +6,16 @@ const keys = ['A', 'B', 'C']
 const labels = ['Shelter first', 'Shelter retry', 'Pantry']
 const colors = ['#4645a6', '#146658', '#9c4920']
 
+const policies = [
+  { label: 'Per gift', retry: 'A', pantry: 'B' },
+  { label: 'Per attempt', retry: 'B', pantry: 'C' },
+  { label: 'Card + amount', retry: 'A', pantry: 'A' },
+  { label: 'Card + amount, fresh on retry', retry: 'B', pantry: 'A' },
+]
+
 export default function Exercise() {
-  const [retry, setRetry] = useState('A')
-  const [pantry, setPantry] = useState('B')
+  const [policy, setPolicy] = useState(0)
+  const { retry, pantry } = policies[policy]!
   const requests = ['A', retry, pantry]
   const charges = [...new Set(requests)]
   const receipt = (key: string) => 'C' + (charges.indexOf(key) + 1)
@@ -23,6 +30,18 @@ export default function Exercise() {
         : 'The pantry has its own charge. The shelter retry adds an extra £12 because it uses a fresh key.'
   return (
     <div className="gift-lab">
+      <div className="exercise-controls" role="group" aria-label="Payment key rule">
+        {policies.map(({ label }, i) => (
+          <Button
+            key={label}
+            variant="outline"
+            aria-pressed={i === policy}
+            onClick={() => setPolicy(i)}
+          >
+            {label}
+          </Button>
+        ))}
+      </div>
       <div className="gift-wiring">
         <strong>Request key</strong>
         <strong>Charges</strong>
@@ -34,22 +53,10 @@ export default function Exercise() {
               style={{ borderColor: colors[keys.indexOf(key)] }}
             >
               <b>{labels[i]}</b>
-              {i === 0 ? (
-                <span>A · reply lost</span>
-              ) : (
-                <div role="group" aria-label={labels[i]}>
-                  {keys.map((choice) => (
-                    <Button
-                      key={choice}
-                      aria-pressed={key === choice}
-                      style={{ '--wire': colors[keys.indexOf(choice)] } as React.CSSProperties}
-                      onClick={() => (i === 1 ? setRetry : setPantry)(choice)}
-                    >
-                      {choice}
-                    </Button>
-                  ))}
-                </div>
-              )}
+              <span>
+                {key}
+                {i === 0 && ' · reply lost'}
+              </span>
             </div>
           ))}
         </div>

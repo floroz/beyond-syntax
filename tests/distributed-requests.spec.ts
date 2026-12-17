@@ -60,25 +60,23 @@ test('receipts follow the first use of each key, even when both charges belong t
   }
   const lab = page.locator('#exercise-receipt-matching')
   const result = lab.getByRole('status')
-  const button = (name: string, key: string) =>
-    lab.getByRole('group', { name }).getByRole('button', { name: key, exact: true })
-  for (const [retry, pantry, total, receipts] of [
-    ['A', 'A', 12, 'C1 C1'],
-    ['A', 'B', 24, 'C1 C2'],
-    ['A', 'C', 24, 'C1 C2'],
-    ['B', 'A', 24, 'C2 C1'],
-    ['B', 'B', 24, 'C2 C2'],
-    ['B', 'C', 36, 'C2 C3'],
-    ['C', 'A', 24, 'C2 C1'],
-    ['C', 'B', 36, 'C2 C3'],
-    ['C', 'C', 24, 'C2 C2'],
+  const select = (name: string) => lab.getByRole('button', { name, exact: true }).press('Enter')
+  for (const [plan, keys, total, receipts] of [
+    ['Card + amount', 'AAA', 12, 'C1 C1'],
+    ['Per gift', 'AAB', 24, 'C1 C2'],
+    ['Per attempt', 'ABC', 36, 'C2 C3'],
+    ['Card + amount, fresh on retry', 'ABA', 24, 'C2 C1'],
   ] as const) {
-    await button('Shelter retry', retry).press('Enter')
-    await button('Pantry', pantry).press('Enter')
+    await select(plan)
+    await expect(lab.locator('.gift-request span')).toHaveText([
+      'A · reply lost',
+      keys[1]!,
+      keys[2]!,
+    ])
     await expect(result).toContainText('Donor pays £' + total)
     await expect(result).toContainText('Retry gets ' + receipts.replace(' ', ' · Pantry gets '))
     await expect(lab.locator('.gift-bill').filter({ hasText: 'Shelter' })).toHaveCount(
-      retry === 'A' ? 1 : 2,
+      keys[1] === 'A' ? 1 : 2,
     )
   }
   await expect(result).toContainText('no separate charge')
@@ -86,7 +84,7 @@ test('receipts follow the first use of each key, even when both charges belong t
   // An SVG's intrinsic aspect ratio must not pull the connections away from the receipts.
   for (const width of [320, 1280]) {
     await page.setViewportSize({ width, height: 800 })
-    await button('Pantry', 'A').press('Enter')
+    await select(width === 320 ? 'Per gift' : 'Card + amount, fresh on retry')
     await lab.locator('svg').evaluate(async (svg) => {
       await Promise.all(svg.getAnimations({ subtree: true }).map((animation) => animation.finished))
     })

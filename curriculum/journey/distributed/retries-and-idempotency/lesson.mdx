@@ -1,8 +1,10 @@
 # Retries and idempotency
 
-A donor gives £12 to the winter shelter and £12 to the food pantry. Your charity’s payment worker crashes while waiting for the shelter receipt. After it restarts, how can it retry the shelter payment and still collect a separate £12 for the pantry?
+Put a retry around a remote write and the same line of code might run twice. How should the receiver tell a retry from a second, perfectly legitimate request with identical inputs?
 
-You need the card processor to recognize which requests belong to the same gift. **Idempotency** means repeating an operation has the same intended effect as doing it once. Here the effect we care about is charging the card. Three requests should be able to collect two gifts.
+**Idempotency** means repeating an operation has the same intended effect as doing it once. First name the effect. Then separate the **operation** the customer asked for from each **attempt** to carry it out. A useful identifier stays the same across attempts and changes when the customer asks for another operation.
+
+A donor gives £12 to the winter shelter and £12 to the food pantry on the same card. The charity’s payment worker crashes while waiting for the shelter receipt. We want one charge per gift, even if it takes three calls to collect them.
 
 ## Give each gift its own identity
 
@@ -31,22 +33,40 @@ Two minutes later the new worker loads the saved request and runs the same call.
 
 What if the first shelter request never arrived? The retry is the first time the processor sees `"shelter-83"`. It **creates** the shelter charge. Both histories now have one payment per gift.
 
-## A correct total can hide a missing gift
+## Where should you generate the key?
 
-Try changing only the keys. A, B and C stand for different keys. Assume all three requests arrive in order within minutes, every new payment succeeds and the first reply goes missing.
+Look at these two possible implementations of a worker’s send step. Assume the worker reloads the same saved gift on every attempt. Here `...payment` copies the card and amount, and `randomUUID()` generates a fresh identifier.
 
-Keep A for the first send. Change the shelter retry to B and the pantry to A. Which gift does each charge belong to?
+```ts
+await charge({
+  ...payment,
+  key: crypto.randomUUID()
+})
+```
 
-<Exercise id="receipt-matching" title="Trace each gift to its charge" />
+That version can charge twice after a crash. I’d use a unique, permanent gift ID saved before any worker runs.
 
-| Shelter first send | Shelter retry | Pantry | Total |
-|---|---|---|---:|
-| A | B | C | £36 |
-| A | A | A | £12 |
-| A | B | A | £24 |
-| A | A | B | £24 |
+```ts
+await charge({
+  ...payment,
+  key: gift.id
+})
+```
 
-In the third row the shelter worker starts two payments. The pantry gets a copy of the first shelter receipt. Even counting two charges worth £24 misses the mistake. Match each gift to its own charge and check for extra charges in the processor’s records too.
+The processor has to enforce one payment per key even when two workers race. An ordinary lookup followed by a separate insert would let both see an unused key.
+
+What about deriving the key from the card and amount? Both gifts would match. Try that rule, then change it to issue a fresh key only for retries. Each run has the same three arrivals within minutes, every new payment succeeds and the first reply goes missing. A, B and C stand for the distinct keys each rule produces.
+
+<Exercise id="receipt-matching" title="Which calls should share a payment key?" />
+
+| Key rule | First · Retry · Pantry | Charged |
+|---|---|---:|
+| Per attempt | A · B · C | £36 |
+| Card and amount | A · A · A | £12 |
+| Card and amount, fresh on retry | A · B · A | £24 |
+| Per gift | A · A · B | £24 |
+
+In the third row the shelter worker starts two payments. The pantry gets a copy of the first shelter receipt. **A correct total can hide a missing gift.** Match each gift to its own charge and check for extra charges in the processor’s records too.
 
 That identity has to survive a lost browser response as well. Give the donor a way back to the same gift before they press *Donate*. Otherwise a second click can create a new gift with a perfectly valid new key.
 
@@ -79,7 +99,9 @@ Suppose the original leaves at hour 0 and gets delayed. The retry arrives **firs
 
 Budget from the earliest possible send. Allow for queue delays, automatic retries, clock error and time in transit. At hour 23 a job that might wait two hours in a queue is already too risky. I’d stop automatic sends. But a lookup showing one charge at hour 24 can still miss an original that arrives at hour 26. Ask the processor to block outstanding copies if possible. Keep the case open until they can no longer act and reconcile the final charges. Without a bound on every copy’s arrival, a local timer alone can’t guarantee a single charge.
 
-Even timely retries compete with new gifts. Suppose the processor allows 100 calls per second across all workers. New gifts use 80 and status checks use five. Only 15 of 30 waiting retries fit this second. Spread the rest out and check permission and time again before sending.
+## When the operation changes
+
+A subscription bills the same card £12 every month. Would the subscription ID make a good payment key? February’s charge could match January’s if the processor still remembers it. Use the invoice ID for one collection per invoice. Now suppose the customer can pay an invoice in two instalments. Give each authorised instalment its own ID, or the second could return the first receipt. Keeping those records costs storage and reconciliation work. It also lets a worker resume the right payment after a crash.
 
 Before you retry a write, ask **“Can this create a second effect?”** Then ask **“Do we still want it to create the first?”**
 
@@ -87,7 +109,7 @@ Before you retry a write, ask **“Can this create a second effect?”** Then as
 
 ---
 
-*Sources.* The [restart and withdrawal scenarios](../../../../research/investigations/uncertain.md#follow-one-purchase-across-a-restart) use Stripe API v1 as a specific example. [Delayed originals](../../../../research/extensions/distributed.md#when-the-output-is-a-refund) can outlive key retention. Neither source predicts an exact deletion time. The charity, [call budget](../../../../research/extensions/review/distributed.md#independent-checks) and queue delays are illustrative.
+*Sources.* The [restart and withdrawal scenarios](../../../../research/investigations/uncertain.md#follow-one-purchase-across-a-restart) use Stripe API v1 as a specific example. [Delayed originals](../../../../research/extensions/distributed.md#when-the-output-is-a-refund) can outlive key retention. Neither source predicts an exact deletion time. The charity, key rules, instalments and queue delays are illustrative. See the [independent checks](../../../../research/extensions/review/distributed.md#independent-checks) for the related retry budget calculation.
 
 [Distributed Systems](../README.md) · [Full sequence · Webhook acknowledgments →](../webhook-acknowledgments/lesson.mdx) · [Route map](../../month.md#week-3--measuring-waits-and-reasoning-across-machines) · [Short route · Replication and read consistency →](../replication-and-read-consistency/lesson.mdx)
 
