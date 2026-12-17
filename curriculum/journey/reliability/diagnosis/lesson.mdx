@@ -70,7 +70,9 @@ If the same cache applied Ridge’s removal at 417 and served 66 at 419, this ev
 
 Keeping every lookup forever is expensive. I’d keep a short history of these events and preserve it when a report arrives. The cost of a short history is a blind spot for late reports. If you sample requests, check whether you can still find the earlier write that supplied a sampled read.
 
-**What if the hiker’s trace showed a cache miss?** A database copy could be behind, or the query could have used a view of the data fixed before the closure. Record which database answered, how far it had applied changes when the query took its view, and when that view was chosen. Waiting for the copy to catch up won’t change a view the query already holds.
+**Try a different trace.** Another hiker asks after the closure. This time the cache misses, and the database returns *Open · 66* before the server sends the page. Was the database copy behind? Or did the query run inside a longer transaction that had fixed its view of the data before the ranger closed the trail?
+
+Record which database answered, when the transaction took its view and how far that copy had applied changes at that moment. Waiting for the copy to catch up won’t change a view the transaction already holds.
 
 Try this in a job queue. A report arrives late. Should you add workers or speed up the query? The completion time alone fits both stories. Keep the enqueue time, the time a worker started and the time it finished, tied to the same job. A long wait before pickup points you toward the queue. A long run after pickup gives you a reason to trace the worker before buying more capacity.
 

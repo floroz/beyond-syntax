@@ -66,7 +66,9 @@ The result is `false`. C is running in term 8, but its last entry comes from ter
 
 <Exercise id="last-log-entry" title="Which voting rule protects the confirmation?" />
 
-Choosing by applied index lets C win in either history because both calendars stop at 40. Counting entries lets the longer C win and replace the concert with an uncommitted request. Raft refuses C in both cases. When B runs in a later election, even the longer C can vote for it. B’s last term 7 beats 6. Only a tie needs the index comparison, so a candidate ending at 40 in term 7 would lose to 41 in that term.
+Choosing by applied index lets C win in either history because both calendars stop at 40. Counting entries lets the longer C win and replace the concert with an uncommitted request. Raft refuses C in both cases. When B runs in a later election, even the longer C can vote for it. B’s last entry comes from term 7, which beats 6.
+
+When does the index matter? Compare A and B in the table. Both logs end in term 7. A’s entry 42 puts it ahead of B’s 41 in the voting test, even though the gardening show is still unconfirmed.
 
 ## How the new leader catches up
 
