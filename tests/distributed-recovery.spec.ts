@@ -114,6 +114,15 @@ test('a report can finish at offset 42 with three different totals', async ({ pa
       await expect(result).toContainText('$20 for one lunch')
     }
   }
+  await choose(lab, 'Store by ID')
+  for (const where of ['Before both', 'Between', 'After both']) {
+    await choose(lab, where)
+    await expect(result).toContainText('$20 for one lunch')
+    if (where === 'Between') {
+      await expect(result).toContainText('starts at 41. It finds L7 already counted')
+      await expect(lab.locator('.crash-books').first()).toContainText('Next 41')
+    }
+  }
   await choose(lab, 'Commit both')
   await expect(lab.getByRole('button', { name: 'Between' })).toHaveCount(0)
   for (const [where, offset] of [

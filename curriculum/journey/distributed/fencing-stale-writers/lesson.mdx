@@ -1,12 +1,14 @@
 # Fencing stale writers
 
-The 17:26 to Bath has moved to platform 4. A message telling passengers to go to platform 2 is still on its way to the departures board. The computer that sent it was in charge when it sent the message. Another computer has since taken over.
+Replacing a stalled worker gives you a new writer. What stops the old one from waking up and finishing a write? Even killing the process can leave its last command in flight.
 
-**Fencing** means making the destination reject changes from a writer that has lost authority. You’re deciding when the station can announce a handover. From that moment on, no message from the old computer may change what passengers see. Even thirty seconds on the wrong stairs matters.
+**Fencing** means making the destination reject changes from a writer that has lost authority. A **fencing token** identifies one writer’s turn in charge. The destination checks that token as part of applying the change. To design the handover, decide exactly when a previous writer has to lose access.
+
+The 17:26 to Bath has moved to platform 4. A message telling passengers to go to platform 2 is still on its way to the departures board. The station wants to announce that a new computer has taken over. From that moment on, no message from the old computer may change what passengers see.
 
 ## The same final display can hide two different journeys
 
-Suppose an election service gives each winner a signed, numbered grant for this board. Only a winner gets a valid grant. The numbers always increase, even across restarts. The old computer won grant 16. Round 17 had no winner. The new computer wins grant 18.
+Suppose an election service gives each winner a signed, numbered grant for this board. That number is our fencing token. Only a winner gets a valid grant. The numbers always increase, even across restarts. The old computer won grant 16. Round 17 had no winner. The new computer wins grant 18.
 
 Bath starts blank. The most recent update to the board came from grant 15. For a first design, let the station announce the handover when 18 wins. The board accepts any valid grant at least as high as the highest it has seen on an update. It saves the new maximum and changes the display in one durable operation.
 
@@ -51,6 +53,8 @@ The statement returns `18`. Wait for the database to confirm that the change com
 
 Why use the same row? The board orders installations and updates one at a time, keeping each check together with its change. A message from 16 can take effect before installation or fail after it. There’s no gap in which it can pass the check, pause for the handover and then change the display.
 
+**Pause the new writer.** Try announcing as soon as it wins and deliver just the old message. Start again, install 18 before announcing and deliver the same old message. What changes if 16 gets through just before installation?
+
 <Exercise id="installed-grant" title="When can the station announce the handover?" />
 
 ## What if the installer can’t reach the board?
@@ -67,7 +71,11 @@ Suppose a separate screen queues commands from the database. It might still play
 
 A grant identifies a writer’s turn in charge. Two changes from the same winner both carry 18. For replacement platform numbers, keep a sequence number **per train** within the grant and reject older changes for that train. A single number across the board could let the second update, for York, suppress the first, for Bath, if York arrived first. Use request IDs to recognize repeats. Requiring a strictly higher grant for every message would discard the winner’s second legitimate update.
 
-For a display of yesterday’s passenger count, the station might tolerate an older figure until a newer one arrives. I’d skip the installation wait there and remember the highest revision displayed, comparing the grant first and then the update number within it.
+## When can the first update take over?
+
+Suppose the destination is a dashboard of yesterday’s passenger count. The station can tolerate an old estimate while the new worker starts. It only insists that once a new estimate appears, an earlier one can never replace it.
+
+Here I’d skip the separate installation. Keep the highest revision displayed, comparing the grant first and then the update number within it. Grant 16 can still fill a blank dashboard after 18 wins. As soon as the dashboard accepts an estimate from 18 it rejects any further update from 16. The handover saves a round trip because the first accepted write can establish the new authority. That same interval of exposure sent a passenger down the wrong stairs.
 
 To test which promise a system keeps, **pause the new writer immediately after the announced handover and deliver an old message by itself**. What can somebody see before the new writer sends anything?
 

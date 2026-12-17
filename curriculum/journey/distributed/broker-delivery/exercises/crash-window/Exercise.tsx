@@ -8,6 +8,7 @@ const save = { label: 'Save 42', counts: false, advances: true }
 const plans = {
   report: [add, save],
   offset: [save, add],
+  unique: [{ ...add, label: 'Store L7' }, save],
   together: [{ label: 'Add $20 and save 42', counts: true, advances: true }],
 }
 
@@ -19,7 +20,8 @@ function recover(plan: Plan, done: number) {
   const saved = committed.some((write) => write.advances)
   const before = counted ? 20 : 0
   const next = saved ? 42 : 41
-  return { before, next, total: before + (next === 41 ? 20 : 0) }
+  const repeat = plan === 'unique' && counted
+  return { before, next, total: before + (next === 41 && !repeat ? 20 : 0) }
 }
 
 export default function Exercise() {
@@ -34,7 +36,7 @@ export default function Exercise() {
   return (
     <div className="crash-lab">
       <div className="exercise-controls" role="group" aria-label="Write plan">
-        {(['report', 'offset', 'together'] as const).map((id, i) => (
+        {(['report', 'offset', 'unique', 'together'] as const).map((id, i) => (
           <Button
             variant="outline"
             key={id}
@@ -45,7 +47,7 @@ export default function Exercise() {
               if (id === 'together' && done === 2) setDone(1)
             }}
           >
-            {['Add first', 'Save 42 first', 'Commit both'][i]}
+            {['Add first', 'Save 42 first', 'Store by ID', 'Commit both'][i]}
           </Button>
         ))}
       </div>
@@ -91,14 +93,18 @@ export default function Exercise() {
       </div>
       <Alert role="status">
         <strong>${total} for one lunch.</strong>{' '}
-        {next === 41
-          ? `The replacement starts at 41 and adds $20 to $${before}.`
-          : `The replacement starts at 42. It skips the lunch, leaving $${before}.`}{' '}
-        {combined
-          ? 'The report row owns both values. No crash can split them.'
-          : total !== 20
-            ? `The broker saved ${next} while the report kept $${before}. Try the same crash with the other write first.`
-            : 'Here both records agree. Stop between writes to test the gap.'}
+        {plan === 'unique' && next === 41 && before
+          ? 'The replacement starts at 41. It finds L7 already counted and saves 42 without adding another row.'
+          : next === 41
+            ? `The replacement starts at 41 and adds $20 to $${before}.`
+            : `The replacement starts at 42. It skips the lunch, leaving $${before}.`}{' '}
+        {plan === 'unique'
+          ? 'Each approval ID contributes one row to the sum.'
+          : combined
+            ? 'The report row owns both values. No crash can split them.'
+            : total !== 20
+              ? `The broker saved ${next} while the report kept $${before}. Try the same crash with the other write first.`
+              : 'Here both records agree. Stop between writes to test the gap.'}
       </Alert>
     </div>
   )

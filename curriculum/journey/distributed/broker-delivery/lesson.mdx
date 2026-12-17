@@ -1,10 +1,12 @@
 # Broker delivery and consumer offsets
 
-Finance approves a $20 lunch while your reporting service is offline. When it comes back, the report needs to count the lunch once. Where should the service record that it’s finished with this expense?
+After a crash, how does a replacement worker know where to resume? Restart too early and it may repeat work. Restart too late and it can quietly skip a job. The decision depends on two records that may live on different machines. **What result survived, and where will the replacement start?**
 
-A **message broker** keeps the approvals so Finance can move on without waiting for the report. Imagine one ordered list of approvals, called a **partition**. The reporting program is a **consumer**. It reads entries from the list and saves a place to resume after a restart. Each position in the list has a number, its **offset**.
+A **message broker** lets a producer publish work without waiting for a consumer to finish it. Here the broker retains an ordered list of messages called a **partition**. Each position in that list has a number, its **offset**. A **consumer** reads the messages and saves a position to resume from. Saving that position is a promise that it can safely skip the earlier entries.
 
-## Two records survive a crash
+Finance publishes a $20 lunch approval while your reporting service is offline. The service is the consumer. Its job is to count each approved expense once, however often it has to read a message.
+
+## What if progress and the result disagree?
 
 Start with a report total of $0. The broker has saved 41 for this consumer, meaning *read entry 41 next*. Entry 41 is the lunch. The next entry here is 42.
 
@@ -20,7 +22,7 @@ Now let the worker crash just after the addition. The database keeps $20. The br
 
 This time the replacement starts at 42 with **$0** on the report. It skips the lunch entirely. We’ve traded a possible repeat for a possible omission.
 
-Saving progress first gives **at most once** processing here. Saving it afterwards gives **at least once** processing if we keep retrying and eventually succeed. Both broken reports can end up with the exact same saved offset, 42.
+Saving progress first gives **at most once** processing here. The worker may skip a message, but it won’t retry it after the addition. Saving progress afterwards gives **at least once** processing if we keep retrying and eventually succeed. Every message gets through, possibly more than once. Both broken reports can end up with the exact same saved offset, 42.
 
 ## Save the result and the offset together
 
@@ -46,29 +48,33 @@ Suppose the database loses its connection just as it commits. Once that transact
 | 0 | 41 | Read the lunch and apply the update. |
 | 2,000 | 42 | Continue with the next entry. |
 
-**Try all three write plans.** Move the crash between the two separate writes. Where could you interrupt the single transaction to get the same result?
+There’s another way to survive a repeat. Suppose Finance gives the lunch a unique approval ID, `L7`. Instead of adding to a running total, insert one expense row per approval and sum those rows. The database enforces a unique ID. Replaying a matching L7 finds the same row, so the sum stays put.
+
+**Keep the crash between writes.** Compare adding first with saving 42 first. Then try storing by ID. What happens to the gap when you commit both changes in one transaction?
 
 <Exercise id="crash-window" title="What can the next worker recover?" />
 
-Both paths through the single transaction leave **$20** for lunch. That’s an **exactly-once effect** in the report for position 41. The worker may have read that position twice.
+Storing by ID leaves $20 and a saved position of 41 at the crash. The replacement reads 41 again and finds L7 already counted. Both paths through the single transaction also leave **$20** after recovery. That’s an **exactly-once effect** in the report for position 41. The worker may have read that position twice.
 
-We pay for a database transaction on each advance and process this partition in order. If workers can overlap, the old worker might still hold entry 41 when a replacement takes over. The offset alone would let either one write first. To exclude the former owner, have the service assigning the work advance an ownership number on the report row from 5 to 6 at handover. Check that number in the same update. The old worker still presents 5 and changes nothing.
+I’d use the single update for an ordered running total when the producer guarantees one entry per approval. We pay for a transaction on each advance, but we can keep one row per partition. If two workers can overlap during handover, the offset check lets either act first. To exclude an old worker, advance an ownership number on the same row at handover and check that number in the update too.
 
 ## What counts as the same expense?
 
-Suppose Finance resends approval L7, the lunch at 41. The broker stores it at 58. Entry 59 is L8, another genuine $20 lunch. Ignore other expenses. How much will our offset check let through?
+Now Finance can publish the same approval twice. The lunch at 41 appears again at 58, still labelled L7. Entry 59 is L8, another genuine $20 lunch. Ignore other expenses. How much will our offset check let through?
 
 All three positions are different, so we get **$60**. Treat equal amounts as repeats and we’d count just **$20**.
 
 When Finance can resend approvals, I’d instead make the report a sum of rows with a unique approval ID. Save L7 once, recognize it at 58 and add L8 at 59 for a total of **$40**. Check that repeated IDs carry the same details and investigate conflicts. Keep the rows as long as a repeat can arrive.
 
-With this design the worker can commit the expense row first and save its position separately at the broker. If it crashes between writes, repeating the insert finds the row already counted. A separate list of “seen” IDs saved *before* adding the money would bring back the missing lunch.
+This costs a growing set of expense rows and an index for finding IDs. The row itself is the contribution to the report. A separate list of “seen” IDs saved *before* adding the money would bring back the missing lunch.
 
 ## When several entries run at once
 
-With that unique ID rule, let two tasks handle 58 and 59 in parallel. This time put the **new** lunch L8 at 58 and the **repeat** of L7 at 59. L7 is already on the report. The task at 59 finishes while 58 is still waiting.
+Suppose two tasks handle entries 58 and 59 in parallel. The task at 59 finishes while 58 is still waiting. You can see that L8 is on the report, but you don’t yet know what’s at 58. Can you save 60?
 
-Saving 60 would leave L8 behind after a crash. Keep the saved position at **58**, the first unfinished entry. Reading 59 again costs a lookup. Once both are done, advance to 60. Use the broker’s actual positions, since offsets can have gaps.
+I’d keep the saved position at **58**, the first unfinished entry. In our example a repeat lookup of L7 will quickly finish. But if 58 held a new approval, saving 60 would skip it forever after a crash. Once both are done, advance to 60. Use the broker’s actual positions, since offsets can have gaps.
+
+## Where does the guarantee end?
 
 In a review, follow the work past the report. If the worker also tells a bank to reimburse L7, a database rollback can’t recall that instruction. Save a pending payment with the expense, then use a reference the bank recognizes on repeats and check its outcome. Saving progress is safe only when the next worker can recover every obligation you still owe.
 
