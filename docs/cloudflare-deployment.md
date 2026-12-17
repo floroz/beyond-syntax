@@ -17,8 +17,14 @@ The Cloudflare Pages project `beyond-syntax` is [connected to GitHub](https://de
 
 The [CI workflow](../.github/workflows/ci.yml) and Pages run independently. Wait for CI before merging because a failed check on `main` cannot stop an ongoing deployment. Use the [preview link](https://developers.cloudflare.com/pages/configuration/preview-deployments/) on a pull request to review the change before merging. Previews and production have separate browser storage.
 
+## Search and link previews
+
+The build renders every public route as HTML, including the essays and their links. The [page catalog](../src/PageHead.tsx) derives titles, questions and summaries from the same material as the readers. The [static build](../src/prerender.tsx) writes the sitemap, robots file and a [1200 × 630 PNG](../src/socialCard.tsx) for each route. Adding a lesson to the reading order includes it automatically. Add standalone routes to the page catalog as well.
+
+Canonical links and image URLs point to production, including on previews. Cloudflare [marks preview deployments as noindex](https://developers.cloudflare.com/pages/configuration/preview-deployments/#x-robots-tag-noindex-on-preview-deployments). To check an unpublished image, open its path on the preview host.
+
 ## Verify a deployment
 
 1. Open the [homepage example](https://beyond-syntax.pages.dev/#example), choose a database and follow the result into the replication lesson.
-2. Open [Replication and read consistency](https://beyond-syntax.pages.dev/preview/distributed/replication-and-read-consistency) in a fresh tab. Refresh and verify that the essay renders both times. Pages [falls back to the app](https://developers.cloudflare.com/pages/configuration/serving-pages/#single-page-application-spa-rendering) for direct lesson links as long as the build has no top-level `404.html`.
+2. Open [Replication and read consistency](https://beyond-syntax.pages.dev/preview/distributed/replication-and-read-consistency) in a fresh tab. Refresh and verify that the essay renders both times. Check the page source for the essay text and its own `og:image`. Pages [serves extensionless routes](https://developers.cloudflare.com/pages/configuration/serving-pages/#route-matching) from matching HTML files. Unknown paths should return the generated `404.html` with HTTP status 404.
 3. Return to the homepage and check that the resume link reopens the lesson. Once Web Analytics is enabled, verify [navigation within the app](https://developers.cloudflare.com/web-analytics/get-started/web-analytics-spa/).
