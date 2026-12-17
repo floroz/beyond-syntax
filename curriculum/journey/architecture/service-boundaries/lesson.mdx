@@ -1,12 +1,10 @@
 # Process and service boundaries
 
-When part of an application keeps breaking, someone will usually suggest running it as a separate service. Before you take on a second deployment, it’s worth asking what you need to be able to do separately. Keep running when the other part crashes? Release a fix while the rest of the application stays on an older version?
+A bookkeeper saves an invoice and starts the next one. In the background, a **renderer** takes the saved data, draws the invoice using a template and produces a PDF for the customer.
 
-Trace two events through your system. For a **crash**, draw a line around the work that stops together. That’s the process boundary for a fatal process exit. For a **release**, draw a line around the code you have to replace together. Those lines can fall in different places.
+The first invoice contains a new company logo. Loading that image crashes the application, and now nobody can save an invoice, even with a different template. The team proposes turning the renderer into a separate service. How much of that change would actually prevent the next outage?
 
-Suppose you maintain an invoicing application. A bookkeeper saves an invoice and can immediately start the next one. In the background, a **renderer** takes the saved data, draws the invoice using a template and produces a PDF for the customer.
-
-A new company logo exposes a bug in the renderer. Loading the image crashes the application. Now nobody can save an invoice, even if they use a different template.
+Trace two events through the application. For a **crash**, draw a line around the work that stops together. For a **release**, draw a line around the code the team has to replace together. Those lines can fall in different places.
 
 ## The work that stops when a process exits
 
@@ -14,7 +12,7 @@ A **process** is a running instance of a program. The operating system gives it 
 
 Here the team runs one copy of the web server. When it saves an invoice, it also writes a request for a PDF to the same database. Both writes succeed together. The request stays on a list of pending jobs until the PDF is ready. The database runs separately and survives the crash.
 
-That list gives us a practical way to split the work. Start the same program twice. Tell one process to handle web requests and the other to read jobs from the list and render PDFs. The team can still build and release the two together.
+Because the list survives either process, the same program can run twice. One process handles web requests while the other reads pending jobs and renders PDFs. The team can still build and release the two together.
 
 Consider two consecutive invoices. The first is safely in the database, and its logo kills the renderer. Before anyone can restart it, the bookkeeper tries to save the second invoice.
 
@@ -23,21 +21,21 @@ Consider two consecutive invoices. The first is safely in the database, and its 
 - **One process.** The crash removed the only web server. The second save fails. One PDF is waiting.
 - **Two processes.** The web server is still running. It saves the second invoice and its PDF request. Two PDFs are waiting.
 
-The longer list is good news here. It means the bookkeeper got another invoice through. I’d use two processes for this failure and keep a joint release for now. Moving the renderer to another thread inside the web process would leave both threads exposed to the same fatal exit.
+The longer list is good news here. It contains the second job because the bookkeeper was able to save another invoice. Two processes with a joint release are enough to protect the web server from this crash. Another thread inside the web process would still disappear along with the renderer on a fatal exit.
 
 There’s work to do even with that small change. A supervisor program has to restart the renderer. If the renderer always takes the oldest job, the same logo could kill every replacement.
 
-A dead renderer can’t record its own failure. I’d have it increment an attempt count in the database and commit the change **before** it loads the logo. Once the supervisor has confirmed that the old process has exited, its replacement can try the unfinished job again. After three interrupted attempts, have the replacement flag the job for investigation and move on to the next invoice. The flag tells the team which PDF still needs attention. Three unrelated restarts could also interrupt a perfectly good job.
+A dead renderer can’t record its own failure. That’s why the renderer needs to increment an attempt count in the database and commit the change **before** it loads the logo. Once the supervisor has confirmed that the old process has exited, its replacement can try the unfinished job again. After three interrupted attempts, have the replacement flag the job for investigation and move on to the next invoice. The flag tells the team which PDF still needs attention. Three unrelated restarts could also interrupt a perfectly good job.
 
 ## A shared database can still stop both jobs
 
 Try a different failure. Another program has taken an exclusive lock on the database. For as long as it holds the lock, the renderer can’t read pending jobs and the web server can’t write invoices. Suppose neither operation can wait.
 
-Both operations fail, even with separate processes. Each still needs the same database. If the real incident involved PDF workers using every available database connection, I’d limit their share and test whether the web server can still save under load. If both processes run on the same machine, losing that machine remains a common risk too.
+Both operations fail, even with separate processes. Each still needs the same database. If the real incident involved PDF workers using every available database connection, a limit on the workers’ share would address that cause. A useful test is whether the web server can still save when the workers reach their limit. If both processes run on the same machine, losing that machine remains a common risk too.
 
 ## A separate release changes when a fix can ship
 
-A **service** takes responsibility for a job behind an agreed interface. For a PDF service, that interface could be the format of the requests it reads from the database. The capability worth examining here is **independent deployment**. Can we update or roll back the renderer while the web server keeps running its current version?
+A **service** takes responsibility for a job behind an agreed interface. For a PDF service, that interface could be the format of the requests it reads from the database. The capability worth examining here is **independent deployment**. Can the team update or roll back the renderer while the web server keeps running its current version?
 
 Keep the two processes. Start a fresh comparison. A template bug now stops all PDF production, so the team pauses the renderer. The list starts empty, and a repair that can read every existing job is ready. Customers need their PDFs today, but the team has frozen changes to the web server for 24 hours. A renderer-only release is allowed.
 
@@ -55,7 +53,7 @@ At a capacity of ten per hour, the renderer would never catch up. And if the tea
 
 ## Saved jobs outlive the code that wrote them
 
-I’d pay for independent deployment if a freeze really blocked urgent fixes like this one. The cost is keeping track of which versions can run together, including during a rollback.
+When a freeze routinely holds up urgent repairs, avoiding a backlog like this can justify independent deployment. The team then has to track which versions can run together, including during a rollback.
 
 Suppose the web server used to save a single image name in a field called `logo`. To support two logos, a new version saves a list called `logos` instead. It writes one job before the team discovers a problem and rolls the web server back.
 
@@ -71,7 +69,7 @@ Here are the image fields from three queued jobs, in the order the web server sa
 
 The rollback brought back `logo` for the third job. It didn’t rewrite the middle job. The original renderer can’t read that list of two images. A renderer that expects only lists can’t read the first or third job.
 
-I’d first deploy a renderer that understands both formats. Check every running renderer before allowing the web server to write lists. Keep support for single logos while old jobs can still be replayed or a supported rollback can create more. Once the first list is stored, the original renderer is an unsafe rollback target. Even releasing both processes together won’t erase yesterday’s jobs.
+A renderer that understands both formats needs to ship first because it may pick up a job written by either version of the web server. Check every running renderer before allowing the web server to write lists. Keep support for single logos while old jobs can still be replayed or a supported rollback can create more. Once the first list is stored, the original renderer is an unsafe rollback target. Even releasing both processes together won’t erase yesterday’s jobs.
 
 ## Would a second process help a slow report?
 
@@ -79,7 +77,7 @@ A reporting job reads from the same database as checkout. It never crashes, and 
 
 Start by reserving connections for checkout and capping the report’s share. Test a purchase while the report runs at its limit. The report may finish later, and you still need to check whether the database itself can handle the combined queries. A separate service drawing from the same unrestricted pool would leave the original failure intact.
 
-I’d revisit the split if the report could kill the checkout process. I’d revisit independent deployment if checkout’s release schedule blocked urgent report fixes. Each proposal now has a specific failure or change to test.
+A report that could kill the checkout process would justify a process boundary. A release schedule that blocked urgent report fixes would make independent deployment valuable. In each case the proposed split earns its cost by addressing a specific failure the team can reproduce.
 
 <Editorial>
 

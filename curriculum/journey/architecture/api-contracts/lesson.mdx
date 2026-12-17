@@ -59,7 +59,20 @@ const decision =
 
 If billing returns `"cancelled"`, it has removed R7 from the schedule and the app can promise there will be no July charge. If billing returns `"already charged"`, the app can explain that it’s too late to stop the payment. Either way, August stays on the schedule.
 
-How can billing keep that promise if the cancellation arrives just as the noon job runs? Imagine the job reads “July due,” then billing cancels July, and the job charges the customer using the value it read a moment earlier. The app could receive `"cancelled"` even though the customer paid.
+How can billing keep that promise if the cancellation arrives just as the noon job runs? Imagine the job checks whether July is due and then charges the customer in a separate step. A test can reproduce the race by pausing the job between those steps and letting the app’s request run.
+
+```ts
+// Noon job
+const due = await isDue("R7")
+
+// App, while the job is paused
+await cancelRenewal("R7")
+
+// Noon job resumes
+if (due) await charge("R7")
+```
+
+The job reads `true` and keeps that value in its local variable `due`. Billing then cancels July and returns `"cancelled"` to the app. Changing the schedule doesn’t change the value the job already read, so the final line still calls `charge`. If that function trusts the earlier check, the customer pays despite the confirmation.
 
 To prevent that race, billing makes the check and the change to July’s record one indivisible operation. The charge job follows the same rule. Whichever operation goes first changes what the other one is allowed to do. That’s why the deciding moment is when billing records the change, even if the customer tapped the button earlier.
 

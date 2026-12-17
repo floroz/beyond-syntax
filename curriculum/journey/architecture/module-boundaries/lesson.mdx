@@ -1,20 +1,18 @@
 # Module boundaries and coupling
 
-Changing a rule can take one line of code. The hard part is knowing where else that line has to change.
-
-We divide a program into **modules** so we can work on one part without having to understand the whole thing. Each module takes responsibility for a job. How do you decide which pieces of code belong together?
-
-Imagine a supervisor enters a shift in a timecard form and gets a warning. She uploads the same hours in a spreadsheet and the warning disappears. Both paths read the same timecard.
+A supervisor enters a shift in a timecard form and gets a warning about a short break. She uploads the same hours in a spreadsheet and the warning disappears. How can two paths through the same timecard system disagree?
 
 The week before, the call center raised the minimum break between shifts from 15 minutes to 20. A teammate updated the form. Nothing in that change told them to look in the spreadsheet importer.
 
+A **module** takes responsibility for part of a program so that other code can use it without knowing how it works. The form and the importer already share a module that stores hours. The question is whether they also need to share the decision about what counts as a short break.
+
 ## What does each caller have to know?
 
-Our timecard module stores hours. Its **interface** tells other code what it can ask for and what it will get back. For instance, `getHours("A12")` returns the shifts recorded today for operator A12. The form and importer are both callers of that function.
+The timecard module’s **interface** tells other code what it can ask for and what it will get back. For instance, `getHours("A12")` returns the shifts recorded today for operator A12. The form and importer are both callers of that function.
 
 That interface marks a **boundary**. On one side, the timecard module can change how it stores shifts. On the other, both callers can keep working as long as they still get the shifts they expect.
 
-Here’s the original check in TypeScript. Both callers have a copy. Start with one saved shift and one proposed shift on the same day. The braces pick out two values from `compare`. The first, `after`, tells us whether the proposed shift comes later. The second, `gap`, is the break length in minutes. The original rule checks only later shifts. The `&&` means both conditions must hold.
+Here’s the original check in TypeScript. Both callers have a copy. Start with one saved shift and one proposed shift on the same day. The braces pick out two values from `compare`. The first, `after`, indicates whether the proposed shift comes later. The second, `gap`, is the break length in minutes. The original rule checks only later shifts. The `&&` means both conditions must hold.
 
 ```ts
 const hours = getHours("A12")
@@ -34,11 +32,13 @@ When only the form changes, it flags the 17-minute break. The importer still giv
 
 ## Hide the decision behind the interface
 
-We could export a single constant, `MIN`, and have both callers test `after && gap < MIN`. If the number is all we expect to change, that’s enough. One edit raises the minimum to 20 everywhere.
+Both callers could import a single constant, `MIN`, and test `after && gap < MIN`. If the minimum is the only thing that changes, a single edit now raises it to 20 everywhere.
 
 Now supervisors need to enter missing shifts in either order. Suppose a newly entered shift **ended ten minutes before** one already on file. The old check only looks for a break after the saved shift. Changing the number won’t make either caller look on the other side.
 
-I’d give the timecard module responsibility for finding short breaks. That’s **information hiding**. The module keeps the details most likely to change behind its interface. Neither caller needs to know the minimum or which neighboring shifts count.
+In that earlier shift, `after` is false. The expression stops there, so even a perfectly accurate value of `MIN` can’t help. Moving the whole check into the timecard module gives both callers the same answer in either order.
+
+This is **information hiding**. The module keeps the details most likely to change behind its interface. Neither caller needs to know the minimum or which neighboring shifts count.
 
 Here’s the new interface and the call that replaces the comparison in both places. `Stretch` pairs a start and finish. `declare` describes a function without showing its implementation, and `Finding[]` means a list of findings.
 
@@ -83,11 +83,11 @@ If `checkBreaks` paused to ask for a reason, an overnight upload could wait fore
 
 Raising the minimum takes two edits when the callers share only hours. Share the number and it takes one. Checking both orders still takes two edits because each caller decides when to use the number. If you miss the importer, it leaves a ten-minute break out of the report. With a shared check, one edit covers both callers. Undo that edit and **both miss the break**.
 
-That’s the cost of sharing a decision. A mistake in the shared rule reaches everyone who trusts it. I’d test both entry paths with the same short break in each order, then check the responses separately. Asking for a reason should change only the form in all three designs.
+That’s the cost of sharing a decision. A mistake in the shared rule reaches everyone who trusts it. A useful test sends the same short break through both paths in each order, then checks the responses separately. Asking for a reason should change only the form in all three designs.
 
 ## Which changes belong together?
 
-Imagine a third caller that draws a chart of hours worked. I’d give it `getHours`. It can draw the chart without taking a dependency on break policy. And if two teams happen to use 15 minutes today but set their limits independently, sharing one constant would tie together two separate decisions.
+A third caller that draws a chart of hours worked only needs `getHours`. Requiring it to interpret break findings would make an unrelated policy change a reason to revisit the chart. The same test applies to two teams whose minimum happens to be 15 minutes today. If they can set their policies independently, sharing one constant would prevent either team from changing its rule alone.
 
 In your next review, pick **one change that must reach every caller** and **one that should stay local**. Trace the edits for each. If a single policy takes several coordinated edits, look for a decision to move behind the interface. If changing one screen means editing the shared rule, look for a responsibility to give back to the caller.
 

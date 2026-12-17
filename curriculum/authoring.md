@@ -11,9 +11,11 @@ Use [API contracts](journey/architecture/api-contracts/lesson.mdx) and [Module b
 
 ## Give the reasoning room
 
+Use the [API contracts lesson](journey/architecture/api-contracts/lesson.mdx) as the editorial benchmark. Open with someone facing a concrete consequence. Give the reader enough context to wonder how it happened before naming the mechanism. In the worked explanation, follow one decision from the information available at the time through to the result. A reader who skips the exercise should be able to explain each link.
+
 Let the decision set the length of the explanation. Before recommending a change, show what could go wrong with the original design and why the change prevents it. In API contracts, let the same instruction mean July before noon and August after noon. Once the reader can see how the wrong payment gets cancelled, a stable renewal ID has a purpose.
 
-Use the people and systems in the example as the subjects of the explanation. Address the reader directly when inviting a prediction, an experiment or a code review. When recommending an approach, name the condition that favors it and the cost the team accepts.
+Use the people and systems in the example as the subjects of the explanation. Address the reader directly when inviting a prediction, an experiment or a code review. Ground recommendations in the situation rather than an author’s preference. Name the condition that favors an approach, the cost the team accepts and the change that would make another approach worthwhile.
 
 Read the passage aloud. If two short sentences leave the reader to supply a missing “because,” explain the connection. Keep a short sentence when it helps an important point land. Cut repetition before cutting reasoning.
 
@@ -26,6 +28,8 @@ For example, spotting that a 17-minute break violates a 20-minute minimum only c
 Review the lesson twice. A reader who skips the controls should be able to explain why an outcome follows. A reader who uses them should be able to test a prediction. Give an independent reviewer a related situation that the lesson leaves unsolved and ask what they'd change, which evidence they'd seek and what would make them reconsider. Record any missing reasoning before adding more detail.
 
 ## Make the code traceable
+
+When the order of operations explains a failure, show the smallest sequence that can produce it. Label the actors, point out where control changes hands and trace the values that survive the handoff. In the [noon billing race](journey/architecture/api-contracts/lesson.mdx#ask-the-system-that-controls-the-outcome), the job keeps a local copy of `due` even after the schedule changes. The example earns its place because the reader can identify the exact line that uses stale information. A timeline, calculation or pair of conflicting records can do the same work when code would obscure the decision.
 
 When a decision depends on a function, data shape, query or order of operations, show the smallest example that lets the reader follow it. For a module boundary, try a public signature, one call with real values and the exact result in the next paragraph. [The timecard check](journey/architecture/module-boundaries/lesson.mdx) lets a reader see which policy stays inside the module and what both callers still need to know. If the signature alone can’t establish a guarantee, name the assumption or show the relevant lines of the implementation.
 

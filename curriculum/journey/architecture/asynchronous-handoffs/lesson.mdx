@@ -1,10 +1,10 @@
 # Asynchronous handoffs
 
-When a web request does several jobs, the slowest one can keep the user waiting long after the part they care about is done. As an engineer, you have a choice. Which jobs must finish before the browser gets a reply, and which can the application finish later?
+A taxpayer uploads a document and waits for the spinner to disappear. The accountant can already open the file, but the portal is still waiting for an email provider to accept the receipt. Is it safe to show *Saved* and let the taxpayer close the tab?
 
-An **asynchronous handoff** lets the code handling the request pass unfinished work to another part of the application and carry on. Draw a line through the steps of the request at the instant you plan to reply. Everything the reply promises must already be true. For each unfinished job, name who will finish it and how they’ll find it after a restart.
+An **asynchronous handoff** lets the code handling the upload pass the email to another part of the application and reply while that work is still pending. Whether that’s safe depends on exactly what *Saved* promises.
 
-Suppose you’re building a portal where people upload tax documents for their accountant. The portal saves a document and sends an email receipt. You want someone to be able to close the tab as soon as they see *Saved*.
+Imagine the portal restarts the moment the browser gets its reply. Which facts would the accountant expect to survive? How would the portal know it still owes the taxpayer an email?
 
 ## The promise behind Saved
 
@@ -12,7 +12,7 @@ For this portal, *Saved* means the accountant can open the file and the file wil
 
 Imagine saving the file, putting “send receipt” on a list in the program’s memory and replying to the browser. The program stops for an update before it sends the email. On restart the file is there, but the list is empty. The accountant can open the file. The user could wait forever for a receipt.
 
-I’d keep the list in the same database as the documents. When an upload finishes, write two records in **one transaction**.
+Saving the list in the document database solves only part of the problem. A crash between saving the document and adding the email would still lose the receipt. The portal can close that gap by writing two records in **one transaction**.
 
 - Save the document under its upload reference.
 - Save a pending email with the recipient, the exact message, a unique mail ID and the time it entered the queue. Leave a separate field for the time of the first attempt.
@@ -51,7 +51,7 @@ With immediate pickup, both designs get the provider’s acceptance at **110 ms*
 
 Waiting for the provider gives the browser a confirmation number, at the cost of missing the 50 ms target. The direct call needs no worker for this send. With the handoff, the delayed worker starts at 410 ms and gets the provider’s acceptance at **510 ms**. Even with the worker stopped, the user sees *Saved* at 10 ms. The database still holds the file and the job.
 
-I’d choose the handoff for the 50 ms target. I’d also monitor the age of the oldest pending receipt, measured from when it entered the queue. Every upload can meet the target while a stopped worker quietly falls further behind.
+The handoff meets the 50 ms target because the browser waits only for the database commit. That same independence makes a stopped worker invisible to a dashboard of upload times. Monitoring the age of the oldest pending receipt reveals how long someone has been waiting, even when every upload looks fast.
 
 ## What survives a restart?
 
@@ -63,7 +63,7 @@ Give one sender at a time responsibility for each row. Before the first send, re
 - **After recording the attempt.** The worker might have stopped before sending, or the provider might already have accepted the email. Until the worker records the answer, both cases leave the same pending row. Ignoring it could lose the receipt. Sending it again could produce two.
 - **After recording acceptance.** The row is complete. The provider has taken responsibility for the message, though it might still bounce.
 
-For an uncertain send, I’d reuse the same mail ID and identical message only if the provider can prevent a second acceptance. Check how it handles overlapping requests and how long it remembers the ID. If duplicates matter and you can’t rule one out, have someone check the case before sending again.
+Reusing the same mail ID and identical message is safe only while the provider can prevent a second acceptance. That guarantee has to cover two requests arriving together as well as a delayed copy arriving later. If a duplicate would matter and the provider’s guarantee has run out, the case needs investigation before another send.
 
 <Exercise id="late-original" title="Can a delayed original produce a second receipt?" />
 
@@ -71,13 +71,13 @@ A retry can even arrive first. Suppose the provider accepts it and remembers the
 
 ## Choosing the reply point
 
-Change the promise. Suppose the portal must display the provider’s confirmation number before the user closes the tab. A worker can still make the call, but the browser has to wait for the answer. With these timings I’d make the call directly for simplicity and negotiate a longer deadline.
+Suppose the portal must display the provider’s confirmation number before the user closes the tab. The browser now needs information that only exists after the provider accepts the message. A worker could make the call, but the browser would still wait. Calling directly avoids the extra handoff, and either design needs a longer deadline with these timings.
 
-If the call times out, the portal can still say *File saved, receipt unconfirmed*. If the browser loses the whole reply, it can look up the document using the upload reference it sent. An empty lookup may mean the first upload is still committing. I’d have the database allow only one document and receipt job per upload reference so resubmitting the same file under that reference can’t create another job.
+If the call times out, the portal can still say *File saved, receipt unconfirmed*. If the browser loses the whole reply, it can look up the document using the upload reference it sent. An empty lookup may mean the first upload is still committing. A database rule allowing only one document and one receipt job per upload reference lets the browser resubmit the same file safely, even if the original upload finishes a moment later.
 
 Consider a password reset. The user changes the password and asks to sign out every other device. Could a worker revoke the old sessions after you reply?
 
-If the screen says *Other devices signed out*, a pending revocation job leaves a window where an old session still works. I’d wait until every access check will reject those sessions. That can delay the reply or leave the result uncertain during an outage. A notification email can still go in the outbox. The user’s security promise tells us exactly which work can wait.
+If the screen says *Other devices signed out*, someone holding an old session could disprove that message by opening a page before the worker runs. The application needs to wait until every access check will reject those sessions. That can delay confirmation during an outage. A notification email can still go in the outbox because its delivery has no bearing on whether an old session works.
 
 <Editorial>
 

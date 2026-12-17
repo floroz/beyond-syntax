@@ -1,10 +1,10 @@
 # Library compatibility
 
-Your application still starts after a library upgrade. The same calls compile or run, and the usual test order succeeds. What would convince you to ship it?
+A customer clicks *Buy* once and receives one working £25 gift card. The shop’s checkout test passes. Then the supplier bills the shop £50. The only code change this week was an upgrade to a Python library.
 
-A library can preserve the names and arguments of every function while changing what callers do next. **Behavioral compatibility** means the new version preserves the behavior those callers rely on. I’d look first for a caller that makes an expensive decision based on a result or an error. Give both versions the same input and follow the decision through to its effect.
+A library can preserve the names and arguments of every function while changing what callers do next. **Behavioral compatibility** means the new version preserves the behavior those callers rely on. For this shop, a useful upgrade test has to count the purchases checkout makes when something goes wrong.
 
-Imagine reviewing checkout for a shop that sells £25 gift cards. A customer clicks *Buy* once. Checkout shows one working code. Could the shop have paid for two?
+What kind of failure could leave the customer with one code and the shop with two purchases?
 
 The shop buys each card from a supplier. Every purchase request creates a fresh card and adds £25 to the shop’s bill. The supplier then sends back the code. If something goes wrong while reading the reply, the shop has a problem. Sending the request again could buy a second card.
 
@@ -35,7 +35,7 @@ Follow one click in each version. The supplier issues card A41, but `response.js
 
 In the older version the exception doesn’t match the Requests handler. The JSON handler saves the reply for investigation and stops checkout from retrying. The shop has **one £25 card and no readable code**. Someone has to recover it.
 
-In our fictional shop, the first handler sends another purchase after the upgrade. Checkout shows B72. **The shop owes £50.** Requests classified the error. The shop’s own recovery code spent the extra £25.
+After the upgrade, the same error matches the first handler, which sends a second purchase. Checkout shows the customer code B72. The supplier has now issued two cards at £25 each, so **the shop owes £50**. The library changed how it classified the error. The extra purchase came from the shop’s own recovery policy.
 
 A test that catches the JSON error on its own passes in both versions. It tells you that the handler *can* run. To find out whether it *does* run, exercise the real checkout code against a fake supplier and count the cards it issues.
 
@@ -45,7 +45,7 @@ Moving the JSON handler first catches the unreadable reply in both versions. Wou
 
 Try a different failure. The supplier issues a card, then the connection drops. There’s nothing to decode, so only the Requests handler matches. With the original retry policy, **both versions buy a second card**. Rolling back the library fixes the new regression and leaves this older risk in place.
 
-I’d change what the Requests handler does. Before checkout sends the purchase, it saves a reference, R1, with the order. Reopening the order after a restart recovers R1. What checkout can safely do next depends on the supplier.
+The handler needs a way to ask what happened to the original purchase before spending another £25. Checkout can save a reference, R1, with the order before sending it. The reference survives a restart, but what checkout can safely do with it depends on the supplier.
 
 - **The supplier records R1.** Staff can trace the order, but a second request still buys another card. Hold the order for review. The customer waits while someone checks the sale.
 - **The supplier guarantees one card per reference**, even for overlapping requests. Retry once with R1 while that guarantee holds. If the first request never arrived, the supplier issues a card now. If it did, the supplier returns the original code. This is an *idempotent* purchase. Repeating it under R1 has the same effect on the bill as doing it once.
@@ -62,15 +62,15 @@ Now try *Retry with saved R1* and enable the one-card guarantee. After a lost re
 
 Even an upgrade test that sends the word `oops` can miss the change. In offline tests of the released packages, setting UTF-8 made the handler switch. Leaving the encoding unset kept the JSON handler in both versions for those same four bytes. Version 2.27.0 took a different decoding path when it tried to guess the encoding.
 
-The tests used a 429 response (*too many requests*). Like the example, they decoded the body without acting on the status first. For the shop I’d reproduce the success status, encoding and malformed bytes with a fake supplier and run the actual caller. That keeps real card codes out of the test.
+The tests used a 429 response (*too many requests*). Like the example, they decoded the body without acting on the status first. A checkout test should reproduce the shop’s success status, encoding and malformed bytes with a fake supplier, then run the actual caller. That keeps real card codes out of the test.
 
 ## Test the caller’s next action
 
 Try the same review on a library that reads configuration. The old version rejects a missing timeout. Its replacement silently supplies zero, which this client interprets as “wait forever.” Both versions pass a test that sets the timeout explicitly.
 
-I’d try starting the client with the setting missing. If we require a timeout, validate it before opening a connection and test that startup fails. That can delay deployment of a misconfigured client, but it keeps an outage from tying up every caller indefinitely.
+A test that starts the client with the setting missing will expose the difference. If every connection needs a timeout, the client can validate the setting at startup and refuse to open a connection until it has one. A configuration error will then hold up deployment instead of tying up callers during the next outage.
 
-Now go back to checkout. The same shop also uses Requests to look up prices. A lookup creates no card and the supplier allows one immediate refresh after a lost reply. I’d retry that lookup even without a purchase guarantee. The same exception calls for different decisions because the operations have different effects.
+Now go back to checkout. The same shop also uses Requests to look up prices. A lookup creates no card and the supplier allows one immediate refresh after a lost reply. That refresh is safe because it can only retrieve a price, even if the first lookup also succeeded. The same exception calls for different decisions because the operations have different effects.
 
 On your next upgrade, find a handler that does something expensive. Run the same failure through both versions with the caller’s real settings and handler order. Follow the first match all the way to the record that would reveal a mistake. For this shop, that’s the supplier’s bill.
 
