@@ -1,0 +1,8 @@
+/map                  /curriculum         302
+/og/map.png           /og/curriculum.png  302
+/lesson/*             /curriculum         302
+/discipline/*         /curriculum         302
+/recap/*              /curriculum         302
+/og/lesson/*          /og/curriculum.png  302
+/og/discipline/*      /og/curriculum.png  302
+/og/recap/*           /og/curriculum.png  302
