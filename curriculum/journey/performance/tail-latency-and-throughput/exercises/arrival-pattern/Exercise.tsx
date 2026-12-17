@@ -1,3 +1,4 @@
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { checkpoint, simulate } from '../schedule'
@@ -75,7 +76,7 @@ export default function Exercise() {
           <br />
           {start - ask} ms waiting + {reply - start} ms lookup.
         </div>
-        <div className="exercise-result">
+        <Alert>
           <div>First second · {returned} ranks/s</div>
           <b>
             {run.timely} of {run.requests.length} on time · p99 {run.percentile.latency} ms
@@ -86,7 +87,7 @@ export default function Exercise() {
           ) : (
             <>At 79 ms, only the first request is waiting. The script sends the second at 85 ms.</>
           )}
-        </div>
+        </Alert>
       </div>
     </>
   )

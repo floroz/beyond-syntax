@@ -1,3 +1,4 @@
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { Worker, Work } from '../../Work'
@@ -69,7 +70,7 @@ export default function Exercise() {
           </div>
         </div>
       </div>
-      <div className="exercise-result rr-consequence" role="status" aria-atomic="true">
+      <Alert className="rr-consequence" role="status">
         <strong>
           {cap} provider {cap === 1 ? 'call' : 'calls'} · {lists} of 2 lists on time
         </strong>
@@ -85,7 +86,7 @@ export default function Exercise() {
             {cap === 1 ? ' One stays idle.' : ''}
           </>
         )}
-      </div>
+      </Alert>
     </div>
   )
 }

@@ -3,7 +3,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px 10px;
 }
-.journey-exercise .rental-policy button:not(.button) {
+.journey-exercise .rental-policy > button:not(.button) {
   padding: 7px;
   line-height: 1.35;
   text-wrap: balance;
@@ -17,11 +17,6 @@
   justify-content: center;
   cursor: pointer;
   font-size: 14px;
-}
-.rental-policy input {
-  margin: 0;
-  min-width: 18px;
-  height: 18px;
 }
 .rental-take {
   font-size: 14px;

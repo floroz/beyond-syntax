@@ -1,3 +1,4 @@
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { ArrowRight, Copy } from 'lucide-react'
@@ -50,7 +51,7 @@ export default function Exercise() {
           {onEntry ? '4 bytes per instruction' : 'scanner holds OSLO'}
         </div>
       </div>
-      <div role="status" className="exercise-result" aria-atomic="true">
+      <Alert role="status">
         {onEntry ? (
           <>
             <strong>381 goes to LIMA. 382 goes to OSLO.</strong> The first copy survives the second
@@ -62,7 +63,7 @@ export default function Exercise() {
             array. Each exit copy reads OSLO because the second scan has already erased LIMA.
           </>
         )}
-      </div>
+      </Alert>
     </>
   )
 }

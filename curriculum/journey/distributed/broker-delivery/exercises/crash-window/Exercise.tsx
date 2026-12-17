@@ -1,3 +1,4 @@
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import './crash.css'
@@ -88,7 +89,7 @@ export default function Exercise() {
           <span>Next 42</span>
         </div>
       </div>
-      <div role="status" className="exercise-result">
+      <Alert role="status">
         <strong>${total} for one lunch.</strong>{' '}
         {next === 41
           ? `The replacement starts at 41 and adds $20 to $${before}.`
@@ -98,7 +99,7 @@ export default function Exercise() {
           : total !== 20
             ? `The broker saved ${next} while the report kept $${before}. Try the same crash with the other write first.`
             : 'Here both records agree. Stop between writes to test the gap.'}
-      </div>
+      </Alert>
     </div>
   )
 }

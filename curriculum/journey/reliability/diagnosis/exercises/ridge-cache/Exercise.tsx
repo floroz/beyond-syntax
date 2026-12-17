@@ -1,3 +1,5 @@
+import { Checkbox } from '#ui/Checkbox'
+import { Alert } from '#ui/Alert'
 import { SelectField } from '#ui/SelectField'
 import { useState } from 'react'
 import { FileText, Footprints, Trash2 } from 'lucide-react'
@@ -53,7 +55,7 @@ export default function Exercise() {
           options={times.map((label, value) => ({ label, value }))}
         />
         <label className="rr-check">
-          <input type="checkbox" checked={guard} onChange={(e) => setGuard(e.target.checked)} />
+          <Checkbox checked={guard} onCheckedChange={setGuard} />
           Remember the minimum revision
         </label>
       </div>
@@ -84,7 +86,7 @@ export default function Exercise() {
           )
         })}
       </div>
-      <div className="exercise-result rr-consequence" role="status" aria-atomic="true">
+      <Alert className="rr-consequence" role="status">
         <strong>{stale ? 'Hiker gets Open · 66' : 'Cache miss · fresh lookup needed'}</strong>
         {position === 2
           ? 'The hiker already has the old page when removal takes effect. Even a remembered minimum comes too late.'
@@ -93,7 +95,7 @@ export default function Exercise() {
             : guard
               ? 'Removal leaves a minimum of 67. P3’s attempt to restore 66 fails, even though the cache is empty.'
               : 'P3 puts 66 back after removal. The cache forgot which versions it had just ruled out.'}
-      </div>
+      </Alert>
     </div>
   )
 }

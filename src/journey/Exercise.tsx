@@ -1,3 +1,4 @@
+import { Alert } from '#ui/Alert'
 import { Component, lazy, Suspense, useId, type ComponentType, type ReactNode } from 'react'
 import './exercise.css'
 
@@ -28,9 +29,9 @@ class EmbedBoundary extends Component<{ kind: string; children: ReactNode }> {
 
   render() {
     return this.state.failed ? (
-      <p role="alert">
+      <Alert role="alert">
         This {this.props.kind} couldn’t run. You can keep reading or reload to try again.
-      </p>
+      </Alert>
     ) : (
       this.props.children
     )

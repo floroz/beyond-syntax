@@ -55,12 +55,6 @@
   cursor: pointer;
   min-height: 36px;
 }
-.bp4-early input {
-  flex: none;
-  min-width: 18px;
-  height: 18px;
-  margin: 0;
-}
 .bp4-streets {
   display: block;
   width: 100%;

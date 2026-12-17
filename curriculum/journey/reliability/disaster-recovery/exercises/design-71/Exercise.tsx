@@ -1,3 +1,5 @@
+import { Checkbox } from '#ui/Checkbox'
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { Drawing } from '../../Drawing'
@@ -17,7 +19,7 @@ export default function Exercise() {
         that check and the write.
       </p>
       <label className="studio-save">
-        <input type="checkbox" checked={laptop} onChange={(e) => setLaptop(e.target.checked)} />
+        <Checkbox checked={laptop} onCheckedChange={setLaptop} />
         Laptop saves first
       </label>
       <div className="exercise-controls" role="group" aria-label="Update condition">
@@ -63,7 +65,7 @@ export default function Exercise() {
           </text>
         </g>
       </svg>
-      <div role="status" aria-atomic="true" className="exercise-result">
+      <Alert role="status">
         <strong>{stopped ? 'No row returned.' : `Returned revision ${after}.`}</strong>{' '}
         {stopped
           ? 'Revision 49 already holds the laptop drawing. The check protects that save. Compare both copies with the architect.'
@@ -72,7 +74,7 @@ export default function Exercise() {
             : guard
               ? 'Design 71 is still empty at revision 48. The drawing, notes and model return together.'
               : 'The repair happens to work because nobody saved. An ID check alone would also replace a newer drawing.'}
-      </div>
+      </Alert>
     </>
   )
 }

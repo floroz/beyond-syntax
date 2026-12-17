@@ -1,3 +1,4 @@
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import {
@@ -117,7 +118,7 @@ export default function Exercise() {
           {over ? 'above' : 'below'} the limit.
         </div>
         <Forecast rate={rate} start={start} />
-        <div className="exercise-result">
+        <Alert>
           The peak reaches 9,600 at month {format(crossing, 2)}.{' '}
           {latest < 0 ? (
             <>
@@ -137,7 +138,7 @@ export default function Exercise() {
                   : `This plan leaves ${-lateBy} whole ${lateBy === -1 ? 'day' : 'days'} to spare.`}
             </>
           )}
-        </div>
+        </Alert>
       </div>
     </>
   )

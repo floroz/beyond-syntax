@@ -1,3 +1,4 @@
+import { Checkbox } from '#ui/Checkbox'
 import { Button } from '#ui/Button'
 import { SelectField } from '#ui/SelectField'
 import { useState } from 'react'
@@ -131,11 +132,7 @@ export default function Exercise() {
         ))}
       </div>
       <label className="lc-promise">
-        <input
-          type="checkbox"
-          checked={guaranteed}
-          onChange={(e) => setGuaranteed(e.target.checked)}
-        />
+        <Checkbox checked={guaranteed} onCheckedChange={setGuaranteed} />
         Supplier guarantees one card per reference
       </label>
       <Ledger result={result} failure={failure} />

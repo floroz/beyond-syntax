@@ -65,12 +65,6 @@
   min-height: 44px;
   cursor: pointer;
 }
-.editor-guards input[type='checkbox'] {
-  margin: 0;
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-}
 .editor-page {
   display: grid;
   border: 1px solid #444769;

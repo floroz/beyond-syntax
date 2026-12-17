@@ -1,3 +1,5 @@
+import { Checkbox } from '#ui/Checkbox'
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { record } from './model'
@@ -46,12 +48,7 @@ export default function Exercise() {
           Hold until the read finishes
         </Button>
         <label>
-          <input
-            type="checkbox"
-            checked={cancel}
-            onChange={(event) => setCancel(event.target.checked)}
-          />{' '}
-          Request cancellation at 50 ms
+          <Checkbox checked={cancel} onCheckedChange={setCancel} /> Request cancellation at 50 ms
         </label>
       </div>
       <div className="exercise-stage rental-take" aria-hidden="true">
@@ -92,7 +89,7 @@ export default function Exercise() {
           ))}
         </div>
       </div>
-      <div role="status" aria-atomic="true" className="exercise-result">
+      <Alert role="status">
         <strong>
           {hold ? 'Drums on both channels.' : 'Piano on the left. Drums on the right.'}
         </strong>{' '}
@@ -102,7 +99,7 @@ export default function Exercise() {
         {hold
           ? 'The drums have their own rental B. The piano reader can return A after saving its three bytes.'
           : 'Both writes land in A. The piano replaces the left channel before the mixer copies it.'}
-      </div>
+      </Alert>
     </>
   )
 }

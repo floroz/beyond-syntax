@@ -1,3 +1,4 @@
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { BellRing, Wrench, Check, X } from 'lucide-react'
@@ -122,7 +123,7 @@ export default function Exercise() {
         <span>· On time anyway</span>
         <span>– No offers</span>
       </div>
-      <div className="exercise-result rr-consequence" role="status" aria-atomic="true">
+      <Alert className="rr-consequence" role="status">
         <strong>
           {pages} {pages === 1 ? 'page' : 'pages'} · {saved} {saved === 1 ? 'offer' : 'offers'}{' '}
           saved
@@ -133,7 +134,7 @@ export default function Exercise() {
             ? 'A wakes someone for a healthy rush. D never fills the machines. '
             : 'Every quiet minute on D resets the rule, even though no driver gets an offer then. '}
         {rows[2]!.saved} saved on C and {rows[3]!.saved} on D.
-      </div>
+      </Alert>
     </div>
   )
 }

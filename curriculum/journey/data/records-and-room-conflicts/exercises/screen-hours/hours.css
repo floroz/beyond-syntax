@@ -23,12 +23,6 @@
   cursor: pointer;
   min-height: 44px;
 }
-.screen-hours .screen-reset input {
-  width: 18px;
-  height: 18px;
-  flex: none;
-  margin: 0;
-}
 .screen-grid {
   background: #f5f4ed;
   border-radius: 8px;

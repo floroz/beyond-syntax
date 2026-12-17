@@ -1,3 +1,4 @@
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { SelectField } from '#ui/SelectField'
 import { useLayoutEffect, useRef, useState } from 'react'
@@ -215,10 +216,10 @@ export default function Exercise() {
           </div>
         ))}
       </div>
-      <div className="exercise-result">
+      <Alert>
         <div>Publish {plan.publish.join(', ')} and the other 19.</div>
         <div>{explanation}</div>
-      </div>
+      </Alert>
     </div>
   )
 }

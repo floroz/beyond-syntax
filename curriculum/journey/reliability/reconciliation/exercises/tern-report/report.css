@@ -9,12 +9,6 @@
   flex-wrap: wrap;
   font-weight: 600;
 }
-.journey-exercise .tern-replacement input {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  flex-shrink: 0;
-}
 .tern-report {
   display: grid;
   gap: 8px;

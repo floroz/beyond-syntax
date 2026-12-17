@@ -1,3 +1,4 @@
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { LockKeyhole, LockKeyholeOpen } from 'lucide-react'
@@ -109,9 +110,7 @@ export default function Exercise() {
           {next === 'resumed' ? 'Resume East' : next === 'done' ? 'Finish West' : 'Start over'}
         </Button>
       </div>
-      <div className="exercise-result" role="status">
-        {feedback(rule, phase)}
-      </div>
+      <Alert role="status">{feedback(rule, phase)}</Alert>
     </>
   )
 }

@@ -1,3 +1,4 @@
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import './assignment.css'
@@ -106,7 +107,7 @@ export default function Exercise() {
           </div>
         ))}
       </div>
-      <div className="exercise-result" role="status" aria-atomic="true">
+      <Alert role="status">
         <strong>
           Peak of {total} · average {total / writers} · heaviest key {heaviest}
         </strong>
@@ -123,7 +124,7 @@ export default function Exercise() {
                 : 'An empty writer can take a whole warehouse. Give each its own writer.'}
           </>
         )}
-      </div>
+      </Alert>
     </div>
   )
 }

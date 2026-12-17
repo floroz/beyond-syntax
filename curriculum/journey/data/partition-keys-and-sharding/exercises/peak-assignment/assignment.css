@@ -166,7 +166,7 @@
     transition: none;
   }
 }
-.peak-assignment .exercise-result strong {
+.peak-assignment .ui-alert strong {
   display: block;
   margin-bottom: 5px;
 }

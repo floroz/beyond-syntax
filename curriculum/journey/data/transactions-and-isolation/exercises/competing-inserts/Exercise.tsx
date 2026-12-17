@@ -1,3 +1,4 @@
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { Hourglass, Check, X, PencilLine } from 'lucide-react'
@@ -105,7 +106,7 @@ export default function Exercise() {
           Start over
         </Button>
       </div>
-      <div className="exercise-result" role="status" aria-atomic="true">
+      <Alert role="status">
         {waiting
           ? '92 waits. The meter rule finds the unfinished claim from 81 even though the earlier query saw no runs.'
           : failed
@@ -123,7 +124,7 @@ export default function Exercise() {
                     ? '81 gives up its claim. The waiting insert for 92 succeeds and its scheduler drafts the approval. Commit 92 to make both writes final.'
                     : '81 gives up its claim. The writes for 92 are still private. Commit 92 to make them final.'
                   : '81 gets a green light. With only the bench rule, the private writes for 92 can still commit.'}
-      </div>
+      </Alert>
     </>
   )
 }

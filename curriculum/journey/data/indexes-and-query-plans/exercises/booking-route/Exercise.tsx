@@ -1,3 +1,4 @@
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
@@ -148,7 +149,7 @@ export default function Exercise() {
           visit < length &&
           `Next comes room ${current.room + 1}, back at minute zero.`}
       </div>
-      <div className="exercise-result" aria-live="polite" aria-atomic="true">
+      <Alert aria-live="polite">
         <strong>
           Full report · {format(count)} bookings · {total} in fees
         </strong>
@@ -163,7 +164,7 @@ export default function Exercise() {
         {finance
           ? 'Here the scan beats 90,000 separate lookups.'
           : 'Here ten lookups beat scanning the entire building.'}
-      </div>
+      </Alert>
     </div>
   )
 }

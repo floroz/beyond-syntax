@@ -11,12 +11,6 @@
   cursor: pointer;
   font-weight: 600;
 }
-.editor-swap input {
-  flex: none;
-  min-width: 18px;
-  height: 18px;
-  margin: 0;
-}
 .editor-west {
   display: block;
   padding: 8px 14px;

@@ -1,3 +1,5 @@
+import { Checkbox } from '#ui/Checkbox'
+import { Alert } from '#ui/Alert'
 import { useState } from 'react'
 import { Check, Clock3, CircleHelp, Ban } from 'lucide-react'
 import '../../../response.css'
@@ -14,19 +16,11 @@ export default function Exercise() {
     <div className="rr-lab">
       <div>
         <label className="rr-check">
-          <input
-            type="checkbox"
-            checked={optimistic}
-            onChange={(e) => setOptimistic(e.target.checked)}
-          />
+          <Checkbox checked={optimistic} onCheckedChange={setOptimistic} />
           Assume the missing result was a success
         </label>
         <label className="rr-check">
-          <input
-            type="checkbox"
-            checked={accepted}
-            onChange={(e) => setAccepted(e.target.checked)}
-          />
+          <Checkbox checked={accepted} onCheckedChange={setAccepted} />
           Count only accepted requests
         </label>
       </div>
@@ -54,7 +48,7 @@ export default function Exercise() {
           </span>
         </div>
       </div>
-      <div className="exercise-result rr-consequence" role="status" aria-atomic="true">
+      <Alert className="rr-consequence" role="status">
         <strong>
           {optimistic ? 'Best case' : 'Verified'} · {good}/{total} ({rate}%)
         </strong>
@@ -66,7 +60,7 @@ export default function Exercise() {
           : optimistic
             ? 'Two late answers and a refusal cost three shoppers their decisions. Only two misses fit.'
             : 'One unknown can add at most one success. That leaves you short even in the best case.'}
-      </div>
+      </Alert>
     </div>
   )
 }

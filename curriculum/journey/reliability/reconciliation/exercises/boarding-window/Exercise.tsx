@@ -1,3 +1,4 @@
+import { Alert } from '#ui/Alert'
 import { useState } from 'react'
 import './boarding.css'
 
@@ -74,7 +75,7 @@ export default function Exercise() {
           Dashed seats need help.
         </div>
       </div>
-      <div className="exercise-result" role="status" aria-atomic="true">
+      <Alert role="status">
         <strong>
           {waiting
             ? `${waiting} urgent passengers still waiting at 09:00.`
@@ -87,7 +88,7 @@ export default function Exercise() {
             : `${delay} × 3 + ${10 - delay} × 5 = ${byNine} places by 09:00.`}{' '}
         {waiting > 0 && 'Arrange another way to board for those passengers. '}On this schedule all
         90 finish at {clock(finished)}.
-      </div>
+      </Alert>
     </>
   )
 }

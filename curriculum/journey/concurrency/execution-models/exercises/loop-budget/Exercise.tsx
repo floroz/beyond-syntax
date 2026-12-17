@@ -1,3 +1,4 @@
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import './loop-budget.css'
@@ -15,7 +16,7 @@ function Constraint({ start, busyUntil }: { start: number; busyUntil: number }) 
   const finish = start + duration
   const difference = deadline - finish
   return (
-    <div role="status" aria-atomic="true" className="exercise-result">
+    <Alert role="status">
       <strong>
         {difference > 0
           ? `${difference} ms to spare.`
@@ -34,7 +35,7 @@ function Constraint({ start, busyUntil }: { start: number; busyUntil: number }) 
         'The font arrives during the report. The build has to wait.'}
       {difference === 0 && 'The supplier sends the font at that same instant.'}
       {start === deadline && 'The font is already here when the report starts.'}
-    </div>
+    </Alert>
   )
 }
 

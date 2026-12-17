@@ -1,3 +1,5 @@
+import { Checkbox } from '#ui/Checkbox'
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { ArrowDown, ArrowUp } from 'lucide-react'
@@ -50,11 +52,11 @@ export default function Exercise() {
       </div>
       <div className="editor-guards">
         <label>
-          <input type="checkbox" checked={guard} onChange={() => setGuard(!guard)} />
+          <Checkbox checked={guard} onCheckedChange={setGuard} />
           Keep a minimum in the cache
         </label>
         <label>
-          <input type="checkbox" checked={check} onChange={() => setCheck(!check)} />
+          <Checkbox checked={check} onCheckedChange={setCheck} />
           Require 42 or later on the link
         </label>
       </div>
@@ -73,7 +75,7 @@ export default function Exercise() {
           </div>
         </div>
       </div>
-      <div role="status" className="exercise-result" aria-atomic="true">
+      <Alert role="status">
         <strong>{stalePage ? '£80 from the cache.' : '£60 from the main database.'}</strong>{' '}
         {early
           ? 'The clear removes the old price before the editor arrives. A miss triggers a fresh read of 42.'
@@ -82,7 +84,7 @@ export default function Exercise() {
             : check
               ? 'The cache held 41, but the link requires at least 42. The service retries on the main database and gets 42.'
               : 'The late reply refilled the cache after the clear. The editor accepts 41 without checking the saved revision.'}
-      </div>
+      </Alert>
     </>
   )
 }

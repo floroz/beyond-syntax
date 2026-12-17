@@ -1,3 +1,4 @@
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import './backlogs.css'
@@ -86,7 +87,7 @@ export default function Exercise() {
           <span>120 s</span>
         </div>
       </div>
-      <div className="exercise-result" role="status" aria-atomic="true">
+      <Alert role="status">
         <strong>
           Fleet {fleet} at {seconds} s
         </strong>{' '}
@@ -94,7 +95,7 @@ export default function Exercise() {
         {writerLimited
           ? 'Extra servers still feed a writer that saves only 60/s. The bigger writer can save 120/s, draining 20 trips each second.'
           : 'A bigger writer still gets only 60/s from the two servers. Four can check 120/s, so 20 waiting trips clear each second.'}
-      </div>
+      </Alert>
     </div>
   )
 }

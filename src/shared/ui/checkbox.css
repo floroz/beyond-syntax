@@ -1,0 +1,29 @@
+.ui-checkbox {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 19px;
+  block-size: 19px;
+  border: 1px solid #77799c;
+  border-radius: 5px;
+  background: var(--white);
+  color: white;
+  vertical-align: middle;
+}
+.ui-checkbox:hover {
+  border-color: var(--primary);
+}
+.ui-checkbox[aria-checked='true'] {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.ui-checkbox .lucide {
+  display: block;
+  width: 15px;
+  height: 15px;
+  stroke-width: 3;
+}
+.ui-checkbox:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}

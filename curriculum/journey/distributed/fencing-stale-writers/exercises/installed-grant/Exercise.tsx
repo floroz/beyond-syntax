@@ -1,3 +1,4 @@
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { ArrowLeft, RotateCcw } from 'lucide-react'
@@ -107,7 +108,7 @@ export default function Exercise() {
             <span>{announced ? 'Announced' : 'Handover open'}</span>
           </div>
         </div>
-        <div className="exercise-result">{verdict()}</div>
+        <Alert>{verdict()}</Alert>
         <div className="bath-history">
           {events.map((event, i) => (
             <div key={order[i]}>

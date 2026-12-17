@@ -1,3 +1,4 @@
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import '../../../release.css'
@@ -59,11 +60,11 @@ export default function Exercise() {
           <Payout reserved={reserved} paid={false} />
         </div>
       </div>
-      <div role="status" aria-atomic="true" className="exercise-result">
+      <Alert role="status">
         {reserved
           ? 'The second till holds the refund. If C9 succeeds, €100 has been paid. If C9 permanently fails, release the reservation and pay the remaining €70 once.'
           : 'The fresh ID pays €70. If C9 also succeeds, the shopper receives €170. Only a definite failure of C9 makes that fresh payment safe.'}
-      </div>
+      </Alert>
     </div>
   )
 }

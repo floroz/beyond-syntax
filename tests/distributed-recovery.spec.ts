@@ -43,7 +43,7 @@ test('fresh and timely are separate requirements when routing an editor', async 
   const routes = page.locator('#exercise-editor-deadlines')
   const long = routes.getByRole('group', { name: '60 ms request' })
   const short = routes.getByRole('group', { name: '25 ms request' })
-  const summary = routes.locator('.exercise-result')
+  const summary = routes.locator('.ui-alert')
   await expect(summary).toContainText('2 of 2 fresh and on time · 2 primary reads')
   await choose(long, 'Wait for East')
   await expect(long).toContainText('35 + 10 = 45 ms')

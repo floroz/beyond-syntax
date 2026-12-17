@@ -53,15 +53,10 @@
   align-items: center;
   gap: 11px;
 }
-.journey-exercise input:is([type='checkbox'], [type='radio']) {
+.journey-exercise input[type='radio'] {
   width: auto;
 }
-.journey-exercise :is(input, select) {
+.journey-exercise input {
   accent-color: var(--primary);
   max-width: 100%;
-}
-.journey-exercise .exercise-result {
-  border-left: 3px solid #9fa0ed;
-  background: #f0f0f8;
-  padding: 12px 16px;
 }

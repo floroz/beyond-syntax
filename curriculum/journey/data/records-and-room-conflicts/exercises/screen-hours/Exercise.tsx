@@ -1,3 +1,5 @@
+import { Checkbox } from '#ui/Checkbox'
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import './hours.css'
@@ -53,11 +55,7 @@ export default function Exercise() {
         ))}
       </div>
       <label className="screen-reset">
-        <input
-          type="checkbox"
-          checked={reset}
-          onChange={(event) => setReset(event.target.checked)}
-        />
+        <Checkbox checked={reset} onCheckedChange={setReset} />
         <span>Add 15 min to reset after each showing</span>
       </label>
       <div className="screen-grid">
@@ -109,7 +107,7 @@ export default function Exercise() {
           onChange={(event) => setStart(event.target.valueAsNumber)}
         />
       </label>
-      <div role="status" aria-atomic="true" className="exercise-result">
+      <Alert role="status">
         {overlap > 0 ? (
           <>
             <strong>
@@ -133,7 +131,7 @@ export default function Exercise() {
             {reset && ' after reset'}. {bread ? '18 starts at noon.' : '24 starts at 16:00.'}
           </>
         )}
-      </div>
+      </Alert>
     </div>
   )
 }

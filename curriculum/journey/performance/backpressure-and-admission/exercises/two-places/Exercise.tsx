@@ -1,3 +1,4 @@
+import { Checkbox } from '#ui/Checkbox'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { JobMark } from '../../JobMark'
@@ -140,7 +141,7 @@ export default function Exercise() {
         )
       })}
       <label className="bp4-early">
-        <input type="checkbox" checked={early} onChange={() => setEarly(!early)} />
+        <Checkbox checked={early} onCheckedChange={setEarly} />
         Move the map deadline from 10 s to 8 s
       </label>
       <div>

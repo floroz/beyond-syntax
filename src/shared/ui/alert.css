@@ -1,0 +1,10 @@
+.ui-alert {
+  border-left: 3px solid #9fa0ed;
+  background: #f0f0f8;
+  padding: 12px 16px;
+}
+.ui-alert[role='alert'] {
+  border-color: #a54116;
+  background: #fff1e3;
+  color: #773410;
+}

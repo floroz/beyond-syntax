@@ -1,3 +1,5 @@
+import { Checkbox } from '#ui/Checkbox'
+import { Alert } from '#ui/Alert'
 import { SelectField } from '#ui/SelectField'
 import { useState } from 'react'
 import './report.css'
@@ -23,7 +25,7 @@ export default function Exercise() {
         ]}
       />
       <label className="tern-replacement">
-        <input type="checkbox" checked={wren} onChange={(event) => setWren(event.target.checked)} />
+        <Checkbox checked={wren} onCheckedChange={setWren} />
         Wren issued €40 to each of the same 34 people
       </label>
       <div className="tern-report">
@@ -42,7 +44,7 @@ export default function Exercise() {
           {issued * 34} vouchers confirmed{pending && ' · 34 uncertain'}
         </span>
       </div>
-      <div className="exercise-result" role="status" aria-atomic="true">
+      <Alert role="status">
         <strong>{owed ? 34 : 0} safe to issue under a fresh ID.</strong>{' '}
         {pending
           ? wren
@@ -53,7 +55,7 @@ export default function Exercise() {
             : issued === 2
               ? 'Each passenger got two vouchers. Ask the partner to resolve the 34 duplicates and verify one valid voucher per person.'
               : `${wren ? 'Wren' : 'Tern'} covered all 34 exactly once. With Gull’s 18, all 52 are accounted for.`}
-      </div>
+      </Alert>
     </>
   )
 }

@@ -1,3 +1,4 @@
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { Dial } from '../../../release'
@@ -82,7 +83,7 @@ export default function Exercise() {
         <Track name="Fail · old" start={start} check={check} returning />
         <Track name="Abandon · old" start={start} check={0} returning />
       </div>
-      <div className="exercise-result" role="status" aria-atomic="true">
+      <Alert role="status">
         <strong>Start by {clock(60 - check)} to cover a failure.</strong>{' '}
         {margin < 0
           ? 'Starting at ' +
@@ -97,7 +98,7 @@ export default function Exercise() {
               margin +
               (margin === 1 ? ' second' : ' seconds') +
               ' left. Proceed only if that covers the uncertainty in reopening.'}
-      </div>
+      </Alert>
     </div>
   )
 }

@@ -208,7 +208,7 @@
   flex-basis: 8rem;
   font-size: 14px;
 }
-.river-desk .exercise-result {
+.river-desk .ui-alert {
   display: grid;
   gap: 4px;
 }

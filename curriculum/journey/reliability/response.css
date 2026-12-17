@@ -42,12 +42,6 @@
   cursor: pointer;
   line-height: 1.35;
 }
-.journey-exercise .rr-check input {
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-  margin: 0;
-}
 .rr-consequence strong {
   display: block;
   margin-bottom: 4px;

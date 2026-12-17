@@ -1,3 +1,4 @@
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import './vote.css'
@@ -64,12 +65,12 @@ export default function Exercise() {
         <Log owner="Voter B" term={7} index={41} compareIndex={tied} />
         <div className="vote-key">Log ends · entries 37–50 shown</div>
       </div>
-      <div className="exercise-result" role="status" aria-atomic="true">
+      <Alert role="status">
         <strong>{passes ? 'B votes yes.' : 'B refuses.'}</strong>{' '}
         {tied
           ? `Both last terms are 7. Index ${index} ${index === 41 ? 'matches' : passes ? 'beats' : 'falls short of'} 41.`
           : `Last term ${term} ${passes ? 'beats' : 'loses to'} 7. B never needs to compare ${index} with 41.`}
-      </div>
+      </Alert>
     </>
   )
 }

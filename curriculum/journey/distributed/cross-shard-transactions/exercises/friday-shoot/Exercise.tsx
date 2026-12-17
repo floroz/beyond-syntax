@@ -1,3 +1,4 @@
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import './shoot.css'
@@ -83,7 +84,7 @@ export default function Exercise() {
             <span>{booked ? 'Booked' : 'Declined'}</span>
           </div>
         </div>
-        <div className="exercise-result">
+        <Alert>
           {race
             ? overlap
               ? `Both crews saw an empty diary. Both pairs commit, so the actor owes both crews ${overlap} minutes at once.`
@@ -91,7 +92,7 @@ export default function Exercise() {
             : overlap
               ? `Dock finds Cedar’s row. The actor is busy for ${overlap} minutes of the request, so Dock saves neither claim.`
               : `Dock finds no rows. ${time(start)} ${start === 90 ? 'equals' : 'comes after'} Cedar’s end at 17:30. Dock saves both claims.`}
-        </div>
+        </Alert>
       </div>
     </div>
   )

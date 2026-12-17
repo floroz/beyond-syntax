@@ -56,11 +56,6 @@
   padding-block: 14px;
   font-weight: 550;
 }
-.lc-promise input {
-  min-width: 19px;
-  height: 19px;
-  margin: 0;
-}
 .lc-ledger {
   width: 100%;
   border-collapse: collapse;

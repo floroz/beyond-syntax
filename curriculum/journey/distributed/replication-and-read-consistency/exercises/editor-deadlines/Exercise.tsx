@@ -1,3 +1,5 @@
+import { Checkbox } from '#ui/Checkbox'
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import './routes.css'
@@ -41,7 +43,7 @@ export default function Exercise() {
         Allow one query per refresh. Both requests arrive at 0 ms. East applies 820 at 35 ms.
       </div>
       <label className="editor-swap">
-        <input type="checkbox" checked={full} onChange={(e) => setFull(e.target.checked)} />
+        <Checkbox checked={full} onCheckedChange={setFull} />
         Primary full · use West instead
       </label>
       {full && (
@@ -107,7 +109,7 @@ export default function Exercise() {
           </div>
         )
       })}
-      <div className="exercise-result" role="status">
+      <Alert role="status">
         <strong>
           {valid} of 2 fresh and on time · {count} primary {count === 1 ? 'read' : 'reads'}
         </strong>
@@ -122,7 +124,7 @@ export default function Exercise() {
                 ? 'West is ready by 15 ms. The shorter request no longer needs the primary.'
                 : 'Only the shorter request needs the primary. East has time to replay 820 for the other.'}
         </div>
-      </div>
+      </Alert>
     </div>
   )
 }

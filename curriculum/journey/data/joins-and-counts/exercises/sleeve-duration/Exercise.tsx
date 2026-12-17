@@ -1,3 +1,5 @@
+import { Checkbox } from '#ui/Checkbox'
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import './sleeve.css'
@@ -54,11 +56,7 @@ export default function Exercise() {
         ))}
       </div>
       <label>
-        <input
-          type="checkbox"
-          checked={third}
-          onChange={(event) => setThird(event.target.checked)}
-        />
+        <Checkbox checked={third} onCheckedChange={setThird} />
         Add Sol as a third writer on Blue Room
       </label>
       <div className="ink-strips">
@@ -85,7 +83,7 @@ export default function Exercise() {
         </div>
         <div>{grouped ? 'Credits per track' : 'Writer per row'}</div>
       </div>
-      <div className="exercise-result" role="status" aria-atomic="true">
+      <Alert role="status">
         <strong>
           {seconds} seconds · {credits} credits.
         </strong>{' '}
@@ -99,7 +97,7 @@ export default function Exercise() {
               : 'Track 32 still contributes once because the left join keeps it.'}
           </>
         )}
-      </div>
+      </Alert>
     </div>
   )
 }

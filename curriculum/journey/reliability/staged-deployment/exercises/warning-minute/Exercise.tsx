@@ -1,3 +1,4 @@
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { Dial } from '../../../release'
@@ -106,7 +107,7 @@ export default function Exercise() {
           </div>
         ))}
       </div>
-      <div role="status" aria-atomic="true" className="exercise-result">
+      <Alert role="status">
         <strong>
           {total} affected · {trial(0, allFail).total} with an immediate switch
         </strong>
@@ -122,7 +123,7 @@ export default function Exercise() {
           Alarm at the end of minute {alarm}. After one minute’s delay, all signups use the old
           sender from minute {stop}.
         </div>
-      </div>
+      </Alert>
     </div>
   )
 }

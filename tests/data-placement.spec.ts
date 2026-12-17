@@ -22,7 +22,7 @@ test('both booking routes preserve report totals while their visits and timings 
   const lab = page.locator('#exercise-booking-route')
   const strip = lab.getByRole('slider')
   const result = lab.getByRole('status')
-  const summary = lab.locator('.exercise-result')
+  const summary = lab.locator('.ui-alert')
   await expect(result).toContainText('table row 99901')
   await strip.press('ArrowRight')
   await expect(result).toContainText('Fetch fee 101 from table row 2.')

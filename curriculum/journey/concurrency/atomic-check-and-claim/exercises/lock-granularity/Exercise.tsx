@@ -1,3 +1,4 @@
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { LockKeyhole } from 'lucide-react'
@@ -81,7 +82,7 @@ export default function Exercise() {
           <b>Go ahead</b>
         </div>
       </div>
-      <div className="exercise-result" role="status" aria-atomic="true">
+      <Alert role="status">
         <strong>{count}.</strong>{' '}
         {refused
           ? 'The second request checks after the first records its claim. Only the first gets permission on those bytes.'
@@ -93,7 +94,7 @@ export default function Exercise() {
         {photoWaits
           ? 'The server lock delays the photo too.'
           : 'The photo can finish during the first validation.'}
-      </div>
+      </Alert>
     </>
   )
 }

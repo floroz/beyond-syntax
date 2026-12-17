@@ -1,3 +1,4 @@
+import { Alert } from '#ui/Alert'
 import { Button } from '#ui/Button'
 import { useState } from 'react'
 import { Dial } from '../../../release'
@@ -68,7 +69,7 @@ export default function Exercise() {
         <Pause waiting={waiting} earlier={false} />
         <Pause waiting={early} earlier />
       </div>
-      <div role="status" aria-atomic="true" className="exercise-result">
+      <Alert role="status">
         <strong>
           {waiting / 30 + 5} seconds with the original start, {early / 30 + 5} with the earlier one.
         </strong>
@@ -86,7 +87,7 @@ export default function Exercise() {
               ? 'The earlier plan uses all 15 seconds. There’s no room for a slow check.'
               : 'Only the earlier plan fits. Check that the spare time covers reopening if a check fails.'}
         </div>
-      </div>
+      </Alert>
     </div>
   )
 }
