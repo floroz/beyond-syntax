@@ -8,7 +8,7 @@ Your servers look healthy, but can customers finish checking out? Learn to spot 
 |---|---|
 | 1. [Service levels and monitoring](service-levels/lesson.mdx) | Is checkout fast if the server replies before the price appears? |
 | 2. [Paging and incident response](paging/lesson.mdx) | Should one late ride offer wake the engineer on call? |
-| 3. [Observability and diagnosis](diagnosis/lesson.mdx) | Why did a hiker see “Open” after the ranger closed the trail? |
+| 3. [Observability and diagnosis](diagnosis/lesson.mdx) | Which logs would explain why a closed trail still looked open? |
 | 4. [Failure isolation and circuit breakers](failure-isolation/lesson.mdx) | Why should a payment outage stop you from seeing your files? |
 | 5. [Staged deployment](staged-deployment/lesson.mdx) | Did a small rollout actually test the new Welsh translation? |
 | 6. [Live migration](live-migration/lesson.mdx) | Can listeners keep editing playlists while you move the database? |

@@ -4,13 +4,13 @@
 
 If you can follow a function call or a request and do basic arithmetic, you can start anywhere. The examples work on paper. Sections marked *Optional* let you explore a harder case or inspect the code behind a decision.
 
-As you read, predict something you could check. Which handler runs? How many rows come back? When can the last request finish? Then test what happens when one condition changes.
+Pause at each exercise. Make a choice and predict a result you can check. Then change one assumption. Would you make the same choice at work? If you’re reading on paper, you’ll find a worked answer below each exercise.
 
-When working on paper, pause at each exercise before reading the worked answer.
+## Reviewing the interactions
 
-## Reviewing the proposed interactions
+Open [Module boundaries and coupling](http://127.0.0.1:5173/preview/architecture/module-boundaries). Undo the importer edit. What can you fix by sharing just the minimum break? Try entering shifts in either order. Then decide which code should ask the supervisor for a reason. Check your reasoning against the [manuscript](architecture/module-boundaries/lesson.mdx) and the [exercise brief](architecture/module-boundaries/exercises/break-window/prompt.md).
 
-Open [Tail latency and throughput](performance/tail-latency-and-throughput/lesson.mdx) in the [running preview](http://127.0.0.1:5173/preview/performance/tail-latency-and-throughput). Follow player 3 through the queue. Switch from tournament players to the test script. Why does the same lookup now meet the deadline?
+Open [Tail latency and throughput](performance/tail-latency-and-throughput/lesson.mdx) in the [running preview](http://127.0.0.1:5173/preview/performance/tail-latency-and-throughput). Follow player 3 through the queue. Switch from tournament players to the test script. Why does the same lookup now meet the deadline? Switch back to the players and compare the two versions. Which one would you run for the tournament?
 
 Compare the [illustration brief](performance/tail-latency-and-throughput/illustrations/player-three/prompt.md) and [exercise brief](performance/tail-latency-and-throughput/exercises/arrival-pattern/prompt.md) with what you saw. Each `<Illustration>` or `<Exercise>` ID names a folder under `illustrations/` or `exercises/` beside the lesson. Its `prompt.md` describes the intended behavior. The adjacent `Illustration.tsx` or `Exercise.tsx` implements it.
 
@@ -23,7 +23,7 @@ See the [authoring decision](../../docs/adr/0003-mdx-lesson-authoring.md) for ho
 [Introduction](architecture/introduction.mdx) · A function returns “success”. What can the caller do next? Decide what you can safely change without breaking the code that depends on you.
 
 1. [API contracts](architecture/api-contracts/lesson.mdx) · Can an app promise you won’t be charged after you cancel?
-2. [Module boundaries and coupling](architecture/module-boundaries/lesson.mdx) · Why does the same timecard pass one check and fail another?
+2. [Module boundaries and coupling](architecture/module-boundaries/lesson.mdx) · Which timecard rules should the form and spreadsheet importer share?
 3. [Library compatibility](architecture/library-compatibility/lesson.mdx) · How could a library upgrade make one click buy two gift cards?
 4. [Asynchronous handoffs](architecture/asynchronous-handoffs/lesson.mdx) · Can you say “Saved” before the email receipt goes out?
 5. [Process and service boundaries](architecture/service-boundaries/lesson.mdx) · Should a broken PDF renderer bring down the invoicing app?
@@ -44,7 +44,7 @@ See the [authoring decision](../../docs/adr/0003-mdx-lesson-authoring.md) for ho
 
 1. [Tables, keys and constraints](data/records-and-room-conflicts/lesson.mdx) · How do you move just one of two identical offers?
 2. [Transactions and isolation](data/transactions-and-isolation/lesson.mdx) · Could two schedulers book the same power meter at once?
-3. [Joins, grouping and counts](data/joins-and-counts/lesson.mdx) · How did a six-minute record become nine minutes long?
+3. [Joins, grouping and counts](data/joins-and-counts/lesson.mdx) · How do you stop a join from counting the same minutes twice?
 4. [Indexes and query plans](data/indexes-and-query-plans/lesson.mdx) · Why use an index for one room but scan the table for a whole building?
 5. [Snapshots and cache invalidation](data/snapshots-and-cache-fills/lesson.mdx) · Why does the shop still show the old price after a sale starts?
 6. [Partition keys and sharding](data/partition-keys-and-sharding/lesson.mdx) · Can two shops share stock safely if you split their orders across databases?
@@ -79,7 +79,7 @@ See the [authoring decision](../../docs/adr/0003-mdx-lesson-authoring.md) for ho
 
 1. [Service levels and monitoring](reliability/service-levels/lesson.mdx) · Is checkout fast if the server replies before the price appears?
 2. [Paging and incident response](reliability/paging/lesson.mdx) · Should one late ride offer wake the engineer on call?
-3. [Observability and diagnosis](reliability/diagnosis/lesson.mdx) · Why did a hiker see “Open” after the ranger closed the trail?
+3. [Observability and diagnosis](reliability/diagnosis/lesson.mdx) · Which logs would explain why a closed trail still looked open?
 4. [Failure isolation and circuit breakers](reliability/failure-isolation/lesson.mdx) · Why should a payment outage stop you from seeing your files?
 5. [Staged deployment](reliability/staged-deployment/lesson.mdx) · Did a small rollout actually test the new Welsh translation?
 6. [Live migration](reliability/live-migration/lesson.mdx) · Can listeners keep editing playlists while you move the database?

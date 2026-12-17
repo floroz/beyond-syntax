@@ -4,7 +4,7 @@ This selection takes **19 lessons and a closing incident** from the [full sequen
 
 You’ll need to follow a function call, read a small table and do some arithmetic. You can work through the database examples without running SQL. Pause at a decision and predict a result before reading the explanation. If your prediction differs, find the first step where the two paths diverge.
 
-Make your prediction before reading the worked answer or the [exercise brief](README.md#reviewing-the-proposed-interactions). Both may reveal the result.
+Make your prediction before reading the worked answer or the [exercise brief](README.md#reviewing-the-interactions). Both may reveal the result.
 
 At the foot of a lesson, follow **short route** to continue. When both routes lead to the same topic, they share one link. **Route map** brings you back to your week.
 
