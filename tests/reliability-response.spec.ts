@@ -52,24 +52,42 @@ test('the paging delay includes a full minute and persistence resets on no traff
   await expect(status).toContainText('2 pages · 4 offers saved')
 })
 
-test('the cache minimum only changes the read when removal precedes P3', async ({ page }) => {
+test('only the cache operation order distinguishes the two stale replies', async ({ page }) => {
   const lab = await open(page, 'diagnosis', 'seven milliseconds too late')
   const status = lab.getByRole('status')
-  const guard = lab.getByRole('checkbox')
-  const removal = lab.getByRole('combobox')
-  await expect(status).toContainText('Cache miss')
-  await guard.press('Space')
-  await expect(status).toContainText('Hiker gets Open · 66')
-  for (const [position, outcome] of [
-    ['Between write and read', 'Cache miss'],
-    ['After the hiker reads', 'Hiker gets Open · 66'],
-  ] as const) {
-    await removal.click()
-    await page.getByRole('option', { name: position }).click()
-    await expect(status).toContainText(outcome)
-    await guard.press('Space')
-    await expect(status).toContainText(outcome)
+  const logs = lab.locator('.rr-ridge-log')
+  for (const sender of [false, true]) {
+    for (const arrival of [false, true]) {
+      for (const order of [false, true]) {
+        for (const [name, value] of [
+          ['Sender’s log', sender],
+          ['Arrival at cache', arrival],
+          ['Cache operation order', order],
+        ] as const) {
+          const field = lab.getByRole('checkbox', { name })
+          if ((await field.isChecked()) !== value) await field.press('Space')
+        }
+        await expect(status).toContainText(
+          order ? 'A removed too late' : 'Both histories still fit',
+        )
+        if (order)
+          await expect(status).toContainText(arrival ? 'Investigate its queue' : 'still don’t know')
+        const before = arrival ? ['Removal arrives'] : []
+        const read = 'Hiker gets 66'
+        const write = 'P3 stores 66'
+        const remove = 'Remove below 67'
+        await expect(logs.first().locator('li')).toHaveText([
+          ...before,
+          ...(order ? [write, read, remove] : [read]),
+        ])
+        await expect(logs.last().locator('li')).toHaveText([
+          ...before,
+          ...(order ? [remove, write, read] : [read]),
+        ])
+      }
+    }
   }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
 })
 
 test('holding a worker while waiting blocks lists at the same provider load', async ({ page }) => {

@@ -1,12 +1,14 @@
 # Observability and diagnosis
 
-You’re on call for a park app that tells hikers which trails are open. A hiker reports a dangerous mistake that you can’t reproduce. Which records should you save before they expire? **Observability** is the ability to reconstruct what a running system did from the evidence it leaves behind.
+A customer reports a wrong answer. By the time you investigate, the system looks healthy again. You have one minute before the detailed logs expire. Which evidence would you keep?
 
-A ranger closed the Ridge Trail after a footbridge washed out. The park’s database recorded *Closed · revision 67*. A minute later the hiker opened the trail page and saw *Open · revision 66*. Nobody reopened the trail. When you refresh the page, it says *Closed*. Staff are checking with the ranger before letting anyone through while you find the source of the old answer.
+**Observability** is the ability to reconstruct what a running system did from the evidence it leaves behind. A useful way to design that evidence is to start with two plausible causes that need different repairs. Find the event that would let you tell them apart.
+
+You’re on call for a park app that tells hikers which trails are open. A ranger closed the Ridge Trail after a footbridge washed out. The park’s database recorded *Closed · revision 67*. A minute later a hiker opened the trail page and saw *Open · revision 66*. Nobody reopened the trail. When you refresh the page, it says *Closed*. Staff are checking with the ranger before letting anyone through while you find the source of the old answer.
 
 ## Save the request that went wrong
 
-The ordinary log says the hiker’s page loaded successfully on the server in 22 milliseconds. A support code in the hiker’s screenshot links to a **trace**, a record of the work the service did for that particular request. The trace expires in a minute.
+The ordinary log says the hiker’s page loaded successfully on the server in 22 milliseconds. A support code in the hiker’s screenshot links to the request’s **trace**, a record of the work the service did for that particular request.
 
 I’d save it before testing all the servers. The app can reuse a saved page from a cache or read from a copy of the database that’s still catching up. Either could have caught up by the time you ran a fresh test. The next visitor’s result tells you little about which path the hiker’s request took.
 
@@ -32,58 +34,51 @@ When the ranger saves revision 67, the app sends each cache an instruction to di
 
 Suppose P3 read revision 66 just before the ranger saved the closure. It took another 30 seconds to build the page. The hiker arrived a minute after the closure.
 
-**Would recording when the ranger’s app sent the instruction tell you what to fix?** Compare these two possible histories on the cache that answered. In both, the app sent the instruction at the instant the closure was saved.
+Here are two ways the cache could have served the old page.
 
-| Order | Late removal | Late write by P3 |
-|---|---|---|
-| First | P3 stores 66. | Cache removes versions below 67. |
-| Second | Hiker gets 66. | P3 stores 66. |
-| Third | Cache removes versions below 67. | Hiker gets 66. |
+- The instruction to remove it took effect too late. The cache had already returned revision 66 for the hiker’s request.
+- The cache acted promptly, then P3 put revision 66 back.
 
-In the first history the removal took effect too late. Did the instruction arrive late, or sit waiting in the cache’s own queue? Record when the cache received it as well as when it acted. In the second, the cache did exactly what it was told. **P3 put the stale page back.** Faster delivery alone won’t fix that.
+In both histories the ranger’s app sent the instruction immediately. A sending log would show the same success. **Which events would you record on the cache itself?**
 
-I’d record the order of removals, writes and reads on each cache. Include the trail, cache instance, request ID and revision. Those let you link P3’s write to the hiker’s read without assuming that clocks on separate machines agree.
+Compare two replays of the incident. The requests and outcomes are fixed. Choose what to record. Can you tell which replay exposes an old write after removal? Can you also tell whether an instruction waited inside the cache?
 
-## Stop an old write after removal
+<Exercise id="ridge-cache" title="Which records would distinguish the two failures?" />
 
-Give the cache a minimum acceptable revision for each trail. Processing the closure raises Ridge Trail’s minimum to 67 and clears any older entry. Keep that minimum even when the entry is empty, for as long as an older write could still arrive.
+With only the cache read, both replays show a hit on 66. Logging the sender adds the same evidence to both. Recording the cache’s local sequence changes the diagnosis.
 
-Here’s the write rule for this one trail. The cache runs each operation to completion before processing the next one.
+In **A**, P3 stored 66, the hiker read it, then the cache removed it. A faster way to reject writes after removal wouldn’t have helped. Record when the instruction **arrived** as well as when it **took effect**. Here it arrived before P3 wrote, so investigate the cache’s own queue before changing the network.
 
-```ts
-let minimum = 67
-let cached: number | undefined
+In **B**, the cache removed the old version first. P3 then put 66 back. Even instant delivery of the removal can leave this bug intact. Keep the highest revision the cache has learned about, even when the entry is empty. Reject an older write in the same indivisible operation that would store it. This still leaves a window before the cache learns of a closure.
 
-function store(rev: number) {
-  if (rev < minimum) {
-    return false
-  }
-  cached = rev
-  return true
+## Keep the evidence you’ll need after recovery
+
+One event from B might look like this. The cache assigns a sequence number as each operation takes effect. The app records the same request ID in its trace.
+
+```json
+{
+  "cache": "north-2",
+  "sequence": 418,
+  "trail": "ridge",
+  "request": "P3",
+  "operation": "stored",
+  "revision": 66
 }
-
-const stored = store(66)
 ```
 
-P3 gets `false`. The cache stays empty, so the next visitor needs a fresh lookup. The comparison and write must happen together. If P3 checks a minimum of 66, pauses while the cache processes 67 and then writes 66 anyway, you’ve recreated the bug.
+If the same cache applied Ridge’s removal at 417 and served 66 at 419, this event connects the two. A write to another cache would prove nothing about the hiker’s page. Sequence numbers on different machines needn’t agree.
 
-<Exercise id="ridge-cache" title="Move the removal through the cache’s history" />
+Keeping every lookup forever is expensive. I’d keep a short history of these events and preserve it when a report arrives. The cost of a short history is a blind spot for late reports. If you sample requests, check whether you can still find the earlier write that supplied a sampled read.
 
-Try the same rule with the late removal. The minimum is still 66 when P3 writes, so the cache accepts the page. A minimum of 67 also allows a late 67 to overwrite a newer 68. To prevent that, raise the minimum on newer writes too. I’d keep the direct read wherever even a short delay in learning about a closure is unacceptable.
+**What if the hiker’s trace showed a cache miss?** A database copy could be behind, or the query could have used a view of the data fixed before the closure. Record which database answered, how far it had applied changes when the query took its view, and when that view was chosen. Waiting for the copy to catch up won’t change a view the query already holds.
 
-## Follow the evidence if the cache missed
-
-Suppose a different trace shows a cache miss and the database returning 66 before the reply. Check which database answered and when the query fixed its view of the data.
-
-A database copy can have the closure on disk while queries still see the old state. Check which changes the copy had applied at read time. Even on the database that took the edit, an ongoing transaction can reuse a **snapshot**, a view fixed before the closure. The age of the connection alone tells you neither fact.
-
-For the copy, wait for the closure to be applied and then take a fresh view. For the old snapshot, start a fresh read on the original database. When deciding what to record, name two explanations that call for different repairs. Which event would let you tell them apart after the system looks healthy again?
+Try this in a job queue. A report arrives late. Should you add workers or speed up the query? The completion time alone fits both stories. Keep the enqueue time, the time a worker started and the time it finished, tied to the same job. A long wait before pickup points you toward the queue. A long run after pickup gives you a reason to trace the worker before buying more capacity.
 
 <Editorial>
 
 ---
 
-*Sources.* The trail, traces and times are invented. The [three histories of a stale read](../../../../research/review/placement.md#0508--three-histories-and-a-failed-remedy) and [diagnostic checks](../../../../research/extensions/review/reliability.md#independent-checks-and-editorial-decisions) are worked examples. The [database behavior and limits of the evidence](../../../../research/extensions/review/reliability.md#primary-passages-reopened) explain why each database history is possible.
+*Sources.* The trail, traces, event record, queue and times are invented. The two replays are possible histories, not proof of what happened on the original request. The [three histories of a stale read](../../../../research/review/placement.md#0508--three-histories-and-a-failed-remedy) and [diagnostic checks](../../../../research/extensions/review/reliability.md#independent-checks-and-editorial-decisions) are worked examples. The [database behavior and limits of the evidence](../../../../research/extensions/review/reliability.md#primary-passages-reopened) explain why each database history is possible.
 
 [Reliability and Production Engineering](../README.md) · [Full sequence · Failure isolation and circuit breakers →](../failure-isolation/lesson.mdx)
 

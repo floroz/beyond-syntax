@@ -1,100 +1,82 @@
-import { Checkbox } from '#ui/Checkbox'
 import { Alert } from '#ui/Alert'
-import { SelectField } from '#ui/SelectField'
+import { Checkbox } from '#ui/Checkbox'
 import { useState } from 'react'
-import { FileText, Footprints, Trash2 } from 'lucide-react'
+import { FileText, Footprints, Inbox, Trash2 } from 'lucide-react'
 import '../../../response.css'
 import './ridge.css'
 
-const times = ['Before P3 writes', 'Between write and read', 'After the hiker reads']
 const events = {
+  receive: { label: 'Removal arrives', Icon: Inbox },
   remove: { label: 'Remove below 67', Icon: Trash2 },
-  write: { label: 'P3 writes 66', Icon: FileText },
-  read: { label: 'Hiker reads', Icon: Footprints },
+  write: { label: 'P3 stores 66', Icon: FileText },
+  read: { label: 'Hiker gets 66', Icon: Footprints },
 }
 
-function history(position: number, guard: boolean) {
-  const order: (keyof typeof events)[] = ['write', 'read']
-  order.splice(position, 0, 'remove')
-  let minimum = 66
-  let stored = false
-  return order.map((action) => {
-    const blocked = action === 'write' && minimum > 66
-    if (action === 'remove') {
-      stored = false
-      if (guard) minimum = 67
-    } else if (action === 'write' && !blocked) stored = true
-    const result =
-      action === 'read'
-        ? stored
-          ? 'Gets 66'
-          : 'Miss'
-        : action === 'write'
-          ? blocked
-            ? 'Rejected'
-            : 'Stored'
-          : guard
-            ? 'Min. 67'
-            : 'Cleared'
-    return { action, stored, result, minimum }
-  })
-}
+const histories = [
+  ['receive', 'write', 'read', 'remove'],
+  ['receive', 'remove', 'write', 'read'],
+] as const
+
 export default function Exercise() {
-  const [position, setPosition] = useState(0)
-  const [guard, setGuard] = useState(true)
-  const records = history(position, guard)
-  const stale = records.some((r) => r.action === 'read' && r.stored)
+  const [sender, setSender] = useState(false)
+  const [order, setOrder] = useState(false)
+  const [arrival, setArrival] = useState(false)
+  const choices = [
+    { label: 'Sender’s log', checked: sender, change: setSender },
+    { label: 'Cache operation order', checked: order, change: setOrder },
+    { label: 'Arrival at cache', checked: arrival, change: setArrival },
+  ]
+
   return (
     <div className="rr-lab">
-      <div>
-        <SelectField
-          className="rr-ridge-timing"
-          label="When the cache processes the closure"
-          value={position}
-          onValueChange={setPosition}
-          options={times.map((label, value) => ({ label, value }))}
-        />
-        <label className="rr-check">
-          <Checkbox checked={guard} onCheckedChange={setGuard} />
-          Remember the minimum revision
-        </label>
+      <div role="group" aria-label="Records to keep" className="rr-ridge-controls">
+        {choices.map(({ label, checked, change }) => (
+          <label key={label} className="rr-check">
+            <Checkbox checked={checked} onCheckedChange={change} />
+            {label}
+          </label>
+        ))}
       </div>
-      <div className="rr-ridge-log">
-        <div>
-          <span>Cache order</span>
-          <span>Entry after</span>
+      {sender && (
+        <div className="rr-ridge-sender rr-change">
+          In both replays the app sent “Remove below 67” at closure.
         </div>
-        {records.map(({ action, stored, minimum, result }, i) => {
-          const { Icon, label } = events[action]
-          return (
-            <div key={action} data-read={action === 'read'}>
-              <div className="rr-ridge-event">
-                <Icon aria-hidden="true" />
-                <div>
-                  <strong>
-                    {i + 1}. {label}
-                  </strong>
-                  <br />
-                  {result}
-                </div>
-              </div>
-              <div key={String(stored) + minimum + guard} className="rr-change">
-                <span data-stored={stored}>{stored ? 'Open · 66' : 'Empty'}</span>
-                {guard && <small>Min. {minimum}</small>}
-              </div>
-            </div>
-          )
-        })}
+      )}
+      <div className="rr-ridge-logs">
+        {histories.map((history, i) => (
+          <div className="rr-ridge-log" key={i}>
+            <strong>Replay {i === 0 ? 'A' : 'B'}</strong>
+            <ol>
+              {history
+                .filter((event) => (event === 'receive' ? arrival : event === 'read' || order))
+                .map((event) => {
+                  const { Icon, label } = events[event]
+                  return (
+                    <li key={event} className="rr-change" data-event={event}>
+                      <Icon aria-hidden="true" />
+                      {label}
+                    </li>
+                  )
+                })}
+            </ol>
+          </div>
+        ))}
       </div>
       <Alert className="rr-consequence" role="status">
-        <strong>{stale ? 'Hiker gets Open · 66' : 'Cache miss · fresh lookup needed'}</strong>
-        {position === 2
-          ? 'The hiker already has the old page when removal takes effect. Even a remembered minimum comes too late.'
-          : position === 1
-            ? 'Removal catches P3’s write before the read. The empty cache forces a lookup even without the minimum.'
-            : guard
-              ? 'Removal leaves a minimum of 67. P3’s attempt to restore 66 fails, even though the cache is empty.'
-              : 'P3 puts 66 back after removal. The cache forgot which versions it had just ruled out.'}
+        <strong>
+          {order
+            ? 'A removed too late. B stored an old result after removal.'
+            : 'Both histories still fit.'}
+        </strong>
+        {order
+          ? arrival
+            ? 'A received the instruction before P3 wrote, but acted after the read. Investigate its queue. B needs to reject the stale write.'
+            : 'A acted after the read. We still don’t know whether the instruction arrived late or waited inside the cache. B acted before P3 wrote.'
+          : arrival
+            ? 'Both caches received the instruction before the read. Receiving it doesn’t tell us when they acted on it.'
+            : sender
+              ? 'Sending the instruction tells us nothing about when each cache applied it.'
+              : 'Each cache returned Open · 66. Which record would tell you what happened before the read?'}
       </Alert>
     </div>
   )
