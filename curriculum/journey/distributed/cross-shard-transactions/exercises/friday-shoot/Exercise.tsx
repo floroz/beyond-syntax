@@ -3,95 +3,84 @@ import { Button } from '#ui/Button'
 import { useState } from 'react'
 import './shoot.css'
 
-function time(minutes: number) {
-  return `${16 + Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`
+const plans = {
+  split: 'Separate commits',
+  outside: 'Check before transaction',
+  inside: 'Check inside transaction',
 }
-function pct(minutes: number) {
-  return `${(minutes / 120) * 100}%`
-}
+type Plan = keyof typeof plans
 
 export default function Exercise() {
-  const [start, setStart] = useState(80)
-  const [race, setRace] = useState(false)
-  const end = start + 25
-  const overlap = Math.max(0, Math.min(end, 90) - start)
-  const booked = race || !overlap
-  const range = `${time(start)}–${time(end)}`
+  const [plan, setPlan] = useState<Plan>('outside')
+  const [race, setRace] = useState(true)
+  const stage = race && plan !== 'inside'
+  const actor = race ? stage : plan === 'split'
   return (
     <div className="friday-shoot">
-      <div>
-        Keep Cedar at 16:00–17:30. Move Dock’s 25 minutes, then change when the crews check the
-        diary.
+      <strong>How should Dock book?</strong>
+      <div className="exercise-controls friday-order" role="group" aria-label="Booking design">
+        {(Object.keys(plans) as Plan[]).map((id) => (
+          <Button variant="outline" key={id} aria-pressed={plan === id} onClick={() => setPlan(id)}>
+            {plans[id]}
+          </Button>
+        ))}
       </div>
-      <div className="exercise-controls friday-order" role="group" aria-label="Availability checks">
-        <Button variant="outline" aria-pressed={!race} onClick={() => setRace(false)}>
-          Cedar books first
-        </Button>
+      <div className="exercise-controls friday-order" role="group" aria-label="Failure to test">
         <Button variant="outline" aria-pressed={race} onClick={() => setRace(true)}>
-          Both check first
+          Crews race
         </Button>
+        <Button variant="outline" aria-pressed={!race} onClick={() => setRace(false)}>
+          Link fails
+        </Button>
+      </div>
+      <div>
+        {race
+          ? 'Both see an empty diary. Cedar commits first. Dock tries to save its claims.'
+          : 'Dock books alone. The link fails after the actor write. The stage write never runs.'}
       </div>
       <div className="friday-calendar">
         <strong>Actor 7’s diary · Cedar shard</strong>
-        <div>Dock requests {range}</div>
-        <div
-          role="img"
-          aria-label={`Actor 7. Cedar from 16:00 to 17:30. Dock requests ${range}. ${overlap ? `${overlap} minutes overlap.` : 'No overlap.'}`}
-        >
+        <div>Dock requests 17:20–17:45</div>
+        <div aria-hidden="true">
           <div className="friday-ticks">
             <span>16:00</span>
             <span>17:00</span>
             <span>18:00</span>
           </div>
           <div className="friday-sheet">
-            <div className="friday-cedar">Cedar</div>
-            <div
-              className="friday-dock"
-              style={{ left: pct(start), width: pct(25) }}
-              data-booked={booked}
-            >
+            {race && <div className="friday-cedar">Cedar</div>}
+            <div className="friday-dock" data-booked={actor}>
               <span>Dock</span>
             </div>
-            <div className="friday-conflict" style={{ left: pct(start), width: pct(overlap) }} />
+            {race && actor && <div className="friday-conflict" />}
           </div>
         </div>
-        <input
-          type="range"
-          min="0"
-          max="95"
-          step="5"
-          value={start}
-          aria-label="Dock start time"
-          aria-valuetext={time(start)}
-          onChange={(event) => setStart(event.target.valueAsNumber)}
-        />
         <div className="friday-overlap">
-          {overlap
-            ? `${time(start)}–${time(Math.min(end, 90))} · ${overlap} min overlap`
-            : start === 90
-              ? 'Meet at 17:30 · no overlap'
-              : '5 min gap · no overlap'}
+          {race ? 'Cedar booked 16:00–17:30' : 'No competing booking'}
         </div>
       </div>
       <div role="status" aria-atomic="true" className="friday-verdict">
         <div className="friday-ledger">
           <div>
-            <strong>Dock stage</strong>
-            <span>{booked ? 'Booked' : 'Free'}</span>
+            <strong>Actor 7 for Dock</strong>
+            <span>{actor ? 'Booked' : 'No claim'}</span>
           </div>
           <div>
-            <strong>Actor 7 for Dock</strong>
-            <span>{booked ? 'Booked' : 'Declined'}</span>
+            <strong>Dock stage</strong>
+            <span>{stage ? 'Booked' : 'Free'}</span>
           </div>
         </div>
         <Alert>
           {race
-            ? overlap
-              ? `Both crews saw an empty diary. Both pairs commit, so the actor owes both crews ${overlap} minutes at once.`
-              : 'Both crews saw an empty diary. Both bookings fit this time. The checks still leave a gap before either crew writes.'
-            : overlap
-              ? `Dock finds Cedar’s row. The actor is busy for ${overlap} minutes of the request, so Dock saves neither claim.`
-              : `Dock finds no rows. ${time(start)} ${start === 90 ? 'equals' : 'comes after'} Cedar’s end at 17:30. Dock saves both claims.`}
+            ? plan === 'inside'
+              ? 'Dock’s transaction aborts. On retry the check finds Cedar’s reservation, so Dock saves neither claim.'
+              : (plan === 'outside'
+                  ? 'The two writes commit together, but the earlier check sits outside that transaction.'
+                  : 'Both writes succeed separately using the earlier check.') +
+                ' Actor 7 is double booked from 17:20 to 17:30.'
+            : plan === 'split'
+              ? 'The actor write already committed. Dock has an actor without a stage.'
+              : 'The actor write was still tentative. The transaction aborts and releases the actor. Dock can retry once the link recovers.'}
         </Alert>
       </div>
     </div>

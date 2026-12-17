@@ -1,7 +1,7 @@
-# Does the last entry earn a vote?
+# Which voting rule protects the concert?
 
-Build a local no-props `Exercise.tsx` beside this brief. The reader has traced the station’s failed term 8 vote in [Consensus and leader election](../../lesson.mdx). Run independent comparisons from an uncast vote in election term 9. Fix B’s last entry at term 7 and index 41. The question concerns the candidate’s last stored entry, independent of application or the highest known commit.
+The reader has followed the lost commit notice and the Raft comparison in [Consensus and leader election](../../lesson.mdx). Keep A offline. B and C have applied through 40. B has the confirmed concert at 41 from term 7. Start by comparing applied positions while C runs with a log ending at 40 in term 6. A tie grants the vote. The candidate has its own vote and needs the other one.
 
-Show both log ends at one scale with their actual terms and indexes. Mark the field that decided the vote. Let the reader change the last term among 6, 7 and 8 and slide the last index through 38–50. The candidate’s strip should grow and shrink while B’s stays put. Explain a yes or refusal after each change. Start at 6 and 50, which loses despite being longer. At term 7, index 40 loses and 41 passes. Term 8 wins even at 38. Say inside the exercise that the trials use logs from a different station.
+Let the reader compare applied positions, last indexes and Raft’s last-term-first rule. Hold the selected rule while changing the election. In a separate history C also stored uncommitted entries 41–43 alone in term 6. Let either C or B run with these logs, each in a fresh election with the voter yet to vote. Applied positions admit either candidate. Length admits the longer C and blocks B. Raft admits only B in these examples. An election cannot by itself tell B what to apply.
 
-Use native keyboard controls, visible values, a live result and motion-free updates when preferred. Fit the comparison and controls at 320 px.
+Show both saved tails on one scale, the applied positions, the deciding field and who has the concert. State the vote and consequence in live text. The flawed rules are counterfactual, with no claim that Raft can lose a committed entry. Verify all nine combinations with keyboard controls at 320 px. Keep results legible with motion off.

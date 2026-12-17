@@ -1,20 +1,3 @@
-.vote-term strong {
-  margin-right: auto;
-}
-.vote-term button {
-  min-width: 44px;
-}
-.vote-length {
-  display: grid;
-  grid-template-columns: auto minmax(100px, 1fr);
-  align-items: center;
-  gap: 14px;
-}
-.vote-length input {
-  margin: 0;
-  width: 100%;
-  height: 44px;
-}
 .vote-paper {
   padding: 14px 10px 8px;
   background: #f3f4fd;
@@ -23,7 +6,7 @@
   gap: 14px;
   container-type: inline-size;
 }
-.vote-log > div:first-child {
+.vote-log > div:first-of-type {
   display: flex;
   align-items: center;
   gap: 5px;
@@ -31,7 +14,8 @@
   margin-bottom: 6px;
 }
 .vote-log strong {
-  margin-right: auto;
+  display: block;
+  margin-bottom: 4px;
 }
 .vote-log span {
   padding: 2px 6px;
@@ -44,7 +28,7 @@
 }
 .vote-tail {
   height: 29px;
-  background: repeating-linear-gradient(90deg, #c0c3e3 0 1px, transparent 1px calc(100% / 14));
+  background: repeating-linear-gradient(90deg, #c0c3e3 0 1px, transparent 1px calc(100% / 4));
   border-block: 1px dashed #a6aacc;
   border-right: 1px solid #a6aacc;
 }
@@ -55,7 +39,7 @@
   background-image: repeating-linear-gradient(
     90deg,
     #696fa3 0 1px,
-    transparent 1px calc(100cqw / 14)
+    transparent 1px calc(100cqw / 4)
   );
   border-block: 1px solid #696fa3;
 }
@@ -68,7 +52,7 @@
   display: grid;
   place-items: center;
   font: 500 14px var(--mono);
-  min-width: calc(100cqw / 14);
+  min-width: calc(100cqw / 4);
 }
 .vote-key {
   font-size: 13px;
@@ -80,7 +64,7 @@
   }
 }
 @container (max-width:290px) {
-  .vote-log > div:first-child {
+  .vote-log > div:first-of-type {
     gap: 3px;
   }
   .vote-log span {

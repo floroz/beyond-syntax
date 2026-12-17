@@ -1,6 +1,22 @@
+import { Sequence } from '../../../../shared/Sequence'
 import './split.css'
 
-function Calendar({ stage }: { stage: boolean }) {
+const frames = [
+  {
+    label: 'Request',
+    text: 'Dock needs two reservations. Actor 7 on Cedar’s shard and the stage on Dock’s shard are both free.',
+  },
+  {
+    label: 'First commit',
+    text: 'Cedar saves the actor reservation for Dock. The stage is still free.',
+  },
+  {
+    label: 'Link fails',
+    text: 'Actor 7’s diary on Cedar’s shard is booked for Dock. The stage on Dock’s shard is still free because the second write failed.',
+  },
+]
+
+function Calendar({ stage, booked }: { stage: boolean; booked: boolean }) {
   return (
     <g transform={`translate(${stage ? 169 : 9} 78)`}>
       <path d="M4 5h140v70H4Z" fill="#c6cae7" stroke="none" />
@@ -30,10 +46,10 @@ function Calendar({ stage }: { stage: boolean }) {
         height="24"
         rx="3"
         stroke="none"
-        fill={stage ? '#e7e8f7' : '#393d94'}
+        fill={booked ? '#393d94' : '#e7e8f7'}
       />
-      <text x="70" y="58" style={{ fill: stage ? '#31345e' : '#fff' }}>
-        {stage ? 'Free' : 'Booked'}
+      <text x="70" y="58" style={{ fill: booked ? '#fff' : '#31345e' }}>
+        {booked ? 'Booked' : 'Free'}
       </text>
       <path d="M70 75v8" strokeWidth="2" />
       <rect y="83" width="140" height="35" rx="5" fill="#d7d9f9" />
@@ -47,28 +63,30 @@ function Calendar({ stage }: { stage: boolean }) {
 
 export default function Illustration() {
   return (
-    <figure className="split-booking">
-      <figcaption>One shoot needs two calendars</figcaption>
-      <svg
-        viewBox="0 0 320 209"
-        role="img"
-        aria-label="Friday from 17:20 to 17:45. Actor 7’s diary on Cedar’s shard is booked for Dock. The stage on Dock’s shard is still free because the second write failed."
-      >
-        <text x="160" y="19">
-          Friday · 17:20–17:45
-        </text>
-        <path d="M160 25v10H79v15m81-15h79v15" fill="none" strokeDasharray="4 3" />
-        <path d="m73 44 6 6 6-6" fill="none" />
-        <path d="M232 36l14 14m-14 0 14-14" stroke="#ab3c1b" strokeWidth="3" />
-        <text x="79" y="67">
-          Write saved
-        </text>
-        <text x="239" y="67" style={{ fill: '#95371c' }}>
-          Write failed
-        </text>
-        <Calendar stage={false} />
-        <Calendar stage />
-      </svg>
-    </figure>
+    <Sequence title="One shoot needs two calendars" frames={frames}>
+      {(step) => (
+        <svg
+          className="split-booking"
+          viewBox="0 0 320 209"
+          role="img"
+          aria-label={frames[step]!.text}
+        >
+          <text x="160" y="19">
+            Friday · 17:20–17:45
+          </text>
+          <path d="M160 25v10H79v15m81-15h79v15" fill="none" strokeDasharray="4 3" />
+          {step > 0 && <path d="m73 44 6 6 6-6" fill="none" />}
+          {step === 2 && <path d="M232 36l14 14m-14 0 14-14" stroke="#ab3c1b" strokeWidth="3" />}
+          <text x="79" y="67">
+            {step ? 'Write saved' : 'First write'}
+          </text>
+          <text x="239" y="67" style={{ fill: step === 2 ? '#95371c' : undefined }}>
+            {step === 2 ? 'Write failed' : 'Second write'}
+          </text>
+          <Calendar stage={false} booked={step > 0} />
+          <Calendar stage booked={false} />
+        </svg>
+      )}
+    </Sequence>
   )
 }

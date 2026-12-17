@@ -1,10 +1,12 @@
 # Cross-shard transactions
 
-A film crew at Dock needs a stage and an actor on Friday from 17:20 to 17:45. Once your booking service says yes, the crew will hire a sound engineer. How do you reserve both the stage and the actor, or neither, when their calendars live on different servers?
+Splitting a database can spread the load across machines. It can also split a decision that used to fit in one transaction. When you review a proposed split, trace **which writes must survive together** and **which facts must stay true for those writes to be safe**.
 
-A **shard** holds part of a database. Suppose each studio keeps its stage bookings on its own shard. Actor 7 works for both Cedar and Dock. The actor has one diary, on Cedar’s shard. A **cross-shard transaction** lets Dock make a single booking that changes both shards.
+A **shard** holds part of the data. A **cross-shard transaction** includes work on more than one shard. Suppose two film studios, Cedar and Dock, each keep their bookings on a separate shard. They share Actor 7, whose only diary lives on Cedar’s shard.
 
-## Why the order of the writes won’t save the shoot
+Dock needs its own stage and Actor 7 on Friday from 17:20 to 17:45. A confirmation commits the crew to hiring a sound engineer. Can the service promise both resources, exclusively, even if a link breaks or a second crew books at the same time?
+
+## What must commit together?
 
 Both calendars are free. Dock reserves the actor on Cedar’s server. The link fails before Dock can save the stage booking. The actor’s diary blocks out 25 minutes and Dock’s stage is still available to another crew.
 
@@ -14,7 +16,7 @@ Save the stage first and the same failure leaves Dock with a stage and nobody to
 
 I’d require **atomic commitment** across the two shards. Each booking has one final outcome. Either both reservations stick or neither does. If the service can’t establish the outcome yet, it keeps the request open. The crew waits for a verified booking before hiring anyone.
 
-## How two complete bookings can still clash
+## Which checks must survive a race?
 
 Start again with both stages free and the diary empty. This time Cedar also has a crew that wants Actor 7. Cedar wants 16:00–17:30 on its own stage. Dock still wants 17:20–17:45. Both crews check the same diary on Cedar’s shard.
 
@@ -24,13 +26,16 @@ Start again with both stages free and the diary empty. This time Cedar also has 
 
 Every check was accurate when it ran. Every shoot has both reservations. From **17:20 to 17:30** the actor now owes both crews a performance.
 
-The missing guarantee is **serializable execution**. The result must fit some order in which the bookings ran one at a time. If Cedar goes first, Dock must see the actor is busy. If Dock goes first, Cedar must see the same conflict. Neither order can produce two confirmations.
+One way to protect the check is **serializable execution**. The result must fit some order in which the bookings ran one at a time. If Cedar goes first, Dock must see the actor is busy. If Dock goes first, Cedar must see the same conflict. Neither order can produce two confirmations.
 
 ## Put the availability check inside the transaction
 
-Suppose `friday_claims` lists active reservations for this Friday across both shards. Each row names one resource, a stage or an actor, with start and end times on the same clock. Here’s the SQL Dock runs inside its booking transaction.
+Suppose `friday_claims` lists active reservations for this Friday across both shards. Each row names one resource, a stage or an actor, with start and end times on the same clock. Assume the database supports serializable transactions across shards. Here’s where I’d start Dock’s transaction.
 
 ```sql
+BEGIN TRANSACTION
+ISOLATION LEVEL SERIALIZABLE;
+
 SELECT resource,
        starts_at, ends_at
 FROM friday_claims
@@ -41,17 +46,19 @@ WHERE resource IN (
   AND ends_at > TIME '17:20';
 ```
 
-With Cedar already booked, Dock gets one row, `Actor 7` from `16:00` to `17:30`. The scene starts before Dock finishes and ends after Dock starts. Dock declines the request and leaves its stage free.
+The query finds reservations that start before Dock finishes and end after Dock starts. If Cedar has already booked, it returns one row, `Actor 7` from `16:00` to `17:30`. Dock ends the transaction without booking. If the result is empty, the service inserts both reservations **in this same transaction** and asks to commit. Every booking path must protect its checks this way.
 
-**Move Dock’s recording to 17:30–17:55.** The actor can walk straight onto the next set in this example. Cedar ends at exactly 17:30, so its end time is no longer greater than Dock’s start. The query with the new times returns no rows. Dock can insert both claims.
+What changes if you move `BEGIN` below the query? Both inserts can still commit together. But by the time the transaction begins, another crew may have taken the slot. The database has no reason to revisit a read made outside the transaction.
 
-<Exercise id="friday-shoot" title="Can Dock book the stage and Actor 7?" />
+**Try to break each design twice.** First let both crews read the empty diary, with Cedar committing first. Then try Dock alone and cut the link before the stage write. In that run assume the database eventually confirms that any unfinished transaction aborted.
 
-Every booking path must run the overlap check and any resulting inserts in the **same serializable transaction covering all affected shards**. The database can make a contender wait or abort an attempt to preserve that order. Running the query outside the transaction would leave time for another crew to act on the same empty diary.
+<Exercise id="friday-shoot" title="What should the transaction cover?" />
+
+Separate commits can leave an actor without a stage. Putting both writes in one transaction fixes that failure, yet both crews can still book the actor from 17:20 to 17:30 if they checked outside. With the check inside, the database can make one contender wait or abort an attempt. Here Dock aborts. Retrying **the whole transaction** finds Cedar’s reservation. Retrying only the inserts would lose the protection.
 
 Give each request a unique ID before sending it. Record the ID and confirmation in the same transaction as the two claims. If the commit reply goes missing, look up that ID. A match can tell the crew they already have the booking. An empty lookup while the transaction is still in flight can’t prove it failed.
 
-On a definite, retryable abort, repeat the checks as well as the writes. A retry can legitimately find the actor busy.
+Keep the outcome pending until you can distinguish that missing reply from a definite abort.
 
 ## Why a prepared writer may have to wait
 
@@ -69,43 +76,21 @@ Dock has the same evidence in both cases. It must recover the decision. Until th
 
 <Illustration id="silent-coordinator" />
 
-## Is splitting by studio worth the cost?
+## Can you keep the decision on one shard?
 
-Dock has to wait for another writer because we put its stage and the actor’s diary on different machines. I’d first try to keep Cedar and Dock together so both crews can book locally. Suppose the company has already tuned its queries and moved suitable reports to read-only copies. Here’s an invented estimate of the remaining storage work in the same peak minute.
+If the studios hire separate casts, partitioning by studio keeps every booking local. Each studio still needs to prevent overlapping reservations, but a broken link to the other studio no longer stalls a shoot.
 
-| Studio | Work units |
-|---|---:|
-| Cedar | 58 |
-| Dock | 46 |
-| Hill | 26 |
-| Mill | 18 |
+With a shared cast, moving a copy of the diary to Dock for faster searches doesn’t help at commit. Both studios could read “free” and sell the same hour. I’d first test keeping the two studios together. Measure their combined peak writes, including the shared diary, and rehearse recovery on one writer. If they fit, we can give up some freedom to scale the studios independently and keep one local transaction.
 
-Count the shared diary once, in Cedar’s 58. Each studio’s work must stay together on one writer. Each writer can safely handle 100 units, including room for recovery. A company report adds 12 units on each writer. Assume the work adds up directly and only Cedar and Dock share an actor.
+Suppose they don’t fit. If we keep the split, I’d test the cost by pausing Cedar just after Dock prepares. How long do competing bookings wait? Can unrelated crews still get a worker while those requests are stuck?
 
-Cedar and Dock alone need `58 + 46 + 12 = 116`. Even a third identical writer couldn’t fit that pair on one server. Compare two ways to split them across two writers.
-
-| Cedar’s writer | Dock’s writer |
-|---|---|
-| Cedar + Hill + report = 96 | Dock + Mill + report = 76 |
-| Cedar + Mill + report = 88 | Dock + Hill + report = 84 |
-
-I’d test Cedar with Mill first. That leaves 12 units on the busier writer **before** the extra work of coordinating bookings. If sharing the diary adds 13 units there, it reaches 101. Spare capacity on Dock’s writer can’t carry that extra unit for Cedar.
-
-Test the wait as well as the work. Stall Dock during a booking and time the answer against the crew’s deadline. Try an unrelated Mill shoot too. Even with its own stage and cast, Mill can queue if all the application workers are waiting for Dock. Reserve some workers for independent jobs and repeat the test.
-
-## When to revisit the split
-
-If Cedar grows to 72, its smallest partner brings the load to `72 + 18 + 12 = 102`. Put Cedar alone and the other three need `46 + 26 + 18 + 12 = 102`. No two-writer split fits. A third writer for Mill lets Cedar stand alone and Dock share with Hill, giving loads of 84, 84 and 30 before coordination. Once Cedar exceeds 88, even a dedicated writer runs out of room with the report.
-
-If the studios hire separate casts, the original split can use local transactions. If a larger single writer can handle the full peak and pass a recovery rehearsal, price that option too. It lets the crews keep one scheduling database and avoids the wait for a second writer.
-
-Before choosing a shard, trace one promise through **everything you must check and everything you must change**. Which of those operations would now have to wait for another machine?
+Now change the promise. A casting site only collects expressions of interest. Several crews can ask for the same actor, and nobody hires anyone until a separate confirmation. The site can save each request locally and keep accepting requests during an outage. Crews get a faster receipt and may face a later refusal. The moment someone wants to turn that receipt into an exclusive reservation, the shared decision comes back.
 
 <Editorial>
 
 ---
 
-*Sources.* The studios are fictional. The [placement and overlap checks](../../../../research/extensions/review/distributed.md#independent-checks) used invented costs and hour-long classes. The shoots here use different durations. The [two-phase commit example](../../../../research/extensions/distributed.md#when-two-writers-must-agree) explains why agreement and serial execution matter separately. The [placement investigation](../../../../research/investigations/placement.md#can-the-proposed-owners-carry-it) covers load and [shared workers](../../../../research/investigations/placement.md#isolation-can-justify-a-split-on-an-idle-fleet). The figures give no measured transaction times.
+*Sources.* The studios are fictional. The [placement and overlap checks](../../../../research/extensions/review/distributed.md#independent-checks) used invented costs and hour-long classes. The shoots here use different durations. The [two-phase commit example](../../../../research/extensions/distributed.md#when-two-writers-must-agree) explains why agreement and serial execution matter separately. The [placement investigation](../../../../research/investigations/placement.md#can-the-proposed-owners-carry-it) covers load and [shared workers](../../../../research/investigations/placement.md#isolation-can-justify-a-split-on-an-idle-fleet). The proposed tests here give no measured transaction times.
 
 [Distributed Systems](../README.md) · [Full sequence · Service levels and monitoring →](../../reliability/service-levels/lesson.mdx)
 
