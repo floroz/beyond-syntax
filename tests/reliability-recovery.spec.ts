@@ -109,3 +109,25 @@ test('two Gull sends issue once and a sixth minute of delay strands two passenge
   await delay.press('End')
   await expect(result).toContainText('10 urgent passengers still waiting')
 })
+
+test('exclusive control stops late transfers but earlier transfers require catch-up', async ({
+  page,
+}) => {
+  await page.goto('/preview/reliability/failover')
+  const lab = page.locator('#exercise-promotion-checks')
+  const result = lab.getByRole('status')
+  const early = lab.getByRole('checkbox')
+  for (const before of [true, false]) {
+    if (!before) await early.press('Space')
+    await lab.getByRole('button', { name: 'Vote alone' }).press('Enter')
+    await expect(result).toContainText('Fern publishes after losing ownership')
+    await lab.getByRole('button', { name: 'Block old writes' }).press('Enter')
+    await expect(result).toContainText(
+      before ? 'cannot recover an earlier transfer' : 'can’t rule out an earlier transfer',
+    )
+    await lab.getByRole('button', { name: 'Block and catch up' }).press('Enter')
+    await expect(result).toContainText(before ? 'Oak owns the name' : 'Fern can publish')
+    await expect(lab).toContainText(before ? 'North refuses' : 'Transfer refused')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  }
+})

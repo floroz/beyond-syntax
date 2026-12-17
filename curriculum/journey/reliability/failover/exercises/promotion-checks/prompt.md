@@ -1,0 +1,5 @@
+# A transfer races promotion
+
+North has applied 805 and the controllers choose it. Try one transfer to Oak on the old connection, then a publish by Fern on North. Show the ordered decisions on paper with the publication highlighted. Keep the vote and requests fixed. Compare opening on the vote, blocking old commits at the vote, and also checking and applying the final history. Checking takes time. The drill assumes the old log can be recovered, no other changes occur and the block is instantaneous at the vote.
+
+Start with an earlier transfer and just the vote. Both the vote and a block alone let Fern publish after losing the name. Catching up applies 806 and refuses Fern. Move the transfer after the vote but before publication. With a block the transfer fails, 805 is final and Fern can publish. A block alone still lacks evidence that nothing committed before it. With only a vote the late transfer succeeds as well. Use pressed buttons, a keyboard checkbox and a live explanation of who owns the name. Preserve order and outcomes at 320 px with motion off.

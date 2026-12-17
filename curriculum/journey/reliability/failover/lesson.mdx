@@ -1,8 +1,10 @@
 # Redundancy and failover
 
-You run a package registry. When a team registers the name `acorn`, only its members can publish packages like `acorn/parser`. You’re on call when a network link fails. A developer sends you her team’s registration receipt. The site has just offered the same name to somebody else.
+A server stops answering. How do you put its replacement in charge when some clients might still reach the original?
 
-The registry keeps spare copies of the ownership database for **redundancy**. Putting a spare in charge is **failover**. You have to decide which spare, if any, can authorize the next publication. A wrong answer could put another team’s code into a package people already trust.
+**Redundancy** gives you spare copies. **Failover** moves responsibility to a replacement. For a service with one writer, two things must hold when the replacement starts making decisions. The old writer can no longer make one, and the replacement can see every decision the service has already committed. A network timeout establishes neither.
+
+You run a package registry. When a team registers `acorn`, only its members can publish packages like `acorn/parser`. After a network failure a developer shows you her registration receipt. Your site is offering the same name to someone else. A second owner could put their code into a package people already trust.
 
 ## What a spare can see
 
@@ -39,9 +41,17 @@ You stop the site from offering the name. Three computers called controllers cho
 
 Suppose an administrator could still reach the original database over an existing connection. Change 806 might already have transferred the name to Team Oak. North would let the wrong team publish. The vote and Fern’s receipt are both genuine in that history.
 
-I’d pause registrations, transfers and publication. Have the storage team block the old writer from committing changes, including work already in progress. Preserve its history and compare it with both copies. Find the last committed change and verify the replacement has applied the whole history through that point. An unreachable machine can’t give you that evidence on its own.
+I’d pause registrations, transfers and publication. **Fencing** means making the old writer unable to commit another change, even through a connection that’s already open. Here the storage team can revoke write access and check that outstanding writes have either committed or been rejected. Changing where new connections go leaves old ones untouched.
 
-In this drill the team proves the history ends at 805. Both spares catch up. Once you put one spare in charge, you can let Fern publish if every route checks that ownership and a transfer can’t slip between the check and the publication. Here the registry locks the name, checks the owner and records the publication in one transaction. A transfer needs the same lock, so it must wait until the publication is saved or cancelled. Assume team membership is already verified.
+Then recover the old log, identify the final committed change and verify North has applied that history without gaps. If you compare the copies before fencing, the old writer could commit one more change immediately after your comparison.
+
+Try an administrator’s transfer to Oak just before the vote. North has applied 805. In this replay you can block old commits at the instant of the vote. **Is that enough to keep Fern from publishing under Oak’s name?** Move the transfer just after the vote and compare. In both runs Fern tries to publish last.
+
+<Exercise id="promotion-checks" title="What must North verify before accepting a publication?" />
+
+A block stops a late transfer, leaving Fern in charge. It cannot undo an earlier 806. Only the plan that also checks and applies the final history handles both orders. If you can’t recover that history, keep publication paused. That delays legitimate releases, including urgent fixes. You can still serve public downloads of immutable, previously verified versions if access to those downloads never depends on current ownership.
+
+For the capacity drill, assume the transfer was refused and the team proves the history ends at 805. Both spares catch up. Once you put one spare in charge, you can let Fern publish if every route checks that ownership and a transfer can’t slip between the check and the publication. Here the registry locks the name, checks the owner and records the publication in one transaction. A transfer needs the same lock, so it must wait until the publication is saved or cancelled. Assume team membership is already verified.
 
 ## Can the replacement keep up?
 
@@ -67,7 +77,7 @@ You can narrow that pause if you’ve verified every other name. Here the exact 
 
 ---
 
-*Sources.* The [GitHub incident analysis](../../../../research/review/histories.md#recovery) describes a real leadership decision with application changes still missing. The registry, competing claims and [queue calculation](../../../../research/extensions/review/reliability.md#independent-checks-and-editorial-decisions) are illustrative. The [conditions for reopening](../../../../research/investigations/recovery.md#what-can-reopen-while-the-dispute-remains) explain the checks used here.
+*Sources.* The [GitHub incident analysis](../../../../research/review/histories.md#recovery) describes a real leadership decision with application changes still missing. The registry, transfer replays, competing claims and [queue calculation](../../../../research/extensions/review/reliability.md#independent-checks-and-editorial-decisions) are illustrative. The [conditions for reopening](../../../../research/investigations/recovery.md#what-can-reopen-while-the-dispute-remains) explain the checks used here.
 
 [Reliability and Production Engineering](../README.md) · [Full sequence · Disaster recovery →](../disaster-recovery/lesson.mdx)
 

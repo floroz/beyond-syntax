@@ -1,0 +1,38 @@
+.reg-timing {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.rel-lab .reg-events {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 5px;
+}
+.rel-lab .reg-events li {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 3px solid #8184ca;
+  background: #f0effb;
+  color: #242654;
+  font-size: 15px;
+}
+.reg-events b {
+  display: block;
+}
+.rel-lab .reg-events li:last-child {
+  background: #fff0c8;
+  border-color: #b27617;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reg-events li:last-child {
+    animation: reg-result 260ms ease-out;
+  }
+  @keyframes reg-result {
+    from {
+      transform: translateY(-5px);
+      opacity: 0.25;
+    }
+  }
+}

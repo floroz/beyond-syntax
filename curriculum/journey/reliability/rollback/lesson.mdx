@@ -1,8 +1,10 @@
 # Rollback
 
-You’re responsible for a checkout release that freezes the tills whenever the payment company is slow. You could put yesterday’s software back into service in seconds. That’s a **rollback**. The old version starts cleanly on today’s database and opens every order. Can you trust it to issue the next refund?
+A release freezes the tills when the payment company is slow. You can put yesterday’s software back in seconds. Can you let it issue refunds?
 
-Today’s release is the first that lets shoppers return items separately. One shopper has already returned a €30 scarf. Now she’s back with the €70 coat from the same order. Before you roll back, check what yesterday’s code would offer her.
+A **rollback** puts an earlier version back in service. Customers keep the money you’ve already sent them. The database keeps the records your new code wrote. Queued work can still run. The test for a safe rollback is whether the earlier code can make the **next decision** correctly from each state the new release can leave behind.
+
+Today’s checkout is the first to let shoppers return items separately. One shopper has already returned a €30 scarf. She’s back with the €70 coat from the same order. Yesterday’s code starts cleanly and opens the order. Look at what it offers her.
 
 ## Two orders look identical to yesterday’s code
 
@@ -57,9 +59,11 @@ A build can pass all five trials and still pay too much. Each trial starts with 
 
 The shop sent the coat refund under request C9 and lost the connection. The shopper asks another till to try again. A program that subtracts only confirmed payments sees €100 − €30 = €70 available.
 
-**How much can you safely send under a new ID while C9 is unresolved?** If C9 fails permanently, a new €70 payment brings the customer to €100. If C9 succeeds too, the total reaches **€170**.
+Try three fallback builds on the same order. Yesterday’s checkout reads the flag. A newer build subtracts completed refunds. A third also sets aside the amount of each pending payment, a **reservation**. Assume C9 has a pending record. What will each build offer if the customer asks for the remaining refund under a new ID?
 
-<Exercise id="second-till" title="Try the coat refund at a second till" />
+<Exercise id="second-till" title="Which fallback can serve an order with a pending refund?" />
+
+Yesterday’s version offers €100. That pays at least €130 in total even if C9 fails. The version that sees only completed refunds offers €70. If C9 fails permanently, that brings the customer to €100. If C9 succeeds too, the total reaches **€170**. Only the third version waits in both cases.
 
 For this order **zero is available for a fresh request**, even though the shopper may still be owed €70. Check today’s dispatch records against the payment company’s records. Can the fallback see that C9 might still pay? If the frozen till sent it without leaving a pending refund, reserve the €70 now while new refunds are paused. Keep affected orders paused wherever you can’t establish what was sent.
 
@@ -69,7 +73,11 @@ Try two tills at once, starting again with just the scarf refunded. If both chec
 
 I’d use the earlier build if it handles those pending and concurrent cases, preserves the receipts and keeps serving under the slow replies that froze today’s tills. Otherwise I’d keep refunds paused and fix the current version.
 
-For the next release, deploy support for reading and updating partial refunds everywhere first. Test that version as your fallback before enabling the first partial return. **Which record, queued job or unanswered payment could make your previous release unsafe to run tomorrow?**
+## Keep a version you can return to
+
+For the next release, deploy support for reading and updating partial refunds everywhere first. Test that version as your fallback before enabling the first partial return. If the feature stayed off and you can prove no partial or pending records or jobs exist, the original build may still be a sound fallback. Check it under slow replies too.
+
+The same test works for a change that moves no money. Suppose a release adds a *private* option to a document service. The old reader treats every unfamiliar setting as public. Switching off the option now prevents new private documents, but the first one already saved makes rollback dangerous. Deploy a reader that denies access to unknown settings first. That can temporarily hide a legitimate document. It also gives you a fallback that won’t publish a private one.
 
 <Editorial>
 

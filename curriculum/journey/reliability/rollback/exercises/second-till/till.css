@@ -24,7 +24,7 @@
   font-size: 14px;
 }
 .till-limit {
-  margin-left: 58.82353%;
+  margin-left: 50%;
   transform: translateX(-50%);
   width: max-content;
   font: 500 13px var(--mono);
@@ -54,7 +54,7 @@
 }
 .till-rail {
   display: flex;
-  background: linear-gradient(to right, #e2e4fa 58.82353%, #fce9df 58.82353%);
+  background: linear-gradient(to right, #e2e4fa 50%, #fce9df 50%);
   position: relative;
   margin: 9px 0;
   height: 36px;
@@ -63,7 +63,7 @@
   border-radius: 5px;
 }
 .till-rail span {
-  width: 17.64706%;
+  width: 15%;
   display: grid;
   place-items: center;
   background: #363771;
@@ -72,10 +72,9 @@
 }
 .till-rail .till-original {
   background: #545bc4;
-  width: 41.17647%;
+  width: 35%;
 }
 .till-rail .till-fresh {
-  width: 41.17647%;
   background: #ffda85;
   color: #372707;
   animation: till-pay 0.38s ease-out;
@@ -83,7 +82,7 @@
 .till-rail i {
   position: absolute;
   height: 100%;
-  left: 58.82353%;
+  left: 50%;
   border-left: 2px dashed #21234d;
   filter: drop-shadow(1px 0 0 white);
 }
