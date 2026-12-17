@@ -136,9 +136,9 @@ Rehearse two competing requests. Only one reservation should commit. Now send th
 
 Once every sender uses that gateway and a worker is free, check the live order again under the lock. If 20 are free, reserve them under a new ID and authorize only that run. Keep the reservation through a lost reply. If Ash later proves impossible, only its 70 become available. If Ash completes, there’s nothing more to allocate. The print operator still owes the sponsor a delivery check.
 
-**Try the same decision on a payout service.** The bank accepts new transfers again. Yesterday’s batch lost its reply, and the bank discards duplicate IDs after 24 hours. Would you restart the whole queue?
+**Try the same decision on a payout service.** The bank accepts new transfers again. Yesterday’s batch lost its reply. The bank remembers each transfer ID for only 24 hours after accepting it. After that it can treat a retry as a new transfer. Would you restart the whole queue?
 
-I’d allow verified new transfers with independent funds if capacity permits. I’d hold the old batch for reconciliation. Once the bank forgets an ID, even a byte-for-byte retry can pay someone twice. Give the hold an owner and a time to report back. That’s a handover the next engineer can act on, even if the only green light on the dashboard says “bank connected.”
+I’d allow verified new transfers with independent funds if capacity permits. I’d hold the old batch for reconciliation. For each transfer, check whether the bank already paid it and whether a delayed copy could still arrive. Give the hold an owner and a time to report back. That’s a handover the next engineer can act on, even if the only green light on the dashboard says “bank connected.”
 
 <Editorial>
 

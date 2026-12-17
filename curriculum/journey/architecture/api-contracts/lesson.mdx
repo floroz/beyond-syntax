@@ -73,7 +73,9 @@ A ticketing app calls `findSeat("B4")`. It returns “available.” The next lin
 
 Two customers can both see an available seat before either pays. An availability check is enough to draw a seating plan. Charging someone needs a stronger guarantee.
 
-I’d ask the booking system to reserve B4 for this order in one operation that excludes other buyers. Only take payment when the reservation is confirmed and remains valid through payment. If the reply disappears, look up the order before trying another seat. This costs inventory while customers decide, so the booking system needs a way to release abandoned reservations.
+I’d ask the booking system to reserve B4 for this order in one operation that excludes other buyers. Only take payment when the reservation is confirmed and remains valid through payment. Holding seats costs inventory while customers decide, so the booking system needs a way to release abandoned reservations.
+
+If the reservation reply disappears, look up the order. An empty result can mean the first request is still on its way. Keep the order pending until the booking system confirms the reservation or rules it out. Otherwise a customer who picks another seat could end up holding both.
 
 Test the contract by asking for the same seat from two checkouts at once. Both may see “available.” At most one should get permission to charge for it.
 
