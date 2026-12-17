@@ -34,17 +34,17 @@ Vite discovers implementations automatically. The application never invokes a ge
 
 ## Review the homepage
 
-The [homepage](http://127.0.0.1:5173/) introduces the purpose of the lessons. [What you’ll learn](http://127.0.0.1:5173/#curriculum) shows a question from each available discipline and the estimated time for its lessons. Open a row to read its introduction and choose a lesson or expand the list of five disciplines in development.
+The [homepage](http://127.0.0.1:5173/) offers a question from each of the six disciplines. [Try an example](http://127.0.0.1:5173/#example) follows one profile edit from Leeds to York. Why can both databases show York while the browser still shows Leeds?
 
-Open [Try an example](http://127.0.0.1:5173/#example) and ask the replica immediately. Why does it show the old address even though the save succeeded? Then ask the primary or wait for the replica. Both show the saved address. Predict which will be faster if the replica takes 360 ms to catch up, then check the comparison.
+Choose **Wait for replica** for the editor. Raise the lag from 80 to 360 ms. The result should change from 92 to 372 ms, while the primary stays at 120 ms. Now ask for the fastest answer a visitor could use. Follow **Read the replication lesson** and check that the recap describes that last choice. Opening the lesson directly starts without the recap.
 
-Continue into the lesson to see your original read. Changing the delay in the comparison leaves that read intact.
+The [homepage manuscript](curriculum/landing/example.mdx) has separate briefs for the [animated explanation](curriculum/landing/illustration/prompt.md) and [routing experiment](curriculum/landing/exercise/prompt.md). Keep this example independent of the earlier shipping-address prototype.
 
 ## Review the new 05.08 essay
 
 1. Open [Replication lag](http://127.0.0.1:5173/lesson/05.08) directly. The full lesson is scrollable. The MDX previews share its outline and reading controls. Its old guided links open the corresponding section of the essay.
 2. Follow the write from commit to receipt to replay. Which version can the replica serve between the last two events?
-3. At **Reading after a write**, read from the replica and then the primary. A previous run from the home page can carry into this example. The two reads start from the same save.
+3. At **Reading after a write**, read from the replica and then the primary. The two reads start from the same save.
 4. Under **Session guarantees**, choose **Wait for v42**. Try **Sleep 100 ms** at 80 ms of lag, then try it again at 360 ms. Compare with waiting for v42 at the longer lag. Choose **Compare runs → Step through** to inspect what the client knows at 112 ms.
 5. Under **A different reader**, consider the shipment decision before choosing **Reveal explanation**. The explanation is written by the author. There is no text submission or grading.
 6. Visit the map during a read and choose **Resume**. The essay opens at the beginning with fresh experiments.

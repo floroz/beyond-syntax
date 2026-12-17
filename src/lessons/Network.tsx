@@ -6,7 +6,15 @@ const ink = '#1d2240'
 const blue = '#3c44e5'
 const ivory = '#fffef6'
 
-function Computer({ hatch, version }: { hatch: string; version?: number }) {
+export function Computer({
+  hatch,
+  version,
+  screen,
+}: {
+  hatch: string
+  version?: number
+  screen?: string
+}) {
   return (
     <g
       transform="translate(24 47)"
@@ -32,17 +40,17 @@ function Computer({ hatch, version }: { hatch: string; version?: number }) {
         <rect x="0" y="0" width="76" height="72" rx="8" fill={ivory} />
         <rect x="7" y="7" width="62" height="49" rx="6" fill="#bbbede" />
         <rect x="10" y="9" width="59" height="47" rx="6" fill={blue} />
-        {version ? (
+        {version || screen ? (
           <text
             x="39"
             y="39"
             fill="white"
-            fontSize="21"
+            fontSize={screen ? 17 : 21}
             fontWeight="600"
             stroke="none"
             textAnchor="middle"
           >
-            v{version}
+            {screen ?? `v${version}`}
           </text>
         ) : (
           <g fill="none" stroke="white" strokeWidth="3.1">

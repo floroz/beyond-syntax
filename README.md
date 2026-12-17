@@ -4,7 +4,7 @@
 
 **[Beyond Syntax](https://beyond-syntax.pages.dev/)** is a collection of short, interactive essays for practicing software engineers. Make a prediction, try a design, then change one constraint and see whether your reasoning still holds.
 
-For example, you save a new shipping address and refresh the page. **Why does the old address come back?** The homepage lets you read from the primary database, ask a replica immediately, or wait for it to catch up. Compare the address you get with the time you spend waiting.
+You change your profile from Leeds to York. The site says *Saved*. **Why does Leeds come back when you refresh?** On the homepage, watch the edit travel between databases, then choose where to read from. Try the same decision for a visitor who can tolerate an older profile.
 
 [Try the example](https://beyond-syntax.pages.dev/#example) · [Explore the curriculum](https://beyond-syntax.pages.dev/preview) · [Read the replication lesson](https://beyond-syntax.pages.dev/preview/distributed/replication-and-read-consistency)
 

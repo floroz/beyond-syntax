@@ -1,13 +1,12 @@
 import { ArrowRight, Play } from 'lucide-react'
-import { useState } from 'react'
 import { Illustration } from './Illustrations'
 import { journeys } from './journey/catalog'
 import { previewLink, previewParent } from './journey/Preview'
 import type { LastLesson } from './lastLesson'
-import { Replication } from './lessons/Replication'
-import { readModel, type Entry } from './model'
+import { Example } from './features/replication-example/Example'
+import type { Run } from './features/replication-example/model'
 
-export const homeTitle = [
+const homeTitle = [
   'Learn the software',
   'engineering principles',
   'that matter in the age of AI',
@@ -52,34 +51,12 @@ function Curriculum() {
   )
 }
 
-export function SampleRecap({ sample }: { sample: Entry }) {
-  const choice = sample.outcome ?? sample.draft?.choice
-  if (!choice || sample.draft?.stage === 0) return null
-  const [route, slow] = choice
-  const { address, time } = readModel(route, slow)
-  const action = ['asked the replica immediately', 'asked the primary', 'waited for the replica'][
-    route
-  ]
-  return (
-    <aside className="sample-recap" aria-label="Your homepage example">
-      You {action}.{' '}
-      {sample.outcome && (
-        <>
-          Your browser showed <strong>{address}</strong> in {time} ms.{' '}
-        </>
-      )}
-      What happens when you refresh a profile after saving it?
-    </aside>
-  )
-}
-
 type Props = {
   current?: LastLesson
-  onContinue: (sample?: Entry) => void
+  onContinue: (sample?: Run) => void
 }
 
 export function Home({ current, onContinue }: Props) {
-  const [sample, setSample] = useState<Entry>()
   return (
     <div className="landing">
       <header className="landing-intro">
@@ -109,41 +86,7 @@ export function Home({ current, onContinue }: Props) {
         <img src="/handbook.svg" width="480" height="340" alt="" />
       </header>
       <Curriculum />
-      <section id="example" tabIndex={-1} aria-labelledby="example-title">
-        <h2 id="example-title">How the lessons work</h2>
-        <p>
-          Each lesson explains a principle, then lets you test it. There’s no score. Try as many
-          times as you like.
-        </p>
-        <p>
-          You change your shipping address from <strong>2 Pine St</strong> (version 41) to{' '}
-          <strong>8 Maple St</strong> (version 42). The main database, called the{' '}
-          <strong>primary</strong>, confirms the save. You refresh immediately.
-        </p>
-        <p>
-          A nearby copy, the <strong>replica</strong>, can answer quickly, but it takes another 80
-          milliseconds to apply the change. That delay is <strong>replication lag</strong>.
-        </p>
-        <Replication
-          sample
-          saved={sample?.outcome}
-          draft={sample?.draft}
-          onResult={(outcome) => setSample({ outcome })}
-          onDraft={(draft) => setSample({ draft })}
-          title={sampleLesson.title}
-        >
-          <a
-            className="text-link"
-            href={previewLink(sampleLesson)}
-            onClick={(event) => {
-              if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey)
-                onContinue(sample)
-            }}
-          >
-            Read the replication lesson <ArrowRight />
-          </a>
-        </Replication>
-      </section>
+      <Example href={previewLink(sampleLesson)} onContinue={onContinue} />
       <section className="landing-about">
         <h2>About Beyond Syntax</h2>
         <p>

@@ -1,0 +1,5 @@
+# Show why a saved edit seems to disappear
+
+Pair the [homepage manuscript](../example.mdx) with the full [replication lesson](../../journey/distributed/replication-and-read-consistency/lesson.mdx). Introduce the profile owner, the primary and a nearby replica. Use the existing ink and indigo browser and database drawings on dotted paper. Label each with the actual city. Keep those positions stable. Show the edit sent to the primary, its confirmation, an immediate refresh answered from the older replica, then the replica applying the edit. The browser still shows Leeds when the replica reaches York. A saved log entry and a change visible to queries are distinct. Do not imply that disk arrival must happen after acknowledgment.
+
+Play once in view. Let the reader pause, inspect frames and replay. With reduced motion or manual stepping show each settled state. Use captions that also explain the sequence without the graphic. Keep the route decision in the separate experiment. Check at phone and desktop sizes and with the keyboard.

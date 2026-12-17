@@ -1,7 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { ArrowRight, Map as MapIcon } from 'lucide-react'
 import { Introduction, introductionRoute } from './Introduction'
-import { Home, SampleRecap, sampleLesson } from './Home'
+import { Home, sampleLesson } from './Home'
+import { SampleRecap } from './features/replication-example/Example'
+import type { Run } from './features/replication-example/model'
 import { useLastLesson } from './lastLesson'
 import { anchors, isId, type Entry } from './model'
 import { PageHead } from './PageHead'
@@ -50,7 +52,7 @@ function subscribeToLocation(change: () => void) {
 
 export function App({ initialUrl }: { initialUrl: URL }) {
   const [sample, setSample] = useState<Entry>()
-  const [handoff, setHandoff] = useState<Entry>()
+  const [handoff, setHandoff] = useState<Run>()
   // Hydrate the canonical essay before applying client-only guided views and fragments.
   const href = useSyncExternalStore(
     subscribeToLocation,

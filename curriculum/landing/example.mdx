@@ -1,0 +1,21 @@
+<h2 id="example-title">You saved your changes. Why did they disappear?</h2>
+
+You change your city from **Leeds** to **York** on your public profile. The site says *Saved*. You refresh the page and see **Leeds** again.
+
+<ProfileStory />
+
+The main database, the **primary**, saved York. A nearby copy, the **replica**, answered your refresh before it applied the change. That delay is called **replication lag**. Catching up later won’t change the page already on your screen.
+
+<h3>Where should the app send the next read?</h3>
+
+As the editor, you expect to see your edit or a newer one. That promise is called **read-your-writes consistency**. A visitor browsing the directory can tolerate an older city.
+
+The primary is farther away. A read takes 120 milliseconds (ms) there and 12 ms on the replica. You can ask the replica to wait until it has applied your edit. Try that route, then increase the lag. Would you make a visitor wait too?
+
+<ProfileExperiment run={props.run} onRun={props.onRun} />
+
+With 80 ms of lag, waiting gets the editor York in **92 ms** and leaves the primary free for writes. At 360 ms of lag, I’d send the editor to the primary. Visitors can use the replica immediately in both cases.
+
+**What if the edit is already on disk on both machines and the page still shows Leeds?**
+
+{props.children}

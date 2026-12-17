@@ -24,7 +24,11 @@ export default defineConfig(({ isPreview }) => ({
     },
     {
       ...mdx({
-        include: ['**/curriculum/journey/**/*.mdx', '**/src/lessons/introductions/*.mdx'],
+        include: [
+          '**/curriculum/journey/**/*.mdx',
+          '**/curriculum/landing/*.mdx',
+          '**/src/lessons/introductions/*.mdx',
+        ],
         remarkPlugins: [remarkGfm, readerEdition],
         rehypePlugins: [previewCode],
       }),

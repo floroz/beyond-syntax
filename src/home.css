@@ -198,15 +198,6 @@
 .landing #example {
   padding-block: 44px;
 }
-.landing .sample {
-  margin-top: 22px;
-  border-radius: 14px;
-  box-shadow: none;
-}
-.landing .sample h2 {
-  font-size: 18px;
-  margin: 0;
-}
 .landing-about {
   border-top: 1px solid var(--line);
 }
@@ -291,23 +282,5 @@
   }
   .subject-aim {
     font-size: 14px;
-  }
-}
-@media (max-width: 650px) {
-  .landing .sample .routes button {
-    white-space: normal;
-    font-size: 13px;
-    padding-inline: 5px;
-    text-wrap: balance;
-  }
-  .landing .sample .lab-head {
-    gap: 6px;
-  }
-  .landing .lab-divider,
-  .landing .sample .eyebrow {
-    display: none;
-  }
-  .landing .sample .lab-head .mono {
-    font-size: 12px;
   }
 }

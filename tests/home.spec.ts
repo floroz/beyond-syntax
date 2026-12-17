@@ -77,24 +77,35 @@ test('the sample supports narrow keyboard play and continues into the matching l
   const entry = page.getByRole('link', { name: 'Try an example' })
   await entry.focus()
   await page.keyboard.press('Enter')
-  const sample = page.getByRole('region', { name: 'How the lessons work' })
+  const sample = page.getByRole('region', { name: /You saved your changes/ })
   await expect(page).toHaveURL('/#example')
   await expect(sample).toBeFocused()
   const button = (name: string) => sample.getByRole('button', { name, exact: true })
   await page.keyboard.press('Tab')
-  await expect(button('Ask the replica now')).toBeFocused()
+  await expect(button('Next step')).toBeFocused()
   await page.keyboard.press('Space')
-  await expect(sample.getByRole('img')).toHaveAccessibleName(/primary at version 42/)
-  await expect(sample.locator('.route-trace')).toHaveCSS('animation-name', 'none')
+  const screen = sample.getByRole('img')
+  await expect(screen).toHaveAccessibleName(/Saved.*Primary shows York.*Replica shows Leeds/)
+  await expect(sample.locator('.profile-flight')).toHaveCSS('animation-name', 'none')
   await button('Next step').press('Enter')
+  await expect(screen).toHaveAccessibleName(/Browser shows Leeds.*Replica shows Leeds/)
   await button('Next step').press('Enter')
-  await expect(sample.getByRole('status')).toContainText('2 Pine St · v41 in 12 ms')
-  await button('Wait for the replica').press('Enter')
-  await button('Next step').press('Enter')
-  await button('Next step').press('Enter')
-  await expect(sample.getByText('8 Maple St · v42 in 92 ms')).toBeVisible()
-  await button('What if the replica took 360 ms?').press('Enter')
-  await expect(sample.getByText('The primary is 252 ms faster.')).toBeVisible()
+  await expect(screen).toHaveAccessibleName(/Browser shows Leeds.*Replica shows York/)
+  await expect(button('Start over')).toBeFocused()
+  await button('Start over').press('Enter')
+  await expect(screen).toHaveAccessibleName(/Primary shows Leeds/)
+  const lab = sample.getByRole('group', { name: 'Route a profile read' })
+  const result = lab.getByRole('status')
+  const wait = lab.getByRole('button', { name: /Wait for replica/ })
+  await expect(result).toContainText('Editor sees Leeds in 12 ms')
+  await wait.press('Enter')
+  await expect(result).toContainText('Editor sees York in 92 ms')
+  await button('360 ms').press('Enter')
+  await expect(result).toContainText('Editor sees York in 372 ms')
+  await expect(result).toContainText('252 ms sooner')
+  await expect(wait).toHaveAttribute('aria-pressed', 'true')
+  await expect(lab.locator('.profile-reply')).toContainText('372 ms')
+  await wait.focus()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
   expect(await page.evaluate(() => localStorage.getItem('beyond-syntax.lastLesson'))).toBeNull()
 
@@ -106,8 +117,8 @@ test('the sample supports narrow keyboard play and continues into the matching l
     'Replication and read consistency',
   )
   const recap = page.getByRole('complementary', { name: 'Your homepage example' })
-  await expect(recap).toContainText('You waited for the replica.')
-  await expect(recap).toContainText('8 Maple St in 92 ms')
+  await expect(recap).toContainText('With 360 ms of lag, you waited for the replica.')
+  await expect(recap).toContainText('York in 372 ms')
   await page.getByRole('banner').getByRole('link', { name: 'Curriculum' }).click()
   await page.getByRole('link', { name: 'Resume Replication and read consistency' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
@@ -170,4 +181,68 @@ test('blocked storage keeps resume available until reload', async ({ page }) => 
   await page.reload()
   await expect(resume).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Explore the curriculum' })).toBeVisible()
+})
+
+test('one profile edit supports both readers and every delay and route', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/#example')
+  const lab = page.getByRole('group', { name: 'Route a profile read' })
+  const result = lab.getByRole('status')
+  const choose = (name: string | RegExp) =>
+    lab.getByRole('button', { name, exact: typeof name === 'string' }).click()
+  for (const reader of ['Editor', 'Visitor']) {
+    await choose(reader)
+    for (const lag of [80, 360]) {
+      await choose(lag + ' ms')
+      for (const [route, city, time] of [
+        [/^Primary/, 'York', 120],
+        [/^Wait for replica/, 'York', lag + 12],
+        [/^Replica now/, 'Leeds', 12],
+      ] as const) {
+        await choose(route)
+        await expect(result).toContainText(`${reader} sees ${city} in ${time} ms`)
+        await expect(lab.getByRole('button', { name: route })).toHaveAttribute(
+          'aria-pressed',
+          'true',
+        )
+        await expect(lab.locator('.profile-reply')).toContainText(time + ' ms')
+        if (city === 'Leeds')
+          await expect(result).toContainText(
+            reader === 'Editor' ? 'change disappear' : 'quickest reply',
+          )
+      }
+    }
+  }
+  await page.getByRole('link', { name: 'Read the replication lesson' }).click()
+  await expect(page.getByRole('complementary', { name: 'Your homepage example' })).toContainText(
+    'The visitor saw Leeds in 12 ms',
+  )
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Replication and read consistency',
+  )
+  await expect(page.getByRole('complementary', { name: 'Your homepage example' })).toHaveCount(0)
+})
+
+test('the first animation leaves the old reply on screen even after replay catches up', async ({
+  page,
+}) => {
+  await page.goto('/#example')
+  const example = page.locator('#example')
+  const scene = example.getByRole('img')
+  await expect(scene).toHaveAccessibleName(/Primary shows Leeds/)
+  await expect(scene).toHaveAccessibleName(/Browser shows Saved.*Primary shows York/, {
+    timeout: 8500,
+  })
+  await expect(scene).toHaveAccessibleName(/Browser shows Leeds.*Replica shows Leeds/, {
+    timeout: 6500,
+  })
+  await expect(scene).toHaveAccessibleName(/Browser shows Leeds.*Replica shows York/, {
+    timeout: 6500,
+  })
+  await example.getByRole('button', { name: 'Replay', exact: true }).click()
+  await expect(scene).toHaveAccessibleName(/Primary shows Leeds/)
+  await example.getByRole('button', { name: 'Pause', exact: true }).click()
+  await expect(example.locator('.profile-flight')).toHaveCSS('animation-play-state', 'paused')
 })

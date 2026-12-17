@@ -1,0 +1,7 @@
+# Choose a read for the person looking at the page
+
+Use the [profile example](../example.mdx). The reader has seen a save succeed and an old page come back. In this illustrative, single-history workload there are no intervening edits, caches, outages or further queries. The editor needs York or later. A visitor can tolerate Leeds. Hold the save fixed. Offer an immediate replica query, a fresh primary query and a replica query gated on applying the saved edit. Make the reader and replica lag independently selectable. Keep the selected route as those constraints change.
+
+Show all three elapsed times on the same scale. Distinguish replay wait from the query itself. Use a compact animated read from the chosen database to the browser. Label the answer, time, effect on the primary and whether the answer fits this reader. The replica query starts immediately or after replay and takes 12 ms. The primary takes 120 ms. With 80 ms remaining, waiting takes 92 ms. With 360 ms remaining, it takes 372 ms. An immediate replica query always returns Leeds in 12 ms. A visitor can use that answer. Preserve this distinction in visible words, even with no motion.
+
+A change should update the selected route, timing, browser and explanation together. No score or required sequence. Direct continuation carries the actual last choice into the matching lesson once. A direct lesson link has no recap. Test keyboard operation, narrow screens, both readers, both delays and all routes.
