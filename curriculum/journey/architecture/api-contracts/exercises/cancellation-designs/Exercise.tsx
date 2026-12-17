@@ -1,3 +1,4 @@
+import { SelectField } from '#ui/SelectField'
 import { useState } from 'react'
 import { CalendarDays, FolderOpen, PanelsTopLeft, Unplug } from 'lucide-react'
 import { investigate, type Design, type Tap, type Link } from './model'
@@ -59,6 +60,12 @@ function Route({
   )
 }
 
+const billingLinks = [
+  { value: 'reachable', label: 'Reachable' },
+  { value: 'unavailable', label: 'Unavailable at tap' },
+  { value: 'lost-reply', label: 'Only the reply is lost' },
+] as const
+
 export default function Exercise() {
   const [design, setDesign] = useState<Design>('support')
   const [tap, setTap] = useState<Tap>('11:59')
@@ -107,20 +114,16 @@ export default function Exercise() {
         ['11:59', '11:59'],
         ['12:02', '12:02'],
       ])}
-      <label className="cd-link">
-        Billing link
-        <select
-          value={link}
-          onChange={(event) => {
-            setLink(event.target.value as Link)
-            setChecked(false)
-          }}
-        >
-          <option value="reachable">Reachable</option>
-          <option value="unavailable">Unavailable at tap</option>
-          {design === 'direct' && <option value="lost-reply">Only the reply is lost</option>}
-        </select>
-      </label>
+      <SelectField
+        className="cd-link"
+        label="Billing link"
+        value={link}
+        onValueChange={(next) => {
+          setLink(next)
+          setChecked(false)
+        }}
+        options={billingLinks.filter(({ value }) => design === 'direct' || value !== 'lost-reply')}
+      />
       <div className="cd-record" role="status" aria-atomic="true">
         <code className="cd-call">
           {design === 'support' ? 'openCase' : 'cancelRenewal'}(julyRenewalId)

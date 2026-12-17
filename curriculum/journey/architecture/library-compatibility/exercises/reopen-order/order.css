@@ -1,20 +1,6 @@
 .lc-lab {
   container-type: inline-size;
 }
-.lc-lab select {
-  border-radius: 6px;
-  border: 1px solid #9395b3;
-  background: var(--white);
-  color: #272953;
-  font-size: 15px;
-  min-height: 42px;
-  padding: 0 6px;
-  cursor: pointer;
-}
-.lc-lab select:focus-visible {
-  outline: 3px solid #666bee;
-  outline-offset: 2px;
-}
 .lc-failure,
 .lc-edit,
 .lc-promise,
@@ -24,10 +10,8 @@
   gap: 10px;
 }
 .lc-failure {
+  flex-wrap: wrap;
   font-weight: 600;
-}
-.lc-failure select {
-  font-weight: 450;
 }
 .lc-edit {
   margin-top: 10px;

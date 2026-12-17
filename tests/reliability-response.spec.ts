@@ -61,10 +61,11 @@ test('the cache minimum only changes the read when removal precedes P3', async (
   await guard.press('Space')
   await expect(status).toContainText('Hiker gets Open · 66')
   for (const [position, outcome] of [
-    ['1', 'Cache miss'],
-    ['2', 'Hiker gets Open · 66'],
+    ['Between write and read', 'Cache miss'],
+    ['After the hiker reads', 'Hiker gets Open · 66'],
   ] as const) {
-    await removal.selectOption(position)
+    await removal.click()
+    await page.getByRole('option', { name: position }).click()
     await expect(status).toContainText(outcome)
     await guard.press('Space')
     await expect(status).toContainText(outcome)

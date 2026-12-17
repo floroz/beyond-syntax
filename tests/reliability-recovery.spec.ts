@@ -62,17 +62,20 @@ test('only a permanent failure with no replacement permits a fresh voucher batch
   const wren = report.getByRole('checkbox')
   const result = report.getByRole('status')
   for (const [outcome, alone, replaced] of [
-    ['unknown', 'Keep those names open', 'could still issue 34 duplicates'],
-    ['failed', '34 safe to issue', 'Wren covered all 34 exactly once'],
-    ['issued', 'Tern covered all 34 exactly once', 'resolve the 34 duplicates'],
+    ['No match yet', 'Keep those names open', 'could still issue 34 duplicates'],
+    ['Failed permanently', '34 safe to issue', 'Wren covered all 34 exactly once'],
+    ['Issued all 34', 'Tern covered all 34 exactly once', 'resolve the 34 duplicates'],
   ] as const) {
-    await trace.selectOption(outcome)
+    await trace.click()
+    await page.getByRole('option', { name: outcome }).click()
     await expect(result).toContainText(alone)
-    await expect(report.locator('.tern-places i')).toHaveCount(outcome === 'issued' ? 34 : 0)
+    await expect(report.locator('.tern-places i')).toHaveCount(outcome === 'Issued all 34' ? 34 : 0)
     await wren.press('Space')
     await expect(result).toContainText('0 safe to issue')
     await expect(result).toContainText(replaced)
-    await expect(report.locator('.tern-places i')).toHaveCount(outcome === 'issued' ? 68 : 34)
+    await expect(report.locator('.tern-places i')).toHaveCount(
+      outcome === 'Issued all 34' ? 68 : 34,
+    )
     await wren.press('Space')
   }
 })

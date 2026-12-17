@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { GripVertical, Minus, Plus } from 'lucide-react'
-import { SelectField } from '../../../../../../src/ui/SelectField'
+import { SelectField } from '#ui/SelectField'
 import { checkedWindow, clock, compare, duration, from, until, saved, type Design } from './model'
 import './window.css'
 

@@ -1,3 +1,4 @@
+import { SelectField } from '#ui/SelectField'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowUp, PencilLine } from 'lucide-react'
 import {
@@ -140,19 +141,19 @@ export default function Exercise() {
             ) : (
               <>
                 {index === 2 && canSwap && (
-                  <label className="rd-priority">
+                  <div className="rd-priority">
                     Let
-                    <select
+                    <SelectField
                       aria-label="Let this edition wait"
                       value={replacement}
-                      onChange={(event) => setSwapIndex(event.target.selectedIndex)}
-                    >
-                      {plan.localBuilds.map((edition) => (
-                        <option key={edition}>{edition}</option>
-                      ))}
-                    </select>
+                      onValueChange={(edition) => setSwapIndex(plan.localBuilds.indexOf(edition))}
+                      options={plan.localBuilds.map((edition) => ({
+                        value: edition,
+                        label: edition,
+                      }))}
+                    />
                     wait. <span>Pick a late file to take its place.</span>
-                  </label>
+                  </div>
                 )}
                 <div className="rd-clock">
                   <strong>{index === 2 ? 'Late finish' : 'Round ' + (index + 1)}</strong>

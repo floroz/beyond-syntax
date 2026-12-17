@@ -204,13 +204,9 @@
   font-size: 13px;
   line-height: 1.4;
 }
-.river-desk .rd-priority select {
-  border: 1px solid #888ba1;
-  border-radius: 6px;
-  min-height: 44px;
-  padding-inline: 5px;
-  background: var(--white);
-  font-weight: 600;
+.rd-priority .select-field-trigger {
+  flex-basis: 8rem;
+  font-size: 14px;
 }
 .river-desk .exercise-result {
   display: grid;

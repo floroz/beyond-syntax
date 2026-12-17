@@ -9,18 +9,6 @@
   flex-wrap: wrap;
   font-weight: 600;
 }
-.tern-trace select {
-  padding: 8px;
-  min-height: 44px;
-  border: 1px solid #8385a6;
-  border-radius: 6px;
-  color: #30357b;
-  background: #fffefa;
-}
-.tern-trace select:focus-visible {
-  outline: 3px solid #8384ff;
-  outline-offset: 3px;
-}
 .journey-exercise .tern-replacement input {
   width: 18px;
   height: 18px;

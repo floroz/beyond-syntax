@@ -1,3 +1,4 @@
+import { SelectField } from '#ui/SelectField'
 import { useState } from 'react'
 import { ArrowDownUp, CornerDownRight } from 'lucide-react'
 import { checkout, type Failure, type Handler, type Recovery } from '../../checkout'
@@ -87,14 +88,17 @@ export default function Exercise() {
   const result = checkout({ version: '2.27.0', failure, first, recovery, guaranteed })
   return (
     <div className="lc-lab">
-      <label className="lc-failure">
-        First failure
-        <select value={failure} onChange={(e) => setFailure(e.target.value as Failure)}>
-          <option value="oops">Unreadable reply · oops</option>
-          <option value="lost-reply">Reply lost after sale</option>
-          <option value="lost-request">Request lost before sale</option>
-        </select>
-      </label>
+      <SelectField
+        className="lc-failure"
+        label="First failure"
+        value={failure}
+        onValueChange={setFailure}
+        options={[
+          { value: 'oops', label: 'Unreadable reply · oops' },
+          { value: 'lost-reply', label: 'Reply lost after sale' },
+          { value: 'lost-request', label: 'Request lost before sale' },
+        ]}
+      />
       <div className="lc-edit">
         <strong>Requests 2.27.0</strong>
         <button onClick={() => setFirst(first === 'Requests' ? 'JSON' : 'Requests')}>
@@ -111,15 +115,16 @@ export default function Exercise() {
             {name === 'JSON' ? (
               <span>Hold for review</span>
             ) : (
-              <select
+              <SelectField
                 aria-label="Requests recovery"
                 value={recovery}
-                onChange={(e) => setRecovery(e.target.value as Recovery)}
-              >
-                <option value="saved">Retry with saved R1</option>
-                <option value="fresh">Retry with new R2</option>
-                <option value="hold">Hold for review</option>
-              </select>
+                onValueChange={setRecovery}
+                options={[
+                  { value: 'saved', label: 'Retry with saved R1' },
+                  { value: 'fresh', label: 'Retry with new R2' },
+                  { value: 'hold', label: 'Hold for review' },
+                ]}
+              />
             )}
           </div>
         ))}

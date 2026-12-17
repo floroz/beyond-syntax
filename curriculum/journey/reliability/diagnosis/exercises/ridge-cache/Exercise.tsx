@@ -1,3 +1,4 @@
+import { SelectField } from '#ui/SelectField'
 import { useState } from 'react'
 import { FileText, Footprints, Trash2 } from 'lucide-react'
 import '../../../response.css'
@@ -44,16 +45,13 @@ export default function Exercise() {
   return (
     <div className="rr-lab">
       <div>
-        <label className="rr-ridge-timing">
-          When the cache processes the closure
-          <select value={position} onChange={(e) => setPosition(+e.target.value)}>
-            {times.map((label, i) => (
-              <option key={label} value={i}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SelectField
+          className="rr-ridge-timing"
+          label="When the cache processes the closure"
+          value={position}
+          onValueChange={setPosition}
+          options={times.map((label, value) => ({ label, value }))}
+        />
         <label className="rr-check">
           <input type="checkbox" checked={guard} onChange={(e) => setGuard(e.target.checked)} />
           Remember the minimum revision

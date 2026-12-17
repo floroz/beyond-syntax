@@ -1,3 +1,4 @@
+import { SelectField } from '#ui/SelectField'
 import { useState } from 'react'
 import { ash, estimate, order, pine, proposals, type Evidence, type Proposal } from './ledger'
 import './ledger.css'
@@ -56,17 +57,16 @@ export default function Exercise() {
             ))}
           </div>
         </div>
-        <label>
-          Evidence about Ash
-          <select
-            value={evidence}
-            onChange={(event) => setEvidence(event.target.value as Evidence)}
-          >
-            <option value="unresolved">Empty search</option>
-            <option value="completed">Completion confirmed</option>
-            <option value="closed">Never printed, ID closed</option>
-          </select>
-        </label>
+        <SelectField
+          label="Evidence about Ash"
+          value={evidence}
+          onValueChange={setEvidence}
+          options={[
+            { value: 'unresolved', label: 'Empty search' },
+            { value: 'completed', label: 'Completion confirmed' },
+            { value: 'closed', label: 'Never printed, ID closed' },
+          ]}
+        />
       </div>
       <div className="pl-paper" role="status" aria-atomic="true">
         <div className="pl-before">

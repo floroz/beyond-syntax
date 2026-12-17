@@ -13,15 +13,6 @@
   display: grid;
   gap: 6px;
 }
-.pl-inputs select {
-  min-height: 44px;
-  width: 100%;
-  border: 1px solid #83849c;
-  border-radius: 8px;
-  background-color: var(--white);
-  padding: 6px 9px;
-  font-weight: 500;
-}
 .pl-inputs .exercise-controls {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

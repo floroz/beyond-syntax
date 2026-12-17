@@ -163,17 +163,6 @@
   align-items: center;
   font-weight: 580;
 }
-.cd-link select {
-  font:
-    500 15px/1.35 DM,
-    sans-serif;
-  color: #303356;
-  padding: 8px;
-  min-height: 44px;
-  border: 1px solid #888ba1;
-  background: var(--white);
-  border-radius: 8px;
-}
 .cd-call {
   display: block;
   text-align: center;
@@ -275,9 +264,6 @@
   .cd-link {
     grid-template-columns: 1fr;
     gap: 4px;
-  }
-  .cd-link select {
-    font-size: 16px;
   }
   .cd-call {
     font-size: 13px;

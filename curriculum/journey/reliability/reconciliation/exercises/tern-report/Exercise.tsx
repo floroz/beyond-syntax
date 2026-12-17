@@ -1,3 +1,4 @@
+import { SelectField } from '#ui/SelectField'
 import { useState } from 'react'
 import './report.css'
 
@@ -10,14 +11,17 @@ export default function Exercise() {
 
   return (
     <>
-      <label className="tern-trace">
-        Partner’s finding for Tern
-        <select value={tern} onChange={(event) => setTern(event.target.value)}>
-          <option value="unknown">No match yet</option>
-          <option value="failed">Failed permanently</option>
-          <option value="issued">Issued all 34</option>
-        </select>
-      </label>
+      <SelectField
+        className="tern-trace"
+        label="Partner’s finding for Tern"
+        value={tern}
+        onValueChange={setTern}
+        options={[
+          { value: 'unknown', label: 'No match yet' },
+          { value: 'failed', label: 'Failed permanently' },
+          { value: 'issued', label: 'Issued all 34' },
+        ]}
+      />
       <label className="tern-replacement">
         <input type="checkbox" checked={wren} onChange={(event) => setWren(event.target.checked)} />
         Wren issued €40 to each of the same 34 people
