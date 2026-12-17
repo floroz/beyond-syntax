@@ -1,8 +1,10 @@
 # Library compatibility
 
-A library upgrade can change what your application does even when you haven’t changed a single line of calling code. **Behavioral compatibility** means the new version preserves the behavior your code relies on. That includes what happens when a call fails.
+Your application still starts after a library upgrade. The same calls compile or run, and the usual test order succeeds. What would convince you to ship it?
 
-Imagine reviewing an upgrade for a shop that sells £25 gift cards. A customer clicks *Buy* once. Checkout shows one working code. Is that enough evidence that the upgrade is safe to ship?
+A library can preserve the names and arguments of every function while changing what callers do next. **Behavioral compatibility** means the new version preserves the behavior those callers rely on. I’d look first for a caller that makes an expensive decision based on a result or an error. Give both versions the same input and follow the decision through to its effect.
+
+Imagine reviewing checkout for a shop that sells £25 gift cards. A customer clicks *Buy* once. Checkout shows one working code. Could the shop have paid for two?
 
 The shop buys each card from a supplier. Every purchase request creates a fresh card and adds £25 to the shop’s bill. The supplier then sends back the code. If something goes wrong while reading the reply, the shop has a problem. Sending the request again could buy a second card.
 
@@ -55,31 +57,25 @@ I’d retry once using the **same reference** while that guarantee holds. If the
 
 With the guarantee in place, if the first request never arrived, the supplier issues the card now. If the first sale went through, the supplier sends the original code again. A new reference would describe a new purchase.
 
-Swap the handlers, then lose the reply after the sale. *Retry with saved R1* shows what happens when checkout reopens the order and uses its original reference. Turn on the supplier’s guarantee, then try a new reference. Which card does checkout show?
+Switch back to 2.26.0 with the same unreadable reply. Which handler changes? Restore 2.27.0, swap the handlers, then lose the reply after the sale. *Retry with saved R1* shows what happens when checkout reopens the order and uses its original reference. Turn on the supplier’s guarantee, then try a new reference. Which card does checkout show?
 
 <Exercise id="reopen-order" title="Trace one order through checkout and the supplier’s bill" />
 
 With the guarantee and the saved reference, a test that restarts checkout after a lost reply should expect **two requests, one card issued and the original code at checkout**. A new reference buys a second card. A limit of one request would rule out the recovery we want.
 
-## Reproduce the input that changed the handler
+## Keep the failure realistic
 
-To test the upgrade, which reply should our fake supplier send? Offline tests of both releases show why even the length of the reply can matter. The tests used status 429 (*too many requests*). Like the shop, they decoded the body without acting on the status first.
+Even an upgrade test that sends the word `oops` can miss the change. In offline tests of the released packages, setting UTF-8 made the handler switch. Leaving the encoding unset kept the JSON handler in both versions for those same four bytes. Version 2.27.0 took a different decoding path when it tried to guess the encoding.
 
-The table shows which handler ran when checkout checked Requests errors first. Python’s standard decoder and an alternative called `simplejson` gave the same results when the JSON handler matched the decoder in use.
-
-| Reply body | Text encoding | 2.26.0 | 2.27.0 |
-|---|---|---|---|
-| `oops` | UTF-8 | JSON | Requests |
-| `oops` | Unset | JSON | JSON |
-| `bad` | Unset | JSON | Requests |
-
-An upgrade test using the middle row would miss the change. With no encoding set, 2.27.0 tried to guess it for bodies longer than three bytes. The four bytes in `oops` took a path that passed the decoder’s error through unchanged. The three bytes in `bad` took the path that added the Requests category.
-
-I’d test with a synthetic reply that preserves the relevant bytes and encoding. That keeps real gift card codes out of the test.
+The tests used a 429 response (*too many requests*). Like the example, they decoded the body without acting on the status first. For the shop I’d reproduce the success status, encoding and malformed bytes with a fake supplier and run the actual caller. That keeps real card codes out of the test.
 
 ## Test the caller’s next action
 
-The same shop also uses Requests to look up prices. A lookup creates no card and the supplier allows one immediate refresh after a lost reply. I’d retry that lookup even without a purchase guarantee. The same exception calls for different decisions because the operations have different effects.
+Try the same review on a library that reads configuration. The old version rejects a missing timeout. Its replacement silently supplies zero, which this client interprets as “wait forever.” Both versions pass a test that sets the timeout explicitly.
+
+I’d try starting the client with the setting missing. If we require a timeout, validate it before opening a connection and test that startup fails. That can delay deployment of a misconfigured client, but it keeps an outage from tying up every caller indefinitely.
+
+Now go back to checkout. The same shop also uses Requests to look up prices. A lookup creates no card and the supplier allows one immediate refresh after a lost reply. I’d retry that lookup even without a purchase guarantee. The same exception calls for different decisions because the operations have different effects.
 
 On your next upgrade, find a handler that does something expensive. Run the same failure through both versions with the caller’s real settings and handler order. Follow the first match all the way to the record that would reveal a mistake. For this shop, that’s the supplier’s bill.
 
@@ -87,7 +83,7 @@ On your next upgrade, find a handler that does something expensive. Run the same
 
 ---
 
-*Sources.* The [released-package tests](../../../../research/review/interfaces.md#results-from-released-packages) used Python 3.12.12 and two JSON decoders. The [decoding paths](../../../../research/investigations/dependencies.md#a-second-path-through-the-same-public-call) explain the different matches. The examples assume no custom decoding callbacks. The shop is fictional.
+*Sources.* The [released-package tests](../../../../research/review/interfaces.md#results-from-released-packages) used Python 3.12.12 and two JSON decoders. The [decoding paths](../../../../research/investigations/dependencies.md#a-second-path-through-the-same-public-call) explain the different matches. The examples assume no custom decoding callbacks. The shop and configuration example are fictional.
 
 [Software Architecture and Design](../README.md) · [Full sequence · Asynchronous handoffs →](../asynchronous-handoffs/lesson.mdx)
 

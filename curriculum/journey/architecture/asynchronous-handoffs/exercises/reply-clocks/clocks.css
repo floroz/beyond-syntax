@@ -7,6 +7,18 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 5px;
 }
+.reply-clocks .reply-choice {
+  grid-template-columns: repeat(2, 1fr);
+}
+.reply-label {
+  margin: 10px 0 5px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.reply-why strong {
+  display: block;
+  margin-bottom: 4px;
+}
 .reply-clocks .exercise-controls button:not(.button) {
   padding: 6px 2px;
   line-height: 1.3;

@@ -22,6 +22,8 @@ Have `sendInvitation` save its own copy and give the provider the ID of that cop
 
 </details>
 
+The screen depends on an unwritten rule. After acceptance, nobody needs the original draft. If we make that rule part of the call’s contract, a provider change has a clear test. If we drop it, we have to find every caller that deletes a draft.
+
 ## Where to start
 
 Start with **API contracts** to decide what a successful call lets you tell a customer. Then look at **module boundaries** to decide where a shared rule belongs, and **library compatibility** to check whether an upgrade changes what your code does.

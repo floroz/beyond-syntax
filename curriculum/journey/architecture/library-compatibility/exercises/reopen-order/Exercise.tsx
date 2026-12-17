@@ -3,7 +3,7 @@ import { Button } from '#ui/Button'
 import { SelectField } from '#ui/SelectField'
 import { useState } from 'react'
 import { ArrowDownUp, CornerDownRight } from 'lucide-react'
-import { checkout, type Failure, type Handler, type Recovery } from '../../checkout'
+import { checkout, type Failure, type Handler, type Recovery, type Version } from '../../checkout'
 import { GiftCard } from '../../GiftCard'
 import './order.css'
 
@@ -12,7 +12,9 @@ type Result = ReturnType<typeof checkout>
 function explain(result: Result, failure: Failure) {
   const { caught, firstCode, repeat, saved, shown } = result
   if (caught === 'JSON')
-    return 'JSON caught the unreadable reply first. Checkout saved it for review. The supplier still has a sale to trace.'
+    return result.matches.Requests
+      ? 'Both handlers match. JSON runs first and holds the order. The supplier still has a sale to trace.'
+      : 'Only JSON matches in 2.26.0. Checkout holds the order even when Requests comes first. The supplier still has a sale to trace.'
   const why =
     failure === 'oops'
       ? 'Both handlers match. Requests runs first.'
@@ -83,13 +85,27 @@ function Ledger({ result, failure }: { result: Result; failure: Failure }) {
 }
 
 export default function Exercise() {
+  const [version, setVersion] = useState<Version>('2.27.0')
   const [failure, setFailure] = useState<Failure>('oops')
   const [first, setFirst] = useState<Handler>('Requests')
   const [recovery, setRecovery] = useState<Recovery>('saved')
   const [guaranteed, setGuaranteed] = useState(false)
-  const result = checkout({ version: '2.27.0', failure, first, recovery, guaranteed })
+  const result = checkout({ version, failure, first, recovery, guaranteed })
   return (
     <div className="lc-lab">
+      <div role="group" aria-label="Requests version" className="exercise-controls">
+        <span>Requests</span>
+        {(['2.26.0', '2.27.0'] as const).map((release) => (
+          <Button
+            key={release}
+            variant="outline"
+            aria-pressed={version === release}
+            onClick={() => setVersion(release)}
+          >
+            {release}
+          </Button>
+        ))}
+      </div>
       <SelectField
         className="lc-failure"
         label="First failure"
@@ -102,7 +118,7 @@ export default function Exercise() {
         ]}
       />
       <div className="lc-edit">
-        <strong>Requests 2.27.0</strong>
+        <strong>Handler order</strong>
         <Button onClick={() => setFirst(first === 'Requests' ? 'JSON' : 'Requests')}>
           <ArrowDownUp aria-hidden="true" /> Swap handlers
         </Button>

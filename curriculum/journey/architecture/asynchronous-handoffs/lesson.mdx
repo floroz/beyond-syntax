@@ -2,7 +2,7 @@
 
 When a web request does several jobs, the slowest one can keep the user waiting long after the part they care about is done. As an engineer, you have a choice. Which jobs must finish before the browser gets a reply, and which can the application finish later?
 
-An **asynchronous handoff** lets the code handling the request pass unfinished work to another part of the application and carry on. Before replying, you need to know how the application will find that work again if it stops.
+An **asynchronous handoff** lets the code handling the request pass unfinished work to another part of the application and carry on. Draw a line through the steps of the request at the instant you plan to reply. Everything the reply promises must already be true. For each unfinished job, name who will finish it and how they’ll find it after a restart.
 
 Suppose you’re building a portal where people upload tax documents for their accountant. The portal saves a document and sends an email receipt. You want someone to be able to close the tab as soon as they see *Saved*.
 
@@ -45,11 +45,11 @@ Suppose the portal has a target of **50 milliseconds** from receiving the comple
 
 With immediate pickup, both designs get the provider’s acceptance at **110 ms**. Waiting for that answer keeps the user in the tab for all 110 ms. Replying at commit lets them leave after **10 ms**.
 
-**Delay pickup by 400 ms, then stop the worker before it starts.** Which clock would tell you something was wrong?
+**Choose what the upload handler waits for.** Can the browser show the provider’s confirmation number with that reply? Delay worker pickup by 400 ms and then stop the worker. Which clock would tell you something was wrong?
 
-<Exercise id="reply-clocks" title="When does the worker pick up the receipt?" />
+<Exercise id="reply-clocks" title="What can the browser show when you reply?" />
 
-The delayed worker starts at 410 ms and gets the provider’s acceptance at **510 ms**. Even with the worker stopped, the user sees *Saved* at 10 ms. The database still holds the file and the job.
+Waiting for the provider gives the browser a confirmation number, at the cost of missing the 50 ms target. The direct call needs no worker for this send. With the handoff, the delayed worker starts at 410 ms and gets the provider’s acceptance at **510 ms**. Even with the worker stopped, the user sees *Saved* at 10 ms. The database still holds the file and the job.
 
 I’d choose the handoff for the 50 ms target. I’d also monitor the age of the oldest pending receipt, measured from when it entered the queue. Every upload can meet the target while a stopped worker quietly falls further behind.
 
@@ -73,13 +73,15 @@ Change the promise. Suppose the portal must display the provider’s confirmatio
 
 If the call times out, the portal can still say *File saved, receipt unconfirmed*. If the browser loses the whole reply, it can look up the document using the upload reference it sent. An empty lookup may mean the first upload is still committing. I’d have the database allow only one document and receipt job per upload reference so resubmitting the same file under that reference can’t create another job.
 
-When you move work off a request, ask **When can the user leave?** Then imagine a restart at that exact point. **Where will the application find its unfinished work?** The answer tells you what to save before you reply.
+Consider a password reset. The user changes the password and asks to sign out every other device. Could a worker revoke the old sessions after you reply?
+
+If the screen says *Other devices signed out*, a pending revocation job leaves a window where an old session still works. I’d wait until every access check will reject those sessions. That can delay the reply or leave the result uncertain during an outage. A notification email can still go in the outbox. The user’s security promise tells us exactly which work can wait.
 
 <Editorial>
 
 ---
 
-*Sources.* The portal and provider-enforced request expiry are fictional. The expiry is an extra assumption for the late-arrival example. The [worked timings](../../../../research/extensions/architecture.md#direct-or-deferred-mail) are illustrative. In [20 local restart trials](../../../../research/extensions/architecture.md#restart-check) with a simulated provider, only deferred callers got the second reply before exit. The simulation remembered identifiers indefinitely. [Resend documents a 24-hour window](../../../../research/extensions/architecture.md#reading-notes). [CSNET's mail investigation](../../../../research/investigations/uncertain.md#who-may-discard-the-last-copy) describes real duplicates when acceptance was uncertain.
+*Sources.* The portal, provider-enforced request expiry and password reset are fictional. The expiry is an extra assumption for the late-arrival example. The [worked timings](../../../../research/extensions/architecture.md#direct-or-deferred-mail) are illustrative. In [20 local restart trials](../../../../research/extensions/architecture.md#restart-check) with a simulated provider, only deferred callers got the second reply before exit. The simulation remembered identifiers indefinitely. [Resend documents a 24-hour window](../../../../research/extensions/architecture.md#reading-notes). [CSNET's mail investigation](../../../../research/investigations/uncertain.md#who-may-discard-the-last-copy) describes real duplicates when acceptance was uncertain.
 
 [Software Architecture and Design](../README.md) · [Full sequence · Process and service boundaries →](../service-boundaries/lesson.mdx)
 

@@ -1,21 +1,21 @@
 # API contracts
 
-An **API contract** tells you what other code can rely on when it calls yours. It sets out what the caller must supply, what each result guarantees and what the caller can assume if the call fails.
-
-Imagine you’re building the confirmation screen for a subscription service. A customer wants to stop the next monthly payment on subscription 108. Your web app makes this call in TypeScript.
+The line after a function call can make a promise to someone. A confirmation screen might say “You won’t be charged” as soon as this TypeScript call succeeds.
 
 ```ts
 const reply =
   await cancelSubscription(108)
 ```
 
-The `await` pauses this function until the call succeeds or fails. When it succeeds, can you tell the customer “You won’t be charged” or only “We received your request”?
+Here 108 identifies a subscription. The `await` pauses this function until the call succeeds or fails. Does success mean someone received a request, or that the next charge can no longer happen?
+
+An **API contract** sets out what the caller must supply, what each result guarantees and what the caller can assume after a failure. To review one, work backwards from the next line of code. **What must already be true for that line to be safe, and who can make it true?**
 
 ## What a successful response guarantees
 
-I’d follow the request to the record that controls the payment. In this service, the web app sends the subscription ID to support. Support saves a case. Here the value of `reply` is `{ caseId: "S-41" }`. Only billing can change the renewal schedule.
+Suppose the customer wants to stop July’s payment. In this service, the web app sends the subscription ID to support. Support saves a case. Here the value of `reply` is `{ caseId: "S-41" }`. Only billing can change the renewal schedule.
 
-The next payment is for July. At noon, billing charges every renewal still due. Watch what happens when the customer selects *Cancel renewal* one minute earlier.
+At noon, billing charges every renewal still due. Watch what happens when the customer selects *Cancel renewal* one minute earlier.
 
 <Illustration id="cancellation-timeline" />
 
@@ -32,7 +32,7 @@ When the customer selects July, keep the unique ID of that renewal with the requ
 - **Record a request with support.** `openCase("R7")` returns a reference for follow-up. July may still be charged.
 - **Ask billing to cancel July.** `cancelRenewal` checks and updates the same record the noon job uses.
 
-Here `declare` describes the billing call without showing its implementation. The type `Decision` lists the two answers the app can get back. The `Promise` means the app has to wait for one of them or handle a failure.
+Here `declare` describes the billing call without showing its implementation. For a valid renewal and an authorized caller, the type `Decision` lists the two answers the app can get back. The `Promise` means the app has to wait for one of them or handle a failure.
 
 ```ts
 type Decision =
@@ -49,7 +49,7 @@ const decision =
 
 If billing removes R7 from the schedule, `decision` is `"cancelled"`. The app can promise the job will skip July. If it gets `"already charged"`, tell the customer the charge stands. Either result leaves August alone.
 
-Billing handles one change at a time for this subscription. If a cancellation and a charge arrive together at noon, whichever billing records first wins. A promise to honor every tap before noon would require a different design.
+The type alone can’t prevent a race. Billing checks and changes the schedule in one indivisible operation, and its charge job follows the same rule. If a cancellation and a charge arrive together at noon, whichever billing records first wins. A promise to honor every tap before noon would require a different design.
 
 **Try asking billing directly at 11:59.** Then move the tap past noon or cut the connection to billing. Compare an unavailable link with losing just the reply. Which answer can the app give immediately? What ends up on the statement?
 
@@ -67,19 +67,21 @@ What if the connection returns before noon and July is still scheduled? A lookup
 
 I’d use the direct call when a customer needs a decision about July’s payment now. The cost is that a billing outage can leave them waiting. For changes reviewed at the end of the month, I’d take requests through support. Customers can get a reference while billing is unreachable, and the team takes on the work of resolving every case.
 
-## Review the next line of code
+## Can checkout promise a seat?
 
-Suppose the app promises a decision within one second for 99 out of 100 cancellation attempts. Start the clock at each tap. Count a success only if the app shows *July cancelled* or *July already charged* within that second. If all the customer has after one second is a support reference or a spinner, count a miss. Internal retries don’t restart the clock or add attempts.
+A ticketing app calls `findSeat("B4")`. It returns “available.” The next line takes a nonrefundable payment. Is that safe?
 
-A slow decision can miss the target and still be correct. Even one *July cancelled* followed by a July renewal charge breaks the contract.
+Two customers can both see an available seat before either pays. An availability check is enough to draw a seating plan. Charging someone needs a stronger guarantee.
 
-On your next review, finish **“After this call, the caller can safely…”** for each result. Find the operation that makes that sentence true. Then decide what the caller should do if the reply never arrives.
+I’d ask the booking system to reserve B4 for this order in one operation that excludes other buyers. Only take payment when the reservation is confirmed and remains valid through payment. If the reply disappears, look up the order before trying another seat. This costs inventory while customers decide, so the booking system needs a way to release abandoned reservations.
+
+Test the contract by asking for the same seat from two checkouts at once. Both may see “available.” At most one should get permission to charge for it.
 
 <Editorial>
 
 ---
 
-*Sources.* The subscription, cutoff and targets are invented. [Bayou and Exchange](../../../../research/investigations/conflicts.md#a-decision-that-people-actually-faced) illustrate the difference between provisional and final decisions in scheduling. [Lost replies and later remedies](../../../../research/knowledge/commitment.md#after-the-reply-disappears) explain why a refund is a separate action.
+*Sources.* The subscription, cutoff and seat example are invented. [Bayou and Exchange](../../../../research/investigations/conflicts.md#a-decision-that-people-actually-faced) illustrate the difference between provisional and final decisions in scheduling. [Lost replies and later remedies](../../../../research/knowledge/commitment.md#after-the-reply-disappears) explain why a refund is a separate action.
 
 [Software Architecture and Design](../README.md) · [Route map](../../month.md#week-1--choosing-boundaries-and-sharing-resources) · [Full sequence and short route · Module boundaries and coupling →](../module-boundaries/lesson.mdx)
 
