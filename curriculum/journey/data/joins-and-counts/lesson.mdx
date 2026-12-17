@@ -1,8 +1,10 @@
 # Joins, grouping and counts
 
-A record label adds songwriting credits to its catalog. Now a single with two three-minute tracks shows a running time of nine minutes. You need to fix the query before the label prints the sleeves.
+You add a detail table to an existing report and a total changes, even though nobody edited the values you’re adding. Before adjusting the sum, check the **grain** of its input. What does one row represent, and how many times should that row’s value contribute?
 
-A **join** pairs rows from two tables. One track can match several credits, so its running time can turn up several times in the result. The decision is where to **group** those rows so each track contributes its length exactly once and every credit still counts.
+A **join** pairs rows from two tables. If an order matches three payments, the joined rows describe three order–payment pairs. Summing the order value there counts it three times. **Grouping** combines rows with a common key so you can calculate one result per group. Where should that happen?
+
+A record label adds songwriting credits to its catalog. Now a single with two three-minute tracks shows a running time of nine minutes. The label needs both the running time and the number of credits on the sleeve. A duration belongs to a track. A credit belongs to a track and a writer.
 
 ## Trace the rows that reach the sum
 
@@ -67,9 +69,11 @@ GROUP BY track_id;
 
 That gives two credits for 31 and one for 47. There’s no entry for 32. Now each track can match at most one count, however many writers it has.
 
-Compare the three queries. Add Sol as a third writer on Blue Room. Which running times change?
+Compare the three queries. **Add Sol as a third writer on Blue Room.** Which number should change, and which one should stay fixed?
 
 <Exercise id="sleeve-duration" title="Compare the sleeve with playback" />
+
+With Sol, the raw left join adds Blue Room three times and Sketch once, for 720 seconds. The inner join loses Sketch and adds Blue Room three times, for 540. Grouping first keeps one row for each track. You still get **360 seconds**, and the credit count rises from two to three.
 
 There’s one more requirement. The label lists *Fog* even though it has nothing to play yet. Start with all three releases. Attach published tracks to each release with a left join, then attach the grouped credit counts with another. Here’s what reaches the sum with the original credits, before adding Sol.
 
@@ -117,13 +121,27 @@ The publication test is part of the match. Low Sun fails it, so the left join ke
 | Ink | 2 | 360 | 2 |
 | Tin | 1 | 240 | 1 |
 
-A third writer on Blue Room now changes only Ink’s credit count, from two to three. Require valid track and writer IDs and enforce a unique pair in the credit table. The grouping would count a duplicate credit twice.
+Require valid track and writer IDs and enforce a unique pair in the credit table. The grouping would count a duplicate credit twice.
 
 ## Keep the IDs the next question needs
 
 Grouping the full credit list costs work and discards the writer IDs. For a page showing just one release, I’d try counting credits only for its tracks. For a printed list of songwriters, I’d keep one row per credit.
 
-Suppose the label wants to invite every writer credited on a published track to a party. The original totals add up to three credits. Lei wrote on both Ink and Tin, so there are only two invitations. Count distinct writer IDs across the published tracks while you still have them.
+Suppose the label wants to invite every writer credited on a published track to a party. The original totals add up to three credits. Lei wrote on both Ink and Tin, so there are only two invitations. Counting unique writers per release and adding those counts would still invite Lei twice.
+
+Here an inner join is useful. A track with no writer contributes no invitation. Keep the writer ID until you can count across the whole catalog.
+
+```sql
+SELECT COUNT(
+  DISTINCT c.writer_id
+)
+FROM track AS t
+JOIN credit AS c
+  ON c.track_id = t.id
+WHERE t.published = 1;
+```
+
+The join produces Lei, Kit and Lei. `DISTINCT` collapses those to two people. Grouping away the IDs in advance would make that answer impossible to recover.
 
 Before trusting a report, ask **what should contribute once to each number?** Trace those IDs immediately before the sum. Try an item with two matches, an item with none and two different items with the same value.
 

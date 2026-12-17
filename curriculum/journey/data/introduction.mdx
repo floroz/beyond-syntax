@@ -33,6 +33,8 @@ Start with `FROM sold_copy`. In that table, `WHERE` keeps the row matching **bot
 
 The shop has to label each copy and keep that link intact through a return. If every copy of a title in an order always costs the same and all we need is the amount per book, I’d skip the stickers. Keep the quantity and subtotal for that title in the order and divide the subtotal by the quantity.
 
+What happens if the same sticker comes back twice? The order and sticker identify the right copy both times. You still need a separate rule allowing only one refund for that pair. Deciding what the record means helps you say which changes would be mistakes.
+
 ## Where to start
 
 If you can follow a table like this one, you can start anywhere. Each lesson explains the code it uses. You’ll decide which changes can safely happen together, why a report counts the same thing twice and when a faster lookup can give you an old answer.

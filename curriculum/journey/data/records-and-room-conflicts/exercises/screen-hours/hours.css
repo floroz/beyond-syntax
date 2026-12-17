@@ -114,3 +114,11 @@
       width 0.14s ease;
   }
 }
+
+.screen-hours .screen-rules button[aria-pressed] {
+  max-width: none;
+}
+.screen-hours .screen-verdict {
+  display: block;
+  margin-bottom: 4px;
+}

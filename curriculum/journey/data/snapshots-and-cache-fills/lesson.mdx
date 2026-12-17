@@ -1,16 +1,16 @@
 # Snapshots and cache invalidation
 
-**Why does the shop still show the old price after a sale starts?**
+A save succeeds, the next page shows the old value, and someone suggests clearing the cache more often. Before changing the cache, ask **which changes this reader must see**. A page confirming your edit, a checkout and a report can require three different answers.
 
-At 09:02 you cut the price of a yellow raincoat from £80 to £60. The admin tool says *Saved*. You open the product page from the tool and see **£80**.
+A **snapshot** fixes which committed changes a database read can see. A **cache** lets later requests reuse a result from an earlier read. A result can be correct for its original snapshot and too old for its next reader.
 
-You’re responsible for that link. Can you let the editor use the same fast page as every shopper? To decide, find out which version of the price the page can return.
+At 09:02 you cut the price of a yellow raincoat from £80 to £60. The admin tool says *Saved*. You open the product page from the tool and see **£80**. You’re deciding whether this link can safely use the same fast page as a shopper.
 
 The shop numbers changes to each product in order. The main database committed your edit as revision 42. The £80 price was revision 41. The link needs to show **at least revision 42** of this raincoat. If a colleague has corrected the price again, that’s fine.
 
 ## Clearing a cache leaves old replies in flight
 
-The product service keeps a **cache**, a place to reuse prices between requests. When the coat is missing, the service reads the database and saves the reply in the cache. After a sale starts, the admin tool asks the cache to discard the old price. That’s **invalidation**.
+The product service caches prices by product ID. When the coat is missing, the service reads the database and saves the reply in the cache. After a sale starts, the admin tool asks the cache to discard the old price. That’s **invalidation**.
 
 Suppose the admin tool waits for the cache to confirm the removal before showing *Saved*. Here’s how you can still see £80. The cache starts empty.
 
@@ -81,11 +81,15 @@ A reply with revision 42 and £60 would pass. Keeping the highest accepted revis
 
 A shared cache needs to enforce these operations where it stores the data. Two separate network calls to check and then write would reopen the gap. If older replies can arrive indefinitely, the cache may have to retain the minimum indefinitely too.
 
+**Can you protect the editor while still leaving an old price in the cache?** Put the shopper’s reply after the clear. Try each revision check on its own and compare the cache just before the click with the page the editor receives.
+
 <Exercise id="editor-link" title="Which price gets through the editor’s link?" />
+
+With only the link check, the cache holds 41 when you click. The link rejects that hit and gets 42 from the main database. With only the cache minimum, the old reply couldn’t refill the cache in this run. The link gets a miss and fetches 42. A delayed invalidation would leave the cache unaware of 42 for a while. The editor already knows to require it.
 
 ## A database read has a version too
 
-Suppose you bypass the cache and still get £80. A **snapshot** fixes which committed changes a database query can see. Two different requests can each see revision 41 at 09:03, a minute after the sale.
+Suppose you bypass the cache and still get £80. Two different requests can each see revision 41 at 09:03, a minute after the sale.
 
 **On the main database**, a PostgreSQL transaction running in Repeatable Read mode made its first query at 09:01. That query established its snapshot. The admin tool saved 42 in a different transaction. Repeating the price query inside the old transaction still gives £80. Start a new transaction and read after the save to see £60.
 
@@ -101,7 +105,9 @@ If that gets expensive, carry the saved revision with the editor’s request. Ch
 
 **Would the same minimum work at checkout?** Suppose a colleague cuts the price again to £50 at revision 43 before checkout begins. Revision 42 passes the editor’s test and would still overcharge the buyer by £10. Suppose the shop promises to honor every change committed before the price check begins. I’d take a fresh snapshot on the main database and pause checkout if I can’t verify the price. A change after that snapshot falls outside this promise.
 
-Sometimes you want to keep an older snapshot. A report counts coats over £70 just before the sale and coats at or below £70 just after. Using a fresh view each time counts the same coat twice. One snapshot for both counts puts it in exactly one band.
+### When newer answers make a report worse
+
+Sometimes you want to keep an older snapshot. A report counts coats over £70 just before the sale and coats at or below £70 just after. Using a fresh view each time counts the same coat twice. One snapshot for both counts puts it in exactly one band. A report started before the sale can consistently include £80. You give up showing edits made during the report in exchange for totals that describe one point in time.
 
 Before choosing where to read, ask **which changes must this answer include, and which other answers must agree with it?**
 

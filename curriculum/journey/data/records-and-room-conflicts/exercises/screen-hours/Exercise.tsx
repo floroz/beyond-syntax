@@ -23,6 +23,7 @@ function span(start: number, duration: number) {
 export default function Exercise() {
   const [request, setRequest] = useState<(typeof requests)[number]>(requests[0])
   const [start, setStart] = useState<number>(request.start)
+  const [uniqueStart, setUniqueStart] = useState(false)
   const [reset, setReset] = useState(false)
   const { id, screen, duration } = request
   const bread = screen === 'Bread'
@@ -34,10 +35,24 @@ export default function Exercise() {
   const conflictStart = noonClash ? 120 : start
   const conflictEnd = noonClash ? until : Math.min(until, free)
   const overlap = bread ? Math.max(0, conflictEnd - conflictStart) : 0
+  // The slider admits starts from 10:00 through 11:45. Only 17 can have the same start.
+  const rejected = uniqueStart ? bread && start === 0 : overlap > 0
   const range = `${time(start)}–${time(end)}`
 
   return (
     <div className="screen-hours">
+      <div
+        className="exercise-controls screen-rules"
+        role="group"
+        aria-label="Constraint per screen"
+      >
+        <Button variant="outline" aria-pressed={uniqueStart} onClick={() => setUniqueStart(true)}>
+          Unique start
+        </Button>
+        <Button variant="outline" aria-pressed={!uniqueStart} onClick={() => setUniqueStart(false)}>
+          No overlap
+        </Button>
+      </div>
       <div className="exercise-controls" role="group" aria-label="Load original request">
         <strong>Request</strong>
         {requests.map((item) => (
@@ -108,6 +123,16 @@ export default function Exercise() {
         />
       </label>
       <Alert role="status">
+        <strong className="screen-verdict">
+          {rejected ? 'Database rejects' : 'Database accepts'} request {id}.
+        </strong>
+        {uniqueStart
+          ? rejected
+            ? 'The start matches 17 on Bread. '
+            : 'No showing on this screen starts at that time. '
+          : 'The rule compares occupied spans on this screen. '}
+        {overlap > 0 && !rejected && 'The schedule would double-book the screen. '}
+
         {overlap > 0 ? (
           <>
             <strong>

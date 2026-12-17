@@ -170,3 +170,12 @@
   display: block;
   margin-bottom: 5px;
 }
+
+.peak-assignment [data-place='North'] {
+  background: #3f45a5;
+  color: #fff;
+}
+.peak-assignment [data-place='South'] {
+  background: #dfcdf8;
+  color: #38215f;
+}

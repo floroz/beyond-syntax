@@ -1,10 +1,10 @@
 # Partition keys and sharding
 
-**Can two shops share stock safely if you split their orders across databases?**
+When one database can’t keep up with writes, which records can you move elsewhere? The answer depends on two things. **Which changes need one decision? How busy is the busiest group that must stay together?** Two equally busy databases could each sell the same last item.
 
-You run checkout for two shops. Orders are starting to miss their deadlines, and the team wants to give each shop its own database before the summer sale. Both shops sell the same blue tent. The Coast warehouse has one left.
+**Sharding** divides records among databases that can accept changes independently. We’ll call each database that can approve changes a **writer**. The **partition key** is the value the service uses to choose a writer. If every change to one stock count goes to the same writer, that writer can enforce the stock limit locally.
 
-**Sharding** divides records among databases that can accept changes independently. We’ll call each database that can approve changes a **writer**. The **partition key** is the value the order service uses to choose a writer. Pick the shop and each shop can find its orders in one place. But who gets to promise the last tent?
+You run checkout for two shops. Orders are starting to miss their deadlines, and the team wants to give each shop its own database before the summer sale. Each shop could then find all its orders in one place. Both sell the same blue tent. The Coast warehouse has one left. Who gets to promise it?
 
 ## Keep competing decisions on the same writer
 
@@ -56,7 +56,7 @@ Before paying that cost, I’d replay the busiest minute and find out what makes
 
 Suppose a report reads every stock row to list the tents at Coast. I’d narrow the query to those rows and check whether PostgreSQL can already use the primary key’s index, a lookup structure ordered by warehouse and item. If the report can tolerate older data, a read-only copy could serve it. Measure the combined change, including what happens when the copy falls behind and reports return to the writer.
 
-If deleting old orders stalls checkout, the database might keep finished orders in monthly **partitions**, parts of one table it can retire together. That still leaves one writer. Keep active claims out of those partitions. If you also retire every cart created in June, you lose a hold that runs from 23:30 on June 30 to 00:30 on July 1. At 00:15 a new order could take the tent 15 minutes early.
+If deleting old orders stalls checkout, monthly **partitions** within one table could let the database retire a month at a time. That still leaves one writer. Only retire finished work. A stock reservation made in June might still be valid in July.
 
 Now suppose sales alone exceed what one writer can handle, even on the largest suitable machine with backups and recovery in place. Sending Hill sales to a different writer would move real work off the first one. How many writers would be enough?
 
@@ -71,17 +71,25 @@ Two writers offer 200 units for 180 units of work. Try this assignment.
 | 1 | Coast and Valley | 120 |
 | 2 | Hill | 60 |
 
-**Move Valley to the second writer. Can you get both loads down to 100 or less?**
+**Can two writers handle the current peak?** Move Valley, then try a third writer. Next choose **New contract**. Coast now needs 115 units. Does a fourth writer help if the key stays the same?
 
-<Exercise id="peak-assignment" title="Place whole warehouses in the peak minute" />
+For the contract you can also choose **By depot**. Assume Coast has two depots, North and South, with independent stock. Valley and Hill have one each. Every order draws from a single depot. Change the key, then try moving South alone.
+
+<Exercise id="peak-assignment" title="Which partition key can handle the peak?" />
 
 At the original peak, putting Valley with Hill gives the second writer 120 units. With three warehouses and two writers, someone always takes at least two warehouses. Three writers with one warehouse each can handle that peak.
 
-Suppose Coast wins a contract. In the new peak minute, Coast needs 115 units, Valley 65 and Hill 60. Four writers would average just 60. One still has to take all 115 from Coast. This uneven concentration of work is called **skew**.
+With the contract, Coast needs 115 units, Valley 65 and Hill 60. Four writers would average just 60. With the warehouse key, one writer still has to take all 115 from Coast. This uneven concentration of work is called **skew**.
 
 Two numbers can rule out a plan quickly. The busiest writer must carry at least the average load and at least the heaviest single key. Passing both checks still leaves you with the job of finding an assignment that fits. The first example passed with an average of 90 and a heaviest key of 60.
 
-We’ve already tested the largest suitable writer. Can we split Coast’s work safely? If it has two depots with separate stock, I’d measure each depot in the same peak minute and try routing by depot. Let one order draw from both depots and we’re back to coordinating a sale across writers.
+## A finer key changes the transaction
+
+Splitting Coast into North and South puts 60 and 55 units on the same writer at first. Move South to its own writer. With one writer per depot, the busiest now handles Valley’s 65 units. Three writers still can’t do it. Even the two lightest depots together need 115 units.
+
+The design works because each stock unit belongs to exactly one depot. A query for all Coast orders must now reach both. The exercise models steady demand and leaves out the cost of moving records.
+
+**What if an order can now include a tent from North and a stove from South, but the customer wants both or neither?** North can successfully reserve the tent while South refuses the stove. A local rollback on South cannot free North’s tent. The service would have to coordinate the reservations and recover unfinished orders after failures. I’d keep single-depot fulfillment if the business can accept fewer combinations. If mixed orders are essential, include coordination in the design and measure the peak again.
 
 When you review a proposed split, **trace two requests for the last unit and then place the busiest key**. If cheaper changes buy enough time, I’d keep one writer. Compare the time until demand exceeds capacity with the time to prepare, rehearse, migrate and retry a failed move. A split adds routing, temporary space for copies and a recovery problem. After a restore, the service must still know which writer owns every last tent.
 
