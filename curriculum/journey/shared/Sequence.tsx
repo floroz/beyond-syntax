@@ -8,12 +8,13 @@ type Frame = { label: string; text: string }
 type Props = {
   title: string
   frames: readonly Frame[]
+  captions?: 'current' | 'steps'
   children: (step: number) => ReactNode
 }
 
 // Play once, when someone reaches the illustration. Stepping always presents
 // the settled frame so a reader can inspect a handoff without waiting for it.
-export function Sequence({ title, frames, children }: Props) {
+export function Sequence({ title, frames, captions = 'current', children }: Props) {
   const playbackArea = useRef<HTMLSpanElement>(null)
   const replay = useRef<HTMLButtonElement>(null)
   const next = useRef<HTMLButtonElement>(null)
@@ -58,21 +59,27 @@ export function Sequence({ title, frames, children }: Props) {
     manualFocus.current = null
   }, [step])
 
+  function selectStep(index: number) {
+    setMode('step')
+    setStep(index)
+  }
+
   function seek(index: number) {
     if (index === 0) manualFocus.current = next.current
     if (index === frames.length - 1) manualFocus.current = replay.current
-    setMode('step')
-    setStep(index)
+    selectStep(index)
   }
 
   function toggle() {
     if (reduced) {
       seek(0)
-    } else if (last) {
-      setStep(0)
-      setMode('play')
+    } else if (playing) {
+      setMode('pause')
     } else {
-      setMode(playing ? 'pause' : 'play')
+      // Play can be in reach while the visibility check still blocks the timer.
+      if (!visible) playbackArea.current?.scrollIntoView({ block: 'nearest' })
+      if (last) setStep(0)
+      setMode('play')
     }
   }
 
@@ -83,6 +90,22 @@ export function Sequence({ title, frames, children }: Props) {
       <div className="arch-scene" data-mode={mode === 'play' && !visible ? 'pause' : mode}>
         {children(step)}
       </div>
+      {captions === 'steps' && (
+        <ol className="arch-steps" aria-label="Illustration steps">
+          {frames.map(({ label, text }, index) => (
+            <li key={index}>
+              <Button
+                aria-current={index === step ? 'step' : undefined}
+                onClick={() => selectStep(index)}
+              >
+                <span className="arch-number">{index + 1}</span>
+                <span className="arch-label">{label}</span>
+                <span>{text}</span>
+              </Button>
+            </li>
+          ))}
+        </ol>
+      )}
       <div className="arch-commentary" role="status" aria-atomic="true">
         {frames.map(({ label, text }, index) => (
           <div key={index} hidden={index !== step}>

@@ -2,6 +2,40 @@ import { expect, test } from '@playwright/test'
 
 const path = '/curriculum/architecture/api-contracts'
 
+test('all five actions stay available when inspecting the receipt and charge out of order', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 720 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.clock.install()
+  await page.goto(path)
+  const scene = page.locator('#illustration-cancellation-timeline')
+  const actions = scene.getByRole('list', { name: 'Illustration steps' }).getByRole('button')
+  await expect(actions).toHaveCount(5)
+  await expect(actions.nth(0)).toHaveAttribute('aria-current', 'step')
+  await page.evaluate(() => document.fonts.ready)
+  const sceneHeight = () => scene.evaluate((el) => el.getBoundingClientRect().height)
+  const initialHeight = await sceneHeight()
+  await actions.nth(4).press('Enter')
+  await expect(actions.nth(4)).toBeFocused()
+  await expect(scene.getByText('July charged')).toBeVisible()
+  for (const action of await actions.all()) await expect(action).toBeVisible()
+
+  await actions.nth(2).click()
+  await page.clock.fastForward(5000)
+  await expect(actions.nth(2)).toHaveAttribute('aria-current', 'step')
+  expect(await sceneHeight()).toBe(initialHeight)
+  await expect(scene.getByText('Request received', { exact: true })).toBeVisible()
+  await expect(scene.getByText('July scheduled')).toBeVisible()
+  await scene.getByRole('button', { name: 'Play' }).click()
+  await page.clock.fastForward(5000)
+  await expect(actions.nth(3)).toHaveAttribute('aria-current', 'step')
+  await expect(scene.getByText('July charged')).toBeVisible()
+  await actions.first().press('Space')
+  await expect(actions.first()).toBeFocused()
+  await expect(scene.getByText('No case yet')).toBeVisible()
+})
+
 test('the cancellation timeline can be paused and replayed from the beginning', async ({
   page,
 }) => {

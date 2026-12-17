@@ -2,20 +2,11 @@ import { Sequence } from '../../../Sequence'
 import './timeline.css'
 
 const frames = [
-  {
-    label: '11:59',
-    text: 'You tap Cancel renewal in the web app. Billing still has July on its schedule.',
-  },
-  { label: '11:59', text: 'The app sends your request to support. Support saves it as case S-41.' },
-  {
-    label: '11:59',
-    text: 'The reference travels back to the app. Only the support record has changed.',
-  },
-  {
-    label: '12:00',
-    text: 'Billing checks its own schedule. July is still due, so it records the charge.',
-  },
-  { label: '12:02', text: 'Support asks billing to stop July. The charge is already final.' },
+  { label: '11:59', text: 'The customer taps Cancel renewal.' },
+  { label: '11:59', text: 'Support saves the app’s request as case S-41.' },
+  { label: '11:59', text: 'The app receives S-41. July is still due.' },
+  { label: '12:00', text: 'Billing charges July as scheduled.' },
+  { label: '12:02', text: 'Support contacts billing after the charge is final.' },
 ]
 
 function WebApp({ received }: { received: boolean }) {
@@ -124,7 +115,7 @@ function Handoff({ direction }: { direction?: 'send' | 'reply' }) {
 
 export default function Illustration() {
   return (
-    <Sequence title="Follow the cancellation request" frames={frames}>
+    <Sequence title="Follow the cancellation request" frames={frames} captions="steps">
       {(step) => (
         <div className="api-route">
           <div>

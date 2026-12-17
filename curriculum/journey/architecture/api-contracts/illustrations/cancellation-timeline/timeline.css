@@ -103,31 +103,28 @@
 }
 @container (max-width: 530px) {
   .api-route {
-    grid-template-columns: 1fr;
-    text-align: left;
-    padding: 16px 6%;
-  }
-  .api-route > div:not(.api-handoff) {
-    display: grid;
-    grid-template-columns: 102px 1fr;
-    align-items: center;
-    gap: 12px;
+    grid-template-columns: 29% 6.5% 29% 6.5% 29%;
+    padding: 14px 2%;
+    line-height: 1.35;
   }
   .api-route strong {
-    margin: 0;
+    margin: 6px 0 3px;
+    font-size: 15px;
   }
   .api-handoff {
-    width: 34px;
-    margin: 17px 0 17px 34px;
-    transform: rotate(90deg);
-  }
-  .api-handoff[data-direction='reply'] {
-    transform: rotate(270deg);
+    margin-top: 180%;
   }
   .api-handoff svg {
-    rotate: -90deg;
+    width: 18px;
   }
-  .api-handoff[data-direction='reply'] svg {
-    rotate: 90deg;
+  .arch-scene[data-mode='step'] .api-handoff svg {
+    display: none;
+  }
+}
+@container (max-width: 440px) {
+  /* Keep the actions in place when “Request received” wraps. */
+  .api-route span {
+    display: block;
+    min-height: 2lh;
   }
 }
