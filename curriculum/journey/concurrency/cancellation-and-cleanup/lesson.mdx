@@ -1,10 +1,10 @@
 # Cancellation and cleanup
 
-A timeout handler often runs just when you most want to free resources. The caller has stopped waiting. Has the work stopped too?
+A musician starts recording a piano. After 50 ms the screen still has no sound to show, so it switches to *Waiting for audio*. A second musician starts recording drums. When they play back the drum track, they hear piano on the left and drums on the right.
 
-Separate three events. A **timeout** ends a wait. A **cancellation request** asks an operation to stop. **Completion** reports how it actually ended. For cleanup you need a specific guarantee from the operation. Which event proves that it can no longer touch the resource?
+The microphone driver writes into a **buffer**, an array borrowed from a pool. As soon as one reader returns the array, another microphone can rent it. The screen has finished waiting for the piano, but what proves that the driver has finished writing?
 
-In a recording app, the screen waits 50 ms for the first sound. If it hears nothing it shows *Waiting for audio*. A microphone driver is still listening. It writes sound into a **buffer**, an array borrowed from a pool. As soon as you return it, another microphone can rent the same array. Should the display timer also return the buffer?
+A **timeout** ends the screen’s wait. A **cancellation request** asks the driver to stop, and **completion** reports how the operation actually ended. Returning the array on the wrong one of those events can give the drums a buffer the piano driver still has permission to use.
 
 ## A late write can reach the next renter
 
@@ -23,7 +23,7 @@ const pending = readPiano(
 )
 ```
 
-The driver writes into `rental`. On success the promise gives us the **number of bytes written**, which can be less than six. The driver promises to stop accessing the array when it reports the read’s final outcome. Follow `pending` through one recording where the timeout handler returns the array early.
+The driver writes into `rental`. On success the promise returns the **number of bytes written**, which can be less than six. The driver promises to stop accessing the array when it reports the read’s final outcome. Follow `pending` through one recording where the timeout handler returns the array early.
 
 | Time | What happens to the same six bytes |
 |---|---|
@@ -47,7 +47,9 @@ Calling `controller.abort()` sends a cancellation request through the signal. Th
 
 With the first rental still in use, the pool supplies a separate array for the drums. At 54 ms the piano reader copies its three valid bytes into its own six-byte frame array. It can now return the piano rental. At 55 ms the mixer copies a complete drum frame. The drums can return their rental then. Even if you ask for cancellation at 50 ms, the write at 54 ms is still possible. An early return is still unsafe.
 
-I’d update the display at 50 ms and let the piano read continue. If the musician presses *Stop*, I’d request cancellation. Either way, give one reader responsibility for the microphone and the rental from the start. It observes the final outcome even if the screen closes, reports failures and returns the rental **exactly once**, after the driver and the last consumer have finished with it.
+The display can change at 50 ms while the piano read continues. Pressing *Stop* is a reason to request cancellation, but the driver could still finish the read before it sees the request.
+
+Giving one reader responsibility for the microphone and the rental keeps cleanup attached to the work. Even if the screen closes, that reader observes the final outcome, reports failures and returns the rental **exactly once**, after the driver and the last consumer have finished with it.
 
 ## Put cleanup around the operation that owns the buffer
 
@@ -77,7 +79,7 @@ Put a race between the read and a timer inside that same `try` and the timer cou
 
 Even with a private array for each microphone, you can lose the opening notes. A successful read advances the live stream by the number of bytes delivered. You can’t rewind it.
 
-Take the piano alone. Label the first two frames so we can follow each byte.
+Label the first two piano frames to follow each byte across reads.
 
 | Frame | Left | Right |
 |---|---|---|
@@ -92,9 +94,9 @@ Let each reader finish one read and save its progress before starting the next. 
 
 ## Size the pool for unfinished work
 
-For a few busy microphones, I’d give each reader a private array to reuse between reads. It can finish assembling frames while the display waits, and there’s no rental to return. The cost is keeping storage for every open stream, even an idle one.
+For a few busy microphones, a private array per reader avoids waiting for a rental when the next samples arrive. Each reader can finish assembling frames while the display waits, and there’s no rental to return. The cost is keeping storage for every open stream, even an idle one.
 
-A server reading thousands of streams in large batches might prefer a pool. But **a pool of 160 buffers supports only 160 outstanding reads** if each needs its own buffer. A timed-out read still uses a slot until cleanup finishes. I’d pool if senders can pause while they wait for capacity. A live microphone that drops samples during a delay changes that decision.
+A server reading thousands of streams in large batches might prefer a pool. But **a pool of 160 buffers supports only 160 outstanding reads** if each needs its own buffer. A timed-out read still uses a slot until cleanup finishes. Pooling works well if senders can pause until a slot opens. A live microphone may lose samples during the same wait, which makes the dedicated storage worth its cost.
 
 What about a file download that times out halfway through a block? With an immutable file and an explicit offset, you can discard the partial result and read the same block again into different storage. You pay for the repeated transfer. You still can’t recycle the original buffer until the old read finishes. The ability to replay changes which bytes you must keep, independently of when the memory is safe to reuse.
 

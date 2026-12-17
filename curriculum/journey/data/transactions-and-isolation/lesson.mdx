@@ -1,10 +1,10 @@
 # Transactions and isolation
 
-Putting a check and two writes in a transaction solves one failure. If the second write fails, you can roll back the first. It leaves another question open. **Can two callers both pass the check and commit a result neither would have approved on its own?**
+A lab adds a second copy of its scheduler to clear a backlog. Two teams get green lights for phone tests on different benches. When they arrive, both reach for the lab’s only power meter. Each approval was saved in a transaction. How did the calendar end up promising the same meter twice?
 
-**Atomicity** keeps a transaction’s changes together. **Isolation** governs how transactions running at the same time can affect each other. To choose the protection you need, write down the rule that must hold after both commits, then find what in the database makes conflicting decisions compete.
+Each green light promises a workbench and the meter for the entire test. If the scheduler saves the run but fails to record the approval, **atomicity** lets the database roll back both changes together. In the double booking, however, both parts of each approval succeeded.
 
-You’re adding a second copy of a lab scheduler to clear a backlog. Both use the same PostgreSQL database. Each green light promises a workbench and the lab’s only power meter for an entire phone test. Even on different benches, two tests must never use that meter at the same time.
+**Isolation** governs how transactions running at the same time can affect each other. Both schedulers use the same PostgreSQL database. Follow the records each one reads and writes to find out **what would force two overlapping requests to compete**.
 
 ## A transaction keeps the parts of one approval together
 
@@ -28,7 +28,7 @@ WHERE during &&
   int4range(840, 900);
 ```
 
-For this single day we store times as minutes since midnight. `int4range(840, 900)` covers 14:00 up to, but excluding, 15:00. The `&&` operator tests whether two ranges overlap. The query asks for the IDs of all runs that would use the meter during that time.
+For this single day the scheduler stores times as minutes since midnight. `int4range(840, 900)` covers 14:00 up to, but excluding, 15:00. The `&&` operator tests whether two ranges overlap. The query asks for the IDs of all runs that would use the meter during that time.
 
 It returns no rows. The scheduler continues in the same transaction, using the submission ID for the run. Each copy handles a different pending submission.
 
@@ -65,13 +65,13 @@ At Repeatable Read the first query here establishes a **snapshot**, a view of wh
 | Write | Add run 81 and approve 81 | Add run 92 and approve 92 |
 | Commit | Green light | Green light |
 
-Each copy writes different rows. The benches differ too. Nothing in this design forces a collision, so both can commit. From 14:30 to 15:00 two teams have been promised the same meter.
+The two copies insert different run IDs and update different approvals. The bench check sees two different benches. The only thing the requests share is the meter, and neither writes a record that the other needs to change. Both can therefore commit, promising the same meter to two teams from 14:30 to 15:00.
 
 Run either request to completion first and the other finds the meter busy. **Neither order explains two approvals.** This failure is called **write skew**. Under snapshot isolation, each transaction can make a valid decision from its view and write different rows that together break a shared rule.
 
 ## Make overlapping runs compete
 
-For one meter used by every run, I’d have PostgreSQL reject overlapping ranges directly. Starting with a valid calendar, require every run to have a non-null, nonempty, bounded time range and add an **exclusion constraint**.
+Because every run needs the same meter, any overlap between runs is a conflict. PostgreSQL can reject those overlaps directly. Starting with a valid calendar, require every run to have a non-null, nonempty, bounded time range and add an **exclusion constraint**.
 
 ```sql
 ALTER TABLE run
@@ -96,20 +96,20 @@ Giving up on 92 as soon as it has to wait would turn away a test that fits in th
 
 ## Shared capacity changes the rule
 
-The lab buys a second meter. Technicians want to pick either one up when a test starts. We need to replace the one-meter constraint. A blanket ban on overlaps would waste half the equipment.
+The lab buys a second meter. Technicians want to pick either one up when a test starts. Keeping the one-meter constraint would prevent a second test from starting even when the new meter is free.
 
-Could we just count how many bookings overlap a request? A new test wants a meter for an hour. Two existing tests each need one for half that hour.
+Could the scheduler just count how many bookings overlap a request? A new test wants a meter for an hour. Two existing tests each need one for half that hour.
 
 - If they run back to back, they can hand off one meter. The new test can take the other for the full hour.
 - If they overlap by even a minute, all three need a meter during that minute. Reject the new test.
 
 Both calendars return two rows to the overlap query. The rule is about **peak simultaneous use**. Count tests active at the start of the requested hour, then update the count at each start and finish inside it. Count finishes before starts at a tie. Admit the new test only if adding one to the peak stays within capacity.
 
-If technicians can choose a specific meter at booking time, there’s a simpler alternative. Give each run a meter ID and forbid overlaps on the same meter. But if the two half-hour tests have already reserved different meters, neither is free for the full hour. You’d have to move a reservation to admit the new test. For a lab that promises interchangeable capacity, I’d check the peak.
+If technicians can choose a specific meter at booking time, there’s a simpler alternative. Give each run a meter ID and forbid overlaps on the same meter. But if the two half-hour tests have already reserved different meters, neither is free for the full hour. You’d have to move a reservation to admit the new test. Checking peak usage preserves the lab’s promise that either meter will do.
 
 ### Read capacity after the lock is yours
 
-What if two schedulers each see one spare meter and both try to take it? For a quiet lab I’d keep one permanent row for the pair of meters. Schedulers, importers and anyone changing capacity must take the same lock before deciding. Keep the bench rule in place. Here’s how a scheduler starts.
+What if two schedulers each see one spare meter and both try to take it? In a quiet lab, one permanent row for the pair gives every booking a common place to wait its turn. Schedulers, importers and anyone changing capacity must take the same lock before deciding. Keep the bench rule in place. Here’s how a scheduler starts.
 
 ```sql
 BEGIN ISOLATION LEVEL
@@ -129,7 +129,7 @@ FOR UPDATE;
 
 Hold the lock through the calculation and commit. The cost is that a Friday morning import can delay a check for Friday evening, even when the times don’t overlap.
 
-If unrelated work waits too long, I’d compare **Serializable** transactions for all participating decisions. Successful transactions must then have an explanation in which they ran one at a time. On a serialization failure, repeat the entire decision, including the reads. Compare the age of the oldest pending request under the same burst of work.
+If unrelated work waits too long, compare **Serializable** transactions for all participating decisions. Successful transactions must then have an explanation in which they ran one at a time. On a serialization failure, repeat the entire decision, including the reads. Compare the age of the oldest pending request under the same burst of work.
 
 ## Check the promise after commit
 

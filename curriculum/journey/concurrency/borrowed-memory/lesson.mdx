@@ -1,10 +1,10 @@
 # Borrowed memory and retention
 
-When a function returns bytes, can you put them on a queue for another worker to read later? The answer depends on the lifetime of those bytes. The type can look identical whether you own a copy or have **borrowed memory**, storage someone else lets you use under stated conditions.
+A parcel marked LIMA goes down the chute for OSLO. The scanner read the label correctly and the sorter still has the right parcel number. Between the scan and the routing decision, a jam stopped the conveyor while the scanner kept working.
 
-Compare two events. When will the worker finish reading? When may the producer reuse the storage? If reuse can come first, copy the data while they’re valid or make the producer wait.
+The scanner promises to keep the four letters of the depot code intact only until the next scan begins. It gives the sorter **borrowed memory**, storage that another part of the program owns and can reuse under agreed conditions. A queued instruction may have to wait much longer than that.
 
-A parcel sorter has to keep scanning labels while a jam holds up the conveyor. The scanner promises to keep the four letters of the depot code intact only until the next scan begins. **What should a queued instruction keep?**
+Compare the last moment the sorter needs the letters with the first moment the scanner may replace them. If the scanner can get there first, **what should the instruction keep when it enters the queue?**
 
 ## Two instructions can point to the same four bytes
 
@@ -50,7 +50,7 @@ The sorter needs a snapshot of the label at scan time. You could give each instr
 
 On the way in, you can copy LIMA before the scanner takes 382. The next instruction gets its own OSLO. Wait until the instructions leave the queue and you get two independent copies of OSLO. By then the scanner has already erased LIMA.
 
-I’d copy on the way in. One argument changes the meaning of this constructor. Here `view.buffer` is the scanner’s entire four-byte allocation.
+The sorter needs a copy on the way into the queue because that’s the last point at which the scanner guarantees the letters still belong to this parcel. In TypeScript, a small change to the constructor argument determines whether the instruction gets that copy. Here `view.buffer` is the scanner’s entire four-byte allocation.
 
 ```ts
 const view = scan(381)
@@ -60,7 +60,7 @@ const alias = new Uint8Array(
 const copy = new Uint8Array(view)
 ```
 
-After `scan(382)`, `alias` reads OSLO. Passing the underlying buffer created a new view on the same storage. Passing the view itself copied the bytes into new storage, so `copy` reads LIMA. Here’s the version I’d put in the queue.
+After `scan(382)`, `alias` reads OSLO. Passing the underlying buffer created a new view on the same storage. Passing the view itself copied the bytes into new storage, so `copy` reads LIMA. The queue can use that second constructor while the new scan is still valid.
 
 ```ts
 function enqueue(
@@ -75,7 +75,7 @@ function enqueue(
 
 After `enqueue(381)` and `enqueue(382)`, the first instruction still holds LIMA. Each queued code costs four bytes of storage plus any overhead, and every scan does a little extra work. In return, the scanner can move on as soon as the copy finishes.
 
-If a jam can pause intake, I’d use the view directly and finish routing each parcel before starting another scan. Check what “finished” means here. A routing function that returns as soon as it passes the view to another worker leaves that worker exposed to the next scan.
+If a jam can pause intake, the sorter can avoid the copy by finishing each routing decision before starting another scan. Check what “finished” means here. A routing function that returns as soon as it passes the view to another worker leaves that worker exposed to the next scan.
 
 ## Test the pairing after reuse
 
@@ -91,7 +91,7 @@ Now suppose the same sorter takes codes from archived shipping manifests. Each m
 
 With one four-byte view into each of 50 manifests, the queue needs just **200 bytes** of letters. Those views keep **100 MiB** of arrays alive. If the views are the last references, replacing them with independent copies makes all 100 MiB eligible for collection. The runtime may keep that space for later allocations.
 
-What if an auditor is still reading every manifest? Copying frees none of the arrays during the audit. It adds 200 bytes of letters plus overhead. I’d check which references keep the arrays alive and how long the queue outlasts the audit before paying for the copies.
+What if an auditor is still reading every manifest? Copying frees none of the arrays during the audit. It adds 200 bytes of letters plus overhead. If the queue drains before the audit ends, copying buys no earlier release. If the queue lasts all night after a brief audit, those same copies can save hours of retention.
 
 When a value crosses into a queue, ask **what will the worker need when it finally runs?** A worker counting parcels for Lima might need only a yes or no computed during the scan. For anything you keep as a view, find the next event that can change its meaning and the full allocation it keeps alive until you let go.
 

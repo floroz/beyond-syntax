@@ -1,16 +1,16 @@
 # Event loops, threads and processes
 
-When a slow request makes an unrelated one wait, it’s tempting to add workers. First find out what the slow request holds while it waits. If it can give back the thread that handles incoming requests, one thread may be enough.
+A developer saves a stylesheet. The browser asks the development server which build is running, but the progress display stays blank until a font finishes downloading. The server has the build number in memory and the CPU is mostly idle. What’s keeping the browser waiting?
 
-A **thread** executes one sequence of instructions at a time. An **event loop** runs ready jobs on a thread. Once a job starts, this loop can’t pick up another until the first finishes or gives control back. A job that’s ready to run can still spend most of its time waiting for a turn.
+A **thread** executes one sequence of instructions at a time. An **event loop** runs ready jobs on a thread. Once the download job starts, the loop can’t pick up the browser’s question until that job finishes or gives control back.
 
-You see this on a development server. Every time you save a stylesheet, a build starts. The browser asks which build is running. During a font download the progress display goes blank. **Can a different download library fix that on the same thread?**
+A second worker could answer the question if it had the right build history. Before adding one, consider a smaller change. **Could a different download library let the original thread answer while it waits for the font?**
 
 ## A blocked thread can leave the CPU idle
 
-Suppose the server records *Build 37 started* in memory at 0 milliseconds and asks for the font. At 12 ms the browser’s request for progress arrives. Assume instant delivery and ignore the time it takes to switch jobs. Preparing the report takes 40 ms of uninterrupted work. We want the report ready **before the font supplier sends the file at 120 ms**.
+Suppose the server records *Build 37 started* in memory at 0 milliseconds and asks for the font. At 12 ms the browser’s request for progress arrives. Assume instant delivery and ignore the time it takes to switch jobs. Preparing the report takes 40 ms of uninterrupted work. The goal is to have the report ready **before the font supplier sends the file at 120 ms**.
 
-With a **blocking** call, the thread stays inside the download until the file arrives. The operating system can use the CPU for other things, but our loop can’t start the report. With no other work to do, the earliest finish is 120 + 40 = **160 ms**.
+With a **blocking** call, the thread stays inside the download until the file arrives. The operating system can use the CPU for other things, but the server’s loop can’t start the report. With no other work to do, the earliest finish is 120 + 40 = **160 ms**.
 
 A promise in the TypeScript signature can be misleading. Compare two ways to get the same bytes. In the first, `downloadSync` waits for the file before returning. In the second, `beginDownload` starts the transfer and immediately returns a promise that will deliver the file’s bytes.
 
@@ -40,27 +40,27 @@ Keep the suspending call. An independent job now starts at 0 ms and needs 80 ms 
 
 <Exercise id="loop-budget" title="Where should the other job run?" />
 
-With 80 ms on the loop, the report finishes at 120 ms. A tie misses the deadline. The worker lets the report start at 20 ms and finish at **60 ms**. We’ve delayed the other job by 20 ms, to 100 ms, and spent time on another core to get that earlier reply.
+With 80 ms on the loop, the report finishes at 120 ms. A tie misses the deadline. The worker lets the report start at 20 ms and finish at **60 ms**. The earlier reply costs time on another core and delays the other job by the 20 ms spent sending it, so that job finishes at 100 ms.
 
-For a 12 ms job I’d keep it on the loop. It finishes just as the browser asks. The report is ready at 52 ms. Even preparing to send the job takes longer than doing it here, and pushes the reply to 60 ms.
+For a 12 ms job the cost of sending it exceeds the cost of doing it. Running it on the loop leaves the thread free just as the browser asks at 12 ms, so the report finishes at 52 ms. Sending it to the worker keeps the loop busy until 20 ms and pushes the reply to 60 ms.
 
 Beware a misleading trace. Run a 90 ms job on the loop and the report finishes at 130 ms, *before the build resumes*. The font arrived at 120 ms. The loop was busy with the report, so both jobs suffered a delay.
 
 ## A fast answer needs the right history
 
-Suppose the only library that supports our font server blocks. We can put the report on a second thread or in a second process, a separate running instance of the program. In each trial a worker is already running. A separate dispatcher receives the browser request and sends it straight to the worker. If we relied on the blocked loop to dispatch the request, even an idle worker would have to wait.
+Suppose the only library that supports the font server blocks. The server can put the report on a second thread or in a second process, a separate running instance of the program. In each trial a worker is already running. A separate dispatcher receives the browser request and sends it straight to the worker. If dispatch depended on the blocked loop, even an idle worker would have to wait.
 
 A **process** has its own memory by default. Threads in the same process can share memory. In this design the builder and the second thread share a history. A lock lets one thread at a time use that history. The builder records build 37 and releases the lock before the report thread takes it. The second process starts with its own empty history and gets no updates. What will each worker tell the browser?
 
 A second thread can read *Build 37 started*. A second process can return *No builds yet* just as quickly. The browser cares about the build on the original server.
 
-I’d move just the **blocking download** to a worker thread. The build submits the work and suspends. The loop stays free to answer from its own history. That keeps the history in one place. Limit how many downloads run at once, and measure how long the next one waits when all the workers are busy.
+Moving just the **blocking download** to a worker thread avoids having to synchronize two copies of the build history. The build submits the work and suspends, leaving the loop free to answer from its own history. Worker capacity now matters. Limit simultaneous downloads and measure how long the next one waits when all the workers are busy.
 
 ## Computation needs time on a CPU
 
 Now the font is already here and the build spends 120 ms compressing it. An uninterrupted calculation on the loop makes the report wait from 12 to 120 ms. Declaring the function asynchronous won’t create a pause in the middle of the calculation.
 
-Here’s a separate measurement using CPython 3.9.6. Two calculations need at least 120 and 40 ms of CPU time. The first sets a value in memory, like our build number. About 12 ms after sending that job, a controller submits the report job. The report checks for that marker when it starts.
+Here’s a separate measurement using CPython 3.9.6. Two calculations need at least 120 and 40 ms of CPU time. The first sets a value in memory, like the build number. About 12 ms after sending that job, a controller submits the report job. The report checks for that marker when it starts.
 
 The controller times the reply and the arrival of both completions from the start of the trial. A useful report has to see the value and arrive before 120 ms. Which runs qualify?
 
@@ -76,7 +76,7 @@ How did two threads help? This interpreter lets only one thread at a time execut
 
 **Parallelism** means actually executing at the same time. In the two-process run the controller heard from the report at 54 ms and had both completion messages by about 122 ms. The two jobs needed at least 120 + 40 = 160 ms of CPU time between them. Some of that work had to run in parallel.
 
-With a spare core and an expensive calculation, I’d test a split the table doesn’t cover. Keep the report and history on the loop. Send just the font, compression options and build number to a worker process. Check the build number again when the result comes back. A newer save may have started build 38.
+With a spare core and an expensive calculation, a third arrangement is worth testing. Keep the report and history on the loop. Send just the font, compression options and build number to a worker process. Check the build number again when the result comes back. A newer save may have started build 38.
 
 For small fonts, scheduling and copying the data could cost more than compression. Some native libraries can also run compression in parallel on threads in this interpreter. Test the actual library and check both the time and the build number on the reply.
 

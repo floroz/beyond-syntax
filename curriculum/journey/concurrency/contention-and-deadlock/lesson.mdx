@@ -1,10 +1,10 @@
 # Contention and deadlock
 
-A request has waited a minute for a lock. Killing it might interrupt useful work. Leaving it alone might block every request behind it. To decide, find out **who could release the lock and what they need first**.
+Two arcade kiosks have shown *Moving credit…* for a minute. Stopping a transfer might interrupt useful work. Waiting another minute might leave both customers exactly where they are. What evidence would tell the operator which action to take?
 
-A **lock** lets one task at a time use a resource. When tasks compete for the same lock, that’s **contention**. Draw an arrow from each blocked task to the task holding the lock it needs. This is a **wait-for graph**. With exclusive locks like these, a closed chain of waits means **deadlock**. No task in the cycle can reach the code that would let the next one proceed.
+A **lock** lets one task at a time use a resource. When tasks compete for the same lock, that’s **contention**. A long wait can be harmless if the holder can finish its work and release the lock. The problem changes when the holder itself needs something the waiting task controls.
 
-Two arcade kiosks have shown *Moving credit…* for a minute. You’re on call. Which waits would justify stopping a transfer?
+Draw an arrow from each blocked task to the task holding the lock it needs. This is a **wait-for graph**. With exclusive locks like these, a closed chain of waits means **deadlock**. Following the arrows brings the operator back to the original task without finding anyone who can proceed.
 
 ## Follow the wait to the holder
 
@@ -37,11 +37,11 @@ Replay the same transfers. The arcade wants transfers on unrelated cards to keep
 
 <Exercise id="arcade-locks" title="Can the other kiosks finish while East is paused?" />
 
-With one lock, both wait behind East. I’d consider that simple design if transfers were rare and a pause across the arcade were acceptable.
+With a single lock for the whole arcade, even a transfer between two unrelated cards waits behind East. That simplicity may be worth the occasional pause in an arcade where transfers are rare.
 
-Here I’d take the lower number first. East holds 14. West also asks for 14 first, leaving 27 free for East. The third kiosk can still use 42 and 63. After East finishes, West takes 14 and then 27.
+Taking the lower card number first lets unrelated transfers proceed. East holds 14 and West must ask for 14 before taking 27. That leaves 27 free for East to finish, while the third kiosk can still use 42 and 63. Once East releases both cards, West can take 14 and then 27.
 
-I’d keep the order of the locks separate from the customer’s instruction. For two distinct cards, this TypeScript function takes the source and destination and returns the pair in the order the service should lock them.
+The lock order must stay separate from the customer’s instruction. West still owes a debit from 27 even though it locks 14 first. For two distinct cards, this TypeScript function returns the order in which the service should lock them.
 
 ```ts
 function lockOrder(
@@ -67,15 +67,17 @@ Check every path that takes these locks. A nightly correction that takes 42 befo
 
 Suppose a transfer holds 14 and waits for a fraud check. The fraud checker calls back into the service to read 14’s balance, which also requires its lock. Every card number is in order. **Can either request finish?**
 
-The transfer needs the checker’s answer. The checker needs the transfer’s lock. The cycle passes through a service call. I’d read the relevant balances and their version numbers under the locks, release them and ask for the check on that snapshot. Reacquire the locks in order and proceed only if the decision still applies. If a balance changed, repeat the check. That can mean repeated calls on a busy card, and it requires a check that’s safe to repeat.
+The transfer cannot release its locks until the checker answers, and the checker cannot answer until it gets one of those locks. The cycle now passes through a service call.
+
+To break that dependency, the transfer can read the balances and their version numbers under the locks, release them and ask for a check on that snapshot. When it reacquires the locks in order, the versions tell it whether the decision still applies. If a balance changed, the checker needs to review the new numbers. That can mean repeated calls on a busy card, and it requires a check that’s safe to repeat.
 
 ## Break the cycle without charging the wrong customer
 
-An ordering rule helps future requests. For the two original kiosks already stuck, the service can interrupt a pending lock request and run the transfer’s cleanup. Since neither transfer has changed a balance, we can cancel either one. Suppose we cancel West. Its cleanup withdraws its request for 14 and releases 27. East takes 27 and finishes, leaving **nine credits on 14 and eleven on 27**. West’s customer still has an unfinished transfer.
+An ordering rule helps future requests. For the two original kiosks already stuck, the service can interrupt a pending lock request and run the transfer’s cleanup. Since neither transfer has changed a balance, either can be cancelled safely. Suppose the service cancels West. Its cleanup withdraws its request for 14 and releases 27. East takes 27 and finishes, leaving **nine credits on 14 and eleven on 27**. West’s customer still has an unfinished transfer.
 
 Suppose the arcade reassigns card 27 to a new customer before the retry, leaving the credits on the card. Replaying West’s instruction would put both balances back at ten. The new customer would have paid for the old customer’s transfer.
 
-Keep the expected accounts with the instruction. Before retrying, take both locks again and verify who owns each card, whether the source has credit and whether the transfer is still allowed. Card reassignment must respect the same locks. Here I’d reject the retry and tell the customer the transfer didn’t go through.
+Keep the expected accounts with the instruction. Before retrying, take both locks again and verify who owns each card, whether the source has credit and whether the transfer is still allowed. Card reassignment must respect the same locks. Here the account check fails, so the service should reject the retry and tell the customer the transfer didn’t go through.
 
 If cancellation can arrive after a debit, releasing the locks alone can leave a credit missing. Finish the matching credit or undo the debit before exposing either balance, then establish which outcome occurred before deciding whether to retry.
 

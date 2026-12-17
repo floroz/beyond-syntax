@@ -1,10 +1,10 @@
 # Partition keys and sharding
 
-When one database can’t keep up with writes, which records can you move elsewhere? The answer depends on two things. **Which changes need one decision? How busy is the busiest group that must stay together?** Two equally busy databases could each sell the same last item.
+Two shops sell the same blue tent. The Coast warehouse has one left, and both shops have a customer ready to pay. Checkout is missing deadlines, so the team wants to give each shop its own database before the summer sale. Which database would get to promise that last tent?
 
-**Sharding** divides records among databases that can accept changes independently. We’ll call each database that can approve changes a **writer**. The **partition key** is the value the service uses to choose a writer. If every change to one stock count goes to the same writer, that writer can enforce the stock limit locally.
+**Sharding** divides records among databases that can accept changes independently. Each database that can approve changes is a **writer**. The **partition key** is the value the service uses to choose a writer. A shop ID would keep each shop’s orders together, but it would send these two purchases to different writers.
 
-You run checkout for two shops. Orders are starting to miss their deadlines, and the team wants to give each shop its own database before the summer sale. Each shop could then find all its orders in one place. Both sell the same blue tent. The Coast warehouse has one left. Who gets to promise it?
+A useful key has to pass two tests. **Which changes need one decision? How busy is the busiest group that must stay together?** The last tent exposes the first problem. A minute of peak traffic will expose the second.
 
 ## Keep competing decisions on the same writer
 
@@ -46,15 +46,15 @@ Camping changes one to zero and confirms 61. Hiking changes one to zero and conf
 
 You could still keep orders by shop if a common stock service decided who got the tent. Checkout would have to coordinate that claim with recording the order. What happens if the stock service grants a claim and the shop goes down before it saves the sale? You’d need a way to finish or release that claim safely.
 
-I’d route by **warehouse ID** here. Both shops send Coast orders to Coast’s writer. It alone can deduct Coast stock and record the sale, so the two orders compete for one row again. Hill can handle its own stock independently.
+Routing by **warehouse ID** keeps the stock decision and the order on one writer. Both shops send Coast orders to Coast’s writer, so the two orders compete for one row again. Hill can handle its own stock independently.
 
 The cost shows up when Camping asks for its order history. If it sells goods from Coast and Hill, the service must ask both writers and combine the results. If Hill is down, a list from Coast alone is incomplete.
 
 ## Find out which work the split would move
 
-Before paying that cost, I’d replay the busiest minute and find out what makes orders late.
+Before taking on that extra work, replay the busiest minute. Which requests made the orders late, and would moving stock records actually reduce that load?
 
-Suppose a report reads every stock row to list the tents at Coast. I’d narrow the query to those rows and check whether PostgreSQL can already use the primary key’s index, a lookup structure ordered by warehouse and item. If the report can tolerate older data, a read-only copy could serve it. Measure the combined change, including what happens when the copy falls behind and reports return to the writer.
+Suppose a report reads every stock row to list the tents at Coast. Narrow the query to those rows and check whether PostgreSQL can already use the primary key’s index, a lookup structure ordered by warehouse and item. If the report can tolerate older data, a read-only copy could serve it. Measure the combined change, including what happens when the copy falls behind and reports return to the writer.
 
 If deleting old orders stalls checkout, monthly **partitions** within one table could let the database retire a month at a time. That still leaves one writer. Only retire finished work. A stock reservation made in June might still be valid in July.
 
@@ -77,7 +77,7 @@ For the contract you can also choose **By depot**. Assume Coast has two depots, 
 
 <Exercise id="peak-assignment" title="Which partition key can handle the peak?" />
 
-At the original peak, putting Valley with Hill gives the second writer 120 updates. With three warehouses and two writers, someone always takes at least two warehouses. Three writers with one warehouse each can handle that peak.
+Moving Valley to the second writer also moves all 60 of its updates. That takes the first writer down to 60 but pushes the second up to 120. There’s no way to use the spare capacity in smaller pieces while a warehouse has to stay together. Three writers with one warehouse each can handle that peak.
 
 With the contract, Coast needs 115 updates, Valley 65 and Hill 60. Four writers would average just 60. With the warehouse key, one writer still has to take all 115 from Coast. This uneven concentration of work is called **skew**.
 
@@ -89,9 +89,9 @@ Splitting Coast into North and South puts 60 and 55 updates on the same writer a
 
 The design works because each stock unit belongs to exactly one depot. A query for all Coast orders must now reach both. The exercise assumes steady arrivals and ignores the cost of moving records. If writing a tent sale costs ten times as much as writing a stove sale, replay the actual mix on each writer before trusting these counts.
 
-**What if an order can now include a tent from North and a stove from South, but the customer wants both or neither?** North can successfully reserve the tent while South refuses the stove. A local rollback on South cannot free North’s tent. The service would have to coordinate the reservations and recover unfinished orders after failures. I’d keep single-depot fulfillment if the business can accept fewer combinations. If mixed orders are essential, include coordination in the design and measure the peak again.
+**What if an order can now include a tent from North and a stove from South, but the customer wants both or neither?** North can successfully reserve the tent while South refuses the stove. A local rollback on South cannot free North’s tent. The service would have to coordinate the reservations and recover unfinished orders after failures. Single-depot fulfillment avoids that recovery work if the business can accept fewer combinations. If mixed orders are essential, include coordination in the design and measure the peak again.
 
-When you review a proposed split, **trace two requests for the last unit and then place the busiest key**. If cheaper changes buy enough time, I’d keep one writer. Compare the time until demand exceeds capacity with the time to prepare, rehearse, migrate and retry a failed move. A split adds routing, temporary space for copies and a recovery problem. After a restore, the service must still know which writer owns every last tent.
+When you review a proposed split, **trace two requests for the last unit and then place the busiest key**. Cheaper changes can justify keeping one writer if they buy enough time to prepare a safe split. Compare the time until demand exceeds capacity with the time to prepare, rehearse, migrate and retry a failed move. A split adds routing, temporary space for copies and a recovery problem. After a restore, the service must still know which writer owns every last tent.
 
 <Editorial>
 

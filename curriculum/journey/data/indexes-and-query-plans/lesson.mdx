@@ -1,10 +1,10 @@
 # Indexes and query plans
 
-A database can use the index you just built and still take longer than a table scan. Should you remove it, add another column to it or keep it for a different query?
+A conference center adds an index to speed up booking lookups. The front desk can now quote a room fee almost instantly. At closing time, finance runs a report using the same index and waits longer than it would take to read every booking. How can the same shortcut help one query and slow down the other?
 
-An **index** stores selected fields in a structure that makes certain lookups cheap. A **query plan** is the route the database chooses to get the answer. Follow that route in two stages. How many records must it examine to find the matches? For each match, what else must it read to supply the answer?
+An **index** stores selected fields in a structure that makes certain lookups cheap. A **query plan** is the route the database chooses to get the answer. Finding a booking is only part of that route. If its fee is missing from the index, the database still has to visit the table to read it.
 
-You look after a conference center’s bookings. The front desk needs fees for one room while a customer waits. Finance wants fees across most of the building. Both queries need the same columns. The fraction of bookings they select is very different.
+Follow both queries in two stages. How many records must each examine to find the matches? How many trips back to the table does it then take to supply the fees for one room or for most of the building?
 
 ## An index can find a row and still need the table
 
@@ -70,7 +70,7 @@ The experiment used SQLite 3.54.0 and ran `ANALYZE` to collect statistics after 
 
 ### Which part of the index can the filter use?
 
-Imagine a third report. It asks for one hour across **all** rooms. Inside one room the starts are ordered, but the next room’s entries start at minute zero again. That hour doesn’t form one continuous stretch of this index. A database could search each room separately. For frequent time-only reports I’d test an index with `start_min` first. The same hour would sit together, at the cost of scattering the desk’s ten hours for one room across other rooms’ bookings.
+Imagine a third report. It asks for one hour across **all** rooms. Inside one room the starts are ordered, but the next room’s entries start at minute zero again. That hour doesn’t form one continuous stretch of this index. A database could search each room separately. Frequent time-only reports are a reason to test an index with `start_min` first. The same hour would sit together, at the cost of scattering the desk’s ten hours for one room across other rooms’ bookings.
 
 Even the way you write a filter can change the work. In this experiment, replacing `room = 7` with `room BETWEEN 7 AND 7` made SQLite use only the room bounds to navigate the index. It checked the time on all 1,000 entries for that room to find the same ten starts.
 
@@ -100,7 +100,7 @@ Those IDs cover ten hours of 100 rooms. Finance counts 90 rooms per hour, so the
 
 In a separate test on files, including the time to commit the changes, a batch took a median **1.83 ms** with the wider index and **0.68 ms** with the original. The file test and the in-memory reads measure different conditions. You can’t add those times to predict a day’s work.
 
-For frequent desk lookups and one closing report, I’d keep the room-and-start index and test a scan for finance. Even that index costs storage and work whenever someone reschedules a booking. If reports run constantly and fees rarely change, I’d try the covering index under real traffic.
+If the desk looks up rooms all day and finance runs one closing report, the room-and-start index serves the frequent query well. A scan is worth testing for the single report because it avoids maintaining a second copy of every fee throughout the day. If reports run constantly and fees rarely change, the balance shifts toward a covering index. Test that mix under real traffic, including the cost of rescheduling bookings.
 
 When you review a plan, **which values does the query still have to fetch after it finds a match?** Compare the best way to get them today with the cost of keeping another copy up to date.
 

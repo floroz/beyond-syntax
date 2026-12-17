@@ -1,10 +1,10 @@
 # Joins, grouping and counts
 
-You add a detail table to an existing report and a total changes, even though nobody edited the values you’re adding. Before adjusting the sum, check the **grain** of its input. What does one row represent, and how many times should that row’s value contribute?
+A record label adds songwriting credits to its catalog. A single with two three-minute tracks now shows a running time of nine minutes. Nobody changed the recordings or their durations. Where did the extra three minutes come from?
 
-A **join** pairs rows from two tables. If an order matches three payments, the joined rows describe three order–payment pairs. Summing the order value there counts it three times. **Grouping** combines rows with a common key so you can calculate one result per group. Where should that happen?
+The label needs both the running time and the number of credits on the sleeve. A duration belongs to a track, while a credit belongs to a track and a writer. To see why that distinction matters, follow the **grain** of the report, meaning what one row represents at each stage.
 
-A record label adds songwriting credits to its catalog. Now a single with two three-minute tracks shows a running time of nine minutes. The label needs both the running time and the number of credits on the sleeve. A duration belongs to a track. A credit belongs to a track and a writer.
+A **join** pairs rows from two tables. A track with two writers produces two track–writer pairs, each carrying the track’s full duration. **Grouping** combines rows with a common key so the report can calculate one result per group. Where should that happen if each writer gets credit but each track plays only once?
 
 ## Trace the rows that reach the sum
 
@@ -59,7 +59,7 @@ You could ask SQL to count each different track ID once with `COUNT(DISTINCT t.i
 
 ## Count credits before adding durations
 
-The catalog needs one line per release with its published track count, running time and total writing credits. I’d first group the original credits by track ID. `GROUP BY` puts all credits for the same track together. `COUNT(*)` counts the rows in each group and `AS n` names that count.
+The catalog needs one line per release with its published track count, running time and total writing credits. Grouping credits by track ID before joining gives each track a single count to carry alongside its duration. `GROUP BY` puts all credits for the same track together. `COUNT(*)` counts the rows in each group and `AS n` names that count.
 
 ```sql
 SELECT track_id, COUNT(*) AS n
@@ -73,7 +73,7 @@ Compare the three queries. **Add Sol as a third writer on Blue Room.** Which num
 
 <Exercise id="sleeve-duration" title="Compare the sleeve with playback" />
 
-With Sol, the raw left join adds Blue Room three times and Sketch once, for 720 seconds. The inner join loses Sketch and adds Blue Room three times, for 540. Grouping first keeps one row for each track. You still get **360 seconds**, and the credit count rises from two to three.
+With Sol, the raw left join adds Blue Room three times and Sketch once, for 720 seconds. The inner join drops Sketch and adds Blue Room three times, for 540. Grouping first changes the value attached to Blue Room from two credits to three while keeping a single row for its 180 seconds. That’s why the release still runs for **360 seconds** even as the credit count rises.
 
 There’s one more requirement. The label lists *Fog* even though it has nothing to play yet. Start with all three releases. Attach published tracks to each release with a left join, then attach the grouped credit counts with another. Here’s what reaches the sum with the original credits, before adding Sol.
 
@@ -125,7 +125,7 @@ Require valid track and writer IDs and enforce a unique pair in the credit table
 
 ## Keep the IDs the next question needs
 
-Grouping the full credit list costs work and discards the writer IDs. For a page showing just one release, I’d try counting credits only for its tracks. For a printed list of songwriters, I’d keep one row per credit.
+Grouping the full credit list costs work and discards the writer IDs. A page for one release can limit that work by counting credits only for its tracks. A printed list of songwriters needs one row per credit until the report knows which writers appear more than once.
 
 Suppose the label wants to invite every writer credited on a published track to a party. The original totals add up to three credits. Lei wrote on both Ink and Tin, so there are only two invitations. Counting unique writers per release and adding those counts would still invite Lei twice.
 

@@ -1,10 +1,10 @@
 # Snapshots and cache invalidation
 
-A save succeeds, the next page shows the old value, and someone suggests clearing the cache more often. Before changing the cache, ask **which changes this reader must see**. A page confirming your edit, a checkout and a report can require three different answers.
+At 09:02 you cut the price of a yellow raincoat from £80 to £60. The admin tool says *Saved*. You open the product page from the tool and see **£80**, even though the cache confirmed that it cleared the old price. Where could £80 have come from?
 
-A **snapshot** fixes which committed changes a database read can see. A **cache** lets later requests reuse a result from an earlier read. A result can be correct for its original snapshot and too old for its next reader.
+A **snapshot** fixes which committed changes a database read can see. A **cache** lets later requests reuse a result from an earlier read. A shopper who opened the page just before the sale could get an accurate answer for that moment. Saving that answer for the next visitor is where the trouble starts.
 
-At 09:02 you cut the price of a yellow raincoat from £80 to £60. The admin tool says *Saved*. You open the product page from the tool and see **£80**. You’re deciding whether this link can safely use the same fast page as a shopper.
+Before deciding whether an editor and a shopper can share the same fast page, ask **which changes this reader must see**. The link from *Saved* has one useful piece of evidence that a shopper arriving from a search result might lack.
 
 The shop numbers changes to each product in order. The main database committed your edit as revision 42. The £80 price was revision 41. The link needs to show **at least revision 42** of this raincoat. If a colleague has corrected the price again, that’s fine.
 
@@ -23,7 +23,7 @@ Suppose the admin tool waits for the cache to confirm the removal before showing
 | 09:02:01 | The shopper’s reply arrives. The service puts revision 41 in the empty cache. |
 | 09:02:02 | Your page finds revision 41 in the cache and shows £80. |
 
-The cache did everything the admin tool asked. At the instant it cleared the entry, the shopper’s reply was still on its way to the service.
+Clearing the entry removes a value that’s already there. It leaves no record of how new the next value must be. When the shopper’s reply finally arrives, the service sees an empty space and has no reason to reject revision 41.
 
 **Imagine the shopper’s reply arrives one second before the sale. What would your page show?**
 
@@ -99,11 +99,11 @@ To investigate the next incident, record the product, required and returned revi
 
 ## Choose a read that fits the promise
 
-For a handful of editors, I’d bypass the cache on the link from *Saved* and take a fresh snapshot on the main database. The extra reads go to the same database that handles sales.
+For a handful of editors, the link from *Saved* can bypass the cache and take a fresh snapshot on the main database. This keeps the check simple because the edit has already committed there. The cost is extra reads on the same database that handles sales.
 
 If that gets expensive, carry the saved revision with the editor’s request. Check every answer against it, even before the invalidation arrives. For an older or unversioned reply, try the main database within the page’s time budget. If that fails, tell the editor the updated price couldn’t be verified.
 
-**Would the same minimum work at checkout?** Suppose a colleague cuts the price again to £50 at revision 43 before checkout begins. Revision 42 passes the editor’s test and would still overcharge the buyer by £10. Suppose the shop promises to honor every change committed before the price check begins. I’d take a fresh snapshot on the main database and pause checkout if I can’t verify the price. A change after that snapshot falls outside this promise.
+**Would the same minimum work at checkout?** Suppose a colleague cuts the price again to £50 at revision 43 before checkout begins. Revision 42 passes the editor’s test and would still overcharge the buyer by £10. Suppose the shop promises to honor every change committed before the price check begins. Checkout then needs a fresh snapshot on the main database and must pause if it can’t verify the price. A change after that snapshot falls outside this promise.
 
 ### When newer answers make a report worse
 

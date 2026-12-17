@@ -1,10 +1,10 @@
 # Atomicity and locks
 
-A check like “is this free?” tells you what was true when you looked. If another request can claim the resource before you do, the check gives you no right to use it. When reviewing a reservation, find the moment when saying yes makes a second yes impossible.
+Two connections are uploading different parts of a video. Halfway through, the server gives both connections permission to write byte 750. Both checked that the byte was free, and the server runs just one thread. How did both checks pass?
 
-The check and the claim need to be **atomic**. Competing callers must see them as one operation. Even on a single thread, the code between those steps matters.
+The important interval is the time between checking the bytes and recording who may write them. If a second request can slip into that interval, the first answer may be out of date by the time the server acts on it.
 
-Consider an upload server. Several connections can write different parts of a video at once. The server must never give two active writers permission to overwrite the same byte. **Can you check the uploader’s account between checking the bytes and claiming them?**
+The check and the claim need to be **atomic**, so that competing callers see them as one operation. The server also needs to check each uploader’s account. **Where can that check go without opening a gap between the decision and the claim?**
 
 ## A pause can invalidate a good check
 
@@ -45,11 +45,11 @@ Now the original validation comes back. The token passes, so the server adds the
 
 <Illustration id="two-permissions" />
 
-A **lock** lets only one request at a time enter a section of code guarded by that lock. Suppose we lock the list for each read and each addition separately. Every one of those steps already ran alone. The second connection can still claim the bytes while the first waits for validation with the lock released.
+A **lock** lets only one request at a time enter a section of code guarded by that lock. Taking a lock for each read and a separate turn with the lock for each addition would reproduce exactly the sequence above. Both reads could finish before either addition. The question is which steps have to stay together.
 
 ## Make the decision when validation finishes
 
-If either connection may win, I’d move validation to the top of `claim`. Here’s the new function body.
+If either connection may win, validation can move to the top of `claim`. That puts the last possible pause before the server looks at the list, so any claim made during the wait will be visible when the check runs.
 
 ```ts
 const ok = await valid(token)
@@ -59,7 +59,7 @@ claims.push(part)
 return true
 ```
 
-The second connection still claims 500–1499 first. This time the original sees that claim when it resumes and `first` resolves to `false`. We spend a validation call even on a range that was already busy. An early check could reject obvious conflicts cheaply, but a “free” answer would still need checking again.
+The second connection still claims 500–1499 first. This time the original sees that claim when it resumes and `first` resolves to `false`. The extra cost is a validation call even for a range that was already busy. An early check could reject obvious conflicts cheaply, but a “free” answer would still need checking again.
 
 The last check and the addition run in one turn. Neither can pause or call back into another request, and only this thread can change the list. That’s what makes these two lines atomic here.
 
@@ -75,7 +75,7 @@ Go back to the original code. Take a lock before the overlap check and keep it t
 
 <Exercise id="lock-granularity" title="Who waits while the first connection validates?" />
 
-I’d use **one lock per file**. The original holds the video lock during validation. The photo uses its own lock and proceeds. Once the original records its claim and releases the lock, the second connection sees the overlap and gets refused. Release the lock on every exit, including validation failure and cancellation. On success, the recorded claim stays in force after the lock is free.
+With **one lock per file**, the original holds the video lock during validation while the photo proceeds under a different lock. Once the original records its claim and releases the lock, the second connection sees the overlap and gets refused. Release the lock on every exit, including validation failure and cancellation. On success, the recorded claim stays in force after the lock is free.
 
 A server-wide lock makes the photo wait too. A lock keyed by file and starting byte gives the video connections different locks for starts 0 and 500, even though they share 500 bytes. Both can get permission again.
 
@@ -94,7 +94,7 @@ const overlap =
 
 A start of 999 is less than the first end, 1000. A start of 1000 is safe. Validate that each range has positive length and fits in the file before comparing.
 
-Now add a second server process with its own list and locks. Send the **same** request to both. Even a server-wide lock in each process lets both say yes, because each sees its own empty list. I’d route all claims for a file to one owner while it’s active. Moving a busy file then requires handing over outstanding claims and stopping the old owner from issuing more. A shared store that checks and records the claim in one operation is another option, at the cost of a trip to that store.
+Now add a second server process with its own list and locks. Send the **same** request to both. Even a server-wide lock in each process lets both say yes, because each sees its own empty list. Routing all claims for an active file to one owner gives every request the same list to consult. Moving a busy file then requires handing over outstanding claims and stopping the old owner from issuing more. A shared store that checks and records the claim in one operation is another option, at the cost of a trip to that store.
 
 What if a new account limit allows only one active upload per customer across all files? A photo and a video from that customer now conflict too. Check the account limit and reserve the allowance together with the byte claim. Per-file locks alone can’t enforce that promise.
 
