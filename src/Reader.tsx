@@ -151,7 +151,8 @@ function ClassicReader(props: ClassicProps) {
   const essay = essays[id]
   const { Lab } = essay
   const path = '/lesson/' + id
-  const url = location.origin + path + (guidedStep ? '?view=guided#' + guidedStep : '')
+  const url =
+    (globalThis.location?.origin ?? '') + path + (guidedStep ? '?view=guided#' + guidedStep : '')
   const [active, setActive] = useState<Anchor>('decision')
   useEffect(() => {
     if (guidedStep) return

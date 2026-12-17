@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build --manifest && vite build --ssr src/prerender.tsx --outDir node_modules/.prerender --logLevel warn && node node_modules/.prerender/prerender.js",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test \"{tests,curriculum/journey}/**/*.test.ts\"",
     "test:e2e": "playwright test",
@@ -31,6 +31,7 @@
     "@axe-core/playwright": "4.14.1",
     "@mdx-js/mdx": "3.1.1",
     "@mdx-js/rollup": "3.1.1",
+    "@napi-rs/canvas": "^1.2.1",
     "@playwright/test": "1.59.1",
     "@types/mdast": "4.0.4",
     "@types/mdx": "2.0.14",

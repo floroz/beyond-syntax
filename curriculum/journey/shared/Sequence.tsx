@@ -20,10 +20,9 @@ export function Sequence({ title, frames, children }: Props) {
   const manualFocus = useRef<HTMLButtonElement | null>(null)
   const [step, setStep] = useState(0)
   const [visible, setVisible] = useState(false)
-  const [reduced, setReduced] = useState(
-    () => matchMedia('(prefers-reduced-motion: reduce)').matches,
-  )
-  const [mode, setMode] = useState<'play' | 'pause' | 'step'>(reduced ? 'step' : 'play')
+  // Reserve the controls' space until their handlers and motion preference are ready.
+  const [reduced, setReduced] = useState<boolean>()
+  const [mode, setMode] = useState<'play' | 'pause' | 'step'>('play')
   const last = step === frames.length - 1
   const playing = mode === 'play' && !last
 
@@ -38,6 +37,7 @@ export function Sequence({ title, frames, children }: Props) {
       setReduced(query.matches)
       if (query.matches) setMode('step')
     }
+    change()
     query.addEventListener('change', change)
     return () => {
       query.removeEventListener('change', change)
@@ -90,7 +90,12 @@ export function Sequence({ title, frames, children }: Props) {
           </div>
         ))}
       </div>
-      <div className="arch-transport" role="group" aria-label="Illustration playback">
+      <div
+        className="arch-transport"
+        role="group"
+        aria-label="Illustration playback"
+        style={{ visibility: reduced === undefined ? 'hidden' : undefined }}
+      >
         <Button ref={replay} onClick={toggle} disabled={reduced && step === 0}>
           {last || reduced ? (
             <>

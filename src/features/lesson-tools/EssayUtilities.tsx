@@ -13,7 +13,7 @@ export function EssayUtilities({ children, ...context }: ReportContext & { child
       <div className="essay-utilities">
         {children}
         <div>
-          <CopyAction action="lesson" text={location.origin + context.path} />
+          <CopyAction action="lesson" text={(globalThis.location?.origin ?? '') + context.path} />
           <Button onClick={() => setReport(true)}>
             <Bug /> Report a bug
           </Button>

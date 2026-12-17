@@ -30,7 +30,7 @@ function subscribe(refresh: () => void) {
 }
 
 export function useLastLesson(path: string | null) {
-  const last = useSyncExternalStore(subscribe, read)
+  const last = useSyncExternalStore(subscribe, read, () => null)
   useEffect(() => {
     if (!path) return
     try {

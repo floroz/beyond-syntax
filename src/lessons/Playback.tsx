@@ -31,15 +31,14 @@ export function usePlayback<K extends Id>(
   const [stage, setStage] = useState(draft?.stage ?? (restored ? steps : 0))
   const [auto, setAuto] = useState(false)
   const resultRef = useRef<HTMLDivElement>(null)
-  const [reduced, setReduced] = useState(
-    () => matchMedia('(prefers-reduced-motion: reduce)').matches,
-  )
+  const [reduced, setReduced] = useState(false)
   useEffect(() => {
     const mq = matchMedia('(prefers-reduced-motion: reduce)')
     const update = () => {
       setReduced(mq.matches)
       if (mq.matches) setAuto(false)
     }
+    update()
     mq.addEventListener('change', update)
     return () => mq.removeEventListener('change', update)
   }, [])
