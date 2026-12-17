@@ -1,6 +1,6 @@
 # Writing an engineering lesson
 
-Use [API contracts](journey/architecture/api-contracts/lesson.mdx) as a worked example. Before drafting, identify the engineering decision, the observation that explains it and one changed constraint that would make you reconsider. Check the evidence behind each claim. Keep invented assumptions distinct from observed behavior and retain source links in `<Editorial>`.
+Use [API contracts](journey/architecture/api-contracts/lesson.mdx) and [Module boundaries and coupling](journey/architecture/module-boundaries/lesson.mdx) as worked examples. Before drafting, identify the engineering decision, the observation that explains it and one changed constraint that would make you reconsider. Check the evidence behind each claim. Keep invented assumptions distinct from observed behavior and retain source links in `<Editorial>`.
 
 ## Give the reader a reason to care
 
@@ -8,6 +8,14 @@ Use [API contracts](journey/architecture/api-contracts/lesson.mdx) as a worked e
 2. **Show one case before asking for a choice.** Introduce each actor, who controls the outcome and just enough detail to follow the example. Place the explanation next to the first diagram. Save extra edge cases for when they change the decision.
 3. **Let the reader change something consequential.** Invite one concrete comparison. Show what happened, explain why in prose, recommend an approach under stated assumptions and name its cost. Give the worked answer even if the reader skips every control.
 4. **Return to practice.** Leave a question the reader can use on unfamiliar code. Read the headings alone. They should name the principles. Read the lesson without its neighbors. It should need no prior lesson, puzzle solving or unexplained notation.
+
+## Check what travels beyond the example
+
+Take away the company, the clock and the numbers. What could the reader now do in a code review or an incident? Give them the language to explain the mechanism, a reason to choose one approach and a case where another approach earns its keep. Work through the changed case. It can be a short paragraph, a second run of the experiment or a code change. Use whichever makes the difference easiest to see.
+
+For example, spotting that a 17-minute break violates a 20-minute minimum only checks whether the reader followed the story. Ask which files need to change when a supervisor can enter shifts in either order. Sharing the minimum leaves a comparison in both callers. Sharing the decision lets both benefit from one fix. Then ask what happens when only the form needs to collect a reason. Moving that response into the shared check would couple an unattended importer to a screen.
+
+Review the lesson twice. A reader who skips the controls should be able to explain why an outcome follows. A reader who uses them should be able to test a prediction. Give an independent reviewer a related situation that the lesson leaves unsolved and ask what they'd change, which evidence they'd seek and what would make them reconsider. Record any missing reasoning before adding more detail.
 
 ## Make the code traceable
 
@@ -21,6 +29,7 @@ During review, ask the learner to trace the inputs, result and one changed case.
 
 - **Illustrate** with `<Illustration id="…" />`. Draw the relationship in a still when space alone explains it. For timing or causality, let a recognizable object move between stable, labeled places. Change the receiving state on arrival. Keep the unaffected record visible. [Sequence](journey/shared/Sequence.tsx) supplies playback, captions, replay and reduced-motion stepping for preview illustrations. Render the settled scene for each zero-based step.
 - **Investigate** with `<Exercise id="…" title="…" />`. Start with a useful result. A reader should see which decision changes which consequence, repeat it and change their mind freely. Skip setup screens, scores and progress tracking.
+- Hold the workload or failure fixed while the reader changes a design where possible. If the skill is diagnosis, let them choose evidence or test a competing explanation. A timing control earns its place when it exposes a guarantee or a limit. If it only makes the reader hunt for the right number, change the control.
 - Use the reader’s warm paper, indigo accents and type. Give the cause and result more space than controls. Build the actual objects in the story, such as a ticket and a billing calendar. Reserve motion for the mechanism. Label states in words and offer the same explanation with motion off.
 
 ## Deliver the working lesson
