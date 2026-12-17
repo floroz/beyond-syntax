@@ -1,8 +1,10 @@
 # Paging and incident response
 
-You set the alerts for a taxi dispatch service. A **page** wakes the engineer on call. A ticket can wait for the next shift. To decide which one to send, work out what the engineer can still change by the time they’ve responded.
+If an alert wakes someone tonight, what can they still prevent by the time they act?
 
-A driver’s phone lights up with an offer for a station pickup. The offer has already expired. It’s the only one dispatch sent in the last minute. Is one late offer enough to justify a page?
+A **page** interrupts the engineer on call for an immediate response. A ticket can wait for the next shift. To choose, replay a failure twice. First let it run. Then mark when a signal would reach the engineer and how long a safe intervention would take. Compare the harm still preventable after that point with the cost of waking people, including false alarms.
+
+You set the alerts for a taxi dispatch service. A driver’s phone lights up with an offer for a station pickup. The offer has already expired. It’s the only one dispatch sent in the last minute. Is one late offer enough to justify a page?
 
 ## Count the offers a switch can save
 
@@ -14,22 +16,23 @@ Take a six-minute stall. One offer expires every minute. A page at the end of mi
 
 <Illustration id="station-switch" />
 
-Here’s the calculation in TypeScript. Each number in the list counts offers that would expire in that minute if nobody intervened.
+A tempting shortcut is to count every failure after the alert as preventable. This TypeScript check uses the end of the switch as the boundary. The inputs are minute numbers, starting at 1.
 
 ```ts
-const expired = [
-  1, 1, 1, 1, 1, 1
-]
-const pageMinute = 1
-const switchMinutes = 1
-
-const savedByMinute =
-  expired.slice(
+function canSave(
+  offerMinute: number,
+  pageMinute: number,
+  switchMinutes: number
+) {
+  return offerMinute >
     pageMinute + switchMinutes
-  )
+}
+
+canSave(2, 1, 1) // false
+canSave(3, 1, 1) // true
 ```
 
-The call to `slice(2)` skips two completed minutes. It leaves `[1, 1, 1, 1]`. Add those counts to get four offers. Wait for a second minute with expiries before paging and only three remain.
+The strict comparison matters. An offer in minute 2 expires while you’re switching. Waiting until the end of minute 2 to page would put minute 3 out of reach too.
 
 ## Compare the wake-ups with the benefit
 
@@ -66,7 +69,7 @@ A useful page might say “Station offers expired before display from 01:12. Che
 
 If the phones go silent, check how many offers dispatch sent. Send a test offer to a dedicated device outside the real ride pool to check delivery and reporting. A test phone in town can still miss a fault at the station.
 
-Before adding a page, replay it with the time your team actually takes to respond. If the same short burst ends before anyone can help, give someone the daytime job of preventing tomorrow’s burst.
+Some incidents need a page even after the initial burst is over. Suppose dispatch sent two drivers to each pickup. The sender is healthy again, yet two drivers could still arrive and charge a passenger. Page the dispatcher who can contact them before pickup. If the duplicate notices were only internal test messages and nothing can still happen, file a ticket. The useful deadline belongs to the harm you can prevent.
 
 <Editorial>
 

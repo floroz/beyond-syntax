@@ -1,3 +1,4 @@
+import { Button } from '#ui/Button'
 import { Alert } from '#ui/Alert'
 import { useState } from 'react'
 import './boarding.css'
@@ -8,14 +9,25 @@ function clock(minutes: number) {
 
 export default function Exercise() {
   const [delay, setDelay] = useState(5)
+  const [fifo, setFifo] = useState(false)
   const urgent = 40
   const byNine = delay * 3 + (10 - delay) * 5
-  const waiting = Math.max(0, urgent - byNine)
+  // The first 50 in arrival order are due later. At most 50 older jobs fit by 09:00.
+  const served = fifo ? 0 : Math.min(urgent, byNine)
+  const waiting = urgent - served
   const finished = delay + Math.ceil((90 - delay * 3) / 5)
   const urgentDone = delay + Math.ceil((urgent - delay * 3) / 5)
   return (
     <>
       <p>After six arrivals a minute, three places remain for older work. Help adds two.</p>
+      <div role="group" className="exercise-controls" aria-label="Order for the backlog">
+        <Button variant="outline" aria-pressed={!fifo} onClick={() => setFifo(false)}>
+          Earliest deadline
+        </Button>
+        <Button variant="outline" aria-pressed={fifo} onClick={() => setFifo(true)}>
+          Arrival order
+        </Button>
+      </div>
       <label className="boarding-delay">
         <strong>Help starts at {clock(delay)}</strong>
         <input
@@ -36,12 +48,12 @@ export default function Exercise() {
         </span>
       </label>
       <div className="boarding-strip">
-        <strong>{Math.min(urgent, byNine)} of 40 urgent corrections in by 09:00</strong>
+        <strong>{served} of 40 urgent corrections in by 09:00</strong>
         <div className="boarding-minutes">
           {Array.from({ length: 10 }, (_, i) => {
             const done = 3 * i + 2 * Math.max(0, i - delay)
             const places = i < delay ? 3 : 5
-            const due = Math.min(places, Math.max(0, urgent - done))
+            const due = fifo ? 0 : Math.min(places, Math.max(0, urgent - done))
             return (
               <div
                 key={i}
@@ -63,11 +75,11 @@ export default function Exercise() {
         <div className="boarding-key">
           <span>
             <i data-seat="urgent" />
-            {Math.min(urgent, byNine)} urgent
+            {served} urgent
           </span>
           <span>
             <i data-seat="later" />
-            {Math.max(0, byNine - urgent)} later
+            {byNine - served} later
           </span>
         </div>
         <div>
@@ -86,8 +98,10 @@ export default function Exercise() {
           : delay === 10
             ? 'Only three places a minute until the deadline.'
             : `${delay} × 3 + ${10 - delay} × 5 = ${byNine} places by 09:00.`}{' '}
-        {waiting > 0 && 'Arrange another way to board for those passengers. '}On this schedule all
-        90 finish at {clock(finished)}.
+        {fifo
+          ? 'The first 50 in line all have later deadlines. Move urgent corrections ahead of them. '
+          : waiting > 0 && 'Arrange another way to board for those passengers. '}
+        On this schedule all 90 finish at {clock(finished)}.
       </Alert>
     </>
   )

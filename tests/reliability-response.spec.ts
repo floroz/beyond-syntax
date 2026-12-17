@@ -33,6 +33,13 @@ test('the optimistic accepted-only discount score still misses 99%', async ({ pa
   await expect(status).toContainText('198 successes needed')
   await assumed.press('Space')
   await expect(status).toContainText('196/199')
+  await lab.getByRole('button', { name: 'Server acceptance' }).press('Space')
+  await expect(status).toContainText('199/199 (100%)')
+  await expect(assumed).toHaveCount(0)
+  await lab.getByRole('checkbox', { name: /accepted/ }).press('Space')
+  await expect(status).toContainText('199/200 (99.5%)')
+  await lab.getByRole('button', { name: 'Visible decision' }).press('Enter')
+  await expect(status).toContainText('196/200 (98%)')
 })
 
 test('the paging delay includes a full minute and persistence resets on no traffic', async ({

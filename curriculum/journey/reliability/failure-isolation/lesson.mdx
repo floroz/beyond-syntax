@@ -1,8 +1,10 @@
 # Failure isolation and circuit breakers
 
-You maintain a cloud drive. The workers that list customers’ files also handle purchases of extra storage. Only the purchases need the payment provider. When it stops answering, people can’t even open their file lists.
+A payment provider stops answering. Why should that keep people from opening a list of their files?
 
-You can limit how many payments run at once. Where should you enforce that limit? The aim of **failure isolation** here is to keep enough workers free for file requests even while every payment stalls.
+A request can depend on a service it never calls. If purchases and file requests use the same workers, stalled purchases can take every place. **Failure isolation** means limiting how much of a shared resource one failing path can consume, so unrelated work can still finish.
+
+You maintain a cloud drive that sells extra storage. Follow a purchase until it starts waiting. Which resources does it already hold, and which of those does a file request need before its deadline?
 
 ## A timeout comes too late for the first rush
 
@@ -73,7 +75,11 @@ Save a purchase reference before sending payment. After a timeout, show *Pending
 
 If a late charge arrives, apply the upgrade once or arrange a refund and tell the buyer. Releasing a worker settles none of that work.
 
-On your next review, follow a healthy request while another call stalls. Even separate worker pools can exhaust a shared set of database connections. Which resource does the healthy request need first, and can it still get one before its deadline?
+## Follow the next shared resource
+
+Suppose you give purchases and file lists separate worker pools. Both still use the same four database connections. If four purchases each open a transaction and keep it open during the payment call, the file workers can be idle and still unable to fetch a list.
+
+I’d save the pending purchase, commit and release the connection before calling the provider. A second transaction can record the reply. Now a crash can leave a pending purchase to investigate, so keep that reference and a way to check it. If you genuinely must hold a connection throughout, reserve some connections for file requests. That protects lists at the cost of leaving capacity idle when only buyers show up.
 
 <Editorial>
 

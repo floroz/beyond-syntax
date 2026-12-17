@@ -1,8 +1,10 @@
 # Disaster recovery
 
-You’re responsible for the design files at an architecture studio. A cleanup job has deleted the library staircase drawing, its notes and the attached model. You check the spare database. It copied the deletion perfectly.
+A cleanup job deletes a drawing. You check the spare database. It copied the deletion perfectly.
 
-Your **disaster recovery** plan needs to get the architect back to work while protecting everyone else’s edits. You have a backup and a continuous log of database changes. You can restore the backup and replay the log in order up to a point you choose. Where should you stop, and where should you put that copy?
+**Disaster recovery** gets a usable service back after serious damage. For a bad write, first find a point in history before it took effect. Then decide how much of that history you can safely bring back. Replacing everything also replaces the good changes people made while you were investigating.
+
+You run an architecture studio’s design service. The job erased a library staircase drawing, its notes and the attached model. You have a backup and a continuous log of database changes. Restoring the backup and replaying that log in order up to a chosen point is **point-in-time recovery**. Where would you stop, and where would you put the copy?
 
 ## What a full restore would undo
 
@@ -56,7 +58,11 @@ From discovery to reopening, the team took 14 minutes. **Does that meet the 15-m
 
 The clock starts at 08:02. At 08:13 the private copy is ready. At **08:19** the architect can open the model, the contractor is denied and the roof measurement is correct. That’s **3 + 8 + 6 = 17 minutes**, two over the time limit. There’s no gap in the recovered work, so the five-minute loss target is met. A successful restore can still leave you with a slow recovery.
 
-For a lobby display holding only yesterday’s approved design, I’d replace the whole damaged database from a verified copy if nothing has changed since. Give the display a visitor comment box and you need to account for today’s comments before taking that shortcut.
+## When a whole restore is safer
+
+For a lobby display holding only yesterday’s approved design, I’d replace the whole damaged database from a verified copy if nothing has changed since. That avoids writing a custom repair during an outage.
+
+Add a visitor comment box. A whole restore now erases today’s submissions. If the comments live in a separate store and the display still uses the same design IDs, leave that store alone. If comments live with the drawings, preserve them first or repair only the design. Rehearse opening a comment on its intended drawing. A count of recovered comments can’t tell you whether the links survived.
 
 <Editorial>
 

@@ -1,8 +1,10 @@
 # Reconciliation
 
-You’re on call for a ferry company after a cancelled sailing. The company promised a travel voucher to each of 52 named passengers. Your dispatch queue is empty. The tour operator wants to know whether everyone has a voucher and whether you’ll resend any that are missing.
+The outage is over and the queue is empty. A customer is still waiting. Before you replay yesterday’s jobs, how do you tell which ones actually need to run?
 
-The ferry app records who’s owed a voucher. A partner issues the vouchers. **Reconciliation** means comparing what you owe with what actually happened, then settling each difference. The queue tells you what your workers have left to send. Only the partner can tell you what it issued.
+**Reconciliation** compares what you owe with what happened. Get the first list from the system that accepted the promise and the second from the system that carried it out. Match them by the thing promised. One person can have several attempts under different request IDs. Look for missing results, extras and wrong amounts. Keep uncertain attempts separate from definite failures.
+
+A ferry company promised one €40 voucher to each of 52 passengers after cancelling sailing F12. The ferry app has their names. A partner issues the vouchers. The app’s queue tells you what your workers have left to send. Only the partner can tell you what it issued.
 
 ## Two sends, one batch
 
@@ -40,11 +42,17 @@ Put the group travel lead in charge of all further sends for F12 and agree when 
 
 Suppose Gull and Tern are the only requests and authorization still stands. You can resend the identical request under Tern if the partner guarantees one issue across all attempts, including late arrivals. Use a fresh ID only after confirming Tern can never issue and all 34 vouchers are still owed. If you can’t establish that, keep those names open.
 
-Try changing the evidence. A colleague prepared a replacement called Wren for the same 34 people. In this drill Wren either issued all 34 or never went out. All new sends are paused, the vouchers are still authorized and the partner has ruled out any other attempts. **If Tern failed permanently, what would you need to know about Wren?**
+A colleague prepared a replacement called Wren for the same 34 people. In this drill Wren either issued all 34 or never went out. All new sends are paused, the vouchers are still authorized and the partner has ruled out any other attempts. **If Tern failed permanently, what would you need to know about Wren?** Compare holding new sends with issuing a fresh batch. In the replay the new batch always succeeds.
 
-<Exercise id="tern-report" title="How many vouchers can the travel lead safely replace?" />
+<Exercise id="tern-report" title="Does another batch repair a gap or create duplicates?" />
 
 If Wren issued all 34, replace none. If Wren never went out and Tern failed permanently, replace all 34. If both issued, ask the partner to resolve the duplicates. Check both lists again before closing the sailing. Each passenger should have exactly one €40 voucher, every voucher should belong on the list and no attempt should still be able to issue an extra one.
+
+## Match the promise even when the totals agree
+
+Suppose the partner now reports exactly 52 vouchers. One passenger appears twice and another never appears. Counting batches or comparing the total value would miss both errors. Match each voucher to a sailing, a passenger and the promised amount. Investigate unexpected vouchers as well as missing names.
+
+For an email campaign the promise might instead be one delivery **per subscription**. Two people can share an address. Removing duplicates by address would silently drop a legitimate delivery. Choose the identity of the obligation before writing the comparison.
 
 ## When the missing work has a deadline
 
@@ -58,11 +66,15 @@ The terminal can apply nine corrections a minute, allowing for retries. Each tak
 
 Ten minutes give you 90 places. New arrivals need 60 of them. Even the best order that keeps arrivals on time leaves **10 of the 40 urgent passengers** waiting at 09:00. Moving all 40 to the front simply gives at least ten new arrivals a late correction. I’d call the terminal supervisor now.
 
-## How long can help take?
+## Reserve capacity for the earliest deadlines
 
 The supervisor can add two places a minute. With immediate help you can finish five old corrections each minute, after the six new ones. The urgent 40 finish at **08:58**. All 90 finish at **09:08**.
 
-<Exercise id="boarding-window" title="Move the supervisor’s arrival" />
+The 50 later corrections arrived first. Keep reserving six places a minute for new arrivals. Does bringing in help immediately save anyone on the urgent list if you process the backlog in arrival order?
+
+<Exercise id="boarding-window" title="Compare arrival order with earliest deadline first" />
+
+With help from the start, the terminal finishes 50 older corrections by 09:00. In arrival order **all 40 urgent corrections still miss**. Sorting by deadline changes who makes the sailing even though the same number finish. With urgent work first, how late can help arrive?
 
 If help takes five minutes, you have **5 × 3 + 5 × 5 = 40** places for urgent work. A six-minute wait gives you **6 × 3 + 4 × 5 = 38**. That extra minute leaves two passengers needing another way onto the list.
 
@@ -72,7 +84,7 @@ If a supervisor can make independent corrections by phone, agree which two they�
 
 ---
 
-*Sources.* The ferry and voucher service are fictional. The [deadline arithmetic](../../../../research/extensions/review/reliability.md#independent-checks-and-editorial-decisions) is illustrative. [GitHub reported dropping expired work](../../../../research/investigations/recovery.md#can-the-backlog-finish-before-it-expires), a reason to count deliveries separately. The voucher batches adapt [a missing payment reply](../../../../research/knowledge/commitment.md#after-the-reply-disappears) by analogy. The partner's guarantee is an assumption.
+*Sources.* The ferry and voucher service are fictional. The replacement sends and arrival order are hypothetical. The [deadline arithmetic](../../../../research/extensions/review/reliability.md#independent-checks-and-editorial-decisions) is illustrative. [GitHub reported dropping expired work](../../../../research/investigations/recovery.md#can-the-backlog-finish-before-it-expires), a reason to count deliveries separately. The voucher batches adapt [a missing payment reply](../../../../research/knowledge/commitment.md#after-the-reply-disappears) by analogy. The partner's guarantee is an assumption.
 
 [Reliability and Production Engineering](../README.md) · [Full sequence · Closing incident →](../../reopening/lesson.mdx)
 

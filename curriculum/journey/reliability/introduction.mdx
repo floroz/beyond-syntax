@@ -1,4 +1,6 @@
-As the engineer on call for a messaging service, you have two decisions to make after an outage. Can you keep taking new messages? What should you do about the ones you already accepted?
+People start seeing their messages arrive again. Can you tell support the outage is over?
+
+Separate two decisions. **Can we safely accept new work?** Look at the results people are getting now, under real traffic. **Have we kept the promises we already made?** Trace each unresolved request to the place where someone can confirm the result.
 
 **Reliability** is how consistently people get the result they depend on. **Production engineering** is the work of running, changing and repairing the live service so it can keep that promise.
 
@@ -17,6 +19,8 @@ The test on your phone shows one delivery worked. I’d keep taking new messages
 Ask each inbox to look up the original message ID. A match can settle a case. An empty result can mean a worker is still on the way. Retry the same message under its original ID only if the inbox guarantees one copy across every possible arrival. If it forgets IDs after a day and yesterday’s worker can still arrive tomorrow, keep investigating.
 
 Suppose new deliveries are healthy and the shift change is still unconfirmed. Give the customer a specific update. “New messages are arriving again. We’re still checking your shift change. We’ll update you in ten minutes.”
+
+Now suppose the outage delayed login codes. A code expires after five minutes. Even if you could guarantee a single delivery, replaying an hour-old code won’t get anyone signed in. Stop those sends and let affected customers request a fresh code. Check that the old codes stay invalid. A shift change and a login code can have the same delivery history and need different repairs.
 
 ## Where to start
 

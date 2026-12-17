@@ -76,7 +76,27 @@ test('only a permanent failure with no replacement permits a fresh voucher batch
     await expect(report.locator('.tern-places i')).toHaveCount(
       outcome === 'Issued all 34' ? 68 : 34,
     )
+    await report.getByRole('button', { name: 'Issue under a fresh ID' }).press('Enter')
+    await expect(report.locator('.tern-places i')).toHaveCount(
+      outcome === 'Issued all 34' ? 102 : 68,
+    )
+    await expect(result).toContainText(
+      outcome === 'Issued all 34'
+        ? '68 extras'
+        : outcome === 'No match yet'
+          ? 'add a third'
+          : 'Resolve the 34 duplicates',
+    )
     await wren.press('Space')
+    await expect(result).toContainText(
+      outcome === 'Issued all 34'
+        ? 'two vouchers'
+        : outcome === 'No match yet'
+          ? 'could still add 34 duplicates'
+          : 'now has one voucher',
+    )
+    await report.getByRole('button', { name: 'Hold new sends' }).press('Space')
+    await expect(result).toContainText(alone)
   }
 })
 
@@ -106,6 +126,11 @@ test('two Gull sends issue once and a sixth minute of delay strands two passenge
   await expect(result).toContainText('08:58')
   await expect(result).toContainText('09:08')
   await expect(boarding.locator('[data-seat=later]:not(i)')).toHaveCount(10)
+  await boarding.getByRole('button', { name: 'Arrival order' }).press('Space')
+  await expect(result).toContainText('40 urgent passengers still waiting')
+  await expect(result).toContainText('09:08')
+  await expect(boarding.locator('[data-seat=later]:not(i)')).toHaveCount(50)
+  await boarding.getByRole('button', { name: 'Earliest deadline' }).press('Enter')
   await delay.press('End')
   await expect(result).toContainText('10 urgent passengers still waiting')
 })
