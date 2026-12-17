@@ -1,38 +1,48 @@
 # API contracts
 
-The line after a function call can make a promise to someone. A confirmation screen might say “You won’t be charged” as soon as this TypeScript call succeeds.
+A customer wants to skip July’s payment and keep the subscription going in August. One minute before the payment is due, they tap *Cancel renewal*. The app calls a function, waits for it to succeed and shows “You won’t be charged.” At noon, the customer gets a receipt for July’s payment.
+
+Here’s the TypeScript call behind that confirmation screen.
 
 ```ts
 const reply =
   await cancelSubscription(108)
 ```
 
-Here 108 identifies a subscription. The `await` pauses this function until the call succeeds or fails. Does success mean someone received a request, or that the next charge can no longer happen?
+The number `108` identifies the subscription. The `await` tells this function to wait for a result before it continues. If the call succeeded, how could the customer still have been charged?
 
-An **API contract** sets out what the caller must supply, what each result guarantees and what the caller can assume after a failure. To review one, work backwards from the next line of code. **What must already be true for that line to be safe, and who can make it true?**
+An **API contract** describes what the caller must supply, what each result guarantees and what the caller can assume if the call fails. A useful way to review a contract is to start with the next line of code. **What must already be true for the app to say “You won’t be charged,” and which system can make it true?**
 
 ## What a successful response guarantees
 
-Suppose the customer wants to stop July’s payment. In this service, the web app sends the subscription ID to support. Support saves a case. Here the value of `reply` is `{ caseId: "S-41" }`. Only billing can change the renewal schedule.
+In this service, the web app sends cancellation requests to support. As soon as support saves a case, it sends back a reference. For this customer, the value of `reply` is `{ caseId: "S-41" }`.
 
-At noon, billing charges every renewal still due. Watch what happens when the customer selects *Cancel renewal* one minute earlier.
+Billing keeps a separate schedule. At noon it charges every renewal still marked as due. Only billing can change that schedule, so the timing of the handoff from support matters.
+
+Follow the request from the web app to support and back. When the case number reaches the app, what does billing’s calendar say about July?
 
 <Illustration id="cancellation-timeline" />
 
-At 11:59 support saved case S-41. The app can show *Request received* and give the customer a reference. At noon billing still had July scheduled, so it charged the customer. When support contacted billing at 12:02, the charge was final. A refund is a separate operation.
+At 11:59, support has saved case S-41 and billing still has July on its schedule. Both records are accurate. The app can safely show *Request received* and give the customer the case number, because that’s exactly what support has confirmed.
 
-Both systems did exactly what we asked. We gave the web app a way to open a case and named it as though it cancelled a subscription.
+Billing charges July at noon because it has yet to hear from support. By the time support asks billing to stop the renewal at 12:02, the charge is final. Getting the money back would require a refund, which is a separate operation.
+
+The name `cancelSubscription` makes it easy to miss that gap. An engineer reading the call sees the outcome the customer wants, while the implementation only opens a case.
 
 ## Ask the system that controls the outcome
 
-Looking at the original call, I’d change the input first. The subscription ID tells us whose schedule to change. Which payment does the customer mean? After noon, “the next unpaid renewal” would mean August.
+Suppose the app could reach billing directly. What should it send? Subscription `108` has a payment due in July and another in August. Both belong to the same subscription, so its ID alone leaves billing to work out which payment the customer meant.
 
-When the customer selects July, keep the unique ID of that renewal with the request. Suppose it’s `"R7"`. Only someone authorized to manage the subscription may use it. Now we can offer two different operations.
+A tempting rule is to cancel the next unpaid renewal. At 11:59 that would be July. If the request arrives at 12:02, billing has already charged July, so the very same instruction would cancel August instead. The customer would pay for the month they wanted to skip and lose the renewal they wanted to keep.
 
-- **Record a request with support.** `openCase("R7")` returns a reference for follow-up. July may still be charged.
-- **Ask billing to cancel July.** `cancelRenewal` checks and updates the same record the noon job uses.
+The app can avoid that mistake by saving the renewal ID when the customer selects July. Suppose July’s ID is `"R7"`. It still identifies July after the charge goes through. The service must also check that the caller has permission to manage the subscription.
 
-Here `declare` describes the billing call without showing its implementation. For a valid renewal and an authorized caller, the type `Decision` lists the two answers the app can get back. The `Promise` means the app has to wait for one of them or handle a failure.
+With the payment identified, the app can offer two operations with different guarantees.
+
+- **Record a request with support.** `openCase("R7")` gives the customer a reference for follow-up. July stays on the schedule until billing acts.
+- **Ask billing for a decision.** `cancelRenewal("R7")` asks billing to check July’s status and cancel it if the charge hasn’t gone through.
+
+Here’s how the second contract might look in TypeScript. For an authorized caller and a valid renewal, `Decision` lists the two answers billing can give. The `declare` keyword describes the function without showing its implementation, and `Promise` means the answer will arrive asynchronously. The call can also fail.
 
 ```ts
 type Decision =
@@ -47,37 +57,46 @@ const decision =
   await cancelRenewal("R7")
 ```
 
-If billing removes R7 from the schedule, `decision` is `"cancelled"`. The app can promise the job will skip July. If it gets `"already charged"`, tell the customer the charge stands. Either result leaves August alone.
+If billing returns `"cancelled"`, it has removed R7 from the schedule and the app can promise there will be no July charge. If billing returns `"already charged"`, the app can explain that it’s too late to stop the payment. Either way, August stays on the schedule.
 
-The type alone can’t prevent a race. Billing checks and changes the schedule in one indivisible operation, and its charge job follows the same rule. If a cancellation and a charge arrive together at noon, whichever billing records first wins. A promise to honor every tap before noon would require a different design.
+How can billing keep that promise if the cancellation arrives just as the noon job runs? Imagine the job reads “July due,” then billing cancels July, and the job charges the customer using the value it read a moment earlier. The app could receive `"cancelled"` even though the customer paid.
 
-**Try asking billing directly at 11:59.** Then move the tap past noon or cut the connection to billing. Compare an unavailable link with losing just the reply. Which answer can the app give immediately? What ends up on the statement?
+To prevent that race, billing makes the check and the change to July’s record one indivisible operation. The charge job follows the same rule. Whichever operation goes first changes what the other one is allowed to do. That’s why the deciding moment is when billing records the change, even if the customer tapped the button earlier.
+
+**Try switching from support to direct billing at 11:59.** Before moving the tap to 12:02, predict what will change on the statement. Then return to 11:59 and compare an unavailable billing link with losing only the reply. Can the app tell those two failures apart?
 
 <Exercise id="cancellation-designs" title="Compare the reply with the July statement" />
 
-In this example, the direct request sent at 11:59 arrives quickly enough for billing to record the cancellation before noon. The app can confirm that July’s renewal won’t be charged. At 12:02 the same call gives a definite answer, but the money has already gone.
+With a working connection at 11:59, the direct request reaches billing in time to take July off the schedule. Going through support adds a three-minute wait in this example, which puts the request on the other side of the cutoff. At 12:02, even a direct call can only confirm that the charge has already gone through.
 
 ## A timeout leaves the outcome open
 
-With the billing link unavailable at the tap, the request never reaches billing. The noon job still runs. From inside the web app, a lost reply after a successful cancellation would look the same. **A timeout alone can’t tell you which happened.**
+At 11:59 the app sends a cancellation and waits, but no reply arrives. From the app’s point of view, two very different events look the same.
 
-Keep *Checking July renewal* on screen. When the connection recovers, the app looks up the same July ID. The app checks three minutes after the tap. If the 11:59 request never arrived, billing confirms the charge. If only the reply was lost, billing confirms the cancellation.
+- **The request never reached billing.** July stays on the schedule, so the noon job charges the customer.
+- **Billing cancelled July and the reply was lost.** The noon job skips July, but the app never receives the confirmation it needs to tell the customer.
 
-What if the connection returns before noon and July is still scheduled? A lookup alone won’t stop the charge. I’d make billing accept the same cancellation again. If July is already cancelled it returns *July cancelled* again, with no further effect. With that guarantee the app can retry promptly using the saved ID, even if the first request is still on its way. If the answer is still missing, hand the unresolved request to support for follow-up.
+**A timeout tells the app that it stopped waiting.** It says nothing about which of those events took place. The app can show *Checking July renewal* while it looks for an answer.
 
-I’d use the direct call when a customer needs a decision about July’s payment now. The cost is that a billing outage can leave them waiting. For changes reviewed at the end of the month, I’d take requests through support. Customers can get a reference while billing is unreachable, and the team takes on the work of resolving every case.
+In the example, the connection recovers and the app checks R7 three minutes after the tap. By 12:02, billing can confirm either the charge or the cancellation. Asking for the next unpaid renewal would tell the app very little, because August could be next in both cases.
+
+What if the connection comes back before noon and July is still due? The first request might be delayed, and waiting for it could cost the customer the chance to cancel. A safe retry requires one more guarantee from billing. Repeating a cancellation for R7 must leave an already cancelled renewal unchanged and return the same confirmation. The app can then send the request again without worrying about which copy arrives first.
+
+For a payment due in a minute, a direct call gives the customer the best chance of getting a decision in time. The cost is that a billing outage can leave them waiting. If the app still can’t confirm the outcome after retrying, support needs a way to follow up.
+
+For changes that staff review at the end of the month, a case number may be all the customer needs today. Support can issue one even while billing is unreachable, as long as the team takes responsibility for resolving each case.
 
 ## Can checkout promise a seat?
 
-A ticketing app calls `findSeat("B4")`. It returns “available.” The next line takes a nonrefundable payment. Is that safe?
+A ticketing app calls `findSeat("B4")` and gets back “available.” The next line takes a nonrefundable payment. What would the booking system have to guarantee to make that line safe?
 
-Two customers can both see an available seat before either pays. An availability check is enough to draw a seating plan. Charging someone needs a stronger guarantee.
+Two customers can load the same seating plan while B4 is free. If the first customer buys it while the second is entering card details, the second customer’s availability check was accurate when it ran. It gave them no claim on the seat.
 
-I’d ask the booking system to reserve B4 for this order in one operation that excludes other buyers. Only take payment when the reservation is confirmed and remains valid through payment. Holding seats costs inventory while customers decide, so the booking system needs a way to release abandoned reservations.
+Before taking payment, checkout needs a reservation that holds B4 for this order and excludes other buyers through payment. The booking system must check availability and reserve the seat in one operation. Holding seats takes them off the market while people decide, so the system also needs a way to release abandoned reservations.
 
-If the reservation reply disappears, look up the order. An empty result can mean the first request is still on its way. Keep the order pending until the booking system confirms the reservation or rules it out. Otherwise a customer who picks another seat could end up holding both.
+If the reservation reply disappears, checkout can look up the order. An empty result might mean the first request is still on its way. Offering another seat immediately risks reserving both, so checkout should keep the order pending until the booking system confirms the reservation or rules it out.
 
-Test the contract by asking for the same seat from two checkouts at once. Both may see “available.” At most one should get permission to charge for it.
+Here’s a test for the contract. Ask two checkouts to reserve B4 at the same time. Both may have seen “available,” but **at most one should get permission to charge for that seat**.
 
 <Editorial>
 

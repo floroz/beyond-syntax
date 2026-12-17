@@ -9,6 +9,14 @@ Use [API contracts](journey/architecture/api-contracts/lesson.mdx) and [Module b
 3. **Let the reader change something consequential.** Invite one concrete comparison. Show what happened, explain why in prose, recommend an approach under stated assumptions and name its cost. Give the worked answer even if the reader skips every control.
 4. **Return to practice.** Leave a question the reader can use on unfamiliar code. Read the headings alone. They should name the principles. Read the lesson without its neighbors. It should need no prior lesson, puzzle solving or unexplained notation.
 
+## Give the reasoning room
+
+Let the decision set the length of the explanation. Before recommending a change, show what could go wrong with the original design and why the change prevents it. In API contracts, let the same instruction mean July before noon and August after noon. Once the reader can see how the wrong payment gets cancelled, a stable renewal ID has a purpose.
+
+Use the people and systems in the example as the subjects of the explanation. Address the reader directly when inviting a prediction, an experiment or a code review. When recommending an approach, name the condition that favors it and the cost the team accepts.
+
+Read the passage aloud. If two short sentences leave the reader to supply a missing “because,” explain the connection. Keep a short sentence when it helps an important point land. Cut repetition before cutting reasoning.
+
 ## Check what travels beyond the example
 
 Take away the company, the clock and the numbers. What could the reader now do in a code review or an incident? Give them the language to explain the mechanism, a reason to choose one approach and a case where another approach earns its keep. Work through the changed case. It can be a short paragraph, a second run of the experiment or a code change. Use whichever makes the difference easiest to see.
