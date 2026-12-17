@@ -10,9 +10,11 @@ When working on paper, pause at each exercise before reading the worked answer.
 
 ## Reviewing the proposed interactions
 
-Look for an `<Exercise>` in a lesson or the closing incident. Its ID points to `exercises/<id>/prompt.md` in the same folder. For example, compare the [benchmark exercise](performance/tail-latency-and-throughput/exercises/tournament-latency/prompt.md) with the [original question and worked answer](performance/tail-latency-and-throughput/original.mdx). What could you change on screen, and what would you see that might change your mind?
+Open [Tail latency and throughput](performance/tail-latency-and-throughput/lesson.mdx) in the [running preview](http://127.0.0.1:5173/preview/performance/tail-latency-and-throughput). Follow player 3 through the queue. Switch from tournament players to the test script. Why does the same lookup now meet the deadline?
 
-Each prompt is a brief for an author or an LLM. A reviewed implementation lives beside it in `Exercise.tsx`. See the [authoring decision](../../docs/adr/0003-mdx-lesson-authoring.md) for how the app uses these files. The `<Editorial>` block at the end of each essay keeps sources and route links available here in the repository.
+Compare the [illustration brief](performance/tail-latency-and-throughput/illustrations/player-three/prompt.md) and [exercise brief](performance/tail-latency-and-throughput/exercises/arrival-pattern/prompt.md) with what you saw. Each `<Illustration>` or `<Exercise>` ID names a folder under `illustrations/` or `exercises/` beside the lesson. Its `prompt.md` describes the intended behavior. The adjacent `Illustration.tsx` or `Exercise.tsx` implements it.
+
+See the [authoring decision](../../docs/adr/0003-mdx-lesson-authoring.md) for how the app uses these files and the [review reports](../reviews/README.md) for questions to try with readers. The `<Editorial>` block keeps sources and route links available here in the repository.
 
 ## The full sequence
 

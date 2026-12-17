@@ -4,6 +4,8 @@
 
 This slice includes two lessons each from 01 and 05. The scenarios, timestamps and workloads are fictional. The recaps identify the sources behind the concepts. The full first release still needs the remaining lessons and review with practicing engineers.
 
+The separate [preview index](http://127.0.0.1:5173/preview) opens six introductions, 41 lessons and a [closing incident](http://127.0.0.1:5173/preview/reopening). Each page opens in **Revised**. Choose **Original** to compare the earlier manuscript. The [review reports](curriculum/reviews/README.md) cover simulated learner and instructor reviews and suggest questions for practicing engineers.
+
 ## Compare Software Architecture and Design
 
 Open the [introduction](http://127.0.0.1:5173/preview/architecture) or jump straight to [API contracts](http://127.0.0.1:5173/preview/architecture/api-contracts). Choose **Original** to read the [earlier manuscript](http://127.0.0.1:5173/preview/architecture/api-contracts?version=original). The introduction, outline and neighboring lessons follow your edition. The old exercise placeholders are preserved for comparison.
@@ -14,9 +16,9 @@ When writing a lesson or designing an illustration or exercise, follow the [auth
 
 ## Review Performance and Scalability
 
-Open the [discipline preview on the learning map](http://127.0.0.1:5173/map#performance). Read the [introduction](http://127.0.0.1:5173/preview/performance) or choose any of the six lessons. Before opening [Tail latency and throughput](http://127.0.0.1:5173/preview/performance/tail-latency-and-throughput), can you explain how two ticket queues can sell at the same rate while the last buyers have very different waits? The [preview index](http://127.0.0.1:5173/preview) also includes the other manuscripts and [closing incident](http://127.0.0.1:5173/preview/reopening).
+Open the [discipline preview on the learning map](http://127.0.0.1:5173/map#performance). Read the [introduction](http://127.0.0.1:5173/preview/performance) or choose any of the six lessons. In [Tail latency and throughput](http://127.0.0.1:5173/preview/performance/tail-latency-and-throughput), follow player 3. Switch to **Script waits for reply + 3 ms**. Why did the measured delay fall even though the leaderboard stayed the same?
 
-Use the outline to jump between sections. On a phone, open it from the current heading. Follow the links at the end of each essay to move through the discipline. The homepage and map offer to reopen the last lesson you opened, including previews. Exercises are optional. If one is still in development, you can read its worked answer and move on.
+Use the outline to jump between sections. On a phone, open it from the current heading. Follow the links at the end of each essay to move through the discipline. The homepage and map offer to reopen the last lesson you opened, including previews. Try skipping an exercise. Can you explain the result from the worked answer alone?
 
 ### Authoring a preview
 
@@ -26,7 +28,7 @@ Start the introduction with a situation a newcomer can recognize. Explain the de
 
 The [journey index](curriculum/journey/README.md) supplies the order. The folder below `curriculum/journey/` supplies the URL after `/preview/`. Keep its slug stable. Edit the essay in `lesson.mdx`. Its first heading supplies the title. Second- and third-level headings supply the numbered outline. Tables, inline calculations and fenced code render in the essay. Local components can be imported directly for custom layouts. The compiler strips `<Editorial>` content from the reader.
 
-Place `<Exercise id="example" title="What should change?" />` where readers should act. Keep the brief at `exercises/example/prompt.md` and the implementation beside it as `Exercise.tsx`. Default-export a React component that manages its own interaction state. The host supplies the figure, title, spacing and navigation target. Use `.exercise-stage` for a diagram, `.exercise-controls` for grouped controls, `.button.small` for the main action and `.exercise-result` for the consequence. Use native buttons with `aria-pressed` for toggles. Keep lesson-specific styles scoped. Verify controls with a keyboard and provide a reduced-motion path to the same outcome.
+Use `<Illustration id="player-three" />` to explain a sequence and `<Exercise id="arrival-pattern" title="How does the script change the waits?" />` where readers should act. See the [illustration brief](curriculum/journey/performance/tail-latency-and-throughput/illustrations/player-three/prompt.md) and [exercise brief](curriculum/journey/performance/tail-latency-and-throughput/exercises/arrival-pattern/prompt.md). Give each new visual a fresh ID. Beside its brief, default-export a React component in `Illustration.tsx` or `Exercise.tsx` that manages its own interaction state. Keep lesson-specific styles scoped. Verify controls with a keyboard and provide a reduced-motion path to the same outcome.
 
 Vite discovers implementations automatically. The application never invokes a generator or imports a brief. Put pure model checks in a colocated `*.test.ts` file. Run `npm run check` and both browser suites below.
 

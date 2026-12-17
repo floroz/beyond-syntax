@@ -102,8 +102,8 @@ export function PreviewIndex({ current }: { current?: LastLesson }) {
             Lesson <em>previews.</em>
           </h1>
           <p>
-            Start with a discipline introduction or go straight to a lesson. Some exercises are
-            still in development.
+            Start with a discipline introduction or go straight to a lesson. Make a prediction, then
+            change one condition and see if it holds.
           </p>
           {current?.path.startsWith('/preview/') && (
             <a className="text-link" href={current.path}>
