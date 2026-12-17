@@ -63,9 +63,11 @@ Give one sender at a time responsibility for each row. Before the first send, re
 - **After recording the attempt.** The worker might have stopped before sending, or the provider might already have accepted the email. Until the worker records the answer, both cases leave the same pending row. Ignoring it could lose the receipt. Sending it again could produce two.
 - **After recording acceptance.** The row is complete. The provider has taken responsibility for the message, though it might still bounce.
 
-For an uncertain send, I’d reuse the same mail ID and identical message only if the provider can prevent a second acceptance. Check how it handles overlapping requests and how long it remembers the ID. Even a prompt retry could arrive ahead of a delayed original. If duplicates matter and you can’t rule one out, have someone check the case before sending again.
+For an uncertain send, I’d reuse the same mail ID and identical message only if the provider can prevent a second acceptance. Check how it handles overlapping requests and how long it remembers the ID. If duplicates matter and you can’t rule one out, have someone check the case before sending again.
 
 <Exercise id="late-original" title="Can a delayed original produce a second receipt?" />
+
+A retry can even arrive first. Suppose the provider accepts it and remembers the mail ID for a day. If the original arrives two days later, the provider may accept it again. Give both copies **the same expiry**, one day after the first attempt. If the provider rejects arrivals at or after expiry, it can reject the late original even after forgetting the ID. The earlier acceptance stands. The trade-off is that an email delayed past expiry may need manual follow-up.
 
 ## Choosing the reply point
 

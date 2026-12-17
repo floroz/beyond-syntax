@@ -39,29 +39,24 @@ In our fictional shop, the first handler sends another purchase after the upgrad
 
 A test that catches the JSON error on its own passes in both versions. It tells you that the handler *can* run. To find out whether it *does* run, exercise the real checkout code against a fake supplier and count the cards it issues.
 
-## A retry needs a guarantee
+## Separate a regression from an existing risk
 
-Moving the JSON handler first looks like a small, effective fix. Now it catches the unreadable reply in both versions, so the shop stops after one purchase.
+Moving the JSON handler first catches the unreadable reply in both versions. Would you ship that fix?
 
-But suppose the supplier issues the card and the connection drops before any reply reaches checkout. With nothing to decode, checkout sees only a Requests error. The general handler still buys a second card. Rolling back the library would leave that risk in place too.
+Try a different failure. The supplier issues a card, then the connection drops. There’s nothing to decode, so only the Requests handler matches. With the original retry policy, **both versions buy a second card**. Rolling back the library fixes the new regression and leaves this older risk in place.
 
-From checkout’s point of view, losing the reply after a sale can look exactly like losing the request before it reaches the supplier. **What would make another attempt safe in both cases?**
+I’d change what the Requests handler does. Before checkout sends the purchase, it saves a reference, R1, with the order. Reopening the order after a restart recovers R1. What checkout can safely do next depends on the supplier.
 
-Before sending anything, have checkout save a unique reference against the order. Reopening the same unresolved order after a restart or another click must recover that reference. First, imagine the supplier simply records it. It can help someone find the sale later, but two requests with the same reference still buy two cards.
+- **The supplier records R1.** Staff can trace the order, but a second request still buys another card. Hold the order for review. The customer waits while someone checks the sale.
+- **The supplier guarantees one card per reference**, even for overlapping requests. Retry once with R1 while that guarantee holds. If the first request never arrived, the supplier issues a card now. If it did, the supplier returns the original code. This is an *idempotent* purchase. Repeating it under R1 has the same effect on the bill as doing it once.
 
-If the supplier only records the reference, I’d hold either failure for review. Save the reference, any status that arrived and whether the body was readable. Use the reference to trace the purchase with the supplier. That costs staff time and leaves the customer waiting, but it avoids another sale while the first is unresolved.
-
-Now suppose the supplier guarantees one card per reference, even if requests overlap. A repeat returns the original card once it’s ready. This makes the purchase *idempotent* for that reference. Repeating it has the same effect on the bill as doing it once.
-
-I’d retry once using the **same reference** while that guarantee holds. If the supplier forgets old references or can issue two cards while the first request is in flight, check those limits before retrying. When in doubt, keep the order open for review.
-
-With the guarantee in place, if the first request never arrived, the supplier issues the card now. If the first sale went through, the supplier sends the original code again. A new reference would describe a new purchase.
-
-Switch back to 2.26.0 with the same unreadable reply. Which handler changes? Restore 2.27.0, swap the handlers, then lose the reply after the sale. *Retry with saved R1* shows what happens when checkout reopens the order and uses its original reference. Turn on the supplier’s guarantee, then try a new reference. Which card does checkout show?
+**Change only the library version** with the unreadable reply. Watch which handler runs. Then lose the reply after the sale and compare the versions again. Which failure would your upgrade test catch?
 
 <Exercise id="reopen-order" title="Trace one order through checkout and the supplier’s bill" />
 
-With the guarantee and the saved reference, a test that restarts checkout after a lost reply should expect **two requests, one card issued and the original code at checkout**. A new reference buys a second card. A limit of one request would rule out the recovery we want.
+With Requests first, the unreadable reply costs £25 on 2.26.0 and £50 on 2.27.0. Losing the reply costs £50 on both with the initial settings.
+
+Now try *Retry with saved R1* and enable the one-card guarantee. After a lost reply, expect **two requests, one £25 card and the original code A41 at checkout**. A new reference R2 buys B72 as well. A test that bans all second requests would reject a safe recovery. A test that checks only for a working code would miss a duplicate sale.
 
 ## Keep the failure realistic
 
