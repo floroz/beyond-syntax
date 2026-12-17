@@ -1,12 +1,12 @@
 # Closing incident · Recovery under a deadline
 
-You’re the on-call engineer at a newspaper. The night editor needs 24 local editions ready for the morning launch. Each must carry the latest approved text and photos. The print desk owes a sponsor exactly 120 bundles of a separate insert. Order too few and the sponsor misses readers. Order too many and the newspaper pays for the excess.
+After an outage, someone will ask you, “Can we turn it back on?” A successful restart tells you very little about what the system can safely do next. A job you stopped may already have handed work to someone else. A file you checked a minute ago may have been superseded.
 
-The two desks share a pool of workers. Some build digital files from the newsroom database. Others send instructions to an outside printer or check on earlier jobs. Several workers are stuck waiting for replies. Pausing everything would protect against fresh print orders while costing the newsroom its launch.
+**Partial recovery** means reopening the actions you can justify while keeping specific risks contained. For each action, ask what could still happen without you, what evidence would make it safe to proceed and which other work it would delay.
 
-Your job is to decide **what can safely resume**. In a partial recovery, you make that decision for each action. What can still happen because of work already sent? What would the next action change? Can it finish in time without taking resources another promise needs?
+Try making that call as the engineer on duty at a newspaper. The night editor needs 24 digital editions ready for a 06:00 launch, each with the latest approved text and photos. The print desk owes a sponsor exactly 120 bundles of an insert. Both desks use the same pool of workers. Some workers are stuck waiting for replies from the printer.
 
-This shift is fictional. The times, guarantees and choices belong to this newspaper. Take as long as you like.
+The clock below belongs to this fictional incident. You can take your time. By the end, you’ll need a publication list for the editor and an instruction the print desk can act on.
 
 ## 05:52 · Stop the next unsafe action
 
@@ -66,26 +66,25 @@ Six of ten workers are still waiting for the printer to answer status inquiries 
 
 Four pairs finish four files at 05:54:40. Six rounds of four take 240 seconds. Tell the editor to expect **all 24 by 05:58** if the copy and capacity hold.
 
-Would you borrow workers if a rehearsal finished only 14 files in five minutes? Seven whole rounds fit, with 20 seconds left. Fourteen is consistent with two pairs working continuously. A late start or gaps between builds could also explain a low count. Check the start times and what each job was waiting for. Suppose the trace shows two busy pairs from the start.
+If a rehearsal produced only 14 files in five minutes, where would you look? Seven rounds fit. Fourteen files could mean just two worker–connection pairs were active, or the builds started late. Check when jobs started and what they waited for.
 
-- With four workers and **two connections**, another worker would wait. Ask the editor which ten editions can go later.
-- With **two workers** and four connections, borrow two workers. One extra would get you to 21 files. Two restore the original forecast.
+If the trace shows four workers competing for two connections, borrowing workers buys nothing. With four connections and just two workers, borrowing two workers restores the original forecast. **Find the resource that would let the next job start.**
 
 ## 05:56 · Account for the missing reply
 
 The print operator calls. “I searched for Ash and found nothing. Can I make up the remaining 90 under a new ID?”
 
-The printer lists only completed runs. Ash might still be on its way. Before you try the operator’s 90, predict the total if Ash prints and the total if it never does.
+The printer lists only completed runs. The first Ash instruction could still arrive. Consider two ways of asking for 70 bundles. You could retry Ash with its existing ID or create a new run for exactly the same quantity. **Which instruction could put the newspaper over 120?**
 
-<Exercise id="print-ledger" title="How much room is left on the order?" />
+Try both with the search still empty. Assume the next instruction reaches the printer and it completes the first valid copy of each run. Then try the operator’s 90. What would the printer have to tell you before you could authorize that much new work?
 
-Imagine the new 90 succeed. If Ash never prints, Pine plus the 90 makes 120. If Ash also prints, the printer makes **190**. Both histories fit the same empty search.
+<Exercise id="print-ledger" title="Retry the same instruction or authorize a new run?" />
 
-Count every run that could still print against the order. That leaves **120 − 30 − 70 = 20** bundles we could safely add in either history. That’s a limit on new work. Only 30 are confirmed, so the sponsor is still waiting for news about 90.
+In this forecast the retry completes Ash or finds it already done. Either way Pine and Ash together account for **100**. A new ID authorizes another 70. If both instructions print, that makes **170**. A new 90 could bring the total to 120 or 190. An empty search fits either outcome.
 
-What about the parked retry? The sponsor still wants the same insert. While the printer guarantees at most one run per ID, replaying the identical Ash instruction can get the **first** copy printed if the original never arrived. It can’t produce a second 70. It also can’t fill the untouched 20.
+Keep two numbers separate. Only **30** are confirmed, so the sponsor is waiting for news about 90. But we must allow for all 70 that could still print. That leaves **120 − 30 − 70 = 20** safe to authorize under a fresh ID. Confirmation of Ash still leaves 20. Only proof it never ran and can never run frees all 90.
 
-Ask the printer to match the order, run ID and quantity. Confirmation of Ash leaves 20 to order. Proof that Ash never ran and its ID is permanently closed frees all 90. For now, keep sends paused. Even a safe retry could tie up a worker the newsroom needs.
+The printer’s guarantee makes an identical retry safe for the order. I’d still park it for now. It could tie up a worker the newsroom needs.
 
 ## 05:57:20 · Price a late correction
 
@@ -99,19 +98,13 @@ In this forecast the editor gives River the first available place after approval
 
 <Exercise id="river-desk" title="Which editions can launch at six?" />
 
-Here’s my schedule with the original build order of Harbour, Market, Hill and Park.
+Two constraints govern the decision. **Capacity** limits how many jobs fit. **Dependencies** limit which jobs can run together. Approving the score and rebuilding River take two consecutive rounds, even with a spare connection.
 
-With **three connections**, take the score. Approve it alongside Harbour and Market. At 05:58, start River 38 alongside Hill and Park. All 24 are ready at **05:58:40**, with 20 seconds to spare.
+With **three connections**, take the score in round one alongside Harbour and Market. Then build River 38 alongside Hill and Park. All 24 are ready at 05:58:40. Wait until round two to approve and you retire River 37 with just 20 seconds left. River 38 finishes at 05:59:20, too late.
 
-Order matters. Approve in the second round and River 37 drops off the list at 05:58:40. Its replacement can finish only at **05:59:20**. Even with the other 23 files ready, River misses the launch.
+With **two connections**, defer the score. The four remaining builds use all four places and River 37 stays valid. All 24 can launch.
 
-With **two connections**, defer the score. Use all four places across the two rounds for the outstanding builds. All **24** launch with River at revision 37.
-
-What if the editor insists on the score with two connections? Approve in **round one** and the two River jobs leave room for just two other builds. Choose Harbour and Market and you launch **22**, including River 38. Hill and Park have to wait.
-
-Approve in **round two** and you can finish Harbour, Market and Hill. You still launch **22**, but this time River and Park miss out. The count alone can’t tell the editor who’ll miss the launch.
-
-You could also approve early and give Hill the place reserved for River 38. The deadline would still keep River out. Rebuilding River first is the editor’s priority. Waiting for approval before rebuilding it is a technical requirement.
+If the score is mandatory, the launch list matters more than the count. In the initial queue order, early approval leaves Hill and Park out. Late approval leaves River and Park out. Both plans launch 22. Giving River the next place is the editor’s choice. Waiting for approval before rebuilding it is a technical requirement.
 
 ## 05:58:40 · Hand over the promises
 
@@ -139,15 +132,13 @@ Check what’s free, then save the reservation with its ID and quantity. Hold th
 
 The next operator sees the first reservation and finds zero available. Keep one record per order and run ID. A completion notice marks that record printed. Pine’s 30 count once even if the notice comes twice. Only free up a run’s quantity if the printer rules out both past and future printing for that ID.
 
-Start both transactions before either saves a run. Verify that only one reservation commits. Edit a delivery note and check that the reservation survives. Try the old sender’s test instruction against a copy of the gateway. A blanket hold stops both the old 120 and the reserved 20. Require an exact match to the authorized order, run ID and quantity so only the reserved instruction can pass.
+Rehearse two competing requests. Only one reservation should commit. Now send the old program’s 120 and the reserved 20 to a test gateway. A blanket hold would stop both. To reopen selectively, require the order, run ID and quantity to match a committed authorization exactly.
 
-Once the duty engineer verifies every sender uses that gateway and there’s capacity for a send, recheck the live order under the lock. If the same 20 are free, reserve them under a new ID and authorize just that run. Keep its reservation through a lost reply. The operator can also request a separate authorization for the exact Ash retry after checking the order still stands and the printer still protects that ID.
+Once every sender uses that gateway and a worker is free, check the live order again under the lock. If 20 are free, reserve them under a new ID and authorize only that run. Keep the reservation through a lost reply. If Ash later proves impossible, only its 70 become available. If Ash completes, there’s nothing more to allocate. The print operator still owes the sponsor a delivery check.
 
-With the new 20 reserved, if Ash later proves impossible, only its 70 become available. If Ash completes, there’s nothing more to allocate.
+**Try the same decision on a payout service.** The bank accepts new transfers again. Yesterday’s batch lost its reply, and the bank discards duplicate IDs after 24 hours. Would you restart the whole queue?
 
-The print operator still owes the sponsor a delivery check. Keep each run on the handover until the printer accounts for it and the sponsor receives the agreed quantity.
-
-At your next handover, name one action you’d let through, the evidence that supports it and one action you’d still block. Give the hold an owner and a time to check back. If your evidence is “the service is healthy,” try the old sender against today’s order.
+I’d allow verified new transfers with independent funds if capacity permits. I’d hold the old batch for reconciliation. Once the bank forgets an ID, even a byte-for-byte retry can pay someone twice. Give the hold an owner and a time to report back. That’s a handover the next engineer can act on, even if the only green light on the dashboard says “bank connected.”
 
 <Editorial>
 

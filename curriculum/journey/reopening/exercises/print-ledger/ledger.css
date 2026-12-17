@@ -4,23 +4,26 @@
 }
 .pl-inputs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 18px;
   margin-bottom: 18px;
   font-weight: 600;
+}
+.pl-inputs > :first-child {
+  max-width: 22rem;
 }
 .pl-inputs > * {
   display: grid;
   gap: 6px;
 }
 .pl-inputs .exercise-controls {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 .pl-inputs .exercise-controls button:not(.button) {
-  font-size: 16px;
-  padding: 7px;
+  font-size: 14px;
+  padding: 7px 10px;
 }
 .pl-paper {
   --limit: calc(120 / 190 * 100%);
@@ -150,7 +153,6 @@
 }
 @container (max-width: 470px) {
   .pl-inputs {
-    grid-template-columns: 1fr;
     gap: 12px;
   }
 }

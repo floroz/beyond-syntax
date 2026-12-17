@@ -42,3 +42,15 @@ test('the safe amount fits every possible outcome and the proposal never changes
     }
   }
 })
+
+test('a delivered retry keeps the original ID, even when the first copy never runs', () => {
+  const retry = estimate('unresolved', 'retry')
+  const fresh = estimate('unresolved', 70)
+  assert.deepEqual([retry.withoutAsh, retry.withAsh], [100, 100])
+  assert.deepEqual([fresh.withoutAsh, fresh.withAsh], [100, 170])
+  assert.equal(retry.confirmed, 30)
+  assert.equal(retry.safe, 20)
+  for (const proof of ['closed', 'completed'] as const) {
+    assert.deepEqual(estimate(proof, 'retry'), estimate(proof, 0))
+  }
+})
