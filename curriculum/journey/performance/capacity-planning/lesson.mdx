@@ -1,14 +1,16 @@
 # Capacity planning
 
-Your discussion forum handles the evening rush. Expanding its database will occupy the team for four months. You’d like one more month of traffic data before you commit.
+You’d like another month of traffic data before committing a team to a database expansion. If traffic levels off, you could put the team on another project. It could also leave the team without enough time to finish one.
 
-**Capacity planning** means working out how long the current system can meet its promises as demand grows. To decide when to start, work back from the earliest limit you expect to reach. Include the time you’ll need if the first attempt fails.
+**Capacity planning** turns a forecast into a decision about when to act. First find the highest workload the system has demonstrated it can handle under the conditions you need to support. Estimate when demand reaches that limit. Then count backwards by the **lead time**, including setup, testing and a credible retry.
+
+The difference between your tested limit and expected demand is **headroom**. Spending a month of it to learn more can make sense if you can still finish in time under a faster forecast.
 
 ## Plan for the last evening on the old database
 
-In our example, the team needs two months to build the changes and one to set up the new system and rehearse the move. The last rehearsal failed. Allow another month to investigate and try again. Waiting one month before starting puts the last evening on the old database **five months from today**.
+Suppose you run a discussion forum. The team needs two months to build the changes and one to set up the new system and rehearse the move. The last rehearsal failed. Allow another month to investigate and try again. Waiting one month before starting puts the last evening on the old database **five months from today**.
 
-Opening a thread can take several storage operations. Today’s evening peak costs 6,400 operations per second, including the moderators’ nightly digest. The team has already moved part of the digest earlier and made a frequent query cheaper. The 6,400 includes both savings.
+Opening a thread can take several storage operations. Today’s evening peak costs 6,400 operations per second, including the moderators’ nightly digest. Count work the system still does today. If a query has already been optimized, its savings are already in that measurement.
 
 A test passes when at least 99% of requests get the right answer within 100 milliseconds of arrival, the complete digest arrives by midnight and posts survive the loss of one database machine.
 
@@ -41,9 +43,13 @@ The `**` raises the monthly multiplier to a power. Five months of growth give `l
 
 ## A faster forecast can put the start date in the past
 
-**Would starting today be enough if demand grew 12% a month?** The old database still has to get through month four. Replace the last two arguments with `0.12` and `4`. The peak rounds to **10,071**, above the maintenance limit even with an immediate start.
+Change the forecast to 12% monthly growth. The project still needs four months. **How much time can you spend deciding now?** Try moving the start all the way to today. Assume smooth growth and 30-day months.
 
-You can find the crossing between months too. Assume growth is smooth and every month has 30 days. A logarithm tells us how many monthly multiplications it takes to reach the limit.
+<Exercise id="start-date" title="How long can the forum team wait?" />
+
+At 12% even an immediate start leaves the old database facing `peak(6400, 0.12, 4)`, about **10,071** operations per second. That’s 471 above the maintenance limit.
+
+To find the last possible start, look for the month when repeated growth first brings the peak to 9,600. You can try dates in the forecast or solve for the number of monthly multiplications with logarithms, using `Math.log` in TypeScript.
 
 ```ts
 const monthsToLimit =
@@ -60,15 +66,11 @@ That gives about 3.58 months. Subtract four months for the work, including the r
 
 These dates mark where the test evidence runs out. They can’t predict the first slow reply. If both forecasts are credible, I’d start now and arrange temporary relief before month 3.58. That commits the team early if growth stays slow. Waiting adds another month to the gap if growth is fast.
 
-<Exercise id="start-date" title="How long can the forum team wait?" />
+## A peak can arrive before the forecast crosses the line
 
-## Check special events on their own dates
+Suppose a live event exactly three months from now draws 20% more traffic than usual, with the same mix of work. Even the slower forecast gives about **9,675** operations per second that evening. That exceeds the maintenance limit before the expansion could possibly finish.
 
-An author offers to host a live Q&A exactly three months from now. Expect an evening peak 20% above the ordinary forecast, with the same mix of work. The event barely changes the quarterly average.
-
-**Can you confirm the booking on a maintenance night?** At 8% growth, `peak(6400, 0.08, 3) * 1.20` gives about **9,675** operations per second. At 12% it’s **10,790**. Both exceed 9,600. Even starting today leaves the expansion a month away on the night of the event.
-
-Both event peaks fit the ordinary 12,000 test. The next evening is one thirtieth of a month later. Without the event, even the faster forecast is about 9,026 operations per second, within 9,600. I’d move maintenance by one day if its own deadline permits. Otherwise I’d test spreading invitations across several sessions. Moving maintenance once still leaves the regular rush catching up with 9,600 at month 3.58 under faster growth.
+If maintenance can move by a day, both event forecasts fit the ordinary 12,000 test and even the faster forecast fits 9,600 the following evening. Otherwise I’d test spreading invitations across sessions. Moving maintenance once buys time for that event alone.
 
 ## A saving today can grow with traffic
 
@@ -87,7 +89,7 @@ Suppose a better query gets today’s peak down to 5,000, growth holds at 8% and
 
 A restore drill adds another date to the calendar. At month six, restoring all the posts from backup will just meet its deadline. After that, a restore will take too long. Cheaper lookups leave just as much data to restore. The planned expansion addresses both limits.
 
-That gives us six months, so four months of work leave **two months to decide**. I’d review in one month with a month in hand. Before postponing any expansion, check what the old system must still do on the last day of a retry. A faster query can buy time only until the next limit takes over.
+That gives us six months, so four months of work leave **two months to decide**. I’d review in one month with a month in hand. For a storage service with little traffic growth, I’d still forecast bytes to restore and measure how quickly a backup can be read. Before postponing any expansion, check what the old system must still do on the last day of a retry. A faster query can buy time only until the next limit takes over.
 
 <Editorial>
 

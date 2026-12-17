@@ -1,8 +1,12 @@
 # Backpressure and admission
 
-A cyclist enters two addresses in your route planner. Your planner sends them to a service that finds map coordinates. It also uses that service to put bike repair shops on the map. A big shop update can keep a cyclist waiting even when the service reports an empty queue.
+When requests arrive faster than a service can finish them, a queue grows somewhere unless you slow the source or turn work away. An empty queue on the server can mean every caller is waiting outside it.
 
-You control which requests the planner sends and when. The address service controls **admission**. It runs at most two jobs at once and immediately refuses any it can’t start. When the planner slows its sending in response to signals about available places, that feedback is called **backpressure**. The planner still has to decide who goes next.
+**Admission control** decides which work a service accepts. **Backpressure** is feedback that makes the sender slow down when the receiver runs short of capacity. Neither tells you which waiting job is most important. That’s a separate **scheduling** decision.
+
+Imagine your route planner uses one service to turn street addresses into map coordinates. A cyclist needs two coordinates for directions. A background update uses the same service to put repair shops on the map.
+
+The service runs two jobs at once and immediately refuses any it can’t start. You own the planner. When should it send another job, and which one should it send?
 
 ## Follow one update from the planner
 
@@ -48,7 +52,7 @@ All four waiting jobs can still finish if started now. Sorting by deadline puts 
 
 The addresses run from 4 to 5. The remaining batches run from 5 to 9. The cyclist gets directions, and the map is ready a second early.
 
-Each of those last batches waited **five seconds** in the planner. Measure from the job’s original arrival, even if it spends the whole wait upstream of the service.
+I’d send both addresses first with these deadlines. Each of those last batches waited **five seconds** in the planner. Measure from the job’s original arrival, even if it spends the whole wait upstream of the service.
 
 ## Pace the sends separately from choosing the order
 
@@ -57,31 +61,27 @@ Keep the earlier deadlines first. Compare two ways of finding out when the servi
 - **Try once a second.** Send every waiting job in deadline order at each whole second, starting on arrival. A refusal guarantees the job never started. Try again through the last possible start.
 - **Wait for a free place.** Start with two known places. After that, send one job for each place the service reports free.
 
-In both cases, jobs finish and release places before new attempts at the same instant. How many calls does each rule take to deliver the route and the map?
+Jobs release places before new attempts at the same instant. Results reach the user immediately. The scheduler learns about free places only from notices or an explicit check.
 
-The first two batches get in on the first try. With repeated attempts the other two try at 0, 1, 2, 3, 4 and 5. The addresses try at 1, 2, 3 and 4. That’s **2 + 12 + 8 = 22 calls** for six starts.
+**For this comparison the map is due at 10 seconds.** Compare submission counts with prompt notices. Then delay notices by a second. What would one check at the moment you expect the first batches to finish buy you?
 
-With instant notices the planner sends just six calls, two each at 0, 4 and 5. It avoids sixteen refusals and delivers exactly the same results. If we’d kept the oldest jobs first, even perfect signals would still have left the cyclist waiting.
+<Exercise id="sending-policy" title="When should the planner send more work?" />
 
-I’d use the notices here. That requires reliable tracking of free places. Either way, the planner has to store up to four pending jobs. In a live system, bound that list and tell callers when you can’t take more work. Watch the age of the oldest batch as well as the number waiting. A steady stream of urgent routes could keep pushing the same batch back.
+With prompt notices the planner sends six calls, two each at 0, 4 and 5. Trying every second produces exactly the same six starts, plus **sixteen refusals**. For example, at second 1 all four waiting jobs try to get in while both places are occupied.
+
+I’d use prompt notices here. That requires reliable tracking of free places. Either way, bound the planner’s waiting list and tell callers when you can’t take more work. Watch the oldest batch’s age. A steady stream of urgent routes could keep pushing it back.
 
 ## A late signal can cost the whole route
 
-Suppose the service sends each result straight to the map or the cyclist as soon as it’s ready. The part of the planner that schedules jobs sees only free-place notices. Now those notices arrive one second late.
+Delay each notice by one second. At second 4 both places are free and the planner believes neither is. By second 5 the addresses have expired. The batches run from 5 to 9. Trying every second would have found both free places at 4 and delivered everything.
 
-At second 4 both places are free and the planner believes neither is. By second 5 the addresses have expired. The batches run from 5 to 9. Repeating calls every second would have found both free places at 4 and delivered everything.
+A single check at **second 4** also rescues the route. Assume the check is instant and identifies the releases it covers. Send both addresses then. Ignore the two notices at 5 for releases already counted. The addresses finish at 5 and their notices arrive at 6. The last batches run from 6 to 10, exactly on time. That costs six submissions and one check.
 
-If you could check for free places just once, when would you do it?
-
-I’d check at **second 4**, when I expect the first two batches to finish. Assume the check is instant and identifies the releases it covers. Send both addresses then. Ignore the two notices at 5 for releases already counted. The addresses finish at 5, and their notices arrive at 6. The last batches run from 6 to 10, exactly on time. That costs six submissions and one check.
-
-Here we know exactly when each job will finish. If we’re allowed to rely on that schedule alone, we can set timers for 4 and 5 and skip the check. When durations vary, a check tells us whether a place really is free. If the batches run late, even an instant check can’t rescue the route.
-
-Measure notification delay and the cost of rejected calls before choosing a retry schedule. A timeout is a different signal from a definite refusal. If the first attempt might have taken effect, check its outcome before repeating it.
+With exact durations and exclusive access we could set timers for 4 and 5. When durations vary, a check tells us whether a place really is free. If the batches run late, even an instant check can’t rescue the route. And only a definite refusal lets us assume that nothing started. After a timeout, check the outcome before repeating work that could have taken effect.
 
 ## Check whether the work can fit
 
-Choosing the earliest deadlines can miss a workable schedule. Imagine just three jobs at zero. Two one-second addresses are due at 3 and a four-second batch is due at 4. Send both addresses first and the batch misses its only possible start at zero. Start the batch at zero instead. It uses one place until 4, and the other can handle both addresses in turn by 2. Check how late each job can start as well as when it’s due.
+The earlier deadline can belong to a job with more time to spare. A one-second job due at 3 can wait until 2. A four-second job due at 4 must start now. Compare the **latest possible start** for each job by subtracting its duration from its deadline.
 
 Limiting starts alone doesn’t protect the service either. A **rate limit** restricts starts over time. A **concurrency limit** caps jobs still running together. Allowing one start per second would let four-second batches start at 0, 1 and 2. At 2 you’d need a third place. The service’s two-place admission rule still matters.
 
@@ -89,11 +89,13 @@ Go back to the original six jobs with instant notices and move the map deadline 
 
 If the map must go live at 8, I’d reserve both places for batches and tell the cyclist immediately that we can’t meet the route deadline. To promise both, we’d have to shorten the work or run some elsewhere. Before tuning retries, check whether the work can fit at all.
 
+Consider a video export service with a queue on disk. A worker asks for another export only after finishing one. That feedback protects the worker, yet uploads can still fill the disk. If the submission endpoint can’t slow its callers, I’d cap queued bytes and refuse new exports before promising a place. Customers may have to return later, but the service can keep the jobs it has accepted.
+
 <Editorial>
 
 ---
 
-*Sources.* The [producer simulation](../../../../research/extensions/performance.md#admission-and-backpressure) supplies the schedules adapted for the fictional route planner, including the delayed signal. The [AWS and Google accounts](../../../../research/extensions/performance.md#reading-notes) describe queue measurements and retries in other settings. They give no estimate of the cost of refusing these calls.
+*Sources.* The [producer simulation](../../../../research/extensions/performance.md#admission-and-backpressure) supplies the schedules adapted for the fictional route planner, including the delayed signal. The video export service is hypothetical. The [AWS and Google accounts](../../../../research/extensions/performance.md#reading-notes) describe queue measurements and retries in other settings. They give no estimate of the cost of refusing these calls.
 
 [Performance and Scalability](../README.md) · [Full sequence · Vertical and horizontal scaling →](../vertical-and-horizontal-scaling/lesson.mdx)
 

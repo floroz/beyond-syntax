@@ -27,11 +27,13 @@ function inspect(
 
 function Queue({
   name,
+  chosen,
   jobs,
   selected,
   select,
 }: {
   name: string
+  chosen: boolean
   jobs: Picture[]
   selected: number
   select: (id: number) => void
@@ -40,7 +42,7 @@ function Queue({
   const count = jobs.slice(1).filter((job) => job.display <= job.due).length
   const sheet = jobs[0]!
   return (
-    <div className="save-strip" role="group" aria-label={name}>
+    <div className="save-strip" data-chosen={chosen} role="group" aria-label={name}>
       <div className="save-strip-summary">
         <strong>{name}</strong>
         <span>{count}/12 on time</span>
@@ -141,10 +143,27 @@ function PhotoTrace({
 export default function Exercise() {
   const [seconds, setSeconds] = useState<SaveTime>(1)
   const [selected, select] = useState(6)
+  const [rule, setRule] = useState<'round' | 'fewest'>('fewest')
   const { round, fewest } = compare(seconds)
+  const jobs = rule === 'round' ? round : fewest
+  const job = jobs[selected]!
+  const a = owed(jobs, 'A', selected).length
+  const b = owed(jobs, 'B', selected).length
   return (
     <div className="save-order">
       <div>Read across, then down. Pick a photo or use ← and →. S is the sheet, due at 20 s.</div>
+      <div className="exercise-controls save-routing" role="group" aria-label="Routing rule">
+        <Button variant="outline" aria-pressed={rule === 'round'} onClick={() => setRule('round')}>
+          Round robin
+        </Button>
+        <Button
+          variant="outline"
+          aria-pressed={rule === 'fewest'}
+          onClick={() => setRule('fewest')}
+        >
+          Fewest outstanding
+        </Button>
+      </div>
       <div className="exercise-controls" role="group" aria-label="Time per save">
         <strong>Each save</strong>
         {([1, 3] as const).map((value) => (
@@ -159,12 +178,44 @@ export default function Exercise() {
         ))}
       </div>
       <div className="save-verdict" role="status" aria-label="All pictures" aria-atomic="true">
+        <div className="save-choice">
+          {selected === 0 ? (
+            'The sheet always starts on A.'
+          ) : (
+            <>
+              Preview {selected} goes to {job.origin}.{' '}
+              {rule === 'round'
+                ? 'It’s ' + job.origin + '’s turn, regardless of the queue.'
+                : a === b
+                  ? 'Both owe ' +
+                    a +
+                    (a === 1 ? ' reply.' : ' replies.') +
+                    ' The tie goes to ' +
+                    job.origin +
+                    '.'
+                  : 'A owes ' + a + ', B owes ' + b + '. Choose the smaller count.'}
+            </>
+          )}{' '}
+          Visible at {job.display} s, due at {job.due} s.
+        </div>
         {seconds === 1
           ? 'Counting delivers 11 previews on time, up from 6. Both rules deliver the sheet at 13 s.'
           : 'Each rule delivers one preview on time. Counting moves preview 6 ahead of the sheet, delaying it from 20 to 23 s.'}
       </div>
-      <Queue name="Round robin" jobs={round} selected={selected} select={select} />
-      <Queue name="Fewest outstanding" jobs={fewest} selected={selected} select={select} />
+      <Queue
+        name="Round robin"
+        chosen={rule === 'round'}
+        jobs={round}
+        selected={selected}
+        select={select}
+      />
+      <Queue
+        name="Fewest outstanding"
+        chosen={rule === 'fewest'}
+        jobs={fewest}
+        selected={selected}
+        select={select}
+      />
       <PhotoTrace round={round} fewest={fewest} selected={selected} />
     </div>
   )

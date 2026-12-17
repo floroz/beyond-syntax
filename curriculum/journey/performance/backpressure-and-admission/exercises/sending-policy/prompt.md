@@ -1,0 +1,7 @@
+# Pace submissions when capacity changes
+
+After choosing which jobs to run, keep the same earliest-deadline order, original 10 s map deadline and two places. Let the reader change only how the planner knows when to send. Use the calendar replay with initial capacity known, immediate definitive refusals and releases processed before new sends. Periodic sends ignore notices. Only the notice policy can make one extra capacity check at 4 s. That check identifies releases it covers, preventing double counting when stale notices arrive.
+
+Show every submission through second 6 in columns, with numbered batches and lettered addresses. Use filled indigo for starts and dashed warm outlines for refusals. Highlight second 4. No further submissions occur after second 6. State calls, refusals, any separate check, both deadlines and the cause at 4 s in a live region. Buttons and checkboxes support keyboard operation, replaying any combination without accumulating state. Verify legibility on a 320 px screen and immediate outcomes with motion reduced.
+
+Prompt notices yield six submissions and both results by 9 s. With late notices only four batches start and the route is missed. One well-timed check recovers the route and delays the map to 10 s. Checking with prompt notices spends an extra call without benefit. Periodic attempts use 22 submissions including 16 refusals and deliver the route at 5 s and map at 9 s regardless of notice delay.

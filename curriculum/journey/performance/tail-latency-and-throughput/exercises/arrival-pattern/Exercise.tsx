@@ -5,21 +5,50 @@ import { checkpoint, simulate } from '../schedule'
 import './arrivals.css'
 
 const workloads = {
-  tournament: { title: 'Players every 5 ms', run: simulate('new') },
-  benchmark: { title: 'Script waits for reply + 3 ms', run: simulate('new', 'benchmark') },
+  tournament: { title: 'Players every 5 ms', old: simulate('old'), new: simulate('new') },
+  benchmark: {
+    title: 'Script waits for reply + 3 ms',
+    old: simulate('old', 'benchmark'),
+    new: simulate('new', 'benchmark'),
+  },
 }
-const firstBatch = checkpoint(workloads.tournament.run, 79).waiting.length
+const firstBatch = checkpoint(workloads.tournament.new, 79).waiting.length
 
 export default function Exercise() {
   const [workload, setWorkload] = useState<keyof typeof workloads>('tournament')
   const [selected, select] = useState(3)
-  const { run } = workloads[workload]
+  const [version, setVersion] = useState<'old' | 'new'>('new')
+  const run = workloads[workload][version]
   const { ask, start, reply, latency } = run.requests[selected - 1]!
   const { waiting } = checkpoint(run, 79)
   const returned = checkpoint(run, 1000).done.length
   return (
     <>
-      <div className="exercise-controls" role="group" aria-label="What triggers the next request?">
+      <div
+        className="exercise-controls arrival-choice"
+        role="group"
+        aria-label="Where to draw the graphic"
+      >
+        <Button
+          variant="outline"
+          aria-pressed={version === 'old'}
+          onClick={() => setVersion('old')}
+        >
+          Old · Separate machine
+        </Button>
+        <Button
+          variant="outline"
+          aria-pressed={version === 'new'}
+          onClick={() => setVersion('new')}
+        >
+          New · Shared machine
+        </Button>
+      </div>
+      <div
+        className="exercise-controls arrival-choice"
+        role="group"
+        aria-label="What triggers the next request?"
+      >
         {(['tournament', 'benchmark'] as const).map((key) => (
           <Button
             variant="outline"
@@ -82,7 +111,14 @@ export default function Exercise() {
             {run.timely} of {run.requests.length} on time · p99 {run.percentile.latency} ms
           </b>
           <br />
-          {workload === 'tournament' ? (
+          {version === 'old' ? (
+            <>
+              Drawing elsewhere leaves the machine free. Each lookup takes 4 ms with no queue.{' '}
+              {workload === 'benchmark'
+                ? 'The script waits 3 more ms before asking again.'
+                : 'The next player arrives 1 ms after the reply.'}
+            </>
+          ) : workload === 'tournament' ? (
             <>At 79 ms, {waiting.length} players are waiting. The first 11 miss the deadline.</>
           ) : (
             <>At 79 ms, only the first request is waiting. The script sends the second at 85 ms.</>

@@ -3,6 +3,10 @@
   gap: 14px;
   container-type: inline-size;
 }
+.save-choice {
+  color: var(--ink);
+  margin-bottom: 6px;
+}
 .save-verdict {
   color: #333a84;
   font-weight: 580;
@@ -128,5 +132,21 @@
     transition:
       top 400ms ease,
       left 400ms ease;
+  }
+}
+.save-strip[data-chosen='true'] {
+  box-shadow: inset 0 0 0 2px #4e54bf;
+}
+@media (max-width: 500px) {
+  .save-order .save-routing {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 6px;
+  }
+  .save-order .save-routing button {
+    padding: 6px;
+    line-height: 1.3;
+    text-wrap: balance;
   }
 }

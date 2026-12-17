@@ -1,8 +1,12 @@
 # Vertical and horizontal scaling
 
-The mileage recorders in your delivery vans are running out of storage. Each van keeps a signed mileage reading for every trip until your service confirms it’s safe to erase. At peak, vans send 100 readings a second and get just 60 confirmations back.
+Your service is falling behind. You can pay for a bigger machine or run more copies of the application. The same gap between arrivals and replies can justify either purchase.
 
-**Vertical scaling** gives one server more resources. **Horizontal scaling** adds servers that share the work. In this example, a bigger database server costs as much per hour as two more application servers. To choose between them, follow one reading through both stages.
+**Vertical scaling** gives one machine more resources. It can help work that must pass through a single server. **Horizontal scaling** adds machines and divides work among them. It helps only when you can distribute that work and the resources those machines share can keep up.
+
+For a request that visits several stages in sequence, each stage must handle the full arrival rate. The stage with the lowest sustainable rate is the **bottleneck**. Find where unfinished work accumulates, then measure how much each stage can do when it has plenty of work. An idle stage might simply be waiting for input.
+
+Suppose delivery vans send 100 signed mileage readings a second and get just 60 confirmations back. Each van keeps its copy until it knows the service has saved the trip. Storage is running out. A larger database server costs as much per hour as two more application servers.
 
 ## Find the stage that limits completions
 
@@ -27,6 +31,8 @@ Fleet B also sends 100 readings a second and gets 60 replies. This time only 60 
 | A | 60 | 60 |
 | B | 30 | 120 |
 
+Choose a purchase for A, then switch to B with the same purchase. **Which stage has spare capacity, and where would you find the waiting trips?** Assume a bigger writer doubles the tested write rate in either fleet.
+
 <Exercise id="fleet-backlogs" title="Which upgrade clears the queue?" />
 
 For B, I’d test adding the servers instead. Four can check 120 readings a second and the writer can take all 120. Upgrading the writer alone would leave 40 more trips waiting for checks every second.
@@ -35,49 +41,30 @@ These rates assume independent trips, even distribution and servers that can che
 
 ## More servers share the same connection budget
 
-The writer allows 24 application connections after reserving space for maintenance and a daily summary. Each application server keeps a pool of reusable connections. It borrows one when a write starts and returns it when both copies are safe. Prepared readings wait outside the pool. Both price quotes assume each write holds its connection for 50 milliseconds.
+Take fleet B. The writer allows 24 application connections after reserving space for maintenance. Each application server keeps a **pool** of reusable connections. A write borrows one until both copies are safe.
 
-Two servers with a limit of eight each can open 16 connections. Four could ask for 32. Lowering the limit to six fits exactly, until a deployment brings up a fifth server before retiring an old one.
+With two servers and eight connections each, the application can open 16. Four servers with the same settings could ask for 32. Even lowering each limit to six leaves no room for the fifth server that comes online during a rolling deployment. A limit of four per server fits through the rollout.
 
-With five servers, even five connections each would take the total to 25. Four is the largest common limit that fits. **Can four connections each keep up once the deployment ends?** With four servers, each must handle 25 readings a second.
+Can those smaller pools keep up? After deployment, four servers must each handle 25 readings a second. Multiply that rate by how long a write holds a connection.
 
-Multiply the rate per second by the seconds each reading holds a connection. For example, 50 milliseconds is 0.05 seconds.
-
-| Time holding one connection | Average connections in use per server at 25/s |
+| Time holding one connection | Average connections needed per server |
 |---|---:|
 | 50 milliseconds | 25 × 0.05 = 1.25 |
 | 200 milliseconds | 25 × 0.20 = 5 |
 
-At 50 milliseconds, four connections leave room to spare on average. At 200 milliseconds each connection can serve only five readings a second. Four servers with four connections each can finish at most **80 a second**. I’d test redistributing the allowance as servers come and go.
+At 50 milliseconds four connections leave room on average. At 200 milliseconds, the four servers together have 16 connections, each finishing five writes a second. Now the pools cap the fleet at **80 per second**. I’d test redistributing the allowance as servers come and go. If every write takes 300 milliseconds, even sharing all 24 perfectly gives only 80 per second. I’d investigate what keeps the connections busy before signing either quote.
 
-At 300 milliseconds even sharing all 24 perfectly gives only `24 ÷ 0.30 = 80` readings a second. I’d investigate what keeps the connections busy before signing either quote.
+## A higher rate can still miss a deadline
 
-## A rate of 120 per second can still miss a deadline
+Go back to A with the bigger writer. Suppose customers now need 99% of replies within 100 milliseconds of the original send. Each of the two app servers checks one reading in about 17 milliseconds. The writer can start a write every 8⅓ milliseconds, and each write takes 50 milliseconds. Writes overlap. Assume enough connections and ignore network time.
 
-Suppose the fleet needs 990 of every 1,000 replies within 100 milliseconds of the original send. Take A with the bigger writer and 50-millisecond writes. Start empty and alternate between its two application servers, each still allowed eight connections.
+Send one reading every 10 milliseconds, alternating servers. That gives each server 20 milliseconds between turns. Every reply takes about 67 milliseconds. Now **20 vans send together every 200 milliseconds**. The average is still 100 a second.
 
-Each server checks one reading at a time in 16⅔ milliseconds. The writer can start a write every 8⅓ milliseconds, so several writes can overlap. Ignore network time. With one reading every 10 milliseconds, each server gets 20 milliseconds between readings. Every reply takes 66⅔ milliseconds.
+The first two checks finish together at 16⅔ milliseconds. The writer starts one immediately, then another every 8⅓ milliseconds. To reply by 100, a write must start by 50. Only five can start in time. The sixth starts at 58⅓ milliseconds and replies at 108⅓.
 
-Now let **20 vans send together every 200 milliseconds**. The average is still 100 a second. How many in the first batch hear back in time?
+The twentieth write starts at 175 milliseconds, before the next batch arrives. The queue of writes waiting to start clears, yet only **five of twenty** replies meet the deadline each time. I’d test staggering sends if the vans can tolerate the delay before sending. If the deadline starts when a trip ends, that delay counts too. In that case we need a faster path through the burst.
 
-The first two checks finish together at 16⅔ milliseconds. The writer starts one immediately and the other at 25. After that, a write starts every 8⅓ milliseconds. Add 50 milliseconds to each start to find the reply.
-
-| Reading | Write starts | Reply arrives |
-|---|---:|---:|
-| 1 | 16⅔ ms | 66⅔ ms |
-| 2 | 25 ms | 75 ms |
-| 3 | 33⅓ ms | 83⅓ ms |
-| 4 | 41⅔ ms | 91⅔ ms |
-| 5 | 50 ms | 100 ms |
-| 6 | 58⅓ ms | 108⅓ ms |
-
-The fifth just makes the deadline. The sixth is late.
-
-There are 19 gaps between the first and twentieth starts. The last write starts at `16⅔ + 19 × 8⅓ = 175` milliseconds. By the time the next batch’s first checks finish at 216⅔, the writer can start again, even though the last reply is still due at 225. Each of 50 batches gets five timely replies. That’s **250 out of 1,000**.
-
-For B, deal each batch to four servers in turn, each allowed four connections. The first four checks finish together at 33⅓ milliseconds. Writes start at 33⅓, 41⅔, 50 and 58⅓ milliseconds. Add 50 for each write. The first four replies arrive at 83⅓, 91⅔, 100 and 108⅓ milliseconds. Only three make it. That’s **150 out of 1,000**. With readings 10 milliseconds apart, each of B’s servers has 40 milliseconds between readings. Both purchases pass with all 1,000 replies on time under evenly spaced sends. I’d approve neither for the bursts.
-
-Before buying, replay the actual send times and follow every trip through its reply, including trips still waiting when the test ends. Check the daily summary still finishes, a repeated trip earns credit once and every confirmed trip survives the loss of the writer. A faster reply is valuable only if the van can safely erase its copy.
+Before buying, replay real arrival times and follow every trip through its reply. Also test that a repeated trip earns credit once and every confirmed trip survives the loss of the writer. A van must still be able to erase its copy safely.
 
 <Editorial>
 

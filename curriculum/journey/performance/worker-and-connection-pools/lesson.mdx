@@ -1,8 +1,12 @@
 # Worker and connection pools
 
-Your greenhouse dashboard keeps delivering the light chart late. The processor is barely busy. You can borrow a worker to draw charts or open another database connection. Before spending money, follow the late chart through **both pools**.
+A request is late, the processor is barely busy and someone suggests raising the worker limit. Will the next worker do useful work or join a queue for the database?
 
-A pool lets jobs take turns using a limited set of resources. In this dashboard a **worker** takes one chart off a list and stays responsible for it until it’s saved. To run the query, that worker also needs to borrow a **connection** from a pool of open connections to the database.
+A **pool** is a limited set of resources that jobs borrow and return. A **worker** takes responsibility for a job. A **connection** gives that worker a session with the database. Pools let you reuse those resources and cap how many jobs can use them at once. Raising a cap lets more work reach whatever comes next.
+
+To size a pool, trace one late job. Mark when it **asks for**, **acquires** and **releases** each resource. The gap before acquisition tells you where the job waits. The interval until release tells you what other jobs have to wait for.
+
+Suppose your greenhouse dashboard keeps delivering its light chart late. You can pay for an extra chart worker, another database connection or both.
 
 ## Two resources for one chart
 
@@ -72,13 +76,13 @@ Should the button follow that job or submit another query? A fresh job joins the
 
 I’d show *Still running* and follow the original ID. When sizing a pool, keep counting a timed-out job until you see the resource released.
 
-## Optional · Count the calls still waiting to start
+## When the limit belongs to someone else
 
-The greenhouse also sends readings to a partner. Twelve senders can each hold one web request at a time. Each call takes exactly 500 ms. All senders start free and 300 deliveries come due over ten seconds. None gets dropped.
+Suppose you run a delivery service that sends updates to a partner. Twelve workers each hold one web request at a time for half a second. Updates arrive steadily at 30 per second.
 
-How many are still waiting just after any completions and new starts at second 10? Each sender can finish at most twenty calls. That leaves at least 60 unfinished, of which at most twelve can be in flight. **At least 48 are still waiting to start.** For the exact count, subtract the number of actual starts from 300. Late arrivals could leave senders idle early on.
+Each worker can finish two calls per second. Together they finish at most 24, so at least six more updates are left unfinished every second. At 30 calls per second, each held for half a second, you’d need 30 × 0.5 = **15 workers on average**. That leaves no room for variation.
 
-Sustaining 30 deliveries a second at half a second each would occupy fifteen senders on average. Before adding three, check how many calls the partner can serve together. If the partner can handle only twelve, the next three might spend their time waiting at the other end.
+Would you add workers? If the partner can handle more concurrent requests, I’d test a larger pool and watch the time each call holds a worker. If the partner admits only twelve, the extra workers could spend their time waiting at the other end. I’d keep the limit and negotiate more capacity or batch updates if the partner supports it. Batching saves calls at the cost of waiting to fill a batch.
 
 <Editorial>
 

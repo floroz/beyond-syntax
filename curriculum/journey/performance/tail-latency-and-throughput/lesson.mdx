@@ -1,8 +1,10 @@
 # Tail latency and throughput
 
-You’re choosing a leaderboard for a speedrunning tournament. The new version can look up a player’s rank in half the time. But it pauses rank lookups while it draws a graphic for the broadcast.
+A release can finish more work per second and still make some people wait longer. Before you trust a speed test, ask who triggered each request and whose waiting time was measured.
 
-You need two measurements to judge the release. **Throughput** counts how many correct ranks you return per second. A player’s **latency** is the whole time from asking to getting a rank, including any wait. The longest waits form the **tail** when you sort those times from shortest to longest.
+**Throughput** counts completed work per unit of time. **Latency** measures the elapsed time for one request from asking to getting an answer. It includes time in a queue. Sort those times from shortest to longest and the longest waits form the **tail**. A short pause can push many people into that tail if new requests keep arriving during the pause.
+
+You’re choosing a leaderboard for a speedrunning tournament. The new version looks up a rank in half the time and lets you retire a machine. In exchange, it pauses lookups while it draws a graphic for the broadcast. Count each correct rank returned as one completion.
 
 In this example, 200 players ask for their final ranks in the first second. At least 99% of them, **198 players**, need an answer within 50 milliseconds (ms) of asking. The broadcaster needs the top-ten graphic within a second.
 
@@ -41,6 +43,8 @@ Just before the graphic finishes, how many requests has each workload put in the
 
 The script has one request waiting. The players have **16**, arriving from 0 through 75 ms. The script’s long first wait kept it from sending the very requests that would have revealed the queue.
 
+That’s a **closed workload** with one client. Each reply controls when the client can send again. The tournament is an **open workload**. Arrivals follow their own schedule even during a slowdown. If people arrive independently, record their intended arrival times and check that the test can actually send at that pace.
+
 ## Count the players who miss the deadline
 
 While players are waiting, replies go out 2 ms apart and requests arrive 5 ms apart. Each successive player waits 3 ms less for a reply.
@@ -57,9 +61,9 @@ The first eleven miss. Once the queue clears, each lookup finishes before the ne
 
 We’ll use the nearest-rank method for the **99th percentile**, or **p99**. Multiply the number of replies by 0.99 and round up. Read the latency at that position in the sorted list. Here every request succeeds. In a list of 200, position 198 is the third slowest reply. On the new version that’s player 3’s **76 ms**.
 
-Keep the new leaderboard. If you switch from players to the script, will player 3 still miss the deadline? What do you expect to happen to p99?
+Start with player 3 and switch the new leaderboard to the script. What happened to the wait? Now compare the old and new designs under that script. **Would you ship the same design after switching back to independent players?**
 
-<Exercise id="arrival-pattern" title="How does the script change the waits?" />
+<Exercise id="arrival-pattern" title="Which leaderboard would each test favor?" />
 
 The script asks for player 3’s rank at 90 ms and gets it at 92 ms. After the first request the script sends 183 more, every 5 ms from 85 through 995 ms. Each takes 2 ms. Position 183 of 184 is the second slowest reply, so p99 is **2 ms** despite the first pause.
 
@@ -74,11 +78,11 @@ Both versions deliver the graphic at 80 ms and return 200 ranks per second under
 
 ## Leave time for the queue to clear
 
-Suppose the new version can pause halfway through the graphic and resume from the same final standings at no extra cost. Draw for 40 ms, then let players through. Would you resume drawing at 50 ms or 500 ms? Give the graphic priority at that instant.
+Could we still retire the extra machine? Suppose we can draw the graphic in two 40 ms passes at no additional cost, using the same final standings. Run the first pass at zero.
 
-At 50 ms only five ranks have gone out. Player 6 asked at 25 ms and must wait until the graphic finishes at 90 ms. Their reply arrives at 92 ms, a latency of **67 ms**. Players 6 through 11 miss, leaving 194 on time.
+Resume at 50 ms and only five ranks have gone out. Player 6 has been waiting since 25 ms. Another 40 ms pause pushes their reply to 92 ms, a **67 ms** wait. Six players miss the deadline.
 
-At 500 ms the queue has cleared. The player arriving exactly then waits 40 ms for the graphic and 2 ms for a rank. That ties the first player for the longest wait. **All 200 make it**, and the graphic is ready at 540 ms. I’d give up the extra machine if the graphics code can reliably yield that way.
+Resume at 500 ms and the queue has cleared. Even the player arriving just then waits only 40 ms for the graphic and 2 ms for a rank. All 200 make it and the graphic is ready at 540 ms. I’d give up the extra machine if the graphics code can reliably yield that way. We spend the broadcaster’s spare time to keep the pauses apart.
 
 ## When the script matches the customer
 

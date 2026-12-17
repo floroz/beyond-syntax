@@ -84,3 +84,16 @@
     transition: height 0.45s ease-out;
   }
 }
+@media (max-width: 500px) {
+  .journey-exercise .arrival-choice {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 6px;
+  }
+  .journey-exercise .arrival-choice button {
+    padding: 6px;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+}

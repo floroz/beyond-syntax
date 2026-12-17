@@ -1,0 +1,92 @@
+.bp-send {
+  display: grid;
+  gap: 12px;
+}
+.bp-send label,
+.bp-key {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.bp-send label {
+  cursor: pointer;
+}
+.bp-events {
+  padding: 12px;
+  background: #f4f4fb;
+  color: #242650;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.bp-ticks {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin: 8px 0;
+  gap: 4px;
+  text-align: center;
+  font-size: 13px;
+}
+.bp-ticks [data-release='true'] {
+  background: #e0e1fc;
+  border-radius: 6px;
+}
+.bp-stack {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  height: 110px;
+  gap: 3px;
+  margin-bottom: 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #8788a8;
+}
+.bp-stack span,
+.bp-key span {
+  border-radius: 4px;
+  background: #4147b5;
+  color: white;
+  min-width: 22px;
+  line-height: 22px;
+  text-align: center;
+  font-weight: 600;
+}
+.bp-send .bp-refused {
+  color: #773915;
+  background: #ffe6bc;
+  outline: 1px dashed #9e4f23;
+  outline-offset: -1px;
+}
+.bp-key {
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.bp-key span {
+  padding: 0 6px;
+}
+.bp-send [role='status'] p {
+  margin: 6px 0 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bp-stack span {
+    animation: bp-appear 220ms ease-out;
+  }
+  @keyframes bp-appear {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+}
+@media (max-width: 500px) {
+  .bp-send .exercise-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 6px;
+  }
+  .bp-send .exercise-controls button {
+    padding: 6px;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+}
