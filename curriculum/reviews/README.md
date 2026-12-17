@@ -1,12 +1,12 @@
 # Reviewing the lesson previews
 
-The [journey](../journey/README.md) has six introductions, 41 lessons and one standalone closing incident. The revised pages include 44 illustrations and 46 exercises. These counts exclude the archived editions.
+The [journey](../journey/README.md) has six introductions, 41 lessons and one standalone closing incident. The pages include 44 illustrations and 46 exercises.
 
 Independent AI reviewers took the roles of a learner and an instructor. They read the manuscripts and tried the rendered pages in separate rounds. Each report records what changed, which checks ran and what remains uncertain. No practicing engineers participated as learners. We still need to see how quickly readers can follow a case and whether they can apply it when a constraint changes.
 
-## Compare the editions
+## Review a lesson
 
-[Run the prototype](../../PROTOTYPE.md#running-locally) and open `/preview`. Choose a lesson directly. In **Revised**, predict the outcome before using the controls. Try changing one condition, then explain whether you would change your decision and why. Switch to **Original** on the same page to compare the explanation. Some original pages retain exercise placeholders.
+[Run the prototype](../../PROTOTYPE.md#running-locally) and open `/preview`. Choose a lesson directly. Predict the outcome before using the controls. Try changing one condition, then explain whether you would change your decision and why.
 
 ## Questions for practicing engineers
 

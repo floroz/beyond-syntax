@@ -67,9 +67,8 @@ function App() {
   const url = useLocation()
   const path = url.pathname.replace(/\/+$/, '') || '/'
   const [, page, slug = ''] = path.split('/')
-  const version = url.searchParams.get('version')
-  const preview = previewRoute(path, version)
-  const introduction = introductionRoute(path, version)
+  const preview = previewRoute(path)
+  const introduction = introductionRoute(path)
   const readerTitle = introduction ? 'Introduction to ' + introduction.title : preview?.lesson.title
   const lesson = path === '/lesson/' + slug && isId(slug) ? slug : null
   const recap = path === '/recap/' + slug && (slug === '01' || slug === '05') ? slug : null
@@ -98,6 +97,12 @@ function App() {
                 ? homeTitle.join(' ')
                 : 'Page missing'
     document.title = title + ' · Beyond Syntax'
+    // Keep saved preview links working after the editorial comparison ended.
+    if (page === 'preview' && url.searchParams.has('version')) {
+      const canonical = new URL(url)
+      canonical.searchParams.delete('version')
+      history.replaceState(null, '', canonical)
+    }
     // Preserve bookmarks to the earlier, paginated version of this essay.
     if (lesson === '05.08' && url.searchParams.has('view')) {
       const canonical = new URL(url)

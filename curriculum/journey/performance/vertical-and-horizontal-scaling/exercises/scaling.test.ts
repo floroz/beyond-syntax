@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { capacity, second, purchase } from './fleet-bottleneck/model.ts'
-import { budget } from './connection-budget/model.ts'
-import { milliseconds, replay } from './van-bursts/model.ts'
+import { capacity, second, purchase } from './fleet.ts'
+import { budget } from './connections.ts'
+import { milliseconds, replay } from './bursts.ts'
 
 test('outstanding trips wait in different queues, with the same reply rate', () => {
   const empty = { applications: 0, writer: 0 }

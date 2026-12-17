@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { createProcessor } from '@mdx-js/mdx'
@@ -184,22 +183,17 @@ export function journeyIndex(): Plugin {
       const groups = readingOrder(source)
       const sequence = await Promise.all(
         groups.map(async ({ slug, title, summary, entries }) => {
-          const outlines = (filename: string) =>
-            Promise.all(
-              entries.map(async ({ slug: lessonSlug, question }) => {
-                const path = join(dirname(id), lessonSlug, filename)
-                this.addWatchFile(path)
-                const tree = parser.parse({ path, value: await readFile(path, 'utf8') })
-                const lesson = prepareLesson(tree, lessonSlug)
-                if (!lesson.title) throw new Error(`Missing lesson title in ${path}`)
-                return { ...lesson, question }
-              }),
-            )
-          // Compare a discipline from its introduction, or a standalone essay from its own archive.
-          const archived = join(dirname(id), slug, 'original.mdx')
-          const lessons = await outlines('lesson.mdx')
-          const original = existsSync(archived) ? await outlines('original.mdx') : undefined
-          return { slug, title, summary, lessons, original }
+          const lessons = await Promise.all(
+            entries.map(async ({ slug: lessonSlug, question }) => {
+              const path = join(dirname(id), lessonSlug, 'lesson.mdx')
+              this.addWatchFile(path)
+              const tree = parser.parse({ path, value: await readFile(path, 'utf8') })
+              const lesson = prepareLesson(tree, lessonSlug)
+              if (!lesson.title) throw new Error(`Missing lesson title in ${path}`)
+              return { ...lesson, question }
+            }),
+          )
+          return { slug, title, summary, lessons }
         }),
       )
       return `export default ${JSON.stringify(sequence)}`

@@ -4,7 +4,6 @@ declare module '*.md?journey' {
     title: string
     summary?: string
     lessons: import('./catalog').LessonOutline[]
-    original?: import('./catalog').LessonOutline[]
   }[]
   export default sequence
 }

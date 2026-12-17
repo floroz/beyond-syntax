@@ -93,4 +93,4 @@ See the [authoring decision](../../docs/adr/0003-mdx-lesson-authoring.md) for ho
 
 [What can resume now, and what still needs an owner?](reopening/lesson.mdx) Make a recovery decision with incomplete information. Revise it as the evidence changes, then compare your handover with a worked response. You can try the incident on its own.
 
-[Curriculum and earlier edition](../README.md) · [Evidence and reading notes](../../research/knowledge/README.md)
+[Curriculum](../README.md) · [Evidence and reading notes](../../research/knowledge/README.md)

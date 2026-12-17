@@ -5,7 +5,7 @@ import { EssayOutline } from '../EssayOutline'
 import { EssayUtilities } from '../EssayUtilities'
 import type { JourneyLesson } from './catalog'
 import { ExerciseHost, IllustrationHost } from './Exercise'
-import { previewLink, previewParent, VersionSwitch, type Discipline } from './Preview'
+import { previewLink, previewParent, type Discipline } from './Preview'
 
 type Props = {
   lesson: JourneyLesson
@@ -55,7 +55,7 @@ function LoadedEssay({ lesson, group }: Props) {
     target?.scrollIntoView()
   }, [lesson])
   return (
-    <article className="replication-essay journey-reader" data-version={lesson.version}>
+    <article className="replication-essay journey-reader">
       <EssayUtilities
         path={previewLink(lesson)}
         label={group.title + ' · ' + lesson.title}
@@ -76,7 +76,6 @@ function LoadedEssay({ lesson, group }: Props) {
       <div className="essay-layout">
         <EssayOutline chapters={chapters} />
         <div className="essay-column">
-          <VersionSwitch slug={lesson.slug} version={lesson.version} />
           {group.Introduction && <IntroductionLink title={group.title} href={previewLink(group)} />}
           <div className="mdx-body">
             <Essay components={components} />

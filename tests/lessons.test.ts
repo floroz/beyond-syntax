@@ -15,7 +15,7 @@ test('Vite renders each manuscript with its own outline and matches every embed 
   })
   t.after(() => vite.close())
 
-  const { journeys, originals } = (await vite.ssrLoadModule(
+  const { journeys } = (await vite.ssrLoadModule(
     '/src/journey/catalog.ts',
   )) as typeof import('../src/journey/catalog.ts')
   assert.deepEqual(
@@ -49,64 +49,30 @@ test('Vite renders each manuscript with its own outline and matches every embed 
   }
 
   const lessons = journeys.flatMap((group) => group.lessons)
-  const archived = originals.flatMap((group) => group.lessons)
+  const introductions = journeys.filter((group) => group.Introduction)
   assert.deepEqual(
-    [...originals.filter((group) => group.Introduction), ...archived]
-      .map(({ slug }) => join(slug, 'original.mdx'))
-      .sort(),
-    globSync('**/original.mdx', { cwd: journey }).sort(),
+    [
+      ...introductions.map(({ slug }) => join(slug, 'introduction.mdx')),
+      ...lessons.map(({ slug }) => join(slug, 'lesson.mdx')),
+    ].sort(),
+    globSync('**/*.mdx', { cwd: journey }).sort(),
   )
-  for (const group of originals) {
-    const current = journeys.find(({ slug }) => slug === group.slug)
-    assert.equal(current?.version, 'revised')
-    assert.deepEqual(
-      group.lessons.map(({ slug }) => slug),
-      current.lessons.map(({ slug }) => slug),
-    )
-    for (const { Introduction } of [group, current]) {
-      if (group.slug === 'reopening') {
-        assert.equal(Introduction, undefined)
-        continue
-      }
-      assert.ok(Introduction)
-      const intro = await renderToReadableStream(createElement(Introduction))
-      assert.doesNotMatch(
-        await new Response(intro).text(),
-        /\/research\/|README\.md|original\.mdx|lesson\.mdx/,
-      )
-    }
+  for (const { Introduction } of introductions) {
+    assert.ok(Introduction)
+    const intro = await renderToReadableStream(createElement(Introduction))
+    assert.doesNotMatch(await new Response(intro).text(), /\/research\/|README\.md|lesson\.mdx/)
   }
-  assert.deepEqual(
-    lessons.map(({ slug }) => join(slug, 'lesson.mdx')).sort(),
-    globSync('**/lesson.mdx', { cwd: journey }).sort(),
-  )
-  const pilot = archived.find((lesson) => lesson.slug === 'performance/tail-latency-and-throughput')
-  assert.deepEqual(pilot?.chapters[0], {
-    id: 'what-happened-during-those-85-milliseconds',
-    title: 'What happened during those 85 milliseconds?',
-    number: '1',
-    children: [],
-  })
-  const closing = lessons.at(-1)
-  assert.equal(closing?.slug, 'reopening')
-  const earlierClosing = archived.find((lesson) => lesson.slug === 'reopening')
-  assert.equal(earlierClosing?.chapters.at(-1)?.children.at(-1)?.number, '5.2')
-  // Both editions can reference the same brief.
+  assert.equal(lessons.at(-1)?.slug, 'reopening')
+  assert.equal(journeys.at(-1)?.Introduction, undefined)
   const expectedPrompts = new Set<string>()
   const expectedIllustrations = new Set<string>()
-  for (const { slug, title, chapters, exercises, illustrations, Essay, version } of [
-    ...lessons,
-    ...archived,
-  ]) {
-    const path = join(journey, slug, version === 'original' ? 'original.mdx' : 'lesson.mdx')
-    if (version !== 'original') {
-      assert.equal(version, 'revised', path)
-      assert.ok(illustrations.length, `Missing illustration in ${path}`)
-      assert.ok(exercises.length, `Missing exercise in ${path}`)
-      for (const { id } of exercises) {
-        const implementation = join(journey, slug, 'exercises', id, 'Exercise.tsx')
-        assert.ok(existsSync(implementation), `Missing ${implementation}`)
-      }
+  for (const { slug, title, chapters, exercises, illustrations, Essay } of lessons) {
+    const path = join(journey, slug, 'lesson.mdx')
+    assert.ok(illustrations.length, `Missing illustration in ${path}`)
+    assert.ok(exercises.length, `Missing exercise in ${path}`)
+    for (const { id } of exercises) {
+      const implementation = join(journey, slug, 'exercises', id, 'Exercise.tsx')
+      assert.ok(existsSync(implementation), `Missing ${implementation}`)
     }
     const source = readFileSync(path, 'utf8')
     const renderedExercises: typeof exercises = []
@@ -154,7 +120,7 @@ test('Vite renders each manuscript with its own outline and matches every embed 
     assert.equal(ids.length, source.match(/^#{2,3} /gm)?.length, path)
     assert.doesNotMatch(
       html,
-      /<details|\/research\/|README\.md|lesson\.mdx|original\.mdx|month\.md|prompt\.md/,
+      /<details|\/research\/|README\.md|lesson\.mdx|month\.md|prompt\.md/,
       path,
     )
     assert.equal(

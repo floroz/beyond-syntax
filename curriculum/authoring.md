@@ -25,6 +25,6 @@ During review, ask the learner to trace the inputs, result and one changed case.
 
 ## Deliver the working lesson
 
-Keep the slug and archived `original.mdx` intact. Give each new visual a fresh ID. Under `illustrations/<id>/` or `exercises/<id>/`, pair `prompt.md` with a no-props default export in `Illustration.tsx` or `Exercise.tsx`. Record purpose, what the reader already knows, labels, causal changes, assumptions, accessibility and checkable outcomes in every brief. Briefs stay out of the running app.
+Keep the slug stable. Edit the lesson in `lesson.mdx` or the discipline introduction in `introduction.mdx`. Git keeps earlier drafts. Give each new visual a fresh ID. Under `illustrations/<id>/` or `exercises/<id>/`, pair `prompt.md` with a no-props default export in `Illustration.tsx` or `Exercise.tsx`. Record purpose, what the reader already knows, labels, causal changes, assumptions, accessibility and checkable outcomes in every brief. Briefs stay out of the running app.
 
-Check every branch against the prose. Open both editions in the [prototype](../PROTOTYPE.md), inspect desktop and 320 px screenshots, then try keyboard operation, reduced motion, replay and skipping ahead. Verify the outline and next lesson after switching editions.
+Check every branch against the prose. Open the page in the [prototype](../PROTOTYPE.md), inspect desktop and 320 px screenshots, then try keyboard operation, reduced motion, replay and skipping ahead. Check that the outline matches the headings and the next link opens the right lesson.

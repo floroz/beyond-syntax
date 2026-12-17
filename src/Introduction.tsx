@@ -2,8 +2,8 @@ import { lazy, Suspense } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, ChevronRight } from 'lucide-react'
 import { lessonNumber, lessons, published } from './catalog'
 import { EssayUtilities } from './EssayUtilities'
-import { journeys, originals } from './journey/catalog'
-import { previewLink, previewParent, VersionSwitch } from './journey/Preview'
+import { journeys } from './journey/catalog'
+import { previewLink, previewParent } from './journey/Preview'
 import './introduction.css'
 
 const publishedIntros = {
@@ -14,7 +14,6 @@ const publishedIntros = {
 const introductions = [
   ...published.map(({ id, title, lessons: entries }) => ({
     path: '/discipline/' + id,
-    group: undefined,
     parent: '/map#section-' + id,
     title,
     Body: publishedIntros[id],
@@ -25,12 +24,11 @@ const introductions = [
       question: lessons[id].question,
     })),
   })),
-  ...[...journeys, ...originals].flatMap((group) =>
+  ...journeys.flatMap((group) =>
     group.Introduction
       ? [
           {
             path: previewLink(group),
-            group,
             parent: previewParent(group),
             title: group.title,
             Body: group.Introduction,
@@ -46,17 +44,12 @@ const introductions = [
   ),
 ]
 
-export function introductionRoute(path: string, version: string | null) {
-  if (version === 'original') {
-    const original = introductions.find((item) => item.path === path + '?version=original')
-    if (original) return original
-  }
+export function introductionRoute(path: string) {
   return introductions.find((item) => item.path === path)
 }
 
 export function Introduction({
   path,
-  group,
   parent,
   title,
   Body,
@@ -73,7 +66,6 @@ export function Introduction({
       </EssayUtilities>
       <div className="intro-layout">
         <div>
-          {group && <VersionSwitch slug={group.slug} version={group.version} />}
           <div className="eyebrow">
             <span className="slashes" /> Discipline introduction
           </div>

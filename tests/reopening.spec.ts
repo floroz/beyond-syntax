@@ -3,9 +3,7 @@ import { expect, test } from '@playwright/test'
 
 const path = '/preview/reopening'
 
-test('skip the closing incident controls, switch editions and return to the incident', async ({
-  page,
-}) => {
+test('skip the closing incident controls and return to the incident', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(path)
@@ -28,10 +26,8 @@ test('skip the closing incident controls, switch editions and return to the inci
   await expect(page.locator('#reopening')).toBeFocused()
   await page.locator('#reopening .preview-row').click()
   await expect(page).toHaveURL(path)
-  await page.getByRole('link', { name: 'Original', exact: true }).click()
-  await expect(page.locator('.journey-exercise')).toHaveCount(6)
-  await expect(page.locator('.journey-illustration')).toHaveCount(0)
-  await page.getByRole('link', { name: 'Revised', exact: true }).click()
+  await expect(page.locator('.intro-link, a[rel=prev], a[rel=next]')).toHaveCount(0)
+  await expect(page.locator('.preview-end > a')).toHaveAttribute('href', '/preview#reopening')
   await expect(page.locator('.mdx-body h2').last()).toContainText('Reopen for one run')
 })
 

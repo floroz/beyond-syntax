@@ -88,9 +88,7 @@ test('holding a worker while waiting blocks lists at the same provider load', as
   await expect(status).toContainText('One stays idle')
 })
 
-test('skip each investigation and keep the selected edition through navigation', async ({
-  page,
-}) => {
+test('skip each investigation and return to the previous lesson', async ({ page }) => {
   await page.goto('/preview/reliability/service-levels')
   for (const slug of ['paging', 'diagnosis', 'failure-isolation', 'staged-deployment']) {
     const next = page.locator(`a[rel=next][href='/preview/reliability/${slug}']`)
@@ -99,12 +97,11 @@ test('skip each investigation and keep the selected edition through navigation',
     await next.press('Enter')
     await expect(page).toHaveURL('/preview/reliability/' + slug)
   }
-  await page.locator('.version-switch a[href$="staged-deployment?version=original"]').click()
-  await expect(page.locator('[data-version=original] .mdx-body h1')).toBeVisible()
-  await page.locator('[data-version=original] a[rel=prev]').press('Enter')
-  await expect(page).toHaveURL('/preview/reliability/failure-isolation?version=original')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Staged deployment')
+  await page.locator('a[rel=prev]').press('Enter')
+  await expect(page).toHaveURL('/preview/reliability/failure-isolation')
   await expect(
     page.getByRole('heading', { name: 'Failure isolation and circuit breakers', exact: true }),
   ).toBeVisible()
-  await expect(page.locator('.arch-sequence')).toHaveCount(0)
+  await expect(page.locator('#exercise-permit-placement')).toBeVisible()
 })
