@@ -6,7 +6,9 @@
 
 You change your profile from Leeds to York. The site says *Saved*. **Why does Leeds come back when you refresh?** On the homepage, watch the edit travel between databases, then choose where to read from. Try the same decision for a visitor who can tolerate an older profile.
 
-[Try the example](https://beyond-syntax.pages.dev/#example) · [Explore the curriculum](https://beyond-syntax.pages.dev/preview) · [Read the replication lesson](https://beyond-syntax.pages.dev/preview/distributed/replication-and-read-consistency)
+[Try the example](https://beyond-syntax.pages.dev/#example) · [Explore the curriculum](https://beyond-syntax.pages.dev/curriculum) · [Read the replication lesson](https://beyond-syntax.pages.dev/curriculum/distributed/replication-and-read-consistency)
+
+The [product requirements](docs/prd.md) and [product map](docs/product-map.md) describe the six disciplines, closing incident and additional practice. Existing shared lesson addresses continue to work.
 
 ## Run locally
 

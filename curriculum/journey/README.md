@@ -8,9 +8,9 @@ Pause at each exercise. Make a choice and predict a result you can check. Then c
 
 ## Reviewing the interactions
 
-Open [Module boundaries and coupling](http://127.0.0.1:5173/preview/architecture/module-boundaries). Undo the importer edit. What can you fix by sharing just the minimum break? Try entering shifts in either order. Then decide which code should ask the supervisor for a reason. Check your reasoning against the [manuscript](architecture/module-boundaries/lesson.mdx) and the [exercise brief](architecture/module-boundaries/exercises/break-window/prompt.md).
+Open [Module boundaries and coupling](http://127.0.0.1:5173/curriculum/architecture/module-boundaries). Undo the importer edit. What can you fix by sharing just the minimum break? Try entering shifts in either order. Then decide which code should ask the supervisor for a reason. Check your reasoning against the [manuscript](architecture/module-boundaries/lesson.mdx) and the [exercise brief](architecture/module-boundaries/exercises/break-window/prompt.md).
 
-Open [Tail latency and throughput](performance/tail-latency-and-throughput/lesson.mdx) in the [running preview](http://127.0.0.1:5173/preview/performance/tail-latency-and-throughput). Follow player 3 through the queue. Switch from tournament players to the test script. Why does the same lookup now meet the deadline? Switch back to the players and compare the two versions. Which one would you run for the tournament?
+Open [Tail latency and throughput](performance/tail-latency-and-throughput/lesson.mdx) in the [running app](http://127.0.0.1:5173/curriculum/performance/tail-latency-and-throughput). Follow player 3 through the queue. Switch from tournament players to the test script. Why does the same lookup now meet the deadline? Switch back to the players and compare the two versions. Which one would you run for the tournament?
 
 Compare the [illustration brief](performance/tail-latency-and-throughput/illustrations/player-three/prompt.md) and [exercise brief](performance/tail-latency-and-throughput/exercises/arrival-pattern/prompt.md) with what you saw. Each `<Illustration>` or `<Exercise>` ID names a folder under `illustrations/` or `exercises/` beside the lesson. Its `prompt.md` describes the intended behavior. The adjacent `Illustration.tsx` or `Exercise.tsx` implements it.
 
