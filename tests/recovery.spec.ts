@@ -30,6 +30,23 @@ test('a failed lesson keeps the last working lesson and offers recovery without 
   await expect(resume).toHaveAttribute('href', target)
 })
 
+test('a shared lesson can recover from a temporary server error on first load', async ({
+  page,
+}) => {
+  test.skip(process.env.TEST_PREVIEW !== '1', 'Requires prerendered module preloads')
+  // Some engines retry a failed preload when the app imports the same module.
+  const asset = /\/assets\/lesson-[^/]+\.js$/
+  await page.route(asset, (route) =>
+    route.fulfill({ status: 503, headers: { 'cache-control': 'no-store' }, body: 'Unavailable' }),
+  )
+  await page.goto(target)
+  await expect(page.getByRole('alert')).toContainText('couldn’t load')
+  await page.unroute(asset)
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.getByRole('button', { name: 'Next step' }).first()).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('API contracts')
+})
+
 test('missing links return readers to the current curriculum', async ({ page }) => {
   const response = await page.goto('/curriculum/missing-lesson')
   if (process.env.TEST_PREVIEW) expect(response?.status()).toBe(404)

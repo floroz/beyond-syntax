@@ -33,7 +33,9 @@ test.describe('production HTML', () => {
     await page.goto('/')
     await page.getByRole('link', { name: 'Explore the curriculum' }).click()
     await page.locator('a[href="' + lesson + '"]').click()
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await expect(page.locator('h1')).toHaveText('Replication and read consistency')
+    await expect(page.locator('.mdx-body')).toBeVisible()
     await expect(page.locator('.mdx-body')).toContainText('read-your-writes')
     await expect(page.locator('head meta[property="og:type"]')).toHaveAttribute(
       'content',

@@ -5,6 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#faf9f5" />
     <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <script>
+      // A shared lesson's module can fail before the reader starts.
+      document.addEventListener(
+        'error',
+        ({ target }) => {
+          if (target instanceof HTMLLinkElement && target.rel === 'modulepreload') {
+            target.dataset.failed = 'true'
+          }
+        },
+        true,
+      )
+    </script>
   </head>
   <body>
     <div id="root"></div>
