@@ -28,7 +28,7 @@ async function getFontLater() {
 
 Both functions return promises. But in `await getFont()`, the loop stays inside `downloadSync` for 120 ms before it even reaches the point where it can wait on a promise. In `await getFontLater()`, the build **suspends** almost immediately. The loop can run other jobs until the download completes.
 
-The loop can start the report as soon as the browser asks, at 12 ms. It finishes at **52 ms**, with 68 ms to spare. Both jobs are in progress during those 40 ms. That’s **concurrency** on one thread.
+The loop can start the report as soon as the browser asks at 12 ms. It finishes at **52 ms**, with 68 ms to spare. During those 40 ms the network is fetching the font while the thread prepares the report. That overlap is **concurrency**. The thread never has to execute two instructions at once.
 
 <Illustration id="font-request" />
 

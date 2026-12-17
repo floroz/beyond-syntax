@@ -14,7 +14,7 @@ Reading 41 moves the worker’s place in memory to 42. A replacement has no acce
 
 First let the worker add $20 in the report database, then save 42 at the broker. If both writes finish, a replacement sees $20 and starts at 42.
 
-Now let the worker crash just after the addition. The database keeps $20. The broker still says to read 41. A replacement adds the same $20 and saves 42. The report now shows **$40** for one lunch.
+Now let the worker crash just after the addition. The report database has kept $20, but the broker still tells the replacement to read 41. From the broker’s point of view this looks exactly like a crash before the addition. Following the saved instruction adds another $20 and advances the position to 42, leaving **$40** on the report for one lunch.
 
 <Illustration id="lunch-replay" />
 

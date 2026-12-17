@@ -60,7 +60,7 @@ Go back to A with the bigger writer. Suppose customers now need 99% of replies w
 
 Send one reading every 10 milliseconds, alternating servers. That gives each server 20 milliseconds between turns. Every reply takes about 67 milliseconds. Now **20 vans send together every 200 milliseconds**. The average is still 100 a second.
 
-The first two checks finish together at 16⅔ milliseconds. The writer starts one immediately, then another every 8⅓ milliseconds. To reply by 100, a write must start by 50. Only five can start in time. The sixth starts at 58⅓ milliseconds and replies at 108⅓.
+The first two checks finish together at 16⅔ milliseconds. The writer can start one immediately and another every 8⅓ milliseconds. To reply by 100, a write that takes 50 milliseconds must start by 50. That leaves five possible starts at 16⅔, 25, 33⅓, 41⅔ and 50 milliseconds. The sixth starts at 58⅓ milliseconds and replies at 108⅓.
 
 The twentieth write starts at 175 milliseconds, before the next batch arrives. The queue of writes waiting to start clears, yet only **five of twenty** replies meet the deadline each time. Staggering sends is worth testing if the vans can tolerate the wait before sending. If the deadline starts when a trip ends, that delay counts too. In that case the fleet needs a faster path through the burst.
 

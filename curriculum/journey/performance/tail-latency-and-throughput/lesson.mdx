@@ -59,7 +59,7 @@ While players are waiting, replies go out 2 ms apart and requests arrive 5 ms ap
 
 The first eleven miss. Once the queue clears, each lookup finishes before the next player arrives. The old version keeps up from the start.
 
-The tournament uses the nearest-rank method for the **99th percentile**, or **p99**. Multiply the number of replies by 0.99 and round up. Read the latency at that position in the sorted list. Here every request succeeds. In a list of 200, position 198 is the third slowest reply. On the new version that’s player 3’s **76 ms**.
+The tournament uses the nearest-rank method for the **99th percentile**, or **p99**. Multiply the number of replies by 0.99 and round up to get a position in the sorted list. For 200 successful replies, that’s position 198. If that reply meets the deadline, so do the 197 replies before it, which is exactly the tournament’s requirement. On the new version the third slowest reply belongs to player 3 and takes **76 ms**.
 
 Start with player 3 and switch the new leaderboard to the script. What happened to the wait? Now compare the old and new designs under that script. **Would you ship the same design after switching back to independent players?**
 

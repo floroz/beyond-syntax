@@ -12,7 +12,9 @@ The timecard module’s **interface** tells other code what it can ask for and w
 
 That interface marks a **boundary**. On one side, the timecard module can change how it stores shifts. On the other, both callers can keep working as long as they still get the shifts they expect.
 
-Here’s the original check in TypeScript. Both callers have a copy. Start with one saved shift and one proposed shift on the same day. The braces pick out two values from `compare`. The first, `after`, indicates whether the proposed shift comes later. The second, `gap`, is the break length in minutes. The original rule checks only later shifts. The `&&` means both conditions must hold.
+Here’s the TypeScript check that both callers use. Start with one saved shift and one proposed shift on the same day. The braces pick out two values from `compare`. The first, `after`, indicates whether the proposed shift comes later. The second, `gap`, is the break length in minutes.
+
+The last line uses `&&`, which requires both conditions to hold. Even a very short gap will escape this check if the proposed shift comes before the saved one.
 
 ```ts
 const hours = getHours("A12")

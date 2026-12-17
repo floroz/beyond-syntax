@@ -2,9 +2,27 @@
 
 The [journey](../journey/README.md) has six introductions, 41 independent lessons and one closing incident. The transfer reviews document what an engineer should be able to decide in a different system. The earlier reports describe prior drafts and their checks. Their control names and examples may have changed.
 
+## Editorial review · 17 December 2026
+
+A developer reviewing [API contracts](../journey/architecture/api-contracts/lesson.mdx) found the sequence hard to follow, noticed changes in the narrator’s voice and wanted more explanation between short statements. The revised lesson became the [authoring benchmark](../authoring.md#give-the-reasoning-room). This pass applied the prose standard to all 41 lessons, the closing incident and six introductions. The numbered timeline remains specific to the cancellation example.
+
+The review looked for places where the reader had to infer why a choice failed, why an alternative worked or what would change the recommendation. These passages are useful checks for the next reader.
+
+| Case | What the revision makes explicit | A question to try after reading |
+| --- | --- | --- |
+| [Billing](../journey/architecture/api-contracts/lesson.mdx#ask-the-system-that-controls-the-outcome) | The job’s local copy of `due` survives the cancellation. The short code example reproduces the order of events. | If the job checks a second time and then pauses again, what can still go wrong? |
+| [Audio recording](../journey/concurrency/cancellation-and-cleanup/lesson.mdx#keep-the-count-with-the-bytes) | A partial read advances the stream. The byte count determines where to resume and how much space remains. | What could the mixer hear if the reader handed over the same array and immediately reused it? |
+| [Catalog totals](../journey/data/joins-and-counts/lesson.mdx#a-correct-total-can-hide-the-wrong-tracks) | Two errors cancel out when a repeated track and a missing track have the same duration. | What would a query that returned only the total fail to establish? |
+| [Leaderboard](../journey/performance/tail-latency-and-throughput/lesson.mdx#count-the-players-who-miss-the-deadline) | The 198th sorted reply connects the percentile calculation to the promised number of timely answers. | What would the script miss if all players asked during the pause? |
+| [Expense report](../journey/distributed/broker-delivery/lesson.mdx#what-if-progress-and-the-result-disagree) | The same saved position can survive a crash on either side of the addition. | With only the offset, which expense can a replacement prove was counted? |
+| [Refunds](../journey/reliability/rollback/lesson.mdx#a-missing-reply-ties-up-the-remaining-70) | A second till can pay the outstanding amount again while the first payment is still pending. | What evidence would let the shop release the reservation? |
+| [Newspaper launch](../journey/reopening/lesson.mdx) | Six places are enough only when the score is approved early enough for the final build. | What changes if the editor can defer the score but still needs every edition? |
+
+The manuscripts kept their headings, tables, source notes, 44 illustration references and 49 exercise references. The only new code sample is the billing race. The production browser suite passed all 108 checks. The development run passed 102 with six production-only checks skipped. These are editorial and rendering checks. Whether the explanations improve comprehension and transfer still needs observation with practicing engineers.
+
 ## Try a lesson with a practicing engineer
 
-[Run the prototype](../../PROTOTYPE.md#running-locally) and open `/preview`. Give the reader a direct link to one lesson without showing them the review notes. Let them choose whether to use the controls. Ask them to predict a result, explain what caused it and identify one cost of their preferred design. On a phone, watch whether they find the result of a change without help.
+[Run the prototype](../../PROTOTYPE.md#running-locally) and open `/curriculum`. Give the reader a direct link to one lesson without showing them the review notes. Let them choose whether to use the controls. Ask them to predict a result, explain what caused it and identify one cost of their preferred design. On a phone, watch whether they find the result of a change without help.
 
 Then introduce an unfamiliar case. The questions below are starting points. Leave time for the reader to ask about missing assumptions. If they can replay the lesson perfectly but stall here, find the step in the reasoning that didn’t carry over. If they can explain the principle but the controls lead them elsewhere, revisit the experiment.
 
@@ -18,7 +36,7 @@ Then introduce an unfamiliar case. The questions below are starting points. Leav
 | [Reliability and Production Engineering](transfer-reliability.md) | 11 | A parcel still shows “Awaiting pickup” after the courier’s visit. Which records could distinguish a missed pickup from a lost scan? | [Reliability](reliability.md) |
 | [Closing incident](transfer-reopening.md) | Standalone | A label printer reconnects after an outage. Can new shipments proceed while yesterday’s labels are still being counted? | [Recovery](reopening.md) |
 
-## What the reviews establish
+## What the earlier transfer reviews establish
 
 The reviewers were AI agents. No practicing engineers participated as learners. The checks can reveal gaps in the explanations, conflicting outcomes and unusable controls. Pacing, retention and whether people can apply the ideas independently still need observation with real readers.
 

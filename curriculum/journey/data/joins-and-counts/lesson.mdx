@@ -53,7 +53,7 @@ The order of these rows can vary. The sum gets 180 seconds for Lei’s credit, a
 
 **Try dropping the row with no writer.** Which track IDs would you add up? What happens if a third writer gets credit on Blue Room?
 
-An **inner join** keeps only matching pairs. With the original credits it gives two rows and 360 seconds. That agrees with playback. But the IDs are **31 and 31**. Sketch has disappeared. A third writer on Blue Room brings the apparent length back to nine minutes.
+An **inner join** keeps only matching pairs. With the original credits it gives two rows and 360 seconds, exactly the length of the recording. Look at the track IDs, though. They’re **31 and 31**. The extra copy of Blue Room adds the same 180 seconds that dropping Sketch took away. A third writer on Blue Room breaks that coincidence and brings the apparent length back to nine minutes.
 
 You could ask SQL to count each different track ID once with `COUNT(DISTINCT t.id)` on the left join. That fixes the count. Apply the same idea to seconds with `SUM(DISTINCT t.seconds)` and the result is 180. Both tracks really do last three minutes.
 

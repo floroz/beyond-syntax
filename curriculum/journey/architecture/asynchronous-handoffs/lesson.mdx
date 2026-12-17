@@ -37,7 +37,9 @@ await transaction(async tx => {
 return "Saved"
 ```
 
-Here `enqueue` writes M7 to the outbox. The outer `await` waits for the commit. If either write fails, the transaction rolls back and the handler never reaches `return "Saved"`. On success, the browser gets *Saved* even if M7 is still pending. A **worker** looks for pending emails, sends them and records each acceptance. That worker can run inside the same program.
+The outer `await` keeps the reply on hold until the database commits. If either the document write or `enqueue` fails, the transaction rolls back and the handler never reaches `return "Saved"`. Once it commits, the browser can show *Saved* because a restart will leave both the file and the pending email M7 available.
+
+A **worker** looks for those pending emails, sends them and records each acceptance. It can run inside the same program. What matters for recovery is that a replacement can find M7 in the database even after the original worker disappears.
 
 Suppose the portal has a target of **50 milliseconds** from receiving the complete file to showing *Saved*. In this example the database takes 10 milliseconds to commit and the provider takes 100 milliseconds to accept a message. For simplicity, ignore the time for subsequent database writes and the browser reply.
 

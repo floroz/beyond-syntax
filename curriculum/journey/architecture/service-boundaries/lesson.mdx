@@ -67,7 +67,7 @@ Here are the image fields from three queued jobs, in the order the web server sa
 ]
 ```
 
-The rollback brought back `logo` for the third job. It didn’t rewrite the middle job. The original renderer can’t read that list of two images. A renderer that expects only lists can’t read the first or third job.
+Rolling back the web server changed what it wrote next, so the third job uses `logo` again. The middle job was already in the database. An original renderer would fail on that list of two images, while a renderer that expects only lists would fail on the jobs on either side of it.
 
 A renderer that understands both formats needs to ship first because it may pick up a job written by either version of the web server. Check every running renderer before allowing the web server to write lists. Keep support for single logos while old jobs can still be replayed or a supported rollback can create more. Once the first list is stored, the original renderer is an unsafe rollback target. Even releasing both processes together won’t erase yesterday’s jobs.
 

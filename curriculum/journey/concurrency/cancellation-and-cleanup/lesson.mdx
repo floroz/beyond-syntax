@@ -88,7 +88,9 @@ Label the first two piano frames to follow each byte across reads.
 
 The late read delivered `ABC`. Throw those bytes away and the next six are `DEF | GHI`. That looks like a full frame. It combines the right channel of the first frame with the left channel of the second.
 
-Keep the three bytes from `firstRead` in the reader’s private frame array. Save the count before starting another read. Ask the driver to fill only the remaining three positions. If just `D` arrives, the new count is four. Request two more bytes starting at position 4. Once you have `ABC | DEF`, hand the mixer its own copy. The next frame starts at `G`.
+The reader can keep `ABC` from `firstRead` in a private frame array and record that it has filled three positions. That count tells the driver both where to write next and how many bytes will fit. If the driver supplies just `D`, the count rises to four, so the next read needs two bytes starting at position 4.
+
+Once the array contains `ABC | DEF`, the reader can give the mixer its own copy and start the next frame at `G`. Copying matters here too. The mixer might still be reading the first frame when the reader starts filling the second.
 
 Let each reader finish one read and save its progress before starting the next. If the stream ends with a partial frame, report a truncated recording. If a failure or cancellation leaves the number of consumed bytes unknown, stop and flag the gap. This format gives you no way to find the next frame boundary from the bytes alone.
 

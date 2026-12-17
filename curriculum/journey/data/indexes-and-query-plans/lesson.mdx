@@ -53,7 +53,7 @@ WHERE room BETWEEN 1 AND 90
 
 <Exercise id="booking-route" title="Trace the visits for finance and the desk" />
 
-For finance, **90,000** bookings contribute **9,270,001** in fees. SQLite chose the index again. Its planner estimated that the search would yield 1,408 rows. The actual number was about 64 times as large.
+For finance, **90,000** bookings contribute **9,270,001** in fees. SQLite chose the index again. Its planner estimated that the search would yield 1,408 rows, so it was comparing the cost of a relatively small set of table lookups with reading the whole table. The actual number of matches was about 64 times that estimate.
 
 To check the choice, the experiment replaced `FROM booking` with `FROM booking NOT INDEXED` to force a scan. Both plans returned the same count and sum.
 

@@ -31,7 +31,7 @@ This time the service stores 41 before the clear. The clear removes it. Your pag
 
 ## Keep the evidence needed to reject an old reply
 
-A colleague suggests checking with the database just before storing a reply. Pause the service after it hears “41 is current”. Commit 42 and clear the entry. Resume the service and it still stores 41.
+A colleague suggests checking with the database just before storing a reply. Suppose the database confirms that 41 is current and the service pauses before writing to the cache. During that pause the editor saves 42 and clears the entry. When the service resumes, it still has permission from the earlier check to store 41. Moving the check closer to the write shortened the gap without closing it.
 
 Instead, the cache can remember a **minimum revision** for this coat. When it hears about 42, it must raise that minimum and discard any older entry together. Each incoming reply must pass the check in the same operation that stores it.
 

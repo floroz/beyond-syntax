@@ -39,6 +39,8 @@ The curriculum has 41 independent lessons across six disciplines, each with an o
 
 **Name the subject.** Lead with the precise topic and a question from practice. For example, *Replication lag* followed by *Why did my profile change disappear?* Use a storyteller's opening, a colleague's explanation and precise definitions.
 
+**Explain the decision in full.** Follow the [authoring guide](../curriculum/authoring.md#give-the-reasoning-room) and use [API contracts](../curriculum/journey/architecture/api-contracts/lesson.mdx) as the benchmark. Start with a consequence a reader can picture. Trace the steps that caused it, showing the code or records when they clarify the mechanism. Explain which constraint favors the recommendation and what the team gives up. Let that reasoning determine the length.
+
 **Give prose at least half the explanatory work.** A reader should be able to reconstruct the mechanism and trade-off from the writing. Motion should reveal timing, causality or a change that is harder to hold in memory. Review the balance editorially. Screen area and word counts are poor proxies.
 
 **Let the learner act.** Introduce a situation, invite a prediction or decision, play the consequence, explain the mechanism and recommend an approach under stated assumptions. Use a changed constraint to invite reconsideration. No scores or quiz verdicts. The same setup and choice produce the same result. Exploring every branch is optional unless comparison itself is essential.

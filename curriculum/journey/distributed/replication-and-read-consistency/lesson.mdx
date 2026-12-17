@@ -1,6 +1,6 @@
 # Replication and read consistency
 
-An illustrator changes their city from Leeds to York. The directory says *Saved*. They refresh the page and see **Leeds**. An engineer checks both databases and finds the York edit on disk on both machines. How could the page still be out of date?
+You change the city on your illustrator profile from Leeds to York. The directory says *Saved*. You refresh the page and see **Leeds**. An engineer checks both databases and finds the York edit on disk on both machines. How could the page still be out of date?
 
 The directory serves thousands of profile views for every edit. Sending visitors to a second database leaves more room for saves on the first. Visitors can tolerate a slightly older profile, but someone who has just made an edit needs evidence that the site kept it.
 
@@ -32,7 +32,7 @@ This query takes a **snapshot**, a view of committed data fixed when the query s
 
 <Exercise id="query-start" title="Start a query on East. Which city reaches the page?" />
 
-At 819 you still get Leeds. Start after 820 and you get **York, 8**. The disk held the same instructions in all three cases. Only the last snapshot included your edit.
+A query that starts after 819 still returns Leeds because that entry changed someone else’s profile. After 820, a new query returns **York, 8**. In all three runs East already had the same instructions on disk. What changed was how many of them had become visible to a new snapshot when the query began.
 
 ## Which reads can wait for a replica?
 

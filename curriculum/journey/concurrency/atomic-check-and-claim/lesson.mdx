@@ -8,7 +8,7 @@ The check and the claim need to be **atomic**, so that competing callers see the
 
 ## A pause can invalidate a good check
 
-Imagine a server with one thread and an empty list of claims in memory. A `Part` identifies a file, a starting byte and a length in bytes. The server calls `claim` with that part and the uploader’s account token. It gets a promise for a decision. A result of `true` means *Go ahead*. A result of `false` means *Refused*.
+The server starts with one thread and an empty list of claims in memory. Each request describes a `Part` by naming a file, a starting byte and a length in bytes. The server passes that part and the uploader’s account token to `claim`. Its promise resolves to `true` for *Go ahead* or `false` for *Refused*.
 
 ```ts
 async function claim(
