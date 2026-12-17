@@ -68,7 +68,7 @@ export default function Exercise() {
           : 'Last term 6 loses to 7.'
   return (
     <>
-      <div>A is offline. The candidate votes for itself and needs the other vote to win.</div>
+      <div>A can’t reach B or C. The candidate needs both remaining votes.</div>
       <div className="exercise-controls" role="group" aria-label="Voting rule">
         {(Object.keys(rules) as Rule[]).map((id) => (
           <Button variant="outline" key={id} aria-pressed={rule === id} onClick={() => setRule(id)}>

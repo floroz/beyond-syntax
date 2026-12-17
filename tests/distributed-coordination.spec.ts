@@ -21,6 +21,7 @@ test('a saved request survives on B while its calendar lags and its last term de
   await scene.getByRole('button', { name: 'Start over' }).press('Enter')
   await expect(scene.getByRole('img').getByText('41', { exact: true })).toHaveCount(1)
   const lab = page.locator('#exercise-last-log-entry')
+  await expect(lab).toContainText('A can’t reach B or C')
   const result = lab.getByRole('status')
   const choose = (name: string) => lab.getByRole('button', { name, exact: true }).press('Enter')
   for (const [trial, longestWins] of [

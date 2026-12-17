@@ -23,10 +23,10 @@ export default function Exercise() {
   const cause =
     retry === 'A'
       ? shared
-        ? 'Both later calls get C1. The pantry has no charge of its own.'
+        ? 'Both later calls get C1. The shelter request created it. The shared key alone can’t identify a gift.'
         : 'The retry finds C1. The pantry starts its own £12 payment.'
       : shared
-        ? 'Two different keys charge the shelter twice. The pantry gets a copy of a shelter receipt and has no separate charge.'
+        ? 'Both charges came from shelter requests. The pantry call starts no separate charge. Its receipt alone can’t tell you who created C1.'
         : 'The pantry has its own charge. The shelter retry adds an extra £12 because it uses a fresh key.'
   return (
     <div className="gift-lab">
@@ -44,7 +44,7 @@ export default function Exercise() {
       </div>
       <div className="gift-wiring">
         <strong>Request key</strong>
-        <strong>Charges</strong>
+        <strong>Started by</strong>
         <div>
           {requests.map((key, i) => (
             <div

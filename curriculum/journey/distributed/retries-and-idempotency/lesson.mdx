@@ -25,7 +25,7 @@ const receipt =
   await charge(shelter)
 ```
 
-The charity saves those inputs before the first send. Suppose the processor charges £12 and sends back `{ chargeId: "C1" }`. The worker crashes before saving the reply.
+Before each dispatch the charity records the gift ID, attempt number, key and payment details together. This gives a replacement worker a record even if no reply survives. Suppose the processor charges £12 and sends back `{ chargeId: "C1" }`. The worker crashes before saving the reply.
 
 Two minutes later the new worker loads the saved request and runs the same call. This time `receipt` is `{ chargeId: "C1" }`. The card still has one £12 charge. The worker then sends the pantry request with its own key, `"pantry-29"`, and gets `{ chargeId: "C2" }`. The donor pays £24.
 
@@ -55,7 +55,7 @@ await charge({
 
 The processor has to enforce one payment per key even when two workers race. An ordinary lookup followed by a separate insert would let both see an unused key.
 
-What about deriving the key from the card and amount? Both gifts would match. Try that rule, then change it to issue a fresh key only for retries. Each run has the same three arrivals within minutes, every new payment succeeds and the first reply goes missing. A, B and C stand for the distinct keys each rule produces.
+What about deriving the key from the card and amount? Both gifts would match. Try that rule, then change it to issue a fresh key only for retries. Each run has the same three arrivals within minutes, every new payment succeeds and the first reply goes missing. A, B and C stand for the distinct keys each rule produces. We can see the order of arrival in this example. The diagram labels each charge with the gift whose request first created it. The processor sees only the payment details and key.
 
 <Exercise id="receipt-matching" title="Which calls should share a payment key?" />
 
@@ -66,7 +66,9 @@ What about deriving the key from the card and amount? Both gifts would match. Tr
 | Card and amount, fresh on retry | A · B · A | £24 |
 | Per gift | A · A · B | £24 |
 
-In the third row the shelter worker starts two payments. The pantry gets a copy of the first shelter receipt. **A correct total can hide a missing gift.** Match each gift to its own charge and check for extra charges in the processor’s records too.
+Look at the third row after the crash. The shelter retry returns C2 and the pantry call returns C1. Two different receipts, £24 in total. Yet in this run the first shelter attempt created C1 under A. The shelter retry created C2 under B. The pantry call reused A and started no payment. **Counting receipts can hide a key collision.**
+
+Now suppose receipt IDs reveal no creation order. Could the charity prove that history from the two surviving replies? No. If the first shelter attempt never arrived, the pantry call could have created its own charge under A. Two opaque receipt IDs would still look plausible. Compare the saved attempts with the processor’s acceptance history. If the processor identifies the exact request that created each charge, trace it back to the gift. If it only lists keys and amounts, A matches two gifts. Leave the allocation unresolved for reconciliation. Sending a fresh charge to “fix” it could debit the donor again.
 
 That identity has to survive a lost browser response as well. Give the donor a way back to the same gift before they press *Donate*. Otherwise a second click can create a new gift with a perfectly valid new key.
 

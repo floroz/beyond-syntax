@@ -80,6 +80,8 @@ test('receipts follow the first use of each key, even when both charges belong t
     )
   }
   await expect(result).toContainText('no separate charge')
+  await expect(result).toContainText('receipt alone can’t tell you who created C1')
+  await expect(lab).toContainText('Started by')
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   // An SVG's intrinsic aspect ratio must not pull the connections away from the receipts.
   for (const width of [320, 1280]) {
