@@ -22,7 +22,7 @@
   display: block;
   appearance: none;
   cursor: ew-resize;
-  width: calc(75% + 24px);
+  width: calc(100% + 24px);
   height: 44px;
   margin: 0 0 -12px -12px;
   padding: 0;
@@ -64,12 +64,13 @@
 }
 .loop-track {
   position: relative;
-  height: 48px;
+  height: 36px;
   background: #edecf6;
   border-radius: 4px;
   box-shadow: inset 0 0 0 1px #c9cbe1;
 }
 .loop-report,
+.loop-dispatch,
 .loop-previous {
   position: absolute;
   height: 100%;
@@ -108,18 +109,19 @@
   font-size: 13px;
   font-weight: 650;
 }
-.loop-deadline::before {
+.loop-plot::after {
   content: '';
   position: absolute;
-  left: calc(50% - 1px);
+  left: calc(75% - 1px);
   pointer-events: none;
   bottom: 52px;
-  height: 53px;
+  top: 0;
   border-left: 2px dashed #222549;
   filter: drop-shadow(1px 0 #fff);
 }
 .loop-key {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   align-items: center;
   font-size: 14px;
@@ -145,4 +147,13 @@
   .loop-budget .exercise-controls button:not(.button) {
     padding-inline: 9px;
   }
+}
+
+.loop-plot strong {
+  display: block;
+  font-size: 14px;
+}
+.loop-dispatch,
+.loop-key span:nth-child(3)::before {
+  background: #617079;
 }

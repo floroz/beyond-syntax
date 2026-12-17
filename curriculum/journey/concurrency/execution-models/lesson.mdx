@@ -1,8 +1,10 @@
 # Event loops, threads and processes
 
-Every time you save a stylesheet, your development server starts a build. The browser asks the same server which build is running. While the server downloads a font, the progress display goes blank.
+When a slow request makes an unrelated one wait, it’s tempting to add workers. First find out what the slow request holds while it waits. If it can give back the thread that handles incoming requests, one thread may be enough.
 
-The server uses an **event loop** to decide which job gets the next turn. It runs on one **thread**, which can execute one sequence of instructions at a time. Once a job starts, the loop can’t pick up another job until the first finishes or gives control back. That’s what we need to check when choosing a download library.
+A **thread** executes one sequence of instructions at a time. An **event loop** runs ready jobs on a thread. Once a job starts, this loop can’t pick up another until the first finishes or gives control back. A job that’s ready to run can still spend most of its time waiting for a turn.
+
+You see this on a development server. Every time you save a stylesheet, a build starts. The browser asks which build is running. During a font download the progress display goes blank. **Can a different download library fix that on the same thread?**
 
 ## A blocked thread can leave the CPU idle
 
@@ -10,37 +12,45 @@ Suppose the server records *Build 37 started* in memory at 0 milliseconds and as
 
 With a **blocking** call, the thread stays inside the download until the file arrives. The operating system can use the CPU for other things, but our loop can’t start the report. With no other work to do, the earliest finish is 120 + 40 = **160 ms**.
 
-Now try a different library. Here’s its TypeScript signature and the line in the build that uses it.
+A promise in the TypeScript signature can be misleading. Compare two ways to get the same bytes. In the first, `downloadSync` waits for the file before returning. In the second, `beginDownload` starts the transfer and immediately returns a promise that will deliver the file’s bytes.
 
 ```ts
-declare function getFont(
-  name: string
-): Promise<Uint8Array>
+const file = "body.woff2"
 
-const font = await getFont(
-  "body.woff2"
-)
+async function getFont() {
+  return downloadSync(file)
+}
+
+async function getFontLater() {
+  return beginDownload(file)
+}
 ```
 
-This library starts the download and immediately returns a promise for the file’s bytes. The `await` **suspends** the build, giving the loop another turn. At 120 ms, `font` gets the bytes of `body.woff2`. The signature tells us what to expect on success. We still need to check how much work the library does before returning the promise.
+Both functions return promises. But in `await getFont()`, the loop stays inside `downloadSync` for 120 ms before it even reaches the point where it can wait on a promise. In `await getFontLater()`, the build **suspends** almost immediately. The loop can run other jobs until the download completes.
 
 The loop can start the report as soon as the browser asks, at 12 ms. It finishes at **52 ms**, with 68 ms to spare. Both jobs are in progress during those 40 ms. That’s **concurrency** on one thread.
 
 <Illustration id="font-request" />
 
-## A ready job still has to wait its turn
+## Decide what to move off the loop
 
-I’d choose the suspending call here. Suppose another job keeps the loop busy until 80 ms. Can the report still beat the supplier?
+Keep the suspending call. An independent job now starts at 0 ms and needs 80 ms of computation. You can run it on the loop or send it to a **worker**, another thread or process that takes jobs from the server. In this example the worker has a spare CPU core and is already waiting. Copying and sending the job takes 20 ms on the loop. The job needs no reply.
 
-<Exercise id="loop-budget" title="How late can the report start?" />
+**Which placement gets the report out sooner?** Keep the report on the loop and move only the other job. Then try a 12 ms job. These are illustrative costs.
 
-Starting at 80 ms puts the finish exactly at 120 ms. That misses our strict deadline. Start at 90 ms and the report finishes at 130 ms. It still finishes *before the build resumes*. The file arrives at 120 ms, but the loop can’t resume the build until the report finishes. Measure against the supplier’s send time if that’s the event you care about.
+<Exercise id="loop-budget" title="Where should the other job run?" />
+
+With 80 ms on the loop, the report finishes at 120 ms. A tie misses the deadline. The worker lets the report start at 20 ms and finish at **60 ms**. We’ve delayed the other job by 20 ms, to 100 ms, and spent time on another core to get that earlier reply.
+
+For a 12 ms job I’d keep it on the loop. It finishes just as the browser asks. The report is ready at 52 ms. Even preparing to send the job takes longer than doing it here, and pushes the reply to 60 ms.
+
+Beware a misleading trace. Run a 90 ms job on the loop and the report finishes at 130 ms, *before the build resumes*. The font arrived at 120 ms. The loop was busy with the report, so both jobs suffered a delay.
 
 ## A fast answer needs the right history
 
-Suppose the only library that supports our font server blocks. We can put the report on a second thread or in a second **process**, a separate running instance of the program. In each trial a worker is already running. A separate dispatcher receives the browser request and sends it straight to the worker. If we relied on the blocked loop to dispatch the request, even an idle worker would have to wait.
+Suppose the only library that supports our font server blocks. We can put the report on a second thread or in a second process, a separate running instance of the program. In each trial a worker is already running. A separate dispatcher receives the browser request and sends it straight to the worker. If we relied on the blocked loop to dispatch the request, even an idle worker would have to wait.
 
-The builder and the second thread share a history. A lock lets one thread at a time use that history. The builder records build 37 and releases the lock before the report thread takes it. The second process starts with its own empty history and gets no updates. What will each worker tell the browser?
+A **process** has its own memory by default. Threads in the same process can share memory. In this design the builder and the second thread share a history. A lock lets one thread at a time use that history. The builder records build 37 and releases the lock before the report thread takes it. The second process starts with its own empty history and gets no updates. What will each worker tell the browser?
 
 A second thread can read *Build 37 started*. A second process can return *No builds yet* just as quickly. The browser cares about the build on the original server.
 
@@ -50,7 +60,9 @@ I’d move just the **blocking download** to a worker thread. The build submits 
 
 Now the font is already here and the build spends 120 ms compressing it. An uninterrupted calculation on the loop makes the report wait from 12 to 120 ms. Declaring the function asynchronous won’t create a pause in the middle of the calculation.
 
-In a small experiment with the CPython 3.9.6 interpreter, two Python calculations stood in for compression and report preparation. They needed at least 120 ms and 40 ms of CPU time respectively. The first job set a marker in memory, like our build number. A controller started the clock when it sent the first job and sent the report job about 12 ms later. This time the target was for the controller to hear that the report was done before 120 ms and see the right marker. The table shows when the controller received the report completion and when it had both completions, rounded to whole milliseconds. The last column tells us whether the report saw the marker.
+Here’s a separate measurement using CPython 3.9.6. Two calculations need at least 120 and 40 ms of CPU time. The first sets a value in memory, like our build number. About 12 ms after sending that job, a controller submits the report job. The report checks for that marker when it starts.
+
+The controller times the reply and the arrival of both completions from the start of the trial. A useful report has to see the value and arrive before 120 ms. Which runs qualify?
 
 | Run | Report (ms) | Both (ms) | Marker? |
 |---|---:|---:|---|

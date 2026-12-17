@@ -1,8 +1,10 @@
 # Contention and deadlock
 
-Two arcade kiosks have shown *Moving credit…* for a minute. You’re on call. Do you let the transfers run or stop one so the other can finish?
+A request has waited a minute for a lock. Killing it might interrupt useful work. Leaving it alone might block every request behind it. To decide, find out **who could release the lock and what they need first**.
 
-Start with the locks. A **lock** gives one transfer exclusive use of a card’s balance. When two transfers need the same lock at once, one has to wait. That’s **contention**. If each needs the other to release a lock before it can release its own, they’re in **deadlock**. Waiting longer won’t break that cycle.
+A **lock** lets one task at a time use a resource. When tasks compete for the same lock, that’s **contention**. Draw an arrow from each blocked task to the task holding the lock it needs. This is a **wait-for graph**. With exclusive locks like these, a closed chain of waits means **deadlock**. No task in the cycle can reach the code that would let the next one proceed.
+
+Two arcade kiosks have shown *Moving credit…* for a minute. You’re on call. Which waits would justify stopping a transfer?
 
 ## Follow the wait to the holder
 
@@ -29,19 +31,9 @@ Neither can reach the code that releases its locks. Both balances are still ten,
 
 For diagnosis, record the lock each blocked transfer is requesting and who holds it **at the same instant**. Follow those links. A chain ending at a slow holder gives you somewhere to investigate, even if you have no idea when it will finish. A closed cycle of these exclusive waits requires intervention.
 
-## Break the cycle without charging the wrong customer
-
-This service can interrupt a pending lock request and run the transfer’s cleanup. Since neither transfer has changed a balance, we can cancel either one. Suppose we cancel West. Its cleanup withdraws its request for 14 and releases 27. East takes 27 and finishes, leaving **nine credits on 14 and eleven on 27**. West’s customer still has an unfinished transfer.
-
-Suppose the arcade reassigns card 27 to a new customer before the retry, leaving the credits on the card. Replaying West’s instruction would put both balances back at ten. The new customer would have paid for the old customer’s transfer.
-
-Keep the expected accounts with the instruction. Before retrying, take both locks again and verify who owns each card, whether the source has credit and whether the transfer is still allowed. Card reassignment must respect the same locks. Here I’d reject the retry and tell the customer the transfer didn’t go through.
-
-If cancellation can arrive after a debit, releasing the locks alone can leave a credit missing. Finish the matching credit or undo the debit before exposing either balance, then establish which outcome occurred before deciding whether to retry.
-
 ## Put every lock request in the same order
 
-Replay the original transfers with the original card owners. The arcade wants transfers on unrelated cards to keep moving. **Compare one lock for the whole arcade with a rule that takes the lower card number first.** Pause East after its first lock. What can West and the third kiosk do?
+Replay the same transfers. The arcade wants transfers on unrelated cards to keep moving. **Compare one lock for the whole arcade with a rule that takes the lower card number first.** Pause East after its first lock. What can West and the third kiosk do?
 
 <Exercise id="arcade-locks" title="Can the other kiosks finish while East is paused?" />
 
@@ -69,7 +61,23 @@ West gets `[14, 27]`, the same pair East gets. **West still debits 27.** If the 
 
 Why does this work beyond two cards? Each transfer can only wait for a card numbered higher than every card it already holds. A cycle would have to climb through higher numbers and arrive back at the number it started from.
 
-Check every path that takes these locks. A nightly correction that takes 42 before 14 could deadlock with a transfer that takes 14 before 42. Have both paths collect the distinct card numbers they need and lock them in increasing order. That rules out cycles among these card locks. A slow holder can still make a customer wait.
+Check every path that takes these locks. A nightly correction that takes 42 before 14 could deadlock with a transfer that takes 14 before 42. Have both paths collect the distinct card numbers they need and lock them in increasing order. A slow holder can still make a customer wait.
+
+## Look for dependencies outside the order
+
+Suppose a transfer holds 14 and waits for a fraud check. The fraud checker calls back into the service to read 14’s balance, which also requires its lock. Every card number is in order. **Can either request finish?**
+
+The transfer needs the checker’s answer. The checker needs the transfer’s lock. The cycle passes through a service call. I’d read the relevant balances and their version numbers under the locks, release them and ask for the check on that snapshot. Reacquire the locks in order and proceed only if the decision still applies. If a balance changed, repeat the check. That can mean repeated calls on a busy card, and it requires a check that’s safe to repeat.
+
+## Break the cycle without charging the wrong customer
+
+An ordering rule helps future requests. For the two original kiosks already stuck, the service can interrupt a pending lock request and run the transfer’s cleanup. Since neither transfer has changed a balance, we can cancel either one. Suppose we cancel West. Its cleanup withdraws its request for 14 and releases 27. East takes 27 and finishes, leaving **nine credits on 14 and eleven on 27**. West’s customer still has an unfinished transfer.
+
+Suppose the arcade reassigns card 27 to a new customer before the retry, leaving the credits on the card. Replaying West’s instruction would put both balances back at ten. The new customer would have paid for the old customer’s transfer.
+
+Keep the expected accounts with the instruction. Before retrying, take both locks again and verify who owns each card, whether the source has credit and whether the transfer is still allowed. Card reassignment must respect the same locks. Here I’d reject the retry and tell the customer the transfer didn’t go through.
+
+If cancellation can arrive after a debit, releasing the locks alone can leave a credit missing. Finish the matching credit or undo the debit before exposing either balance, then establish which outcome occurred before deciding whether to retry.
 
 <Editorial>
 

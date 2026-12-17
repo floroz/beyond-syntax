@@ -1,8 +1,10 @@
 # Atomicity and locks
 
-You’re reviewing an upload server. Several connections can write different parts of a video at once. Before replying *Go ahead*, the server has to check that the requested bytes are free and record a claim on them. Where should it put the call that checks the uploader’s account?
+A check like “is this free?” tells you what was true when you looked. If another request can claim the resource before you do, the check gives you no right to use it. When reviewing a reservation, find the moment when saying yes makes a second yes impossible.
 
-The overlap check and the claim need to be **atomic**. To competing requests they must act like one operation. Otherwise two connections can both get permission to write the same bytes, and one can overwrite the other’s work.
+The check and the claim need to be **atomic**. Competing callers must see them as one operation. Even on a single thread, the code between those steps matters.
+
+Consider an upload server. Several connections can write different parts of a video at once. The server must never give two active writers permission to overwrite the same byte. **Can you check the uploader’s account between checking the bytes and claiming them?**
 
 ## A pause can invalidate a good check
 
@@ -35,6 +37,8 @@ const first = claim({
 
 The bytes are free. While `first` is still waiting for validation, the uploader opens a second connection and asks for **500–1499** of the same video. Both tokens are valid.
 
+Before reading on, pick byte 750. If validation finishes in reverse order, how many connections will the server let write it?
+
 The second connection finds the list empty. Its validation comes back quickly, so the server records the claim and sends *Go ahead*. The second connection can start writing immediately.
 
 Now the original validation comes back. The token passes, so the server adds the original claim. The promise `first` resolves to `true` as well. **Both connections can write byte 750.** Neither permission has expired or been released. Even deleting one claim from the list now would leave a writer with permission in hand.
@@ -59,7 +63,9 @@ The second connection still claims 500–1499 first. This time the original sees
 
 The last check and the addition run in one turn. Neither can pause or call back into another request, and only this thread can change the list. That’s what makes these two lines atomic here.
 
-## Priority changes how long to hold the lock
+## Choose the lock by what can conflict
+
+A lock works only if **every pair of conflicting requests must take the same lock**. Making more requests share one is safe here, but forces independent work to wait. That trade-off is called lock granularity.
 
 Now suppose the first connection to start validation on a file gets first choice if its token passes. A lock needn’t admit waiting requests in arrival order, so an earlier arrival could still start validation later.
 
@@ -75,11 +81,22 @@ A server-wide lock makes the photo wait too. A lock keyed by file and starting b
 
 At a start of **1000**, the video ranges sit side by side. Both requests can succeed, yet the second still waits for the whole file’s lock. A slow account check now delays even independent work on that video.
 
-## Check the boundary in code
+## Which requests must meet?
 
-Inside `busy`, compute `end = start + length` for each part. That’s the first byte *after* the range. Bytes 0–999 become `[0, 1000)`. Require `0 ≤ start < end ≤ file size` first. Two valid ranges on the same file overlap if `a.start < b.end` and `b.start < a.end`. A start equal to the other end is safe. Without the length check, even an empty range such as `[750, 750)` would appear to overlap.
+Try the smallest overlap. Start the second range at 999 and the two writers share exactly one byte. For valid, nonempty ranges on the same file, use the first byte *after* each range as its end. These tests catch even that single byte.
 
-In a review, pick one disputed byte and follow **every path that can grant it**. If you add a second server process with its own list and locks, both processes can see that byte free. Route all requests for that file to one owner or give them a shared operation that checks and records the claim atomically.
+```ts
+const aEnd = a.start + a.length
+const bEnd = b.start + b.length
+const overlap =
+  a.start < bEnd && b.start < aEnd
+```
+
+A start of 999 is less than the first end, 1000. A start of 1000 is safe. Validate that each range has positive length and fits in the file before comparing.
+
+Now add a second server process with its own list and locks. Send the **same** request to both. Even a server-wide lock in each process lets both say yes, because each sees its own empty list. I’d route all claims for a file to one owner while it’s active. Moving a busy file then requires handing over outstanding claims and stopping the old owner from issuing more. A shared store that checks and records the claim in one operation is another option, at the cost of a trip to that store.
+
+What if a new account limit allows only one active upload per customer across all files? A photo and a video from that customer now conflict too. Check the account limit and reserve the allowance together with the byte claim. Per-file locks alone can’t enforce that promise.
 
 <Editorial>
 

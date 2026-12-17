@@ -1,8 +1,10 @@
 # Borrowed memory and retention
 
-A parcel sorter needs to keep scanning labels while a jam holds up the conveyor. You’re writing the code that queues each parcel’s routing instruction. Should it copy the four letters of the depot code or remember where the scanner put them?
+When a function returns bytes, can you put them on a queue for another worker to read later? The answer depends on the lifetime of those bytes. The type can look identical whether you own a copy or have **borrowed memory**, storage someone else lets you use under stated conditions.
 
-The scanner gives you **borrowed memory**. It promises to keep the letters intact only until the next scan begins. The sorter might need those letters much later.
+Compare two events. When will the worker finish reading? When may the producer reuse the storage? If reuse can come first, copy the data while they’re valid or make the producer wait.
+
+A parcel sorter has to keep scanning labels while a jam holds up the conveyor. The scanner promises to keep the four letters of the depot code intact only until the next scan begins. **What should a queued instruction keep?**
 
 ## Two instructions can point to the same four bytes
 
@@ -48,7 +50,17 @@ The sorter needs a snapshot of the label at scan time. You could give each instr
 
 On the way in, you can copy LIMA before the scanner takes 382. The next instruction gets its own OSLO. Wait until the instructions leave the queue and you get two independent copies of OSLO. By then the scanner has already erased LIMA.
 
-I’d copy on the way in. Constructing a new `Uint8Array` from the view copies its bytes immediately.
+I’d copy on the way in. One argument changes the meaning of this constructor. Here `view.buffer` is the scanner’s entire four-byte allocation.
+
+```ts
+const view = scan(381)
+const alias = new Uint8Array(
+  view.buffer
+)
+const copy = new Uint8Array(view)
+```
+
+After `scan(382)`, `alias` reads OSLO. Passing the underlying buffer created a new view on the same storage. Passing the view itself copied the bytes into new storage, so `copy` reads LIMA. Here’s the version I’d put in the queue.
 
 ```ts
 function enqueue(
@@ -70,6 +82,8 @@ If a jam can pause intake, I’d use the view directly and finish routing each p
 A test that counts two departures and checks that 382 went to OSLO passes even with the original bug. An assertion inside the scanner also sees LIMA at exactly the moment you’d expect.
 
 In a regression test, stop the belt and check that both scans finish while it’s stopped. Restart the belt and check **both** routes at the chute. Expect 381 at LIMA and 382 at OSLO. Checking the routes alone would let a fix that quietly stops intake pass.
+
+The same test applies to a database export. A cursor advances through rows one at a time. Go’s `database/sql` can return a column as `RawBytes`, valid only until the next call to `Next`, `Scan` or `Close` on those rows. If a batch writer runs after the cursor advances, copy the column first. For an export that only counts matching rows, compare the bytes immediately and queue the count. No column data needs to survive.
 
 ## A small view can keep a large array alive
 

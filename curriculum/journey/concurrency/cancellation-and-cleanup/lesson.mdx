@@ -1,8 +1,10 @@
 # Cancellation and cleanup
 
-Your music app should show *Waiting for audio* if the microphone hasn’t delivered any bytes 50 ms after you press *Record*. The recorder is still listening for the first note. You need to decide whether the code that handles the timeout can also return the microphone’s buffer to the pool.
+A timeout handler often runs just when you most want to free resources. The caller has stopped waiting. Has the work stopped too?
 
-A **buffer** is an array where the microphone driver writes incoming audio. The pool can lend that array to someone else the instant you return it. The timer tells you when to update the display. To decide when to return the array, you need to know **who can still use it**.
+Separate three events. A **timeout** ends a wait. A **cancellation request** asks an operation to stop. **Completion** reports how it actually ended. For cleanup you need a specific guarantee from the operation. Which event proves that it can no longer touch the resource?
+
+In a recording app, the screen waits 50 ms for the first sound. If it hears nothing it shows *Waiting for audio*. A microphone driver is still listening. It writes sound into a **buffer**, an array borrowed from a pool. As soon as you return it, another microphone can rent the same array. Should the display timer also return the buffer?
 
 ## A late write can reach the next renter
 
@@ -47,6 +49,30 @@ With the first rental still in use, the pool supplies a separate array for the d
 
 I’d update the display at 50 ms and let the piano read continue. If the musician presses *Stop*, I’d request cancellation. Either way, give one reader responsibility for the microphone and the rental from the start. It observes the final outcome even if the screen closes, reports failures and returns the rental **exactly once**, after the driver and the last consumer have finished with it.
 
+## Put cleanup around the operation that owns the buffer
+
+Here’s the reader’s first read. `pool.rent(6)` lends a plain six-byte `Uint8Array`. The display has its own timer and can ask the reader to stop through `signal`. The app keeps observing the reader’s promise even if the screen closes.
+
+```ts
+async function firstRead(
+  signal: AbortSignal
+) {
+  const block = pool.rent(6)
+  try {
+    const n = await readPiano(
+      block, signal
+    )
+    return block.slice(0, n)
+  } finally {
+    pool.release(block)
+  }
+}
+```
+
+On success, `slice` copies just the bytes written. The `finally` block runs after that copy, or on the way out if the driver reports an error. At 50 ms the reader is still inside `await`. At 54 ms it copies three bytes and releases the rental. If cancellation finishes first, the driver reports that outcome, and cleanup can release the rental without a copy.
+
+Put a race between the read and a timer inside that same `try` and the timer could send you straight to `finally` at 50 ms. The placement of the cleanup block matters as much as having one.
+
 ## Keep the count with the bytes
 
 Even with a private array for each microphone, you can lose the opening notes. A successful read advances the live stream by the number of bytes delivered. You can’t rewind it.
@@ -60,9 +86,7 @@ Take the piano alone. Label the first two frames so we can follow each byte.
 
 The late read delivered `ABC`. Throw those bytes away and the next six are `DEF | GHI`. That looks like a full frame. It combines the right channel of the first frame with the left channel of the second.
 
-Keep `ABC` in positions 0 through 2 of the reader’s private frame array. Save the count of three before starting another read. The rental has gone back to the pool. Ask the driver to write up to three more bytes directly into positions 3 through 5 of the private array. Even a private array must stay untouched until the driver finishes, including after a tap on *Stop*.
-
-If only `D` arrives, save the new count of four and ask for two bytes at position 4. If only `E` arrives next, request **one byte at position 5**. Once `F` arrives, hand the mixer its own copy of `ABC | DEF`. The next frame starts at `G`.
+Keep the three bytes from `firstRead` in the reader’s private frame array. Save the count before starting another read. Ask the driver to fill only the remaining three positions. If just `D` arrives, the new count is four. Request two more bytes starting at position 4. Once you have `ABC | DEF`, hand the mixer its own copy. The next frame starts at `G`.
 
 Let each reader finish one read and save its progress before starting the next. If the stream ends with a partial frame, report a truncated recording. If a failure or cancellation leaves the number of consumed bytes unknown, stop and flag the gap. This format gives you no way to find the next frame boundary from the bytes alone.
 
@@ -70,11 +94,9 @@ Let each reader finish one read and save its progress before starting the next. 
 
 For a few busy microphones, I’d give each reader a private array to reuse between reads. It can finish assembling frames while the display waits, and there’s no rental to return. The cost is keeping storage for every open stream, even an idle one.
 
-That cost changes with scale. Suppose a service keeps 10,000 audio streams open. One six-byte array per stream takes only 60,000 bytes before overhead. But if it batches frames in 64 KiB arrays, one per stream takes **625 MiB**.
+A server reading thousands of streams in large batches might prefer a pool. But **a pool of 160 buffers supports only 160 outstanding reads** if each needs its own buffer. A timed-out read still uses a slot until cleanup finishes. I’d pool if senders can pause while they wait for capacity. A live microphone that drops samples during a delay changes that decision.
 
-A pool of 160 such arrays takes **10 MiB**. That’s enough if only 160 readers need buffers at once and the other 9,840 haven’t started reads. If all 10,000 have a read waiting for its first byte, they need the full 625 MiB. The display timers free **zero** rentals.
-
-I’d pool the larger arrays if measurements showed that most sat unused and the sender could pause without losing audio when the pool was full. A live microphone that drops samples during a delay would rule out that plan. Save any partial frame and its count separately before returning a rental. Count a stalled read against the limit until cleanup finishes, even after its caller leaves.
+What about a file download that times out halfway through a block? With an immutable file and an explicit offset, you can discard the partial result and read the same block again into different storage. You pay for the repeated transfer. You still can’t recycle the original buffer until the old read finishes. The ability to replay changes which bytes you must keep, independently of when the memory is safe to reuse.
 
 On your next timeout review, draw the timeline through the **last possible use** of the resource. Which event proves that use is over? If the caller leaves earlier, name the code that will observe the result, preserve any progress and release the resource.
 

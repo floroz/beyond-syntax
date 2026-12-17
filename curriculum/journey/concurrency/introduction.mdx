@@ -28,6 +28,8 @@ async function select(
 
 Trace `select("lake.jpg")` followed by `select("hill.jpg")`. The first tap increments `latest` to 8 and keeps that number in its own copy of `mine`. The second gets 9 and shows the hill from local storage. When the lake arrives, 8 no longer matches 9. **The hill stays on screen.** The check and the call to `show` run in the same turn, before another tap can intervene.
 
+The gallery can discard an out-of-date result because each tap replaces the previous choice. Would that work for a button that adds a photo to a shared album? Tap twice on different photos and you expect **both** additions to survive. Give each addition its own place in the album and track its outcome separately. One “latest” number would lose a real edit.
+
 ## Where to start
 
 If you can follow a function call, you can start anywhere. Look for the moment when one task can change something another task still relies on. In these lessons you’ll decide who can promise part of a file to a writer, why two transfers stopped moving and how long a queue or a recorder needs its bytes.
