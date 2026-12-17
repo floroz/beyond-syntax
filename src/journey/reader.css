@@ -1,6 +1,85 @@
-.preview-index .map-head {
+.preview-head {
+  padding-block: clamp(30px, 3.6vw, 52px) 36px;
+}
+.preview-head h1 {
+  margin-top: 14px;
+  font-size: clamp(1.875rem, 8vw, 2.75rem);
+}
+.preview-head p {
+  max-width: 62ch;
+  text-wrap: balance;
+}
+.preview-head .text-link {
+  margin-top: 18px;
+}
+.preview-index .preview-discipline {
+  border-color: var(--line);
+  padding-block: 36px;
+  row-gap: 0;
+}
+.preview-index .preview-summary h2 {
+  margin: 0;
+  text-wrap: balance;
+}
+.preview-index .preview-summary p {
+  margin-top: 10px;
+}
+.preview-summary .illustration {
   display: block;
-  padding-bottom: 40px;
+  width: 136px;
+  margin: 0 0 18px;
+}
+.preview-index .lesson-list {
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+.preview-index .preview-row {
+  font-size: 17px;
+  font-weight: 650;
+}
+.preview-index .preview-row svg {
+  color: var(--primary);
+}
+.preview-index > .text-link {
+  width: 100%;
+  justify-content: start;
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+}
+@media (min-width: 901px) {
+  .preview-index .preview-summary {
+    position: sticky;
+    top: 32px;
+  }
+  .preview-index .intro-link {
+    padding-top: 6px;
+  }
+}
+@media (max-width: 900px) {
+  .preview-index .preview-discipline {
+    padding-block: 26px 14px;
+  }
+  .preview-index .preview-summary {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 16px;
+  }
+  .preview-summary .illustration {
+    width: clamp(64px, 17vw, 90px);
+    margin: 0;
+  }
+  .preview-summary p {
+    grid-column: 1 / -1;
+  }
+  .preview-index .preview-row {
+    font-size: 16px;
+  }
+  .preview-index .preview-question {
+    font-size: 14px;
+  }
 }
 .preview-discipline {
   align-items: start;

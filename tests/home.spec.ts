@@ -52,6 +52,7 @@ test('the landing links open the current curriculum, six disciplines and closing
     await expect(page).toHaveURL('/preview#' + slug)
     const group = main.getByRole('region', { name: title, exact: true })
     await expect(group).toBeFocused()
+    await expect(group.locator('.illustration')).toBeInViewport()
     await expect(group.getByRole('heading', { name: title })).toBeInViewport()
     await expect(group.getByRole('link', { name: 'Start with the introduction' })).toHaveAttribute(
       'href',

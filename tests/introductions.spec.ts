@@ -11,6 +11,12 @@ test('every discipline introduces its lessons and keeps direct entry available o
     await page.goto(index)
     const groups = page.locator('.discipline:has(.intro-link)')
     await expect(groups).toHaveCount(count)
+    if (index === '/preview') {
+      await expect(page.locator('.preview-index .illustration')).toHaveCount(count)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        320,
+      )
+    }
     for (let i = 0; i < count; i++) {
       const group = groups.nth(i)
       const title = await group.locator('h2').innerText()

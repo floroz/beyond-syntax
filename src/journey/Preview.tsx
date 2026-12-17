@@ -1,4 +1,5 @@
 import { ArrowRight, ChevronRight } from 'lucide-react'
+import { Illustration } from '../Illustrations'
 import { IntroductionLink } from '../IntroductionLink'
 import type { LastLesson } from '../lastLesson'
 import { journeys } from './catalog'
@@ -32,7 +33,8 @@ function PreviewDiscipline({ group, featured = false }: { group: Discipline; fea
       tabIndex={-1}
       aria-labelledby={slug + '-title'}
     >
-      <div>
+      <div className="preview-summary">
+        {!featured && group.Introduction && <Illustration section={slug} />}
         {featured && (
           <div className="eyebrow">
             <span className="slashes" />
@@ -51,7 +53,7 @@ function PreviewDiscipline({ group, featured = false }: { group: Discipline; fea
               {lesson.title}
               {lesson.question && <span className="preview-question">{lesson.question}</span>}
             </span>
-            <ChevronRight />
+            {featured ? <ChevronRight /> : <ArrowRight />}
           </a>
         ))}
         {featured && (
@@ -71,26 +73,24 @@ export function Pilot() {
 export function PreviewIndex({ current }: { current?: LastLesson }) {
   return (
     <div className="preview-index">
-      <div className="map-head">
-        <div>
-          <div className="eyebrow">
-            <span className="slashes" />
-            Beyond Syntax
-          </div>
-          <h1>
-            Lesson <em>previews.</em>
-          </h1>
-          <p>
-            Start with a discipline introduction or go straight to a lesson. Make a prediction, then
-            change one condition and see if it holds.
-          </p>
-          {current && (
-            <a className="text-link" href={current.path}>
-              Resume {current.label} <ArrowRight />
-            </a>
-          )}
+      <header className="preview-head">
+        <div className="eyebrow">
+          <span className="slashes" />
+          Beyond Syntax
         </div>
-      </div>
+        <h1>
+          Lesson <span className="ink-mark">previews.</span>
+        </h1>
+        <p>
+          Start with a discipline introduction or go straight to a lesson. Make a prediction, then
+          change one condition and see if it holds.
+        </p>
+        {current && (
+          <a className="text-link" href={current.path}>
+            Resume {current.label} <ArrowRight />
+          </a>
+        )}
+      </header>
       {journeys.map((group) => (
         <PreviewDiscipline key={group.slug} group={group} />
       ))}

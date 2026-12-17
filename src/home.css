@@ -1,9 +1,10 @@
-.landing {
+.landing,
+.preview-index {
   max-width: 1060px;
   margin-inline: auto;
   padding-bottom: 48px;
 }
-.landing :is(h1, h2) {
+:is(.landing, .preview-index) :is(h1, h2) {
   font:
     680 26px/1.26 DM,
     Arial,
@@ -13,7 +14,8 @@
 .landing-intro > div {
   container-type: inline-size;
 }
-.landing h1 {
+.landing h1,
+.preview-head h1 {
   font-size: clamp(1.375rem, 7.7cqi, 3rem);
   line-height: 1.08;
   letter-spacing: -0.052em;
@@ -56,8 +58,10 @@
   padding-block: clamp(40px, 4.3vw, 64px);
   border-bottom: 1px solid var(--line);
 }
-.landing-intro p {
+.landing-intro p,
+.preview-head p {
   max-width: 49ch;
+  color: #414350;
   font-size: 17px;
   line-height: 1.6;
   letter-spacing: -0.012em;
@@ -198,7 +202,8 @@
     grid-template-columns: 1.43fr 1fr;
     column-gap: 2%;
   }
-  .landing-intro p {
+  .landing-intro p,
+  .preview-head p {
     font-size: 16px;
   }
   .landing-links {
@@ -249,7 +254,7 @@
   .landing-about {
     margin-top: 28px;
   }
-  .landing h2 {
+  :is(.landing, .preview-index) h2 {
     font-size: 22px;
     margin-bottom: 6px;
   }
