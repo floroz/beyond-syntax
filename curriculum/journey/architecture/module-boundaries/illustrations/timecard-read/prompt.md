@@ -1,11 +1,12 @@
-# Show one list feeding two rules
+# Show where the break rule lives
 
-Create the explanatory figure at `timecard-read` in [Module boundaries and coupling](../../lesson.mdx). The reader knows an operator’s first hour is on file and a supervisor is trying two ways to enter the next half hour. A policy change reached only the form. Make the source of the disagreement visible without asking for input.
+In [Module boundaries and coupling](../../lesson.mdx), the reader has just traced two copies of a TypeScript comparison. A12 finished at 15:00 and starts again at 15:17. Both callers preview that same later shift against one saved shift. Neither saves a row. Replay a change to the minimum from 15 minutes to 20 in two designs.
 
-Draw an indigo clipboard labeled **Timecard module** above a small web form and a folded spreadsheet. Keep 14:00–15:00 in the clipboard throughout. Draw the proposed 15:10–15:40 in warm yellow inside both entry surfaces. Both paths are previews for the same operator, with no saves or concurrent writes.
+Draw **Timecard module** above **Form** and **Importer**. Give each caller its own recognizable window or sheet. Keep the places, names and the 17-minute test case fixed. Yellow slips identify the code that owns the minimum. Indigo labels identify the data a caller receives.
 
-1. Label **Form** with its 15-minute minimum and **Importer** with its overlap-only check. Leave space below each comparison for a result.
-2. Fork one line from the clipboard. Carry a copy of the exact same saved hour down each branch. Leave the two read values next to their destinations so they can be compared with the proposal.
-3. Stamp **Short break** under the form and **All clear** under the importer. The ten-minute gap is short of the required 15 minutes, yet the stretches never overlap. Neither path changes the saved hour.
+1. With `getHours()`, the module supplies saved shifts. Each caller has its own **15 min rule** and returns **All clear**.
+2. Update the form’s rule to **20 min**. Its result changes to **Short break**. Leave the importer’s 15 and **All clear** visible.
+3. Rewind to 15. Move the decision into `checkBreaks()` in the timecard module. Both callers get **No findings** and give the all clear.
+4. Change only the module’s rule to **20 min**. Carry a finding down each path. On arrival both callers show **1 finding** and **Short break**. They never receive or compare the new minimum.
 
-Use the architecture sequence controls. Play once in view, allow pause, replay and keyboard stepping, and show each settled frame without motion when requested. Write captions that convey the times, rules and outcomes independently of the drawing or color. Verify stable control positions and legible times at 320 px and desktop.
+Use shared sequence playback. Keep controls steady and keyboard operable. Make every caption explain the edit, owner and outcome without the drawing or color. Reduced motion and manual stepping show each settled frame. Inspect both designs at 320 px and desktop, including pause, restart and delivery timing.

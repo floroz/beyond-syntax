@@ -1,81 +1,101 @@
 # Module boundaries and coupling
 
-When you add a second way to enter data, how much code should it share with the first? Imagine you maintain a call center’s timecard app. Supervisors already use a form to record when an operator worked the phones. Now they want to upload a spreadsheet of hours at the end of the day.
+Changing a rule can take one line of code. The hard part is knowing where else that line has to change.
 
-You have a **module** for timecards, a piece of code that looks after the recorded hours. Other code can call a function to get a list of the stretches an operator worked. That public interface marks the **module boundary**. You can change how the module stores the hours without changing either caller, as long as it still returns the list they expect.
+We divide a program into **modules** so we can work on one part without having to understand the whole thing. Each module takes responsibility for a job. How do you decide which pieces of code belong together?
 
-Both the form and the spreadsheet importer have to warn about missed breaks. Should the timecard module also tell them when a break is too short?
+Imagine a supervisor enters a shift in a timecard form and gets a warning. She uploads the same hours in a spreadsheet and the warning disappears. Both paths read the same timecard.
 
-## A shared list leaves the decision to each caller
+The week before, the call center raised the minimum break between shifts from 15 minutes to 20. A teammate updated the form. Nothing in that change told them to look in the spreadsheet importer.
 
-Suppose you give the importer its own copy of the form’s check. At first, both warn only when two stretches of work overlap. Then the call center introduces a new rule. Operators need **at least 15 minutes off the phones** between stretches. You update the form’s check and miss the copy in the importer.
+## What does each caller have to know?
 
-Take an operator who worked from 14:00 to 15:00, then took calls again from 15:10 to 15:40. The first hour is already on the timecard. Nobody else is editing it. A supervisor enters the second stretch in the form. Before saving, she tries uploading the same times in a spreadsheet instead.
+Our timecard module stores hours. Its **interface** tells other code what it can ask for and what it will get back. For instance, `getHours("A12")` returns the shifts recorded today for operator A12. The form and importer are both callers of that function.
+
+That interface marks a **boundary**. On one side, the timecard module can change how it stores shifts. On the other, both callers can keep working as long as they still get the shifts they expect.
+
+Here’s the original check in TypeScript. Both callers have a copy. Start with one saved shift and one proposed shift on the same day. The braces pick out two values from `compare`. The first, `after`, tells us whether the proposed shift comes later. The second, `gap`, is the break length in minutes. The original rule checks only later shifts. The `&&` means both conditions must hold.
+
+```ts
+const hours = getHours("A12")
+const { after, gap } = compare(
+  hours, ["15:17", "16:00"]
+)
+const short = after && gap < 15
+```
+
+A12 finished at 15:00, so `gap` is 17 and `short` is false. To enforce the new minimum, which copies of that last line have to change? Watch the same request play out again when the timecard module owns the check.
 
 <Illustration id="timecard-read" />
 
-The form warns because the break lasted only ten minutes. The importer sees that the second stretch started after the first ended and gives the all clear. Both read the right times. Each had to know what counted as enough rest.
+When only the form changes, it flags the 17-minute break. The importer still gives the all clear. When both ask the module to check breaks, one edit changes both answers.
 
-That dependence is **coupling**. Here both callers depend on the details of the break policy. You can spot the cost in a code review. A change to one rule requires coordinated edits to two comparisons, and testing just the form won’t catch the missed edit.
+**Coupling** is the dependence one part of a program has on another. Some coupling is inevitable. Even a simple call to `getHours` relies on the meaning and shape of its result. The costly dependency here was easy to miss. The form and importer never called each other, yet both had to change whenever the break policy changed.
 
-## Move the comparison behind the boundary
+## Hide the decision behind the interface
 
-Give the timecard module a function called `checkBreaks`. Both callers pass it the operator’s ID and the proposed stretch. The module reads that operator’s saved hours. We’re working on one day’s timecard, so each stretch needs just a start and finish. Here’s the TypeScript interface. The word `declare` lets us see how to call the function without showing its implementation.
+We could export a single constant, `MIN`, and have both callers test `after && gap < MIN`. If the number is all we expect to change, that’s enough. One edit raises the minimum to 20 everywhere.
+
+Now supervisors need to enter missing shifts in either order. Suppose a newly entered shift **ended ten minutes before** one already on file. The old check only looks for a break after the saved shift. Changing the number won’t make either caller look on the other side.
+
+I’d give the timecard module responsibility for finding short breaks. That’s **information hiding**. The module keeps the details most likely to change behind its interface. Neither caller needs to know the minimum or which neighboring shifts count.
+
+Here’s the new interface and the call that replaces the comparison in both places. `Stretch` pairs a start and finish. `declare` describes a function without showing its implementation, and `Finding[]` means a list of findings.
 
 ```ts
 type Stretch = [string, string]
 type Finding = {
-  kind: "short" | "overlap"
+  kind: "short"
   minutes: number
-  earlier: Stretch
-  later: Stretch
 }
 
 declare function checkBreaks(
-  operatorId: string,
-  proposed: Stretch
+  id: string,
+  shift: Stretch
 ): Finding[]
 
 const issues = checkBreaks(
-  "A12", ["15:10", "15:40"]
+  "A12", ["15:17", "16:00"]
 )
 ```
 
-With just 14:00–15:00 saved for operator A12, `issues` contains one finding. Its `kind` is `"short"` and `minutes` is 10, the length of the break. It names 14:00–15:00 as the earlier stretch and 15:10–15:40 as the later one. For an overlap, `minutes` measures the time worked in common. An empty list means all clear.
-
-Both callers still depend on the meaning of a finding. Now the calculation can change in one place.
-
-There’s a tempting smaller change. Share the number 15 and let each caller do the arithmetic. That works for a change from 15 to 20 if both already apply the number correctly. Suppose the importer checks for overlap by adding 15 minutes to the end of the saved hour. That catches a new stretch starting at 15:10. What if the spreadsheet contains work from **before** the saved hour?
-
-Keep the saved hour at 14:00–15:00. This time the supervisor uploads a stretch from 13:16 to 13:46. The importer treats the saved hour as busy until 15:15 and finds no overlap. But the earlier stretch ends at 13:46. The operator needs until **14:01** to rest and is back on the phone at 14:00. Extending the saved finish can’t catch that missing minute. End the earlier stretch at 13:45 and the break is exactly long enough.
-
-The shared check can handle both orders with one rule. **Take the end of whichever stretch starts first and add 15 minutes. The other stretch must start at or after that time.** Check the proposed stretch against every recorded stretch for that operator. An earlier, longer stretch might overlap the proposal even when the most recent one has ended. Keep the actual times intact. Saving 15:15 as the finish would invent a quarter hour of work.
-
-**Drag the yellow half hour** or move it a minute at a time. Try ending at 13:45, then 13:46. Change what the callers share and watch which side of the saved hour each one checks.
-
-<Exercise id="break-window" title="Compare the form and the importer on the same timecard" />
-
-I’d test both entry paths with the same examples. Start each test with just the saved hour. Try breaks of 14 and 15 minutes on either side of it, then a stretch starting at 15:00 and one starting at 14:45. An overlap-only check misses three warnings here. It passes both 14-minute breaks and the stretch with no break at all. Even with a shared check, both callers have to pass the right times and act on the result.
+The check reads that operator’s saved shifts for the day and returns a finding for each short break beside the proposed shift. It saves nothing. With just 14:00–15:00 on file and a 20-minute minimum, the result is `[{ kind: "short", minutes: 17 }]`. At the old minimum it was `[]`, an empty list. Both callers still need to know that `minutes` is the actual break length. Neither has to compare it with a threshold.
 
 ## Keep the response with the caller
 
-Every minute worked belongs on the timecard, even when someone missed a break. Suppose the form should ask the supervisor for a reason before saving. The importer has nobody there to answer. It must save every row and send one report. It checks and saves one row at a time, so each check can see earlier rows in the same upload.
+The form shows a warning. The importer adds a line to a report. Now imagine the supervisor must give a reason for a short break in the form. The importer runs unattended and must still record every hour worked.
 
-Now upload 14:00–15:00 and 15:10–15:40 together on an empty timecard. The second row triggers the warning, whichever row comes first. The report should name both stretches so the supervisor can see the ten-minute gap. The form can use the same finding to pause for a reason. If the timecard module refused to save whenever it found a short break, it would make the upload impossible. And if the form changes *All clear* to *No break issues*, only its wording should change.
+Here’s how the two callers can use the same result. Each checks that the list contains at least one finding.
 
-This example relies on taking turns. Two simultaneous submissions could each read an empty card and miss each other. Sharing the calculation alone won’t coordinate those writes.
+```ts
+// form.ts
+if (issues.length > 0) askWhy()
 
-If the new rule applies to the whole week, run it over the hours already on file too. A check on new entries alone would miss two stretches that someone recorded back to back on Monday.
+// importer.ts
+if (issues.length > 0) report()
+```
 
-I’d share the check here because both callers owe supervisors the same warning. The cost is that changing the check changes both paths at once. If a third caller only draws a chart of hours worked, give it the list. It has no reason to depend on break policy.
+If `checkBreaks` paused to ask for a reason, an overnight upload could wait forever. Passing in a flag like `isImport` would force the timecard module to know which screens can ask questions. Let the module report what it found and let each caller decide how to respond.
 
-In your next review, try two changes. **Which rule would you expect to change everywhere? Which request should affect just one caller?** Trace each to the code you’d have to edit. That tells you which decision belongs behind the boundary and where to stop.
+**Undo the edit in the importer.** Then share the minimum and try checking both orders. Which edits can you still miss? Each request starts from the original 15-minute rule and shows the proposed edits. In the response example, `short` means the check found a short break.
+
+<Exercise id="break-window" title="Which files need to change?" />
+
+Raising the minimum takes two edits when the callers share only hours. Share the number and it takes one. Checking both orders still takes two edits because each caller decides when to use the number. If you miss the importer, it leaves a ten-minute break out of the report. With a shared check, one edit covers both callers. Undo that edit and **both miss the break**.
+
+That’s the cost of sharing a decision. A mistake in the shared rule reaches everyone who trusts it. I’d test both entry paths with the same short break in each order, then check the responses separately. Asking for a reason should change only the form in all three designs.
+
+## Which changes belong together?
+
+Imagine a third caller that draws a chart of hours worked. I’d give it `getHours`. It can draw the chart without taking a dependency on break policy. And if two teams happen to use 15 minutes today but set their limits independently, sharing one constant would tie together two separate decisions.
+
+In your next review, pick **one change that must reach every caller** and **one that should stay local**. Trace the edits for each. If a single policy takes several coordinated edits, look for a decision to move behind the interface. If changing one screen means editing the shared rule, look for a responsibility to give back to the caller.
 
 <Editorial>
 
 ---
 
-*Sources.* The timecard is an analogy. A [local comparison of two scheduling checks](../../../../research/extensions/architecture.md#module-boundaries) left three wrong approvals on the untouched route. The shared check passed both routes. An [independent calculation](../../../../research/extensions/review/architecture.md#independent-checks) checked the interval rule. [Kubernetes validation](../../../../research/investigations/dependencies.md#where-sharing-stops) shows real callers acting differently on the same finding.
+*Sources.* The call center, changes and results are constructed examples. A [local comparison of two scheduling checks](../../../../research/extensions/architecture.md#module-boundaries) and its [independent review](../../../../research/extensions/review/architecture.md#independent-checks) explored the same distinction between changing a rule and changing one caller’s response. [Kubernetes validation](../../../../research/investigations/dependencies.md#where-sharing-stops) shows real callers acting differently on the same finding. The exercise isolates one pair of non-overlapping shifts on a single day. Each run starts from the same saved shift with no competing writes.
 
 [Software Architecture and Design](../README.md) · [Full sequence · Library compatibility →](../library-compatibility/lesson.mdx) · [Route map](../../month.md#week-1--choosing-boundaries-and-sharing-resources) · [Short route · Event loops, threads and processes →](../../concurrency/execution-models/lesson.mdx)
 

@@ -1,45 +1,66 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { clock, compare, duration, from, until } from './model.ts'
+import { compare, type Design, type Request } from './model.ts'
 
-test('A 14-minute break before the saved hour needs one more minute', () => {
-  const result = compare('number', 13 * 60 + 16)
-  assert.equal(result.spacing, '14 min break')
-  assert.equal(result.shortage, 1)
-  assert.equal(result.form, 'Short break')
-  assert.equal(result.importer, 'All clear')
-  assert.match(result.explanation, /13:46.*14:01/)
-  assert.equal(compare('number', 13 * 60 + 15).form, 'All clear')
-  assert.equal(compare('number', 13 * 60 + 15).shortage, 0)
-  assert.equal(compare('number', 15 * 60 + 10).importer, 'Short break')
+const designs = ['hours', 'minimum', 'check'] as const
+const requests = ['raise', 'order', 'reason'] as const
+
+function affected(design: Design, request: Request) {
+  return compare(design, request)
+    .files.filter((f) => f.needsEdit)
+    .map((f) => f.name)
+}
+
+test('sharing the number localizes a numeric edit but leaves two comparisons to revise', () => {
+  assert.deepEqual(affected('hours', 'raise'), ['form', 'importer'])
+  assert.deepEqual(affected('minimum', 'raise'), ['timecard'])
+  assert.deepEqual(affected('check', 'raise'), ['timecard'])
+  assert.deepEqual(affected('hours', 'order'), ['form', 'importer'])
+  assert.deepEqual(affected('minimum', 'order'), ['form', 'importer'])
+  assert.deepEqual(affected('check', 'order'), ['timecard'])
+  for (const design of designs) assert.deepEqual(affected(design, 'reason'), ['form'])
 })
 
-test('Six proposed shifts expose three missed warnings in the overlap-only copy', () => {
-  const starts = [13 * 60 + 16, 13 * 60 + 15, 15 * 60 + 14, 15 * 60 + 15, 15 * 60, 14 * 60 + 45]
-  function missed(design: Parameters<typeof compare>[0]) {
-    return starts
-      .filter((start) => {
-        const result = compare(design, start)
-        return result.form !== result.importer
-      })
-      .map(clock)
-  }
-  assert.deepEqual(missed('list'), ['13:16', '15:14', '15:00'])
-  assert.deepEqual(missed('number'), ['13:16'])
-  assert.deepEqual(missed('check'), [])
-  assert.equal(compare('check', 15 * 60).spacing, '0 min break')
-  assert.equal(compare('list', 14 * 60 + 45).spacing, '15 min overlap')
-  assert.equal(compare('number', 14 * 60 + 10).spacing, '30 min overlap')
+test('the two callers use one value even when their order checks disagree', () => {
+  const missed = compare('minimum', 'order', ['importer'])
+  assert.deepEqual(
+    missed.files.map((file) => file.code),
+    ['export const MIN = 15', 'gap < MIN', 'after && gap < MIN'],
+  )
+  assert.equal(missed.after, false)
+  assert.equal(missed.form, 'Shows warning')
+  assert.equal(missed.importer, 'No warning')
 })
 
-test('Across the full slider, each path warns exactly where its painted interval intersects the proposal', () => {
-  for (let start = from; start <= until - duration; start++) {
-    for (const design of ['list', 'number', 'check'] as const) {
-      const { form, importer } = compare(design, start)
-      const before = design === 'check' ? 13 * 60 + 45 : 14 * 60
-      const after = design === 'list' ? 15 * 60 : 15 * 60 + 15
-      assert.equal(importer !== 'All clear', start + duration > before && start < after)
-      assert.equal(form !== 'All clear', start + duration > 13 * 60 + 45 && start < 15 * 60 + 15)
+test('undoing any subset of edits changes exactly the responses that depend on them', () => {
+  for (const design of designs) {
+    for (const request of requests) {
+      const edits = affected(design, request)
+      for (let mask = 0; mask < 2 ** edits.length; mask++) {
+        const omitted = edits.filter((_, index) => mask & (1 << index))
+        const result = compare(design, request, omitted)
+        assert.deepEqual(
+          result.files.filter((f) => f.edited).map((f) => f.name),
+          edits.filter((name) => !omitted.includes(name)),
+        )
+        if (request === 'reason') {
+          assert.equal(
+            result.form,
+            omitted.includes('form') ? 'Shows warning' : 'Asks for a reason',
+          )
+          assert.equal(result.importer, 'Reports short break')
+        } else {
+          const both = omitted.includes('timecard')
+          assert.equal(
+            result.form,
+            both || omitted.includes('form') ? 'All clear' : 'Shows warning',
+          )
+          assert.equal(
+            result.importer,
+            both || omitted.includes('importer') ? 'No warning' : 'Reports short break',
+          )
+        }
+      }
     }
   }
 })

@@ -3,85 +3,95 @@ import './timecard.css'
 
 const frames = [
   {
-    label: 'New entry',
-    text: 'The supervisor tries 15:10–15:40 in the form and in a spreadsheet. Neither entry has been saved.',
+    label: 'Two copies',
+    text: 'The timecard returns saved hours. The form and importer each compare the 17-minute break with their own 15-minute minimum. Both give the all clear.',
   },
   {
-    label: 'One list',
-    text: 'Both callers read 14:00–15:00 from the same timecard. The proposal starts ten minutes later.',
+    label: 'One edit',
+    text: 'Raise the minimum to 20 in the form. It flags the 17-minute break. The importer still uses 15 and leaves the warning out of its report.',
   },
   {
-    label: 'Two checks',
-    text: 'The form checks for 15 minutes of rest and warns. The importer checks only for overlap and reports no problem.',
+    label: 'Same starting point',
+    text: 'Try the original 15-minute rule inside checkBreaks instead. The form and importer both get an empty list for the same 17-minute break.',
+  },
+  {
+    label: 'One edit',
+    text: 'Raise the minimum to 20 in checkBreaks. Both callers get a short-break finding. Neither caller’s code changed.',
   },
 ]
 
-function Timecard() {
+function Caller({ form, step }: { form: boolean; step: number }) {
+  const shared = step >= 2
+  const warning = (form && step === 1) || step === 3
   return (
-    <svg viewBox="0 0 154 94" aria-hidden="true">
-      <rect x="7" y="12" width="140" height="78" rx="8" fill="#aaaffb" />
-      <rect x="14" y="16" width="126" height="68" rx="3" fill="#fffefa" />
-      <path d="M56 19V9q0-3 3-3h36q3 0 3 3v10Z" fill="#ffdb75" />
-      <path d="M25 35h8m7 0h44m28 0h16" stroke="#8286b2" strokeWidth="3" />
-      <rect x="23" y="45" width="108" height="29" rx="2" fill="#e5e6ff" />
-      <text x="77" y="65">
-        14:00–15:00
-      </text>
-    </svg>
-  )
-}
-
-function Entry({ form, step }: { form: boolean; step: number }) {
-  return (
-    <div className="mb-entry">
-      <div className="mb-copy">{step > 0 && <span>14:00–15:00</span>}</div>
-      <svg viewBox="0 0 146 93" aria-hidden="true">
-        {form ? (
-          <>
-            <rect x="10" y="10" width="132" height="79" rx="7" fill="#babdff" />
-            <rect x="5" y="5" width="132" height="79" rx="7" fill="#fffefa" />
-            <path d="M5 24h132" />
-            {[16, 24, 32].map((x) => (
-              <circle key={x} cx={x} cy="15" r="2" fill="#656ad7" stroke="none" />
-            ))}
-            <path d="M51 15h73M18 37h40" stroke="#abadd1" strokeWidth="4" />
-            <rect x="17" y="46" width="108" height="27" rx="4" fill="#ffeaab" />
-          </>
-        ) : (
-          <>
-            <path d="M13 11h108l16 16v62H13Z" fill="#babdff" />
-            <path d="M8 5h108l16 16v63H8Z" fill="#fffefa" />
-            <path d="M116 5v16h16M8 24h124M8 39h124M8 67h124M25 24v60M78 24v15m0 28v17" />
-            <path d="M19 15h37" stroke="#666be1" strokeWidth="5" />
-            <path d="M26 40h105v26H26Z" stroke="none" fill="#ffeaab" />
-            <path d="M14 31h5m-5 22h5m-5 23h5" />
-          </>
-        )}
-        <text x={form ? 71 : 79} y={form ? 65 : 59}>
-          15:10–15:40
-        </text>
-      </svg>
-      <strong>{form ? 'Form' : 'Importer'}</strong>
-      <span>{form ? '15 min required' : 'Overlap only'}</span>
-      <div className="mb-stamp" data-warn={form}>
-        {step === 2 && <b>{form ? 'Short break' : 'All clear'}</b>}
+    <div className="mb-caller">
+      <div className="mb-window">
+        <strong>
+          <svg width="32" height="28" viewBox="0 0 32 28">
+            {form ? (
+              <>
+                <rect x="2" y="3" width="28" height="22" rx="3" fill="#fffdf7" />
+                <path d="M2 9H30M6 6h1m3 0h1m3 0h1" />
+                <path d="M7 14H24m-17 5h9" stroke="#7477bd" strokeWidth="2.5" />
+              </>
+            ) : (
+              <>
+                <path d="M5 2h16l6 6v18H5Z" fill="#fffdf7" />
+                <path d="M21 2v6h6M5 11h22M5 16h22M5 21h22M12 11v15M20 11v15" />
+                <path d="M9 7h8" stroke="#7477bd" strokeWidth="2.5" />
+              </>
+            )}
+          </svg>
+          {form ? 'Form' : 'Importer'}
+        </strong>
+        <div className="mb-rule-slot">
+          {shared ? (
+            <span className="mb-return" key={step}>
+              {warning ? '1 finding' : 'No findings'}
+            </span>
+          ) : (
+            <span className="mb-rule" data-edit={warning}>
+              {warning ? 20 : 15} min rule
+            </span>
+          )}
+        </div>
       </div>
+      <b className="mb-result" data-warning={warning} key={String(warning)}>
+        {warning ? 'Short break' : 'All clear'}
+      </b>
     </div>
   )
 }
 
 export default function Illustration() {
   return (
-    <Sequence title="One saved hour, two separate checks" frames={frames}>
+    <Sequence title="A 17-minute break under two designs" frames={frames}>
       {(step) => (
-        <div className="mb-read" aria-hidden="true">
-          <strong>Timecard module</strong>
-          <Timecard />
-          <div className="mb-branches" data-read={step > 0}>
-            <svg viewBox="0 0 100 48" preserveAspectRatio="none">
-              <path d="M50 0V12Q50 19 45 19H30Q25 19 25 26V48M50 12Q50 19 55 19H70Q75 19 75 26V48" />
+        <div className="mb-diagram" aria-hidden="true" data-step={step}>
+          {step === 2 && (
+            <div className="mb-merge">
+              <span className="mb-rule">15 min rule</span>
+              <span className="mb-rule">15 min rule</span>
+            </div>
+          )}
+          <div className="mb-timecard">
+            <strong>Timecard module</strong>
+            <div className="mb-rule-slot">
+              <code>{step < 2 ? 'getHours()' : 'checkBreaks()'}</code>
+              {step < 2 ? (
+                <span className="mb-return">Saved shifts</span>
+              ) : (
+                <span className="mb-rule" key={step} data-edit={step === 3}>
+                  {step === 3 ? 20 : 15} min rule
+                </span>
+              )}
+            </div>
+          </div>
+          <div className="mb-routes">
+            <svg width="100%" height="100%" viewBox="0 0 100 60" preserveAspectRatio="none">
+              <path d="M50 0V20Q50 30 47 30H28Q25 30 25 40V60M50 20Q50 30 53 30H72Q75 30 75 40V60" />
             </svg>
-            {step > 0 && (
+            {step === 3 && (
               <>
                 <i />
                 <i />
@@ -89,8 +99,8 @@ export default function Illustration() {
             )}
           </div>
           <div className="mb-callers">
-            <Entry form step={step} />
-            <Entry form={false} step={step} />
+            <Caller step={step} form />
+            <Caller step={step} form={false} />
           </div>
         </div>
       )}

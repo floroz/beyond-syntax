@@ -1,19 +1,13 @@
-# Let the reader move a half hour across a saved hour
+# Change the policy and inspect the edits
 
-Build the `break-window` investigation for [Module boundaries and coupling](../../lesson.mdx). The reader has seen a form and importer disagree over a ten-minute break and met the earlier stretch ending at 13:46. Show exactly which minutes each implementation checks, including where two callers can still disagree after sharing a constant.
+In [Module boundaries and coupling](../../lesson.mdx), the reader has seen separate copies of a break rule and an interface that returns findings. Let them find the files that must change together, miss any of those edits and see what happens on both entry paths.
 
-## Draw one timecard
+Show three TypeScript excerpts, **timecard.ts**, **form.ts** and **importer.ts**. Each request starts from a 15-minute minimum, a check that only considers later entries and a form that warns. Use one saved shift and one proposed shift on the same day. No overlap, writes or concurrency. `after` says whether the proposed shift is later. `gap` is the positive break length for either order. The response example uses `short` for the presence of a finding.
 
-Use a 13:00–16:00 ruler with quarter-hour ticks. Treat times as minutes on a single day for one operator. Keep 14:00–15:00 saved and fixed. Give the reader a yellow 30-minute block to drag, with the exact proposed times always visible. Start at 13:16–13:46. Allow every minute from a 13:00 start through a 15:30 start. Provide buttons for one minute earlier and later plus native slider keys. Changing a time or design recalculates both findings immediately and never saves a proposal.
+Start with **Saved hours only** and **Raise 15 to 20 min**. Show all proposed edits applied. Use minus and plus lines to show replacements, keep unaffected code visible and give every affected file its own **Undo edit** or **Apply edit** button. Changes to either selector load the new proposal in full. Show the test input, both responses and the reason immediately. No score, mandatory action or saved state.
 
-Align **Form** and **Importer** below the ruler. Echo the proposal over both. Paint saved work in solid indigo and hatch the adjacent rest each caller checks. Underline the intersection with the proposal on each affected row. Keep the saved work the same length whatever happens. Name each finding in words, measure the actual overlap or break, and explain the comparison. A short break should show how much rest is missing, even if it is only a single minute.
+- **Raise 15 to 20 min** tests a 17-minute break before a later shift. Sharing only hours requires two edits. With **Hours and minimum** or **Shared check**, edit just the timecard module. An unchanged 15 lets the break pass.
+- **Check both orders** tests a shift ending ten minutes before the saved one. Remove the condition that limits the check to later shifts. Sharing hours or a number requires two edits. Sharing the check requires one. Undoing that one makes both callers miss the short break.
+- **Ask for a reason** tests a ten-minute break before a later shift. Only the form changes in all three designs. The importer always adds a warning to its report.
 
-## Compare three designs
-
-Start with **Hours and the number 15**. Let the reader change what the callers share without moving the proposal. Animate the change in coverage. The form always checks both sides. A full 15 minutes on either side suffices.
-
-- **Saved hours only** leaves the importer checking for overlap alone. It misses both 14-minute breaks and work starting at 15:00.
-- **Hours and the number 15** makes the importer check through 15:15 but leaves the earlier side unprotected. At 13:16 the importer gives the all clear while the form sees a 14-minute break. Move back one minute for two clear results. Starting at 15:14 causes both to warn.
-- **The checkBreaks result** gives both callers the same two-sided check. The module counts from the earlier finish. Both callers warn at 13:16 and 15:14, and both give the all clear at 13:15 and 15:15.
-
-All designs detect an overlap at 14:45. Work beginning exactly at 15:00 means zero rest and no overlap. Contained work counts only its actual minutes of overlap. Verify all boundaries and a return to the original state. Keep keyboard focus, spoken results, direct dragging and reduced-motion behavior usable at 320 px and desktop. No score, mandatory steps or persistence.
+Expose the affected file in each button name. Keep keyboard focus on the same file when an edit is undone. Announce both results and the explanation together. Emphasize the changed code before its effect, with immediate updates under reduced motion. Check all nine combinations, partial edits, reversal, and legibility at 320 px and desktop.

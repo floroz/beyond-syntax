@@ -1,52 +1,72 @@
-export type Design = 'list' | 'number' | 'check'
+export type Design = 'hours' | 'minimum' | 'check'
+export type Request = 'raise' | 'order' | 'reason'
+export type File = 'timecard' | 'form' | 'importer'
 
-export const saved = { start: 14 * 60, end: 15 * 60 }
-export const duration = 30
-export const rest = 15
-export const from = 13 * 60
-export const until = 16 * 60
-
-export function clock(minutes: number) {
-  return Math.floor(minutes / 60) + ':' + String(minutes % 60).padStart(2, '0')
+// Each request starts from the same policy and uses one revealing pair of shifts.
+const examples = {
+  raise: { gap: 17, after: true },
+  order: { gap: 10, after: false },
+  reason: { gap: 10, after: true },
 }
 
-export function checkedWindow(design: Design) {
+function run(design: Design, request: Request, omitted: readonly File[]) {
+  const { gap, after } = examples[request]
+  const minimum = (file: File) => (request === 'raise' && !omitted.includes(file) ? 20 : 15)
+  const ask = request === 'reason' && !omitted.includes('form')
+
+  function check(file: File) {
+    const both = request === 'order' && !omitted.includes(file)
+    const limit = minimum(design === 'hours' ? file : 'timecard')
+    const threshold = design === 'minimum' ? 'MIN' : limit
+    return {
+      code: `${both ? '' : 'after && '}gap < ${threshold}`,
+      short: (both || after) && gap < limit,
+    }
+  }
+
+  const shared = check('timecard')
+  const form = design === 'check' ? shared : check('form')
+  const importer = design === 'check' ? shared : check('importer')
+
+  function callerCode(rule: string, action: string) {
+    if (request === 'reason') return `if (short) ${action}()`
+    return design === 'check' ? 'checkBreaks(id, shift)' : rule
+  }
+
+  const code = {
+    timecard: {
+      hours: 'return savedHours',
+      minimum: `export const MIN = ${minimum('timecard')}`,
+      check: shared.code,
+    }[design],
+    form: callerCode(form.code, ask ? 'askWhy' : 'warn'),
+    importer: callerCode(importer.code, 'report'),
+  }
+
   return {
-    start: saved.start - (design === 'check' ? rest : 0),
-    end: saved.end + (design === 'list' ? 0 : rest),
+    code,
+    form: !form.short ? 'All clear' : ask ? 'Asks for a reason' : 'Shows warning',
+    importer: importer.short ? 'Reports short break' : 'No warning',
   }
 }
 
-export function compare(design: Design, start: number) {
-  const end = start + duration
-  const gap = Math.max(saved.start - end, start - saved.end)
-  const overlap = Math.min(end, saved.end) - Math.max(start, saved.start)
-  const form = overlap > 0 ? 'Overlap' : gap < rest ? 'Short break' : 'All clear'
-  const window = checkedWindow(design)
-  const importer =
-    design === 'check' || overlap > 0
-      ? form
-      : end > window.start && start < window.end
-        ? 'Short break'
-        : 'All clear'
-  const spacing = overlap > 0 ? `${overlap} min overlap` : `${gap} min break`
-  const explanation =
-    overlap > 0
-      ? 'Both paths catch work during the saved hour. Move the proposal outside it to test the rest rule.'
-      : gap >= rest
-        ? 'The break meets the 15-minute minimum. Both paths give the all clear.'
-        : design === 'check'
-          ? 'Both paths call checkBreaks. It counts from the earlier finish, so it catches short breaks on either side.'
-          : design === 'list'
-            ? 'The importer looks only for overlapping work. It misses the short break the form catches.'
-            : end <= saved.start
-              ? `The importer adds rest only after 15:00. The form counts from ${clock(end)} and sees that rest should last until ${clock(end + rest)}.`
-              : 'The importer extends the saved finish to 15:15 for this check. It catches the short break on this side.'
+const files: File[] = ['timecard', 'form', 'importer']
+
+export function compare(design: Design, request: Request, omitted: readonly File[] = []) {
+  const before = run(design, request, files)
+  const proposed = run(design, request, [])
+  const current = run(design, request, omitted)
+
   return {
-    form,
-    importer,
-    spacing,
-    explanation,
-    shortage: overlap > 0 ? 0 : Math.max(0, rest - gap),
+    ...examples[request],
+    form: current.form,
+    importer: current.importer,
+    files: files.map((name) => ({
+      name,
+      before: before.code[name],
+      code: current.code[name],
+      needsEdit: before.code[name] !== proposed.code[name],
+      edited: before.code[name] !== current.code[name],
+    })),
   }
 }
