@@ -8,7 +8,7 @@ Open with **Empty search** and **90** proposed bundles under a new ID. Keep the 
 
 Draw two strips on one paper ledger. Keep Pine’s 30 at the same origin and mark **120 ordered** at the same position in both rows. Each division represents ten bundles. Leave room for excess out to 190. Show the run names, quantities and a visible total with the exact surplus or shortfall. In the first row Ash never prints. In the second, insert Ash’s 70 before the new run. Resize only the proposed part as the reader changes its quantity.
 
-Let the reader change the evidence to **Completion confirmed** or **Never printed, ID closed**. Strike out the incompatible history and remove its total and ink. A temporary failure is insufficient to release Ash’s claim. Keep the amount already confirmed distinct from the maximum safe size of the proposal. Changing the proposal alone leaves those facts untouched.
+Let the reader change the evidence to **Completion confirmed** or **Never printed, ID closed**. Strike out the incompatible history and remove its total and ink. A temporary failure is insufficient to release Ash’s claim. Keep the amount already confirmed distinct from the maximum safe size of the proposal. Changing the proposal alone leaves those facts untouched. Show confirmed runs and free quantity before the proposal above the projections. Below them, explain what would remain free after a reservation or how far an unsafe proposal exceeds the limit. With Ash unresolved a proposal for 20 leaves zero, even in the history where only 50 have printed.
 
 ## Check the results
 

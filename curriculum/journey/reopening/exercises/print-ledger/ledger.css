@@ -138,9 +138,16 @@
   padding-top: 12px;
   margin-top: 12px;
 }
-.pl-balance strong {
+.pl-before {
+  border-bottom: 1px solid #b6af9d;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+.pl-before strong {
   display: block;
-  font-size: 1.15em;
+}
+.pl-balance {
+  font-weight: 600;
 }
 @media (prefers-reduced-motion: no-preference) {
   .pl-ink {

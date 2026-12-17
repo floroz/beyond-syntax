@@ -124,23 +124,30 @@ export default function Exercise() {
           ))}
         </div>
       </div>
+      <div role="status" aria-atomic="true" className="rd-summary">
+        <strong>{plan.eligible} of 24 ready for 06:00</strong>
+        <div>
+          {plan.late.length
+            ? `Hold ${plan.late.join(' and ')} for a later launch.`
+            : `All editions can go, including River ${approval === 'Defer' ? 37 : 38}.`}
+        </div>
+      </div>
       <div className="exercise-stage rd-board" ref={board}>
         {plan.rounds.map((jobs, index) => (
           <div className="rd-round" key={index} data-late={index === 2}>
-            {index === 2 && <div className="rd-cutoff">05:59 cutoff</div>}
             {index === 2 && !jobs.length ? (
-              <div className="rd-spare">All files ready with 20 seconds to spare.</div>
+              <div className="rd-spare">All files ready 20 seconds before the 05:59 cutoff.</div>
             ) : (
               <>
                 <div className="rd-clock">
                   <strong>{index === 2 ? 'Late finish' : 'Round ' + (index + 1)}</strong>
                   <span>
-                    <time>
+                    <time dateTime={times[index]}>
                       <span>Start </span>
                       {times[index]}
                     </time>
                     <span className="rd-separator"> – </span>
-                    <time>
+                    <time dateTime={times[index + 1]}>
                       <span>End </span>
                       {times[index + 1]}
                     </time>
@@ -185,17 +192,26 @@ export default function Exercise() {
                     </select>
                   </label>
                 )}
+                {index === 2 && (
+                  <div className="rd-cutoff">
+                    <div>
+                      <span>05:58:40</span>
+                      <strong>05:59 cutoff</strong>
+                      <span>05:59:20</span>
+                    </div>
+                    <div>
+                      <span>20 s left</span>
+                      <span>20 s late</span>
+                    </div>
+                  </div>
+                )}
               </>
             )}
           </div>
         ))}
       </div>
-      <div role="status" aria-atomic="true" className="exercise-result">
-        <strong>{plan.eligible} of 24 ready for 06:00</strong>
-        <div>
-          Publish {plan.publish.join(', ')} and the other 19.
-          {plan.late.length > 0 && <> Hold {plan.late.join(' and ')} until a later launch.</>}
-        </div>
+      <div className="exercise-result">
+        <div>Publish {plan.publish.join(', ')} and the other 19.</div>
         <div>{explanation}</div>
       </div>
     </div>

@@ -37,6 +37,7 @@ export default function Exercise() {
   const [proposal, setProposal] = useState<Proposal>(90)
   const [evidence, setEvidence] = useState<Evidence>('unresolved')
   const result = estimate(evidence, proposal)
+  const remaining = result.safe - proposal
 
   return (
     <div className="print-ledger">
@@ -68,6 +69,15 @@ export default function Exercise() {
         </label>
       </div>
       <div className="pl-paper" role="status" aria-atomic="true">
+        <div className="pl-before">
+          <strong>Before this proposal · {result.safe} bundles free</strong>
+          {result.confirmed} confirmed.{' '}
+          {result.pending > 0
+            ? 'Ash could still add 70.'
+            : evidence === 'closed'
+              ? 'Ash can never print.'
+              : 'That includes Ash.'}
+        </div>
         <div className="pl-heading">
           {proposal ? 'If the new run succeeds' : 'Without a new run'}
         </div>
@@ -93,13 +103,11 @@ export default function Exercise() {
           <span>190</span>
         </div>
         <div className="pl-balance">
-          <strong>New run limit · {result.safe} bundles</strong>
-          {result.confirmed} confirmed.{' '}
-          {result.pending > 0
-            ? 'Ash could still add 70.'
-            : evidence === 'closed'
-              ? 'Ash can never print.'
-              : 'That includes Ash.'}
+          {remaining < 0
+            ? `Reject this proposal. It exceeds the safe limit by ${-remaining} bundles.`
+            : proposal === 0
+              ? `No new reservation. All ${remaining} remain free.`
+              : `Reserving ${proposal} would leave ${remaining} free for another run.`}
         </div>
       </div>
     </div>
